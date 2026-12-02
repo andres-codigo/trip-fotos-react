@@ -19,6 +19,8 @@
 	--surface-sunken: #14130f;
 	--surface-accent: #2c3523;
 	--skeleton: #33302a;
+	/* The bright end of a loading photo tile's pulse: 1.78:1 on surface, where skeleton alone is 1.18:1 */
+	--skeleton-high: #4f4b42;
 	--text: #efe9da;
 	--text-muted: #b5af9f;
 	--text-link: #a9c98a;
@@ -84,6 +86,7 @@
 	--color-surface-sunken: var(--surface-sunken);
 	--color-surface-accent: var(--surface-accent);
 	--color-skeleton: var(--skeleton);
+	--color-skeleton-high: var(--skeleton-high);
 	--color-text: var(--text);
 	--color-text-muted: var(--text-muted);
 	--color-text-link: var(--text-link);
@@ -200,6 +203,7 @@
 	--animate-fade-in: fade-in 0.3s ease-out;
 	--animate-fade-out: fade-out 0.3s ease-in forwards;
 	--animate-skeleton: skeleton-pulse 1.6s ease-in-out infinite;
+	--animate-tile-pulse: tile-pulse 1.6s ease-in-out infinite;
 	--animate-loading-dot: loading-dot 1.2s ease-in-out infinite;
 
 	@keyframes dialog-in {
@@ -237,6 +241,13 @@
 	@keyframes skeleton-pulse {
 		50% {
 			opacity: 0.55;
+		}
+	}
+
+	/* A photo tile brightens instead of fading: faded towards its surface card it read as a flat dark square. Colour only, so it stays under reduced motion */
+	@keyframes tile-pulse {
+		50% {
+			background-color: var(--skeleton-high);
 		}
 	}
 

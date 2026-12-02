@@ -79,7 +79,6 @@ const TravellerRegistrationForm = ({
 		handleInputBlur,
 		handleCityAdd,
 		handleCityRemove,
-		handleCitiesBlur,
 		handleFilesUpdated: onFilesUpdated,
 		submitHandler,
 	} = useTravellerRegistration(initialTraveller)
@@ -344,7 +343,6 @@ const TravellerRegistrationForm = ({
 							onChange={setCityQuery}
 							options={cityOptions}
 							onSelect={(option) => handleCityAdd(option.city)}
-							onBlur={handleCitiesBlur}
 							statusMessage={citySearchMessage}
 							isValid={formData[CITIES].isValid}
 							message={formData[CITIES].message}

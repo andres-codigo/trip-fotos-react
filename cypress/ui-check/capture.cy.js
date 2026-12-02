@@ -1397,6 +1397,56 @@ describe(`UI check capture (${LABEL})`, () => {
 	})
 
 	context('logged out', () => {
+		// #834 (visual batch) item 13: photo tiles on a cold load while Storage is slow, logged out then signed in
+		capture('photo-tiles-cold-load', () => {
+			cy.intercept({ url: /:9199\// }, (request) => {
+				request.on('response', (response) => {
+					response.setDelay(60000)
+				})
+			})
+			// The pulse paused at its start (skeleton) and its middle (skeleton-high), the two ends a visitor sees in turn
+			const pulseAt = (seconds) =>
+				cy.document().then((doc) => {
+					doc.getElementById('pulse-at')?.remove()
+					const style = doc.createElement('style')
+					style.id = 'pulse-at'
+					style.textContent = `.animate-tile-pulse { animation-delay: -${seconds}s !important; animation-play-state: paused !important; }`
+					doc.head.appendChild(style)
+				})
+			const midPulse = () =>
+				cy
+					.get(COMMON_SELECTORS.BASE_IMAGE)
+					.first()
+					.should('have.css', 'background-color', 'rgb(79, 75, 66)')
+			const tilesLoading = (card) =>
+				cy
+					.get(card, { timeout: TIMEOUT })
+					.first()
+					.find(COMMON_SELECTORS.BASE_IMAGE)
+					.should('have.class', 'animate-tile-pulse')
+
+			eachWidth((width) => {
+				visit(PATHS.TRAVELLERS)
+				tilesLoading(PUBLIC_TRAVELLER_ITEM_SELECTORS.ROOT)
+				pulseAt(0)
+				shot(`public-start-${width}`)
+				pulseAt(0.8)
+				midPulse()
+				shot(`public-mid-${width}`)
+			})
+
+			performLogin()
+			eachWidth((width) => {
+				visit(PATHS.TRAVELLERS)
+				tilesLoading(TRAVELLER_ITEM_SELECTORS.ROOT)
+				pulseAt(0)
+				shot(`signed-in-start-${width}`)
+				pulseAt(0.8)
+				midPulse()
+				shot(`signed-in-mid-${width}`)
+			})
+		})
+
 		capture('public-travellers', () => {
 			const card = PUBLIC_TRAVELLER_ITEM_SELECTORS.ROOT
 			const viewTrip = PUBLIC_TRAVELLER_ITEM_SELECTORS.VIEW_TRIP

@@ -48,6 +48,23 @@ describe('<BaseImage />', () => {
 		})
 	})
 
+	// Faded towards the surface card, a loading tile read as a flat dark square
+	it('brightens a loading tile to skeleton-high at mid-pulse, never fading it', () => {
+		cy.intercept('/held-photo.svg', (req) =>
+			req.reply({ delay: 10000, body: '' }),
+		)
+		mountImage('/held-photo.svg')
+		cy.get(COMMON_SELECTORS.BASE_IMAGE)
+			.should('have.css', 'animation-name', 'tile-pulse')
+			.then(($tile) => {
+				$tile[0].style.animationPlayState = 'paused'
+				$tile[0].style.animationDelay = '-0.8s'
+			})
+		cy.get(COMMON_SELECTORS.BASE_IMAGE)
+			.should('have.css', 'background-color', 'rgb(79, 75, 66)')
+			.and('have.css', 'opacity', '1')
+	})
+
 	it('crops the photo into a square tile', () => {
 		mountImage()
 		cy.get(COMMON_SELECTORS.BASE_IMAGE).should(($tile) => {

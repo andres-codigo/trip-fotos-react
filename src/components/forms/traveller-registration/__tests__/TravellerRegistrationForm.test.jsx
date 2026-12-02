@@ -84,7 +84,6 @@ describe('<TravellerRegistrationForm />', () => {
 		handleInputBlur: vi.fn(),
 		handleCityAdd: vi.fn(),
 		handleCityRemove: vi.fn(),
-		handleCitiesBlur: vi.fn(),
 		handleFilesUpdated: vi.fn(),
 		submitHandler:
 			(onSuccess, { isExtraValid = true, onInvalid } = {}) =>

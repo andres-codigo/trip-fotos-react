@@ -360,6 +360,25 @@ describe('<Authentication />', () => {
 				expect(input).toHaveAttribute('aria-invalid', 'true')
 			})
 
+			// Shift+Tab from Password back to an email hint's Use it must not flag the empty Password
+			it('raises no error when an empty field is left', () => {
+				renderWithProviders(<Authentication />)
+				const email = screen.getByTestId(
+					TEST_IDS.USER_AUTH_FORM.EMAIL_INPUT,
+				)
+				const password = screen.getByTestId(
+					TEST_IDS.USER_AUTH_FORM.PASSWORD_INPUT,
+				)
+
+				fireEvent.blur(email)
+				fireEvent.blur(password)
+
+				expect(email).toHaveAttribute('aria-invalid', 'false')
+				expect(password).toHaveAttribute('aria-invalid', 'false')
+				expect(validateEmail).not.toHaveBeenCalled()
+				expect(validatePassword).not.toHaveBeenCalled()
+			})
+
 			it('moves focus to the first invalid field on a failed submit', () => {
 				renderWithProviders(<Authentication />)
 				fillAndSubmitLoginForm(MOCK_KEYS.EMAIL, '')

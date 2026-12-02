@@ -153,8 +153,10 @@ const useTravellerRegistration = (initialTraveller = null) => {
 		})
 	}
 
+	// Leaving an empty field raises nothing: required fields are reported on submit, so tabbing or clicking past one stays quiet
 	const handleInputBlur = (e) => {
 		const { id, value } = e.target
+		if (!value.trim()) return
 
 		setFormData((prev) => applyField(prev, id, value))
 	}
@@ -175,10 +177,6 @@ const useTravellerRegistration = (initialTraveller = null) => {
 				},
 			}
 		})
-	}
-
-	const handleCitiesBlur = () => {
-		updateCities((cities) => cities)
 	}
 
 	const handleCityAdd = (city) => {
@@ -246,7 +244,6 @@ const useTravellerRegistration = (initialTraveller = null) => {
 		handleInputBlur,
 		handleCityAdd,
 		handleCityRemove,
-		handleCitiesBlur,
 		handleFilesUpdated,
 		submitHandler,
 	}

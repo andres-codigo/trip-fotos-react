@@ -159,7 +159,9 @@ const PasswordResetForm = forwardRef(
 					autoComplete="email"
 					value={email.value}
 					onChange={handleChange}
-					onBlur={(e) => validate(e.target.value.trim())}
+					onBlur={(e) =>
+						e.target.value.trim() && validate(e.target.value.trim())
+					}
 					isValid={email.isValid}
 					message={email.message}
 					disabled={isSending}

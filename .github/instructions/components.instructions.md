@@ -79,7 +79,7 @@ Build a form from the parts in `src/components/ui/form/`, not hand-rolled fields
 - A form with required fields shows `RequiredLegend` once, above its fields, and marks each required field with `showRequiredMark`. Help text says the rule before the user breaks it.
 - A form with several fields shows `ErrorSummary` above them. Pass the errors as `{ id, message }`, with `id` matching the field's id, and bump `focusKey` once per failed submit, so the summary takes focus then and not on every edit.
 
-- Check a field when it is left and on submit, never while typing. Login and Reset have no summary: focus moves to the first invalid field.
+- Check a field when it is left holding something, and every field on submit, never while typing. Leaving an empty field raises nothing (`e.target.value && validate(...)`): a required field left empty is reported on submit, so tabbing back to an email hint's Use it, or clicking past a field, never raises an error. Login and Reset have no summary: focus moves to the first invalid field.
 - Set `autocomplete` on every identity field (`email`, `current-password` on Log in, `new-password` on Create an account, `given-name`, `family-name`), and `off` on search boxes.
 
 ### Copy

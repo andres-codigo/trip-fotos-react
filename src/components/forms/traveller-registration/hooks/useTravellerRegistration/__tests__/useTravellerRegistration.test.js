@@ -218,7 +218,7 @@ describe('useTravellerRegistration', () => {
 		consoleSpy.mockRestore()
 	})
 
-	it('raises no error while typing, and flags an empty or blank field when it is left', () => {
+	it('raises no error while typing, or when an empty or blank field is left', () => {
 		const { result } = renderHook(() => useTravellerRegistration())
 
 		act(() => {
@@ -233,9 +233,23 @@ describe('useTravellerRegistration', () => {
 				target: { id: 'firstName', value: '   ' },
 			})
 		})
+		expect(result.current.formData.firstName.isValid).toBe(true)
+	})
+
+	it('reports empty required fields, cities included, on submit', () => {
+		const { result } = renderHook(() => useTravellerRegistration())
+
+		act(() => {
+			result.current.submitHandler(vi.fn())({ preventDefault: vi.fn() })
+		})
+
 		expect(result.current.formData.firstName).toMatchObject({
 			isValid: false,
 			message: VALIDATION_MESSAGES.FIRST_NAME_REQUIRED,
+		})
+		expect(result.current.formData.cities).toMatchObject({
+			isValid: false,
+			message: VALIDATION_MESSAGES.CITIES_REQUIRED,
 		})
 	})
 
@@ -243,9 +257,7 @@ describe('useTravellerRegistration', () => {
 		const { result } = renderHook(() => useTravellerRegistration())
 
 		act(() => {
-			result.current.handleInputBlur({
-				target: { id: 'firstName', value: '' },
-			})
+			result.current.submitHandler(vi.fn())({ preventDefault: vi.fn() })
 		})
 		expect(result.current.formData.firstName.isValid).toBe(false)
 
@@ -295,32 +307,6 @@ describe('useTravellerRegistration', () => {
 		expect(onSuccess).toHaveBeenCalledWith(
 			expect.objectContaining({ files }),
 		)
-	})
-
-	it('flags cities as required when the search is left with none chosen', () => {
-		const { result } = renderHook(() => useTravellerRegistration())
-
-		act(() => {
-			result.current.handleCitiesBlur()
-		})
-
-		expect(result.current.formData.cities.isValid).toBe(false)
-		expect(result.current.formData.cities.message).toBe(
-			VALIDATION_MESSAGES.CITIES_REQUIRED,
-		)
-	})
-
-	it('keeps cities valid on blur once one is chosen', () => {
-		const { result } = renderHook(() => useTravellerRegistration())
-
-		act(() => {
-			result.current.handleCityAdd(MOCK_CITIES.TOKYO)
-		})
-		act(() => {
-			result.current.handleCitiesBlur()
-		})
-
-		expect(result.current.formData.cities.isValid).toBe(true)
 	})
 
 	describe('trip dates', () => {
@@ -487,7 +473,7 @@ describe('useTravellerRegistration', () => {
 			)
 		})
 
-		it('treats a cleared or malformed date as missing', () => {
+		it('treats a malformed date as missing, and leaves a cleared one for submit', () => {
 			const { result } = renderHook(() => useTravellerRegistration())
 
 			change(result, 'tripStart', '2025-02-30')
@@ -496,9 +482,7 @@ describe('useTravellerRegistration', () => {
 			expect(result.current.formData.tripStart.message).toBe(
 				VALIDATION_MESSAGES.TRIP_START_REQUIRED,
 			)
-			expect(result.current.formData.tripEnd.message).toBe(
-				VALIDATION_MESSAGES.TRIP_END_REQUIRED,
-			)
+			expect(result.current.formData.tripEnd.isValid).toBe(true)
 		})
 	})
 })

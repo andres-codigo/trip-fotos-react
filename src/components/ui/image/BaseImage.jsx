@@ -64,7 +64,7 @@ const BaseImage = ({
 				// The skeleton while loading, so a slow grid never reads as dead black squares; the sunken well only behind "unavailable"
 				hasError
 					? 'bg-surface-sunken'
-					: !isLoaded && 'animate-skeleton bg-skeleton',
+					: !isLoaded && 'animate-tile-pulse bg-skeleton',
 				onOpen && 'tile-focus-ring [&_img]:cursor-pointer',
 			)}
 			data-cy={IMAGE.ID}>

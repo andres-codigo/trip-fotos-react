@@ -75,6 +75,12 @@ describe('<NewPasswordForm />', () => {
 		).not.toBeInTheDocument()
 	})
 
+	it('raises no error when the field is left empty', () => {
+		renderForm()
+		fireEvent.blur(getPassword())
+		expect(getPassword()).toHaveAttribute('aria-invalid', 'false')
+	})
+
 	it('disables the field and shows Saving… while the save runs', async () => {
 		let finish
 		const { onSubmit } = renderForm(

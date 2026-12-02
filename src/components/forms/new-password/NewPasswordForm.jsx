@@ -95,7 +95,7 @@ const NewPasswordForm = ({ email, onSubmit, className }) => {
 				helpText={AUTH_FORM_CONFIG.PASSWORD_HELP}
 				value={password.value}
 				onChange={handleChange}
-				onBlur={(e) => validate(e.target.value)}
+				onBlur={(e) => e.target.value && validate(e.target.value)}
 				isValid={password.isValid}
 				message={password.message}
 				disabled={isSaving}
