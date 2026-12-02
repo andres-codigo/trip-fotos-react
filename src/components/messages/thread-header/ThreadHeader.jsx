@@ -93,12 +93,11 @@ function ThreadHeader({
 				status={status}
 				size="sm"
 			/>
-			{/* The heading takes focus when a read-only thread opens; its ring hugs the name and stays clear of the subtitle */}
 			<div className="flex min-w-0 flex-1 flex-col items-start gap-1">
 				<h2
 					ref={headingRef}
 					tabIndex={-1}
-					className="m-0 max-w-full truncate rounded-sm text-[1.0625rem] leading-snug font-bold focus-visible:outline-offset-0"
+					className="m-0 max-w-full truncate text-[1.0625rem] leading-snug font-bold"
 					data-cy={THREAD_HEADER.NAME}>
 					{isTraveller ? (
 						<BaseButton

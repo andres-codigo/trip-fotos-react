@@ -149,10 +149,9 @@ const TravellerItem = ({
 			) : (
 				<li
 					className={cn(
-						'traveller-card',
-						// The own outline is a utility, so it would beat the global focus ring when Show more focuses this card
+						'traveller-card focus-ring',
 						isOwnRecord &&
-							'outline-2 -outline-offset-2 outline-accent-text focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus',
+							'outline-2 -outline-offset-2 outline-accent-text',
 					)}
 					data-own={isOwnRecord}
 					data-cy={TRAVELLER_ITEM.ROOT}>

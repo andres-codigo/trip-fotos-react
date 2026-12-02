@@ -10,6 +10,7 @@ import { cn } from '@/utils/cn'
 import { validateEmail } from '@/utils/validation'
 
 import BaseButton from '@/components/ui/button/BaseButton'
+import EmailInput from '@/components/ui/form/email-input/EmailInput'
 import Input from '@/components/ui/form/input/Input'
 import RequiredLegend from '@/components/ui/form/required-legend/RequiredLegend'
 import InlineAlert from '@/components/ui/inline-alert/InlineAlert'
@@ -139,10 +140,9 @@ const ChangeEmailForm = ({
 					{formError}
 				</InlineAlert>
 			)}
-			<Input
+			<EmailInput
 				id={NEW_EMAIL_ID}
 				label={CHANGE_EMAIL_CONFIG.NEW_EMAIL_LABEL}
-				type="email"
 				autoComplete="email"
 				value={newEmail.value}
 				onChange={(e) =>

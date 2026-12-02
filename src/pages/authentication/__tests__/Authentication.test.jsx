@@ -77,6 +77,8 @@ vi.mock('@/store/slices/travellersSlice', () => {
 })
 
 vi.mock('@/utils/validation', () => ({
+	// No typo hint here: EmailInput covers it
+	suggestEmail: vi.fn(() => null),
 	validateEmail: vi.fn((v) => ({
 		isValid: !!v,
 		message: v ? '' : VALIDATION_MESSAGES.EMAIL_REQUIRED,
@@ -356,6 +358,25 @@ describe('<Authentication />', () => {
 
 				fireEvent.blur(input)
 				expect(input).toHaveAttribute('aria-invalid', 'true')
+			})
+
+			// Shift+Tab from Password back to an email hint's Use it must not flag the empty Password
+			it('raises no error when an empty field is left', () => {
+				renderWithProviders(<Authentication />)
+				const email = screen.getByTestId(
+					TEST_IDS.USER_AUTH_FORM.EMAIL_INPUT,
+				)
+				const password = screen.getByTestId(
+					TEST_IDS.USER_AUTH_FORM.PASSWORD_INPUT,
+				)
+
+				fireEvent.blur(email)
+				fireEvent.blur(password)
+
+				expect(email).toHaveAttribute('aria-invalid', 'false')
+				expect(password).toHaveAttribute('aria-invalid', 'false')
+				expect(validateEmail).not.toHaveBeenCalled()
+				expect(validatePassword).not.toHaveBeenCalled()
 			})
 
 			it('moves focus to the first invalid field on a failed submit', () => {

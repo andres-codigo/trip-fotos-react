@@ -15,7 +15,7 @@ const Privacy = () => {
 			data-cy-alt="privacy-main-container">
 			<title>{`Privacy policy · ${GLOBAL.SITE_NAME}`}</title>
 			<BaseCard>
-				<h1 className="mt-0 mb-4 text-title font-bold lg:text-display">
+				<h1 className="mt-0 mb-4 text-title font-bold">
 					Privacy policy
 				</h1>
 				<p>

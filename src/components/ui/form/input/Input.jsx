@@ -52,7 +52,9 @@ const Input = ({
 			className={cn(
 				fieldClasses,
 				isPassword && 'pr-18',
-				isDate && 'min-w-0 pr-8 own-date-button:pr-[0.15rem]',
+				// iOS keeps a native date control's own minimum width, so it ran past a narrow column; without it the value is a block child at the top, so flex centres it
+				isDate &&
+					'min-w-0 pr-8 own-date-button:pr-[0.15rem] ios:flex ios:appearance-none ios:items-center',
 				className,
 			)}
 			aria-required={required}

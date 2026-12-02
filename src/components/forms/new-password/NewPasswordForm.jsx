@@ -75,7 +75,7 @@ const NewPasswordForm = ({ email, onSubmit, className }) => {
 				<h1
 					tabIndex={-1}
 					id={TITLE_ID}
-					className="m-0 text-title font-bold lg:text-display"
+					className="m-0 text-title font-bold"
 					data-cy={NEW_PASSWORD_FORM.TITLE}>
 					{AUTH_ACTION_CONFIG.RESET_TITLE}
 				</h1>
@@ -95,7 +95,7 @@ const NewPasswordForm = ({ email, onSubmit, className }) => {
 				helpText={AUTH_FORM_CONFIG.PASSWORD_HELP}
 				value={password.value}
 				onChange={handleChange}
-				onBlur={(e) => validate(e.target.value)}
+				onBlur={(e) => e.target.value && validate(e.target.value)}
 				isValid={password.isValid}
 				message={password.message}
 				disabled={isSaving}

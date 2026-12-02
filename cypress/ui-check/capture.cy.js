@@ -26,6 +26,7 @@ import {
 	CONVERSATION_SKELETON_SELECTORS,
 	DIALOG_SELECTORS,
 	EDIT_TRIP_SELECTORS,
+	EMAIL_INPUT_SELECTORS,
 	ERROR_SUMMARY_SELECTORS,
 	FILE_UPLOADER_SELECTORS,
 	FOOTER_SELECTORS,
@@ -622,6 +623,42 @@ describe(`UI check capture (${LABEL})`, () => {
 				cy.get(LOGIN_SIGNUP_TOGGLE_LINK).should('be.disabled')
 				freezeAnimation()
 				shot(`login-busy-${width}`)
+
+				// Email typo hint: on leaving the field, keyboard on Use it, then applied
+				visit(PATHS.AUTHENTICATION)
+				cy.get(LOGIN_SIGNUP_TOGGLE_LINK).click()
+				cy.get(EMAIL_INPUT).type('amara.okafor@icloud.co')
+				cy.get(PASSWORD_INPUT).focus()
+				cy.get(EMAIL_INPUT_SELECTORS.HINT).should('be.visible')
+				freezeAnimation()
+				shot(`signup-typo-hint-${width}`)
+
+				cy.get(EMAIL_INPUT_SELECTORS.USE).focus()
+				shot(`signup-typo-hint-use-focus-${width}`)
+
+				cy.get(EMAIL_INPUT_SELECTORS.USE).click()
+				cy.get(EMAIL_INPUT).should(
+					'have.value',
+					'amara.okafor@icloud.com',
+				)
+				cy.get(EMAIL_INPUT_SELECTORS.HINT).should('not.exist')
+				shot(`signup-typo-hint-applied-${width}`)
+
+				visit(PATHS.AUTHENTICATION)
+				cy.get(EMAIL_INPUT).type('jonas.weber@gmial.com')
+				cy.get(PASSWORD_INPUT).focus()
+				cy.get(EMAIL_INPUT_SELECTORS.HINT).should('be.visible')
+				freezeAnimation()
+				shot(`login-typo-hint-${width}`)
+
+				cy.get(FORGOT_PASSWORD_LINK).click()
+				cy.get(PASSWORD_RESET_FORM_SELECTORS.EMAIL_INPUT)
+					.clear()
+					.type('jonas.weber@hotmial.com')
+				cy.get(PASSWORD_RESET_FORM_SELECTORS.SUBMIT).focus()
+				cy.get(EMAIL_INPUT_SELECTORS.HINT).should('be.visible')
+				freezeAnimation()
+				shot(`password-reset-typo-hint-${width}`)
 			})
 		})
 	})
@@ -1048,6 +1085,12 @@ describe(`UI check capture (${LABEL})`, () => {
 				openForm()
 				settledShot(`open-${width}`)
 
+				cy.get(NEW).type('amara.okafor@icloud.co')
+				cy.get(CURRENT).focus()
+				cy.get(EMAIL_INPUT_SELECTORS.HINT).should('be.visible')
+				settledShot(`typo-hint-${width}`)
+				cy.get(NEW).clear()
+
 				cy.get(SEND).click()
 				cy.get(
 					CHANGE_EMAIL_FORM_SELECTORS.CURRENT_PASSWORD_ERROR,
@@ -1354,6 +1397,56 @@ describe(`UI check capture (${LABEL})`, () => {
 	})
 
 	context('logged out', () => {
+		// #834 (visual batch) item 13: photo tiles on a cold load while Storage is slow, logged out then signed in
+		capture('photo-tiles-cold-load', () => {
+			cy.intercept({ url: /:9199\// }, (request) => {
+				request.on('response', (response) => {
+					response.setDelay(60000)
+				})
+			})
+			// The pulse paused at its start (skeleton) and its middle (skeleton-high), the two ends a visitor sees in turn
+			const pulseAt = (seconds) =>
+				cy.document().then((doc) => {
+					doc.getElementById('pulse-at')?.remove()
+					const style = doc.createElement('style')
+					style.id = 'pulse-at'
+					style.textContent = `.animate-tile-pulse { animation-delay: -${seconds}s !important; animation-play-state: paused !important; }`
+					doc.head.appendChild(style)
+				})
+			const midPulse = () =>
+				cy
+					.get(COMMON_SELECTORS.BASE_IMAGE)
+					.first()
+					.should('have.css', 'background-color', 'rgb(79, 75, 66)')
+			const tilesLoading = (card) =>
+				cy
+					.get(card, { timeout: TIMEOUT })
+					.first()
+					.find(COMMON_SELECTORS.BASE_IMAGE)
+					.should('have.class', 'animate-tile-pulse')
+
+			eachWidth((width) => {
+				visit(PATHS.TRAVELLERS)
+				tilesLoading(PUBLIC_TRAVELLER_ITEM_SELECTORS.ROOT)
+				pulseAt(0)
+				shot(`public-start-${width}`)
+				pulseAt(0.8)
+				midPulse()
+				shot(`public-mid-${width}`)
+			})
+
+			performLogin()
+			eachWidth((width) => {
+				visit(PATHS.TRAVELLERS)
+				tilesLoading(TRAVELLER_ITEM_SELECTORS.ROOT)
+				pulseAt(0)
+				shot(`signed-in-start-${width}`)
+				pulseAt(0.8)
+				midPulse()
+				shot(`signed-in-mid-${width}`)
+			})
+		})
+
 		capture('public-travellers', () => {
 			const card = PUBLIC_TRAVELLER_ITEM_SELECTORS.ROOT
 			const viewTrip = PUBLIC_TRAVELLER_ITEM_SELECTORS.VIEW_TRIP
@@ -2303,7 +2396,11 @@ describe(`UI check capture (${LABEL})`, () => {
 				TRAVELLER_REGISTRATION_FORM_SELECTORS
 			eachWidth((width) => {
 				visit(PATHS.REGISTER)
+				// On this branch To follows From until the traveller sets it
 				cy.get(TRIP_START_INPUT).type('2025-03-12')
+				freezeAnimation()
+				shot(`register-trip-end-follows-${width}`)
+
 				cy.get(TRIP_END_INPUT).type('2025-03-19')
 				cy.get(TRIP_LENGTH).should('have.text', '8 days')
 				freezeAnimation()
@@ -2349,11 +2446,21 @@ describe(`UI check capture (${LABEL})`, () => {
 			cy.viewport(1280, HEIGHT)
 			visit(PATHS.REGISTER)
 			cy.selectCity()
-			cy.get(FILE_UPLOADER_SELECTORS.FILE_DROP_INPUT).selectFile(
-				'cypress/fixtures/test-image.png',
-				{ force: true },
+			// Ten photos, so the count and the percent can be seen to move together
+			cy.readFile('cypress/fixtures/test-image.png', null).then(
+				(contents) =>
+					cy.get(FILE_UPLOADER_SELECTORS.FILE_DROP_INPUT).selectFile(
+						Array.from({ length: 10 }, (_, i) => ({
+							contents,
+							fileName: `photo-${i + 1}.png`,
+						})),
+						{ force: true },
+					),
 			)
-			cy.get(FILE_UPLOADER_SELECTORS.FILE_PREVIEW).should('be.visible')
+			cy.get(FILE_UPLOADER_SELECTORS.FILE_PREVIEW).should(
+				'have.length',
+				10,
+			)
 			freezeAnimation()
 			;[
 				['file-remove', FILE_UPLOADER_SELECTORS.FILE_PREVIEW_REMOVE],
@@ -2393,6 +2500,20 @@ describe(`UI check capture (${LABEL})`, () => {
 			cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.TRIP_END_INPUT).type(
 				'2025-03-15',
 			)
+			// Every label the upload shows, written out after the run
+			const labels = []
+			cy.window().then((win) => {
+				new win.MutationObserver(() => {
+					const text = win.document.body.innerText.match(
+						/Uploading photos: \d+ of \d+ done \(\d+%\)/,
+					)?.[0]
+					if (text && text !== labels.at(-1)) labels.push(text)
+				}).observe(win.document.body, {
+					subtree: true,
+					childList: true,
+					characterData: true,
+				})
+			})
 			// Frozen before the upload starts, so the bar shows its real width rather than a frame of its width transition
 			freezeAnimation()
 			cy.get(
@@ -2401,8 +2522,8 @@ describe(`UI check capture (${LABEL})`, () => {
 			cy.get(COMMON_SELECTORS.BASE_PROGRESS, {
 				timeout: TIMEOUT,
 			}).should('be.visible')
-			// The bytes sent first and the reply waits on the throttled network, so 99% is the one stable frame
-			cy.contains('(99%)', { timeout: 30000 }).should('be.visible')
+			// The bytes go first and the reply waits on the throttled network, so the last few percent hold long enough to shoot
+			cy.contains(/\(9\d%\)/, { timeout: 90000 }).should('be.visible')
 			freezeAnimation()
 			shot('register-upload-progress')
 			cdp('Network.emulateNetworkConditions', {
@@ -2418,6 +2539,13 @@ describe(`UI check capture (${LABEL})`, () => {
 			// The URL changes before the page renders, so wait for the content or the frame is mid-navigation
 			cy.contains(TRAVELLER_REGISTRATION_SUCCESS_MESSAGE).should(
 				'be.visible',
+			)
+			// Read beside the shots: no label may show 100% before 10 of 10
+			cy.then(() =>
+				cy.writeFile(
+					`cypress/ui-check-captures/capture.cy.js/${LABEL}/upload-labels.json`,
+					labels,
+				),
 			)
 			assertSettled()
 			shot('register-success')
@@ -3122,6 +3250,38 @@ describe(`UI check capture (${LABEL})`, () => {
 					isHolding = false
 				})
 
+				// See all from far down the list (no seeded card has six photos, so the same in-app navigation goes through history): the loading page starts at the top, not part-way down under the header
+				// A phone's visible height, so the loading page is taller than the screen and a kept scroll position would show
+				cy.viewport(width, 640)
+				visit(PATHS.TRAVELLERS)
+				assertSettled()
+				cy.scrollTo(0, 1500)
+				cy.window().its('scrollY').should('be.greaterThan', 0)
+				cy.then(() => {
+					isHolding = true
+				})
+				cy.window().then((win) => {
+					win.history.pushState(
+						{},
+						'',
+						`${PATHS.TRAVELLERS}/${TEST_USERS.OTHER_TRAVELLER.ID}#photos`,
+					)
+					win.dispatchEvent(new win.PopStateEvent('popstate'))
+				})
+				cy.location('hash').should('equal', '#photos')
+				cy.get(TRAVELLER_DETAIL_SELECTORS.SPINNER).should('be.visible')
+				freezeAnimation()
+				shot(`traveller-detail-see-all-loading-${width}`, {
+					capture: 'viewport',
+				})
+				cy.then(() => {
+					isHolding = false
+				})
+				cy.get(TRAVELLER_DETAIL_SELECTORS.PROFILE, {
+					timeout: TIMEOUT,
+				}).should('be.visible')
+				cy.viewport(width, HEIGHT)
+
 				visit(`${PATHS.TRAVELLERS}/no-such-traveller`)
 				cy.get(TRAVELLER_DETAIL_SELECTORS.NOT_FOUND).should(
 					'be.visible',
@@ -3215,7 +3375,7 @@ describe(`UI check capture (${LABEL})`, () => {
 			cy.get(COMMON_SELECTORS.BASE_PROGRESS, { timeout: TIMEOUT }).should(
 				'be.visible',
 			)
-			// The bytes sent first and the reply waits on the throttled network, so 99% is the one stable frame
+			// The bytes go first and the reply waits on the throttled network, so the last few percent hold long enough to shoot
 			cy.contains('(99%)', { timeout: 30000 }).should('be.visible')
 			freezeAnimation()
 			shot('edit-trip-upload-progress')

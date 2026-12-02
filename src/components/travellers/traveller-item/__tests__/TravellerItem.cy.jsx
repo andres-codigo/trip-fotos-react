@@ -76,6 +76,22 @@ describe('<TravellerItem />', () => {
 			.and('have.css', 'outline-offset', '-2px')
 	})
 
+	// Show more focuses the first new card through tabindex -1, which drops the ring unless the card opts back in
+	;[
+		['another traveller', {}],
+		['your own', { userId: traveller.id }],
+	].forEach(([whose, auth]) => {
+		it(`rings ${whose} card when Show more focuses it`, () => {
+			render({ auth })
+			cy.get(TRAVELLER_ITEM_SELECTORS.ROOT)
+				.invoke('attr', 'tabindex', '-1')
+				.focus()
+				.should('have.css', 'outline-color', 'rgb(255, 243, 196)')
+				.and('have.css', 'outline-width', '3px')
+				.and('have.css', 'outline-offset', '2px')
+		})
+	})
+
 	// The card is narrow in the grid, so a second row of tiles sits as close as the tiles beside each other
 	;[
 		[1280, 340],

@@ -8,14 +8,14 @@ import { validateEmail } from '@/utils/validation'
 
 import BaseButton from '@/components/ui/button/BaseButton'
 import ErrorMessage from '@/components/ui/error-message/ErrorMessage'
-import Input from '@/components/ui/form/input/Input'
+import EmailInput from '@/components/ui/form/email-input/EmailInput'
 import RequiredLegend from '@/components/ui/form/required-legend/RequiredLegend'
 import LoadingAnnouncement from '@/components/ui/loading-announcement/LoadingAnnouncement'
 
 const EMAIL_ID = 'reset-email'
 const TITLE_ID = 'password-reset-title'
 
-const titleClasses = 'm-0 text-title font-bold lg:text-display'
+const titleClasses = 'm-0 text-title font-bold'
 const viewClasses = 'm-4 flex flex-col gap-4 p-4'
 const textLinkClasses =
 	'inline-flex min-h-11 items-center text-accent-text underline underline-offset-4 hover:text-accent-hover'
@@ -153,14 +153,15 @@ const PasswordResetForm = forwardRef(
 					<RequiredLegend />
 				</div>
 				<LoadingAnnouncement isLoading={isSending} />
-				<Input
+				<EmailInput
 					id={EMAIL_ID}
 					label={AUTH_FORM_CONFIG.EMAIL_LABEL}
-					type="email"
 					autoComplete="email"
 					value={email.value}
 					onChange={handleChange}
-					onBlur={(e) => validate(e.target.value.trim())}
+					onBlur={(e) =>
+						e.target.value.trim() && validate(e.target.value.trim())
+					}
 					isValid={email.isValid}
 					message={email.message}
 					disabled={isSending}

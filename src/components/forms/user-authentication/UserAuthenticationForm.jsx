@@ -6,6 +6,7 @@ import { AUTH_FORM_CONFIG } from '@/constants/auth'
 import { renderVisuallyHiddenError } from '@/utils/form/errorUtils'
 
 import BaseButton from '@/components/ui/button/BaseButton'
+import EmailInput from '@/components/ui/form/email-input/EmailInput'
 import Input from '@/components/ui/form/input/Input'
 import RequiredLegend from '@/components/ui/form/required-legend/RequiredLegend'
 import LoadingAnnouncement from '@/components/ui/loading-announcement/LoadingAnnouncement'
@@ -54,7 +55,7 @@ const UserAuthenticationForm = forwardRef(
 						ref={titleRef}
 						tabIndex={-1}
 						id="user-authentication-form-title"
-						className="m-0 text-title font-bold lg:text-display"
+						className="m-0 text-title font-bold"
 						data-cy="user-authentication-form-title">
 						{isLogin
 							? AUTH_FORM_CONFIG.LOGIN_TITLE
@@ -71,10 +72,9 @@ const UserAuthenticationForm = forwardRef(
 				</div>
 				<LoadingAnnouncement isLoading={isLoading} />
 				<div>
-					<Input
+					<EmailInput
 						id={EMAIL_ID}
 						label={AUTH_FORM_CONFIG.EMAIL_LABEL}
-						type="email"
 						autoComplete="email"
 						value={email.value}
 						onChange={onEmailChange}

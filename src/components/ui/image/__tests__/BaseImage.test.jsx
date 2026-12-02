@@ -91,7 +91,7 @@ describe('<BaseImage />', () => {
 		renderImage()
 		const tile = screen.getByTestId(IMAGE.ID)
 		const img = screen.getByAltText("Ada's photo")
-		expect(tile).toHaveClass('bg-skeleton', 'animate-skeleton')
+		expect(tile).toHaveClass('bg-skeleton', 'animate-tile-pulse')
 		expect(img).toHaveClass('opacity-0')
 
 		fireEvent.load(img)

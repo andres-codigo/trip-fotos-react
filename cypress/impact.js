@@ -82,7 +82,7 @@ export const CAPTURES = {
 		areas: ['authentication', 'privacy', 'notFound', 'header'],
 	},
 	'auth-form-states': {
-		title: 'captures the log in, sign up and password reset forms in their error and sent states',
+		title: 'captures the log in, sign up and password reset forms in their error, sent and email typo hint states',
 		areas: ['authentication'],
 	},
 	'verify-inbox': {
@@ -98,7 +98,7 @@ export const CAPTURES = {
 		areas: ['account'],
 	},
 	'change-email': {
-		title: 'captures the change email form open, invalid, refused, sending and sent, with send it again resting and refused',
+		title: 'captures the change email form open, with the typo hint, invalid, refused, sending and sent, with send it again resting and refused',
 		areas: ['account'],
 	},
 	'auth-action-email-change': {
@@ -124,6 +124,10 @@ export const CAPTURES = {
 	'photo-states': {
 		title: 'captures every photo tile state, the source each one loads and the photo dialog',
 		areas: ['travellers', 'detail', 'trips'],
+	},
+	'photo-tiles-cold-load': {
+		title: 'captures the Travellers photo tiles loading on a cold visit with Storage held, logged out and signed in, at the start and middle of the pulse',
+		areas: ['travellers'],
 	},
 	'travellers-loading': {
 		title: 'captures the travellers list while it loads',

@@ -79,7 +79,7 @@ Build a form from the parts in `src/components/ui/form/`, not hand-rolled fields
 - A form with required fields shows `RequiredLegend` once, above its fields, and marks each required field with `showRequiredMark`. Help text says the rule before the user breaks it.
 - A form with several fields shows `ErrorSummary` above them. Pass the errors as `{ id, message }`, with `id` matching the field's id, and bump `focusKey` once per failed submit, so the summary takes focus then and not on every edit.
 
-- Check a field when it is left and on submit, never while typing. Login and Reset have no summary: focus moves to the first invalid field.
+- Check a field when it is left holding something, and every field on submit, never while typing. Leaving an empty field raises nothing (`e.target.value && validate(...)`): a required field left empty is reported on submit, so tabbing back to an email hint's Use it, or clicking past a field, never raises an error. Login and Reset have no summary: focus moves to the first invalid field.
 - Set `autocomplete` on every identity field (`email`, `current-password` on Log in, `new-password` on Create an account, `given-name`, `family-name`), and `off` on search boxes.
 
 ### Copy
@@ -109,7 +109,7 @@ Maintain **API consistency** (prop names, validation patterns) when creating sim
 - Ensure form components handle accessibility attributes (`aria-*`, `role`) for validation states.
 - Render a control only while it can do something. An error, empty or unavailable state (e.g. `BaseImage`'s "Image unavailable" fallback) should drop its button or link rather than stay clickable, focusable and lead nowhere.
 - **Form Errors**: When displaying form field errors, render both a visual error (if the design calls for one) AND a visually hidden error span with `role="alert"` for screen readers. Use the `renderVisuallyHiddenError` utility and `ErrorMessage` (`ui/error-message`, which `Input`/`Textarea` already use) for a single message; do not hand-roll another `<p role="alert">`. `AddFile` keeps one `<div role="alert">` because it announces several messages as a single region. Page-level request errors use `Alerts`; an error that stays until the user acts, inside a card, uses `InlineAlert` (`ui/inline-alert`).
-- **Loading**: Show pending state with `BaseSpinner`, passing a label from `GLOBAL.SPINNER_LABEL` that says what is loading ("Loading messages…"; add an entry for a new context). The label is always visible beside the spinner, which turns, or pulses under reduced motion; forms also set `aria-busy` from an `isLoading` prop. Forms announce loading with `LoadingAnnouncement` (`ui/loading-announcement`); do not hand-roll an `aria-live` loading span. Where a card shows a spinner, reuse `LoadingFallback`.
+- **Loading**: Show pending state with `BaseSpinner`, passing a label from `GLOBAL.SPINNER_LABEL` that says what is loading ("Loading messages…"; add an entry for a new context). The label is always visible beside the spinner, which turns, or shows three brightening dots under reduced motion (`SpinnerIcon`, shared with the busy `BaseButton`); forms also set `aria-busy` from an `isLoading` prop. Forms announce loading with `LoadingAnnouncement` (`ui/loading-announcement`); do not hand-roll an `aria-live` loading span. Where a card shows a spinner, reuse `LoadingFallback`.
 
 ## Testing
 

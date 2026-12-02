@@ -42,7 +42,7 @@ Worth highlighting:
 
 ## ✨ Features
 
-- **Authentication and account** — email/password sign-up and log-in with Firebase Authentication, email verification and a session that lasts until you log out. Account settings shows whether your email is verified and changes the email or password.
+- **Authentication and account** — email/password sign-up and log-in with Firebase Authentication, a "Did you mean …?" hint for a mistyped common email provider, email verification and a session that lasts until you log out. Account settings shows whether your email is verified and changes the email or password.
 - **Verified email to post** — an unverified account can browse, but the database and Storage rules refuse a trip, photos or a message until its email is verified.
 - **Trip registration** — one form for the trip dates, description, cities (a type-ahead search with [Photon](https://photon.komoot.io), OpenStreetMap data) and photos, added by drag-and-drop or file picker with previews and optional alt text, then compressed and uploaded to Cloud Storage with a progress bar.
 - **Public preview** — logged-out visitors browse a summary of every trip; the full trip, every photo and messaging need sign-in.
@@ -62,12 +62,12 @@ Feature parity with the original Vue app is complete (epic [#274](https://github
 
 **Recently shipped**
 
+- Form and polish fixes: a "Did you mean …?" hint for email typos, no error for a field you have not reached yet, trip dates where To follows From, an upload count that keeps pace with the percent, a three-dot loader under reduced motion, and Undo above dialogs
 - Account emails from Trip Fotos: verify and reset links open the app's own page, with British English copy
 - Phone polish: clearer menu hover, larger page titles closer to the header, a quieter See all photos tile, photos that load into place and tidier date fields
 - Photo viewer: swipe down to close, and arrows that line up with the title and close button on phones
 - Account settings: see your email's verified state, change your email or password
 - Verified email to post: browse at once, post once your email is verified
-- Stay signed in until you log out, including in the home-screen app
 - Developer tooling: issue-to-PR automation, faster scoped CI and local checks, an unused-code check, a leaner repo and test suite, a dev container that works outside VS Code, and AI guidance with a drift check
 
 **Blocked**

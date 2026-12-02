@@ -71,6 +71,14 @@ describe('<PasswordResetForm />', () => {
 		).not.toBeInTheDocument()
 	})
 
+	// Tabbing past an empty field, or back to an email hint's Use it, never raises an error
+	it('raises no error when the field is left empty', () => {
+		renderForm()
+		fireEvent.change(getEmail(), { target: { value: '  ' } })
+		fireEvent.blur(getEmail())
+		expect(getEmail()).toHaveAttribute('aria-invalid', 'false')
+	})
+
 	it('submits the trimmed email when valid', () => {
 		const { onSubmit } = renderForm()
 		fireEvent.change(getEmail(), { target: { value: `  ${EMAIL}  ` } })

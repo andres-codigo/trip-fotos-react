@@ -385,6 +385,7 @@ const Authentication = () => {
 								validateEmailHandler,
 							)}
 							onEmailBlur={(e) =>
+								e.target.value.trim() &&
 								validateEmailHandler(e.target.value.trim())
 							}
 							onPasswordChange={handleTyping(
@@ -393,6 +394,7 @@ const Authentication = () => {
 								validatePasswordHandler,
 							)}
 							onPasswordBlur={(e) =>
+								e.target.value &&
 								validatePasswordHandler(e.target.value)
 							}
 							onSubmit={submitForm}
