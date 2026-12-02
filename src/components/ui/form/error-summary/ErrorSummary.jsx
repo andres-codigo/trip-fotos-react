@@ -16,9 +16,11 @@ const ErrorSummary = ({
 	const summaryRef = useRef(null)
 	const hasErrors = errors.length > 0
 
-	// Keyed on focusKey, not errors, so the summary takes focus once per failed submit rather than on every edit
+	// Keyed on focusKey, not errors, so the summary takes focus once per failed submit rather than on every edit; scrolled explicitly, as WebKit's focus() left it off screen
 	useEffect(() => {
-		if (focusKey > 0) summaryRef.current?.focus()
+		if (focusKey === 0) return
+		summaryRef.current?.scrollIntoView?.({ block: 'center' })
+		summaryRef.current?.focus({ preventScroll: true })
 	}, [focusKey])
 
 	if (!hasErrors) return null

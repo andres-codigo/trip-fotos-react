@@ -120,4 +120,25 @@ describe('<ErrorSummary />', () => {
 		)
 		expect(getSummary()).toHaveFocus()
 	})
+	// WebKit's focus() left the summary off screen, so it is scrolled into view itself
+	it('scrolls into view when it takes focus', () => {
+		const scrollIntoView = vi.fn()
+		HTMLElement.prototype.scrollIntoView = scrollIntoView
+		try {
+			const { rerender } = render(<ErrorSummary errors={ERRORS} />)
+			expect(scrollIntoView).not.toHaveBeenCalled()
+
+			rerender(
+				<ErrorSummary
+					errors={ERRORS}
+					focusKey={1}
+				/>,
+			)
+			expect(scrollIntoView).toHaveBeenCalledWith({ block: 'center' })
+			expect(scrollIntoView.mock.contexts[0]).toBe(getSummary())
+			expect(getSummary()).toHaveFocus()
+		} finally {
+			delete HTMLElement.prototype.scrollIntoView
+		}
+	})
 })
