@@ -1,6 +1,6 @@
 ---
 name: design-change
-description: Guide a UI design change from brief to build (2–3 options with every state in their own choices artifact, the chosen one drawn into the design system, then the issue, branch, build and /ui-check). Use when asked to redesign, restyle or propose a layout for a page or component, or when work starts from a Claude Design session.
+description: Guide a UI design change from brief to build (for new UI, 2–3 options with every state in their own choices artifact, the chosen one drawn into the design system, then the issue, branch, build and /ui-check). Use when asked to redesign, restyle or propose a layout for a page or component, or when work starts from a Claude Design session.
 argument-hint: '[page or component]'
 ---
 
@@ -17,6 +17,14 @@ Before designing, make sure you have all five. Ask for any that is missing:
 3. What must not change: the dark-only theme, the moss accent, existing patterns, British English copy.
 4. One to three references, each with a reason. Screenshots show how something looks; a URL gives only text and markup. For the app itself, capture the "before" with `/ui-check` at 390, 768 and 1280px.
 5. The size of the change: a one-component tweak or a redesign.
+
+## Does it need a choices artifact?
+
+Decide this first, as a senior product designer would: drawn options are worth their cost only when the user has to see a choice to make it.
+
+- **Choices artifact:** new UI, meaning an element, control, pattern, layout or state the design system does not have yet, with two or more genuinely different viable directions (e.g. a typo hint under email fields, reorder controls on photo tiles).
+- **No choices artifact:** a change that reuses what is drawn. That covers applying existing tokens or patterns somewhere else, narrowing or widening a usage rule (which pages use `display`), removing a visual (no ring on script-focused headings), copy, token values and bugs where the code drifted from the design. Give the options in conversation as a short recommendation with 2–3 bullets, with the design system link and section, then write the decision straight into the design system.
+- **One viable answer:** when new UI has only one sensible direction (a standard pattern used elsewhere in the app), say so and, once the user agrees, draw it straight into the design system. Never invent straw-man options to fill a page.
 
 ## Options
 
