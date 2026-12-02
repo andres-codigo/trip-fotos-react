@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.31.3](https://github.com/andres-codigo/trip-fotos-react/compare/v0.31.2...v0.31.3) (2026-12-02)
+
+
+### Bug Fixes
+
+* visual and UX fixes from the laptop review ([#837](https://github.com/andres-codigo/trip-fotos-react/issues/837)) ([2e2c22c](https://github.com/andres-codigo/trip-fotos-react/commit/2e2c22c9c2c986fcea3a30652b73152de4a9d868))
+
 ## [0.31.2](https://github.com/andres-codigo/trip-fotos-react/compare/v0.31.1...v0.31.2) (2026-11-24)
 
 
