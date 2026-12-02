@@ -80,6 +80,13 @@
 	}
 }
 
+/* iOS Safari, for its native date control */
+@custom-variant ios {
+	@supports (-webkit-touch-callout: none) {
+		@slot;
+	}
+}
+
 @theme inline {
 	--color-bg: var(--bg);
 	--color-surface: var(--surface);
@@ -409,14 +416,6 @@ main {
 
 	input[type='date'] {
 		position: relative;
-	}
-
-	/* iOS only: its native date control keeps its own minimum width, so it ran past a narrow column whatever min-width said */
-	@supports (-webkit-touch-callout: none) {
-		input[type='date'] {
-			-webkit-appearance: none;
-			appearance: none;
-		}
 	}
 
 	/* Over the drawn icon, so a click there still opens Chrome's picker */
