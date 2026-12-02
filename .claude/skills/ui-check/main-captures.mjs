@@ -18,6 +18,8 @@ import { VITE_CONFIG, narrowChange, onlyChangesBlock } from './narrow.mjs'
 
 export const MAIN_LABEL = 'main'
 export const BRANCH_LABEL = 'branch'
+// The branch shots each branch run replaced, so a check can compare with the one before it
+export const PREVIOUS_LABEL = `${BRANCH_LABEL}-previous`
 // Outside cypress/screenshots, which a component or E2E run trashes
 export const CAPTURES_ROOT = path.join('cypress', 'ui-check-captures')
 // What decides the images besides the app: the capture script, its helpers and the seed data
@@ -112,6 +114,23 @@ export const moveStamp = (stamp, { commit, script, stale }) => ({
 
 export const stampPath = (dir, label = MAIN_LABEL) =>
 	path.join(dir, `${label}.json`)
+
+// The whole label before a full run, or one capture's folder as it starts; a branch folder moves to PREVIOUS_LABEL rather than going
+export const clearCaptures = (dir, label, capture = '') => {
+	if (!/^[\w-]+$/.test(label) || !/^[\w-]*$/.test(capture)) {
+		throw new Error(`Invalid capture folder: ${label}/${capture}`)
+	}
+	const folder = path.join(dir, label, capture)
+	if (label === BRANCH_LABEL && fs.existsSync(folder)) {
+		const kept = path.join(dir, PREVIOUS_LABEL, capture)
+		fs.rmSync(kept, { recursive: true, force: true })
+		fs.mkdirSync(path.dirname(kept), { recursive: true })
+		fs.renameSync(folder, kept)
+	} else {
+		fs.rmSync(folder, { recursive: true, force: true })
+	}
+	if (!capture) fs.rmSync(stampPath(dir, label), { force: true })
+}
 
 const git = (args, cwd) =>
 	execSync(`git ${args}`, { cwd, encoding: 'utf8' }).trim()

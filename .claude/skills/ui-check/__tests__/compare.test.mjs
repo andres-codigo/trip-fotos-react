@@ -10,6 +10,9 @@ import {
 	compareFolders,
 	decodePng,
 	encodePng,
+	noiseOf,
+	NOISE_DELTA,
+	NOISE_PIXELS,
 	report,
 	sheet,
 	sheetGroups,
@@ -129,6 +132,28 @@ describe('ui-check compare', () => {
 		})
 	})
 
+	describe('noise', () => {
+		const wide = (count, shade) =>
+			image(NOISE_PIXELS + 1, 1, (x) =>
+				x < count ? [shade, 255, 255, 255] : WHITE,
+			)
+
+		it('measures how many pixels differ and by how much', () => {
+			expect(noiseOf(wide(0, 255), wide(2, 250))).toEqual({
+				pixels: 2,
+				delta: 5,
+			})
+		})
+
+		it('is a change past either limit, or at another size', () => {
+			expect(noiseOf(wide(0, 255), wide(NOISE_PIXELS + 1, 254))).toBe(
+				null,
+			)
+			expect(noiseOf(wide(0, 255), wide(1, 254 - NOISE_DELTA))).toBe(null)
+			expect(noiseOf(image(2, 2), image(2, 3))).toBe(null)
+		})
+	})
+
 	it('crops both images side by side around the changed rows', () => {
 		const before = image(3, 100)
 		const after = image(2, 100, (x, y) => (y === 50 ? RED : WHITE))
@@ -208,6 +233,34 @@ describe('ui-check compare', () => {
 			)
 
 			expect(result.identical).toContain('same-390.png')
+		})
+
+		it('lists a few slightly different pixels as noise, apart from the changed pairs', () => {
+			const faint = [255 - NOISE_DELTA, 255, 255, 255]
+			write(
+				'main',
+				'faint-390.png',
+				image(4, 6, (x, y) => (x === 0 && y < 3 ? faint : WHITE)),
+			)
+			write('branch', 'faint-390.png', image(4, 6))
+
+			const result = compareFolders(
+				path.join(root, 'main'),
+				path.join(root, 'branch'),
+			)
+
+			expect(result.noise).toEqual([
+				{ name: 'faint-390.png', pixels: 3, delta: NOISE_DELTA },
+			])
+			expect(result.changed.map(({ name }) => name)).toEqual([
+				'changed-390.png',
+			])
+			expect(report(result).split('\n')).toEqual(
+				expect.arrayContaining([
+					'identical 1, changed 1, noise 1, new 1, missing 1',
+					'noise faint-390.png: 3 pixels, at most 16 apart',
+				]),
+			)
 		})
 
 		it('writes a crop for each changed pair', () => {

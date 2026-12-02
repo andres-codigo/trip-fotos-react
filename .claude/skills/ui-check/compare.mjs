@@ -1,4 +1,4 @@
-// Compares two /ui-check capture folders: node compare.mjs [main label] [branch label]
+// Compares two /ui-check capture folders: node compare.mjs [main label] [branch label]; `branch-previous branch` shows only what changed since the branch's last check
 // Lists identical, changed, new and missing shots, prints the changed rows of each changed pair, writes a side-by-side crop of the changed region and a sheet of each new or changed state at all its widths
 import crypto from 'node:crypto'
 import fs from 'node:fs'
@@ -13,6 +13,9 @@ const GAP = 8
 const PADDING = 16
 const GAP_COLOUR = [255, 0, 255, 255]
 const EMPTY_COLOUR = [128, 128, 128, 255]
+// Anti-aliasing at a full-page shot's seams and under backdrops differs by a few pixels between runs of the same commit; a real change moves more, or further
+export const NOISE_PIXELS = 500
+export const NOISE_DELTA = 16
 
 const paeth = (left, up, upLeft) => {
 	const estimate = left + up - upLeft
@@ -148,6 +151,29 @@ export const toRanges = (rows) =>
 		return ranges
 	}, [])
 
+// Pixels that differ and the largest channel difference, or null when the sizes differ or the change is past noise
+export const noiseOf = (before, after) => {
+	if (before.width !== after.width || before.height !== after.height) {
+		return null
+	}
+	let pixels = 0
+	let delta = 0
+	for (let i = 0; i < before.data.length; i += 4) {
+		let most = 0
+		for (let channel = 0; channel < 4; channel++) {
+			most = Math.max(
+				most,
+				Math.abs(before.data[i + channel] - after.data[i + channel]),
+			)
+		}
+		if (!most) continue
+		pixels++
+		delta = Math.max(delta, most)
+		if (pixels > NOISE_PIXELS || delta > NOISE_DELTA) return null
+	}
+	return { pixels, delta }
+}
+
 const formatRanges = (ranges) =>
 	ranges
 		.map(([start, end]) => (start === end ? `${start}` : `${start}–${end}`))
@@ -205,7 +231,7 @@ const hash = (file) =>
 
 const captureOf = (name) => (name.includes('/') ? name.split('/')[0] : '')
 
-// Byte-identical pairs are compared by hash alone; a pair that differs only in its bytes, not its pixels, counts as identical. A filtered branch run leaves out whole captures, so only the captures it took are compared
+// Byte-identical pairs are compared by hash alone; a pair that differs only in its bytes, not its pixels, counts as identical, and one within NOISE_PIXELS and NOISE_DELTA as noise. A filtered branch run leaves out whole captures, so only the captures it took are compared
 export const compareFolders = (beforeDir, afterDir) => {
 	const after = new Set(listPngs(afterDir))
 	const taken = new Set([...after].map(captureOf))
@@ -214,6 +240,7 @@ export const compareFolders = (beforeDir, afterDir) => {
 	const result = {
 		identical: [],
 		changed: [],
+		noise: [],
 		added: [],
 		missing: [],
 		notRun: new Set(all.map(captureOf).filter((id) => !taken.has(id))).size,
@@ -237,6 +264,11 @@ export const compareFolders = (beforeDir, afterDir) => {
 			result.identical.push(name)
 			continue
 		}
+		const noise = noiseOf(imageA, imageB)
+		if (noise) {
+			result.noise.push({ name, ...noise })
+			continue
+		}
 		result.changed.push({
 			name,
 			before: imageA,
@@ -252,13 +284,16 @@ const size = ({ width, height }) => `${width}x${height}`
 
 export const report = (result, cropDir) => {
 	const lines = [
-		`identical ${result.identical.length}, changed ${result.changed.length}, new ${result.added.length}, missing ${result.missing.length}${result.notRun ? `; ${result.notRun} captures not run on this label` : ''}`,
+		`identical ${result.identical.length}, changed ${result.changed.length}${result.noise.length ? `, noise ${result.noise.length}` : ''}, new ${result.added.length}, missing ${result.missing.length}${result.notRun ? `; ${result.notRun} captures not run on this label` : ''}`,
 	]
 	for (const { name, before, after, ranges } of result.changed) {
 		lines.push(
 			`changed ${name}: ${size(before)} -> ${size(after)}, rows ${formatRanges(ranges)}`,
 		)
 		if (cropDir) lines.push(`  crop ${path.join(cropDir, name)}`)
+	}
+	for (const { name, pixels, delta } of result.noise) {
+		lines.push(`noise ${name}: ${pixels} pixels, at most ${delta} apart`)
 	}
 	for (const name of result.added) lines.push(`new ${name}`)
 	for (const name of result.missing) lines.push(`missing ${name}`)
@@ -338,7 +373,11 @@ const main = () => {
 	const projectDir = process.env.CLAUDE_PROJECT_DIR ?? process.cwd()
 	const root = path.join(projectDir, CAPTURES_ROOT)
 	const captures = path.join(root, 'capture.cy.js')
-	const cropDir = path.join(root, 'compare', afterLabel)
+	const cropDir = path.join(
+		root,
+		'compare',
+		`${beforeLabel}-vs-${afterLabel}`,
+	)
 	const afterDir = path.join(captures, afterLabel)
 	const result = compareFolders(path.join(captures, beforeLabel), afterDir)
 	writeCrops(result, cropDir)

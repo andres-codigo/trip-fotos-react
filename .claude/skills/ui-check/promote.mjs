@@ -1,5 +1,5 @@
 // After a merge, moves each branch capture into `main` when nothing it depends on changed since: node promote.mjs
-// A squash merge gives main the tree the branch was captured on, so those shots are main's. The rest are deleted, and the next check retakes them
+// A squash merge gives main the tree the branch was captured on, so those shots are main's. The rest, and the branch's previous shots, are deleted, and the next check retakes them
 import { execSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -7,6 +7,7 @@ import path from 'node:path'
 import {
 	BRANCH_LABEL,
 	MAIN_LABEL,
+	PREVIOUS_LABEL,
 	capturesDir,
 	followMain,
 	readStamp,
@@ -77,6 +78,7 @@ export const promote = (projectDir) => {
 	}
 	fs.writeFileSync(file, JSON.stringify(result.stamp))
 	fs.rmSync(branchDir, { recursive: true, force: true })
+	fs.rmSync(path.join(dir, PREVIOUS_LABEL), { recursive: true, force: true })
 	fs.rmSync(recordFile, { force: true })
 	const deleted = Object.keys(record.captures).filter(
 		(id) => !result.promoted.includes(id),
