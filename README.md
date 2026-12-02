@@ -62,17 +62,16 @@ Feature parity with the original Vue app is complete (epic [#274](https://github
 
 **Recently shipped**
 
+- Account emails from Trip Fotos: verify and reset links open the app's own page, with British English copy
 - Phone polish: clearer menu hover, larger page titles closer to the header, a quieter See all photos tile, photos that load into place and tidier date fields
 - Photo viewer: swipe down to close, and arrows that line up with the title and close button on phones
 - Account settings: see your email's verified state, change your email or password
 - Verified email to post: browse at once, post once your email is verified
 - Stay signed in until you log out, including in the home-screen app
-- Clearer form errors: each error sits under its field's label
 - Developer tooling: issue-to-PR automation, faster scoped CI and local checks, an unused-code check, a leaner repo and test suite, a dev container that works outside VS Code, and AI guidance with a drift check
 
 **Blocked**
 
-- [#770](https://github.com/andres-codigo/trip-fotos-react/issues/770) — en-GB sender name and copy for Firebase emails, blocked while an `%APP_NAME%` issue is resolved with Firebase Support
 - [#321](https://github.com/andres-codigo/trip-fotos-react/issues/321) — ESLint 10, waiting on `eslint-plugin-react` support
 
 <a id="stack"></a>
