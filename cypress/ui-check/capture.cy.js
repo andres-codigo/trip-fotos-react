@@ -26,6 +26,7 @@ import {
 	CONVERSATION_SKELETON_SELECTORS,
 	DIALOG_SELECTORS,
 	EDIT_TRIP_SELECTORS,
+	EMAIL_INPUT_SELECTORS,
 	ERROR_SUMMARY_SELECTORS,
 	FILE_UPLOADER_SELECTORS,
 	FOOTER_SELECTORS,
@@ -622,6 +623,42 @@ describe(`UI check capture (${LABEL})`, () => {
 				cy.get(LOGIN_SIGNUP_TOGGLE_LINK).should('be.disabled')
 				freezeAnimation()
 				shot(`login-busy-${width}`)
+
+				// Email typo hint: on leaving the field, keyboard on Use it, then applied
+				visit(PATHS.AUTHENTICATION)
+				cy.get(LOGIN_SIGNUP_TOGGLE_LINK).click()
+				cy.get(EMAIL_INPUT).type('amara.okafor@icloud.co')
+				cy.get(PASSWORD_INPUT).focus()
+				cy.get(EMAIL_INPUT_SELECTORS.HINT).should('be.visible')
+				freezeAnimation()
+				shot(`signup-typo-hint-${width}`)
+
+				cy.get(EMAIL_INPUT_SELECTORS.USE).focus()
+				shot(`signup-typo-hint-use-focus-${width}`)
+
+				cy.get(EMAIL_INPUT_SELECTORS.USE).click()
+				cy.get(EMAIL_INPUT).should(
+					'have.value',
+					'amara.okafor@icloud.com',
+				)
+				cy.get(EMAIL_INPUT_SELECTORS.HINT).should('not.exist')
+				shot(`signup-typo-hint-applied-${width}`)
+
+				visit(PATHS.AUTHENTICATION)
+				cy.get(EMAIL_INPUT).type('jonas.weber@gmial.com')
+				cy.get(PASSWORD_INPUT).focus()
+				cy.get(EMAIL_INPUT_SELECTORS.HINT).should('be.visible')
+				freezeAnimation()
+				shot(`login-typo-hint-${width}`)
+
+				cy.get(FORGOT_PASSWORD_LINK).click()
+				cy.get(PASSWORD_RESET_FORM_SELECTORS.EMAIL_INPUT)
+					.clear()
+					.type('jonas.weber@hotmial.com')
+				cy.get(PASSWORD_RESET_FORM_SELECTORS.SUBMIT).focus()
+				cy.get(EMAIL_INPUT_SELECTORS.HINT).should('be.visible')
+				freezeAnimation()
+				shot(`password-reset-typo-hint-${width}`)
 			})
 		})
 	})
@@ -1047,6 +1084,12 @@ describe(`UI check capture (${LABEL})`, () => {
 				performLogin()
 				openForm()
 				settledShot(`open-${width}`)
+
+				cy.get(NEW).type('amara.okafor@icloud.co')
+				cy.get(CURRENT).focus()
+				cy.get(EMAIL_INPUT_SELECTORS.HINT).should('be.visible')
+				settledShot(`typo-hint-${width}`)
+				cy.get(NEW).clear()
 
 				cy.get(SEND).click()
 				cy.get(

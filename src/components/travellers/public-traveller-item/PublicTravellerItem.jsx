@@ -32,7 +32,7 @@ const PublicTravellerItem = ({
 
 	return (
 		<li
-			className="traveller-card"
+			className="traveller-card focus-ring"
 			data-cy={PUBLIC_TRAVELLER_ITEM.ROOT}>
 			<TravellerCardHead
 				name={name}

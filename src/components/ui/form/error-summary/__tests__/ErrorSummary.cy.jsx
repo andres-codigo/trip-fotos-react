@@ -36,4 +36,14 @@ describe('<ErrorSummary />', () => {
 					.and('have.css', 'border-top-color', danger)
 			})
 	})
+
+	// Script focuses it after a failed submit and it holds links, so it keeps the ring other tabindex -1 targets drop
+	it('shows the focus ring when focused', () => {
+		cy.mount(<Form />)
+		cy.get(ERROR_SUMMARY_SELECTORS.ROOT)
+			.focus()
+			.should('have.css', 'outline-style', 'solid')
+			.and('have.css', 'outline-width', '3px')
+			.and('have.css', 'outline-color', 'rgb(255, 243, 196)')
+	})
 })

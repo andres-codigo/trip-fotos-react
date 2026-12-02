@@ -42,6 +42,12 @@ export const ERROR_SUMMARY = Object.freeze({
 	LINK: 'error-summary-link',
 })
 
+export const EMAIL_INPUT = Object.freeze({
+	HINT: 'email-typo-hint',
+	DOMAIN: 'email-typo-hint-domain',
+	USE: 'email-typo-hint-use',
+})
+
 export const FILE_DROP = Object.freeze({
 	ID: 'file-drop',
 	INPUT: 'file-drop-input',

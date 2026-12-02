@@ -42,7 +42,7 @@ Worth highlighting:
 
 ## ✨ Features
 
-- **Authentication and account** — email/password sign-up and log-in with Firebase Authentication, email verification and a session that lasts until you log out. Account settings shows whether your email is verified and changes the email or password.
+- **Authentication and account** — email/password sign-up and log-in with Firebase Authentication, a "Did you mean …?" hint for a mistyped common email provider, email verification and a session that lasts until you log out. Account settings shows whether your email is verified and changes the email or password.
 - **Verified email to post** — an unverified account can browse, but the database and Storage rules refuse a trip, photos or a message until its email is verified.
 - **Trip registration** — one form for the trip dates, description, cities (a type-ahead search with [Photon](https://photon.komoot.io), OpenStreetMap data) and photos, added by drag-and-drop or file picker with previews and optional alt text, then compressed and uploaded to Cloud Storage with a progress bar.
 - **Public preview** — logged-out visitors browse a summary of every trip; the full trip, every photo and messaging need sign-in.

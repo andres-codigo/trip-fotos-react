@@ -37,7 +37,7 @@ const ErrorSummary = ({
 			tabIndex={-1}
 			aria-labelledby={headingId}
 			className={cn(
-				'flex flex-col gap-2 rounded-md border-2 border-danger-text bg-surface p-4',
+				'flex flex-col gap-2 rounded-md border-2 border-danger-text bg-surface p-4 focus-ring',
 				className,
 			)}
 			data-cy={ERROR_SUMMARY.ROOT}>

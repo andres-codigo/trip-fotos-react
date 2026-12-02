@@ -26,33 +26,16 @@ const mountHeader = (props = {}) => {
 }
 
 describe('<ThreadHeader />', () => {
-	it('draws the focused heading’s ring around the name only, clear of the subtitle', () => {
-		cy.viewport(390, 700)
+	// Focused as the page does when a read-only thread opens, only to move the reader
+	it('draws no ring on the focused heading', () => {
 		mountHeader({
 			name: MESSAGES_CONFIG.FORMER_TRAVELLER,
 			status: SENDER_STATUS.FORMER,
 			subtitle: MESSAGES_CONFIG.FORMER_SUBTITLE,
 		})
-
-		// Focused as the page does when a read-only thread opens
-		cy.get(THREAD_HEADER_SELECTORS.NAME).focus()
-		cy.get(THREAD_HEADER_SELECTORS.NAME).then(($name) => {
-			const name = $name[0].getBoundingClientRect()
-			const range = document.createRange()
-			range.selectNodeContents($name[0])
-			// Outline width plus offset, outside the box
-			const ring =
-				parseFloat(getComputedStyle($name[0]).outlineWidth) +
-				parseFloat(getComputedStyle($name[0]).outlineOffset)
-			expect(name.width).to.be.at.most(
-				range.getBoundingClientRect().width + 1,
-			)
-			cy.get(THREAD_HEADER_SELECTORS.SUBTITLE).then(($subtitle) => {
-				expect(name.bottom + ring).to.be.at.most(
-					$subtitle[0].getBoundingClientRect().top,
-				)
-			})
-		})
+		cy.get(THREAD_HEADER_SELECTORS.NAME)
+			.focus()
+			.should('have.css', 'outline-style', 'none')
 	})
 
 	it('lays out a 60px bar with 44px round back and options buttons', () => {

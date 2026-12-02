@@ -77,6 +77,8 @@ vi.mock('@/store/slices/travellersSlice', () => {
 })
 
 vi.mock('@/utils/validation', () => ({
+	// No typo hint here: EmailInput covers it
+	suggestEmail: vi.fn(() => null),
 	validateEmail: vi.fn((v) => ({
 		isValid: !!v,
 		message: v ? '' : VALIDATION_MESSAGES.EMAIL_REQUIRED,

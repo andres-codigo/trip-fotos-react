@@ -9,6 +9,12 @@ export const GLOBAL = Object.freeze({
 		HIDE: 'Hide',
 		FIELD: 'password',
 	}),
+	EMAIL_TYPO_HINT: Object.freeze({
+		PROMPT: 'Did you mean',
+		USE: 'Use it',
+		USE_LABEL: (address) => `Use it: ${address}`,
+		APPLIED: (address) => `Email changed to ${address}`,
+	}),
 
 	// DIALOG
 	ERROR_DIALOG_TITLE: 'An error occurred',

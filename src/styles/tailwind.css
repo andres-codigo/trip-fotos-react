@@ -429,6 +429,19 @@ main {
 		outline: 3px solid var(--focus);
 		outline-offset: 2px;
 	}
+
+	/* A heading, main or skeleton that script focuses only to move the reader cannot be acted on, so it takes no ring; focus-ring opts back in */
+	[tabindex='-1']:focus-visible {
+		outline: none;
+	}
+}
+
+/* The ring for a script-focused target that holds something to act on: the error summary and the first card after Show more */
+@utility focus-ring {
+	&:focus-visible {
+		outline: 3px solid var(--focus);
+		outline-offset: 2px;
+	}
 }
 
 /* A Travellers grid card, its skeleton and the public summary: a surface card on bg, a column so the foot can sit at the bottom of an equal-height row */

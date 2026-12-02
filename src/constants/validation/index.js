@@ -35,3 +35,13 @@ export const FILE_UPLOAD = Object.freeze({
 	// Must match the fileAlts limit in firebase/database.rules.json
 	ALT_MAX_LENGTH: 150,
 })
+
+// Providers whose near misses get an email typo hint; any other domain gets none
+export const EMAIL_TYPO_PROVIDERS = Object.freeze([
+	'icloud.com',
+	'me.com',
+	'gmail.com',
+	'outlook.com',
+	'hotmail.com',
+	'yahoo.com',
+])

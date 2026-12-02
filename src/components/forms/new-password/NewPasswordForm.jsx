@@ -75,7 +75,7 @@ const NewPasswordForm = ({ email, onSubmit, className }) => {
 				<h1
 					tabIndex={-1}
 					id={TITLE_ID}
-					className="m-0 text-title font-bold lg:text-display"
+					className="m-0 text-title font-bold"
 					data-cy={NEW_PASSWORD_FORM.TITLE}>
 					{AUTH_ACTION_CONFIG.RESET_TITLE}
 				</h1>
