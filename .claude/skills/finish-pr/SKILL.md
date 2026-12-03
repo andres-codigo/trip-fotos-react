@@ -30,4 +30,5 @@ Follow [Finishing an issue](../../../docs/ci-cd.md#finishing-an-issue): mark rea
 - A releasing PR (a `feat`, `feature`, `enhancement`, `fix` or `perf` title): merge the open release-please PR once its checks are green, or it has none ([details](../../../docs/ci-cd.md#9-release-please)). Release PRs skip the test jobs, so check them with one `gh pr checks <N>` and merge when every row is pass or skipping; do not run `wait-for-ci.mjs` for them.
 - Asked how CI is going: run `gh pr checks <N>` and answer from it, never from a background wait that has not returned.
 - A PR that shipped user-visible work or changed Next up: post a Project status update.
+- The merged issue has `Due #N` chips in the design system: flip them to `Agreed #N`, mark its row Done in the Review Status artifact, and run the review check, all as [/design-change](../design-change/SKILL.md) says.
 - The last child of an epic ends with [Closing an epic](../../../docs/ci-cd.md#closing-an-epic).
