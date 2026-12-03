@@ -68,7 +68,7 @@ Feature parity with the original Vue app is complete (epic [#274](https://github
 - Phone polish: clearer menu hover, larger page titles closer to the header, a quieter See all photos tile, photos that load into place and tidier date fields
 - Photo viewer: swipe down to close, and arrows that line up with the title and close button on phones
 - Account settings: see your email's verified state, change your email or password
-- Developer tooling: issue-to-PR automation, faster scoped CI and local checks, an unused-code check, a leaner repo and test suite, a dev container that works outside VS Code, and AI guidance with a drift check
+- Developer tooling: issue-to-PR automation, faster scoped CI and local checks, an unused-code check, a leaner repo and test suite, a dev container that works outside VS Code, and AI guidance with drift checks for the code and the design system
 
 **Blocked**
 

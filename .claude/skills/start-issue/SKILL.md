@@ -6,7 +6,7 @@ argument-hint: '<issue number>'
 
 # Start issue
 
-Run `node scripts/start-issue.mjs $ARGUMENTS`, yourself and without asking. It reads the Status, stops on blockers, sets Kind and Workstream, adds the labels in order, branches, makes the empty commit, pushes, opens the draft PR and prints one summary line. Recovery and the manual steps are in [Starting an issue](../../../docs/ci-cd.md#starting-an-issue).
+Run `node scripts/start-issue.mjs $ARGUMENTS --model "<your model name>"`, yourself and without asking, naming the model as your commit attribution does (e.g. `--model "Claude Opus 5.5"`) so the first commit carries the right Co-Authored-By trailer. It reads the Status, stops on blockers, sets Kind and Workstream, adds the labels in order, branches, makes the empty commit, pushes, opens the draft PR and prints one summary line. Recovery and the manual steps are in [Starting an issue](../../../docs/ci-cd.md#starting-an-issue).
 
 - Exit 2 means a choice is needed: the script lists the options. Pick the closest Workstream, Kind and area label and re-run with `--workstream`, `--kind` and `--label`; never ask, and report what you chose.
 - Exit 3 means another issue in the workstream is already `ready`: ask which goes first.
