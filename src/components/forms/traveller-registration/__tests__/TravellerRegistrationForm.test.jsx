@@ -781,9 +781,10 @@ describe('<TravellerRegistrationForm />', () => {
 		}
 		const reorder = (moves) => {
 			fireEvent.click(screen.getByTestId(PHOTO_REORDER.BUTTON))
-			moves.forEach(([button, row]) =>
-				fireEvent.click(screen.getAllByTestId(button)[row]),
-			)
+			moves.forEach(([item, row]) => {
+				fireEvent.click(screen.getAllByTestId(PHOTO_REORDER.GRIP)[row])
+				fireEvent.click(screen.getByTestId(item))
+			})
 			fireEvent.click(screen.getByTestId(PHOTO_REORDER.DONE))
 		}
 

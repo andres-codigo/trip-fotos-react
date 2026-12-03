@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 
 import {
 	applyOrder,
-	moveItem,
+	dropIndexOf,
+	moveItemTo,
 	photoNameOf,
 	thumbnailUrlsOf,
 	toTripPhotos,
@@ -86,14 +87,30 @@ describe('applyOrder', () => {
 	})
 })
 
-describe('moveItem', () => {
+describe('moveItemTo', () => {
 	it.each([
-		['earlier', 2, -1, ['a', 'c', 'b']],
-		['later', 0, 1, ['b', 'a', 'c']],
-		['past the start, not at all', 0, -1, ['a', 'b', 'c']],
-		['past the end, not at all', 2, 1, ['a', 'b', 'c']],
-	])('moves an item %s', (_, index, step, expected) => {
-		expect(moveItem(['a', 'b', 'c'], index, step)).toEqual(expected)
+		['one place earlier', 2, 1, ['a', 'c', 'b', 'd']],
+		['one place later', 0, 1, ['b', 'a', 'c', 'd']],
+		['to the start', 3, 0, ['d', 'a', 'b', 'c']],
+		['to the end', 0, 3, ['b', 'c', 'd', 'a']],
+		['onto itself, not at all', 1, 1, ['a', 'b', 'c', 'd']],
+		['past the start, not at all', 0, -1, ['a', 'b', 'c', 'd']],
+		['past the end, not at all', 3, 4, ['a', 'b', 'c', 'd']],
+	])('moves an item %s', (_, from, to, expected) => {
+		expect(moveItemTo(['a', 'b', 'c', 'd'], from, to)).toEqual(expected)
+	})
+})
+
+describe('dropIndexOf', () => {
+	const middles = [25, 75, 125, 175]
+
+	it.each([
+		['stays put before it crosses a neighbour', 1, 90, 1],
+		['lands one place later past the next middle', 1, 130, 2],
+		['lands at the start above the first middle', 2, 10, 0],
+		['lands at the end below the last middle', 0, 200, 3],
+	])('%s', (_, from, middle, expected) => {
+		expect(dropIndexOf(middles, from, middle)).toEqual(expected)
 	})
 })
 

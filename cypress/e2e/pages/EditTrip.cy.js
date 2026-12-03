@@ -162,7 +162,8 @@ describe('Edit Trip page', () => {
 		openEditPage()
 
 		cy.get(PHOTO_REORDER_SELECTORS.BUTTON).click()
-		cy.get(PHOTO_REORDER_SELECTORS.MOVE_EARLIER).eq(1).click()
+		cy.get(PHOTO_REORDER_SELECTORS.GRIP).eq(1).click()
+		cy.get(PHOTO_REORDER_SELECTORS.MAKE_COVER).click()
 		cy.get(PHOTO_REORDER_SELECTORS.DONE).click()
 		cy.get(TRIP_PHOTOS_SELECTORS.COUNT).should(
 			'have.text',
