@@ -230,14 +230,7 @@ Fetch the current README first with `gh project view 2 --owner andres-codigo --f
 
 ---
 
-## 8. CodeQL Code Scanning
-
-- **Configured In:** **Settings → Advanced Security → CodeQL analysis** (GitHub-managed **Default setup** — no workflow file)
-- **Triggers:** On push and pull requests to `main`, plus a weekly scheduled scan
-- **Purpose:** Scans JavaScript/TypeScript and the GitHub Actions workflows for security vulnerabilities. Results appear under **Security → Code scanning**.
-- **Note:** Code scanning requires the repository to be **public** — on a private personal repository it is unavailable and the check will fail.
-
-## 9. Release Please
+## 8. Release Please
 
 - **Workflow File:** `.github/workflows/release-please.yml` (config in `config/release-please-config.json`, current version in `config/release-please-manifest.json`)
 - **Triggers:** On **push** to `main`

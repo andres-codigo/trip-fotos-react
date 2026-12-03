@@ -112,7 +112,7 @@ npm run dev       # http://localhost:3000
 
 The app needs a Firebase project and a `.env` file first — see [Setup](#setup).
 
-A [VS Code Dev Container](.devcontainer/devcontainer.json) is included. It bind-mounts `~/.gitconfig`, `~/.config/gh` and `~/.claude` from the host, so set those up first; if they are missing, Docker creates empty placeholders and the matching tool is unauthenticated inside the container. Claude Code keeps its config in `~/.claude/.claude.json` (via `CLAUDE_CONFIG_DIR`) rather than a bind-mounted `~/.claude.json`, because a single-file mount breaks when Claude Code replaces the file on save. The dev server and emulator ports are published with `appPort`, so `https://localhost:3000` also works from a terminal outside VS Code (`devcontainer exec --workspace-folder . bash`), and git authenticates through `gh` (`gh auth setup-git` runs on create) rather than VS Code's credential helper, so pushes work there too; rebuild the container after pulling this change.
+A [VS Code Dev Container](.devcontainer/devcontainer.json) is included. It bind-mounts `~/.gitconfig`, `~/.config/gh` and `~/.claude` from the host, so set those up first: a missing one becomes an empty placeholder and that tool is unauthenticated inside the container (Claude Code keeps its config inside `~/.claude` through `CLAUDE_CONFIG_DIR`, as a single-file mount breaks when it saves). It also works from a terminal outside VS Code (`devcontainer exec --workspace-folder . bash`): the ports are published and git authenticates through `gh`.
 
 <a id="scripts"></a>
 
@@ -213,16 +213,15 @@ npm run accounts:mark-verified [-- --write]
 2. **Enable Required Firebase Products**
    Navigate to the "Build" dropdown menu in your Firebase project and enable the following:
     - **Realtime Database**
-        - Set the location to **United States (us-central1, us-east1, or us-west1)**.
         - Copy the database URL and add it to your `.env` file under `VITE_BACKEND_BASE_URL`.
         - Rules live in [`database.rules.json`](firebase/database.rules.json) and are deployed with `npm run firebase:rules` (see [Firebase Security Rules](#firebase-security-rules)).
           Travellers can only change their own record. Only the two members can read a conversation; a message is accepted only from a signed-in traveller writing as themselves (`senderId`) with the server's time, together with both members' summaries in the same update, and is never edited. Each traveller alone sets their own `readAt` and `clearedAt`. The older `/messages` inboxes can only be read or deleted until the migration removes them.
 
     - **Authentication**
         - Go to "Sign-in Method" and enable **Email/Password**. Ensure **Email link (passwordless sign-in)** is NOT enabled.
+        - Under "Templates", set the action URL of the email address verification and password reset templates to `https://<your-domain>/auth/action`, and add that domain under "Settings" > "Authorised domains", so the links open the app's own page.
 
     - **Cloud Storage**
-        - Set up a [Blaze Plan](https://firebase.google.com/pricing?hl=en) to enable storage capabilities.
         - Rules live in [`firebase/storage.rules`](firebase/storage.rules): signed-in users write only to their own `images/{uid}/` folder (the app signs in through the Firebase Auth SDK, so uploads carry the user's ID token), and an admin (see [Admin Role](#admin-role)) can delete other travellers' photos.
 
 3. **Add Firebase to Your Web App**
@@ -246,7 +245,7 @@ Use the Console's Rules Playground to try a rule before deploying it.
 
 #### Firebase Emulators
 
-The Auth, Realtime Database and Storage emulators run locally against the same rules files, with no credentials (the `demo-trip-fotos` project never touches real resources). They need Java 21, which the dev container installs (rebuild it after pulling).
+The Auth, Realtime Database and Storage emulators run locally against the same rules files, with no credentials (the `demo-trip-fotos` project never touches real resources). They need Java 21, which the dev container installs.
 
 ```bash
 npm run emulators                 # Auth 9099, Database 9000, Storage 9199, UI http://127.0.0.1:4000
@@ -365,19 +364,19 @@ Full detail is in [docs/ai-assistance.md](docs/ai-assistance.md). How the tools 
 
 - **Vitest** unit and integration tests sit beside the code they test, in `__tests__/` folders or as `*.test.js` next to store files.
 - **Cypress** component tests (`*.cy.jsx`) sit in the same `__tests__/` folders; E2E specs live in `cypress/e2e/` and run in CI against the local Firebase emulators: a PR runs only the specs its change can affect, and `main` runs them all after every merge; one read-only smoke spec in `cypress/e2e-live/` runs against the real project on pushes to `main`.
-- **GitHub Actions** run Vitest, Cypress component and Cypress E2E tests on pull requests that touch code, label issues and PRs from [`.github/labels.json`](.github/labels.json) and move them across the project board. CodeQL scans every PR, and the **Protect main** ruleset requires a pull request to change `main`.
+- **GitHub Actions** run Vitest, Cypress component and Cypress E2E tests on pull requests that touch code, label issues and PRs from [`.github/labels.json`](.github/labels.json) and move them across the project board. The **Protect main** ruleset requires a pull request to change `main`.
 
-| Workflow                          | File                                                                                                                                                         | Triggered On     |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------- |
-| Vitest - Run Unit Tests           | `.github/workflows/vitest-unit-tests.yml`                                                                                                                    | PR/Manual        |
-| Cypress - Run E2E Page Tests      | `.github/workflows/cypress-e2e.yml` (the affected specs on a PR, all of them on `main`, in up to three parallel emulator groups; a live smoke job on `main`) | Push/PR/Manual   |
-| Cypress - Run Component Tests     | `.github/workflows/cypress-component.yml`                                                                                                                    | PR/Manual        |
-| GitHub - Auto Label Pull Requests | `.github/workflows/github-auto-label-prs.yml`                                                                                                                | PR Target Events |
-| GitHub - Issue Intake             | `.github/workflows/github-issue-intake.yml`                                                                                                                  | Issue Events     |
-| GitHub - Project Item Lifecycle   | `.github/workflows/project-item-lifecycle.yml`                                                                                                               | PR Target Events |
-| GitHub - Label Sync               | `.github/workflows/github-label-sync.yml`                                                                                                                    | Push/Manual      |
-| Release - Release Please          | `.github/workflows/release-please.yml`                                                                                                                       | Push             |
-| Guard - start-issue script        | `.github/workflows/start-issue-guard.yml`                                                                                                                    | PR Events        |
+| Workflow                          | File                                                                                                                                                         | Triggered On        |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------- |
+| Vitest - Run Unit Tests           | `.github/workflows/vitest-unit-tests.yml`                                                                                                                    | PR/Manual           |
+| Cypress - Run E2E Page Tests      | `.github/workflows/cypress-e2e.yml` (the affected specs on a PR, all of them on `main`, in up to three parallel emulator groups; a live smoke job on `main`) | Push/PR/Manual      |
+| Cypress - Run Component Tests     | `.github/workflows/cypress-component.yml`                                                                                                                    | PR/Manual           |
+| GitHub - Auto Label Pull Requests | `.github/workflows/github-auto-label-prs.yml`                                                                                                                | PR Target Events    |
+| GitHub - Issue Intake             | `.github/workflows/github-issue-intake.yml`                                                                                                                  | Issue Events/Manual |
+| GitHub - Project Item Lifecycle   | `.github/workflows/project-item-lifecycle.yml`                                                                                                               | PR Target Events    |
+| GitHub - Label Sync               | `.github/workflows/github-label-sync.yml`                                                                                                                    | Push/Manual         |
+| Release - Release Please          | `.github/workflows/release-please.yml`                                                                                                                       | Push                |
+| Guard - start-issue script        | `.github/workflows/start-issue-guard.yml`                                                                                                                    | PR Events           |
 
 The workflows read the Firebase config from the `VITE_FIREBASE_*` and `VITE_DATABASE_URL` repository secrets; only the live smoke job also needs `VITE_API_URL`, `VITE_API_KEY`, `VITE_BACKEND_BASE_URL` and `CYPRESS_USER_*`.
 
@@ -395,7 +394,7 @@ The app deploys to [Vercel](https://vercel.com/) from the GitHub repository, wit
 
 `vercel.json` controls how the production deployment responds:
 
-- **Route allow-list** — only the app's known routes (`/authentication`, `/auth/action`, `/travellers`, `/travellers/:id`, `/travellers/:id/contact` (redirects to the thread), `/travellers/:id/edit`, `/register`, `/messages`, `/messages/:conversationId`, `/privacy`, `/404`) are rewritten to the single-page app. Any other path falls through to `public/404.html` with a real `404` status, so crawlers do not see soft 404s. **When you add a route to `PATHS`, add it to the `rewrites` source in `vercel.json` too**, or it will 404 on a hard refresh in production.
+- **Route allow-list** — only the app's known routes (`/authentication`, `/auth/action`, `/travellers`, `/travellers/:id`, `/travellers/:id/contact` (redirects to the thread), `/travellers/:id/edit`, `/register`, `/messages`, `/messages/:conversationId`, `/account`, `/privacy`, `/404`) are rewritten to the single-page app. Any other path falls through to `public/404.html` with a real `404` status, so crawlers do not see soft 404s. **When you add a route to `PATHS`, add it to the `rewrites` source in `vercel.json` too**, or it will 404 on a hard refresh in production.
 - **Security headers** — `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` and `Cross-Origin-Opener-Policy` are set on every response. An enforced `Content-Security-Policy` limits scripts to the site itself and network requests to Firebase and the Photon city search. If you add a new third-party service (a CDN, an analytics provider or another Firebase product), add its origin to the matching directive in `vercel.json`, or the browser will block it. To trial a change safely, rename the header to `Content-Security-Policy-Report-Only` on a preview: violations are then logged to the console without blocking.
 - **Caching** — fingerprinted build output in `/assets/` is cached for a year as `immutable`; fonts are cached for a week.
 
@@ -453,7 +452,7 @@ trip-fotos-react/
 ├── .nvmrc                       # Specifies the Node.js version for Node Version Manager (nvm)
 ├── .prettierignore              # Prettier ignore rules
 ├── .prettierrc.json             # Prettier configuration
-├── CHANGELOG.md                 # Release notes, created by the first release-please release
+├── CHANGELOG.md                 # Release notes, kept by release-please
 ├── CLAUDE.md                    # Workspace-level Claude Code guidelines
 ├── components.json              # shadcn/ui configuration
 ├── cypress.config.js            # Cypress testing configuration
@@ -479,8 +478,8 @@ trip-fotos-react/
 - **Issue**: Firebase environment variables are not working.
     - **Solution**: Copy `.env.example` to `.env` in the project root and fill in the Firebase configuration values, then restart `npm run dev` (Vite reads `.env` only at start-up).
 
-- **Issue**: `Error: ENOENT: no such file or directory, open './certs/localhost.key'`
-    - **Solution**: Make sure you have generated the SSL certificate and key as described in [docs/local-https.md](docs/local-https.md). In CI and production (e.g., Vercel), the build will fall back to HTTP if the certs are missing.
+- **Issue**: `npm run dev` serves `http://` rather than `https://`.
+    - **Solution**: `certs/localhost.key` or `certs/localhost.crt` is missing, so the dev server falls back to HTTP without a warning. Generate them as described in [docs/local-https.md](docs/local-https.md).
 
 - **Issue**: Browser shows "Your connection is not private" on `https://localhost:3000`
-    - **Solution**: This is normal for self-signed certificates. Click "Advanced" and "Proceed" to continue.
+    - **Solution**: This is normal for self-signed certificates. Click "Advanced" and "Proceed" to continue. If the error names an expired certificate (`NET::ERR_CERT_DATE_INVALID`), the dev server is still using it: generate a new one as described in [docs/local-https.md](docs/local-https.md).
