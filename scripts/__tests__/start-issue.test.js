@@ -5,6 +5,7 @@ import { vi } from 'vitest'
 
 import {
 	branchName,
+	commitMessage,
 	doAfterNumbers,
 	kindFor,
 	intakeWait,
@@ -28,6 +29,17 @@ describe('start-issue helpers', () => {
 		expect(kindFor('test: x')).toBe('Test')
 		expect(kindFor('fix: x')).toBe('Bug')
 		expect(kindFor('whatever')).toBeNull()
+	})
+
+	it('adds the co-author trailer only for a named Claude model', () => {
+		expect(commitMessage('docs: x', 'Claude Opus 5.5')).toBe(
+			'docs: x\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>',
+		)
+		expect(commitMessage('docs: x')).toBe('docs: x')
+		expect(commitMessage('docs: x', 'Opus')).toBeNull()
+		expect(
+			commitMessage('docs: x', 'Claude X\nSigned-off-by: y'),
+		).toBeNull()
 	})
 
 	it('builds a short prefixed branch name', () => {

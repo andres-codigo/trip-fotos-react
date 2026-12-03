@@ -95,6 +95,13 @@ const flag = (name) => {
 	return index === -1 ? undefined : process.argv[index + 1]
 }
 
+// The script cannot tell which model runs it, so the session names itself; no name, no trailer
+export const commitMessage = (title, model) => {
+	if (model === undefined) return title
+	if (!/^Claude [A-Za-z0-9. ]{1,40}$/.test(model)) return null
+	return `${title}\n\nCo-Authored-By: ${model} <noreply@anthropic.com>`
+}
+
 const stop = (message, code = 1) => {
 	console.error(message)
 	process.exit(code)
@@ -144,7 +151,7 @@ const main = async () => {
 	const number = Number(process.argv[2])
 	if (!number)
 		stop(
-			'Usage: node scripts/start-issue.mjs <issue> [--workstream <name>] [--kind <name>] [--label <area>]',
+			'Usage: node scripts/start-issue.mjs <issue> [--workstream <name>] [--kind <name>] [--label <area>] [--model <name>]',
 			2,
 		)
 
@@ -153,6 +160,12 @@ const main = async () => {
 		git('status', '--porcelain')
 	) {
 		stop('Run from a clean main: switch to main and commit or stash first')
+	}
+
+	const model = flag('model')
+	const message = (title) => commitMessage(title, model)
+	if (message('') === null) {
+		stop(`--model must look like "Claude Opus 5.5", got ${model}`, 2)
 	}
 
 	const issue = json(
@@ -294,12 +307,7 @@ const main = async () => {
 
 	const branch = branchName(issue.title)
 	git('switch', '-c', branch)
-	git(
-		'commit',
-		'--allow-empty',
-		'-m',
-		`${issue.title}\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`,
-	)
+	git('commit', '--allow-empty', '-m', message(issue.title))
 	git('push', '-u', 'origin', branch)
 	const pr = gh(
 		'pr',
