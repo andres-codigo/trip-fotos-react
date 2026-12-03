@@ -19,16 +19,21 @@ const PHOTOS = [
 	isNew,
 }))
 
-const mountAndOpen = (width) => {
+const mountAndOpen = (width, onApply = cy.stub()) => {
 	cy.viewport(width, 844)
 	cy.mount(
 		<PhotoReorder
 			photos={PHOTOS}
-			onApply={cy.stub()}
+			onApply={onApply}
 		/>,
 	)
 	cy.get(PHOTO_REORDER_SELECTORS.BUTTON).click()
 }
+
+const rowNames = () =>
+	cy
+		.get(PHOTO_REORDER_SELECTORS.ROW)
+		.then(($rows) => [...$rows].map((row) => row.textContent))
 
 describe('<PhotoReorder />', () => {
 	it('opens a bottom sheet up to 768px, with no axe violations', () => {
@@ -55,9 +60,9 @@ describe('<PhotoReorder />', () => {
 		cy.checkA11y()
 	})
 
-	it('keeps 44px move buttons and cuts a long name short on a phone', () => {
+	it('keeps a 44px grip and cuts a long name short on a phone', () => {
 		mountAndOpen(375)
-		cy.get(PHOTO_REORDER_SELECTORS.MOVE_LATER).each(($button) => {
+		cy.get(PHOTO_REORDER_SELECTORS.GRIP).each(($button) => {
 			const { width, height } = $button[0].getBoundingClientRect()
 			expect(width).to.equal(44)
 			expect(height).to.equal(44)
@@ -67,5 +72,79 @@ describe('<PhotoReorder />', () => {
 			.should(($row) => {
 				expect($row[0].scrollWidth).to.be.at.most($row[0].clientWidth)
 			})
+	})
+
+	it('lifts a dragged row and opens a gap where it will land', () => {
+		mountAndOpen(375)
+		cy.dragReorderGrip(2, -70, { release: false })
+		cy.get(PHOTO_REORDER_SELECTORS.ROW)
+			.eq(2)
+			.should('have.class', 'shadow-overlay')
+		cy.get(PHOTO_REORDER_SELECTORS.ROW)
+			.eq(1)
+			.should('have.attr', 'style')
+			.and('match', /translateY\(\d/)
+		cy.get(PHOTO_REORDER_SELECTORS.MENU).should('not.exist')
+	})
+
+	it('reorders on a drop and applies the order on Done', () => {
+		const onApply = cy.stub().as('apply')
+		mountAndOpen(375, onApply)
+		cy.dragReorderGrip(2, -140)
+		rowNames().then((names) => {
+			expect(names[0]).to.contain('A long description')
+			expect(names[1]).to.contain('Charles Bridge')
+		})
+		cy.get(PHOTO_REORDER_SELECTORS.GRIP).eq(0).should('have.focus')
+		cy.get(PHOTO_REORDER_SELECTORS.STATUS).should(
+			'contain.text',
+			'photo 1 of 3, cover',
+		)
+		cy.get(PHOTO_REORDER_SELECTORS.MENU).should('not.exist')
+		cy.get(PHOTO_REORDER_SELECTORS.DONE).click()
+		cy.get('@apply').should('have.been.calledWith', [
+			'photo-2',
+			'photo-0',
+			'photo-1',
+		])
+	})
+
+	it('drops a drag where it started on Escape, leaving the sheet open', () => {
+		mountAndOpen(375)
+		cy.dragReorderGrip(0, 140, { release: false })
+		cy.document().trigger('keydown', { key: 'Escape' })
+		cy.get(PHOTO_REORDER_SELECTORS.GRIP)
+			.eq(0)
+			.trigger('pointerup', { pointerId: 1 })
+		rowNames().then((names) => {
+			expect(names[0]).to.contain('Charles Bridge')
+		})
+		cy.get(PHOTO_REORDER_SELECTORS.SHEET).should('be.visible')
+	})
+
+	it('opens the move menu on a click and moves with the keyboard', () => {
+		mountAndOpen(1280)
+		cy.get(PHOTO_REORDER_SELECTORS.GRIP).eq(2).click()
+		cy.get(PHOTO_REORDER_SELECTORS.MENU)
+			.should('be.visible')
+			.find('[role="menuitem"]')
+			.should('have.length', 2)
+		cy.checkA11y()
+		cy.get(PHOTO_REORDER_SELECTORS.MAKE_COVER).click()
+		rowNames().then((names) => {
+			expect(names[0]).to.contain('A long description')
+		})
+		cy.get(PHOTO_REORDER_SELECTORS.GRIP)
+			.eq(0)
+			.should('have.focus')
+			.type('{enter}')
+		cy.get(PHOTO_REORDER_SELECTORS.MOVE_LATER).should('have.focus')
+		cy.focused().type('{downarrow}')
+		cy.get(PHOTO_REORDER_SELECTORS.MOVE_TO_END)
+			.should('have.focus')
+			.type('{enter}')
+		rowNames().then((names) => {
+			expect(names[2]).to.contain('A long description')
+		})
 	})
 })

@@ -166,6 +166,8 @@
 	--z-index-alert: 10;
 	--z-index-overlay: 10;
 	--z-index-modal: 100;
+	/* A menu opened from inside a modal sheet or dialog */
+	--z-index-menu: 105;
 	/* Above modal so Undo stays reachable while a dialog is open */
 	--z-index-toast: 110;
 }

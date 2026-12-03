@@ -10,6 +10,7 @@ import {
 	HEADER_SELECTORS,
 	AUTHENTICATION_FORM_SELECTORS,
 	COMBOBOX_SELECTORS,
+	PHOTO_REORDER_SELECTORS,
 	TRAVELLER_REGISTRATION_FORM_SELECTORS,
 } from '../../src/constants/test/selectors/components'
 import { middleware } from '../../src/store/middleware'
@@ -247,3 +248,30 @@ Cypress.Commands.add('checkA11y', (context, options = {}) => {
 			expect(violations, summary).to.have.length(0)
 		})
 })
+
+// Presses a Reorder grip and moves the pointer by dy in steps, as a finger would; release: false keeps holding it
+Cypress.Commands.add(
+	'dragReorderGrip',
+	(index, dy, { release = true } = {}) => {
+		cy.get(PHOTO_REORDER_SELECTORS.GRIP)
+			.eq(index)
+			.then(($grip) => {
+				const { left, top, width, height } =
+					$grip[0].getBoundingClientRect()
+				const y = top + height / 2
+				const at = (clientY) => ({
+					pointerId: 1,
+					pointerType: 'touch',
+					isPrimary: true,
+					button: 0,
+					clientX: left + width / 2,
+					clientY,
+				})
+				cy.wrap($grip).trigger('pointerdown', at(y))
+				;[0.25, 0.5, 0.75, 1].forEach((part) =>
+					cy.wrap($grip).trigger('pointermove', at(y + dy * part)),
+				)
+				if (release) cy.wrap($grip).trigger('pointerup', at(y + dy))
+			})
+	},
+)

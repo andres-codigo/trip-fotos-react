@@ -81,9 +81,9 @@ describe('Register Page', () => {
 			.eq(1)
 			.type(COVER_ALT)
 
-		// The second photo becomes the cover
+		// The second photo is dragged up to become the cover
 		cy.get(PHOTO_REORDER_SELECTORS.BUTTON).click()
-		cy.get(PHOTO_REORDER_SELECTORS.MOVE_EARLIER).eq(1).click()
+		cy.dragReorderGrip(1, -80)
 		cy.get(PHOTO_REORDER_SELECTORS.DONE).click()
 		cy.get(FILE_UPLOADER_SELECTORS.FILE_PREVIEW_ALT_INPUT)
 			.first()

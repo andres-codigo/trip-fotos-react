@@ -158,8 +158,11 @@ export const TRIP_PHOTOS_CONFIG = Object.freeze({
 	REORDER_CLOSE: 'Close',
 	REORDER_CANCEL: 'Cancel',
 	REORDER_DONE: 'Done',
-	MOVE_EARLIER: (name) => `Move ${name} earlier`,
-	MOVE_LATER: (name) => `Move ${name} later`,
+	REORDER_GRIP: (name) => `Reorder ${name}`,
+	MAKE_COVER: 'Make cover',
+	MOVE_EARLIER: 'Move earlier',
+	MOVE_LATER: 'Move later',
+	MOVE_TO_END: 'Move to end',
 	COVER: 'Cover',
 	NEW_PHOTO: 'New · uploads on Save',
 	REORDER_POSITION: (name, position, total) =>

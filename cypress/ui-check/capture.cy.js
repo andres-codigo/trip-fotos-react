@@ -2454,7 +2454,8 @@ describe(`UI check capture (${LABEL})`, () => {
 				cy.get(PHOTO_REORDER_SELECTORS.ROW).should('have.length', 2)
 				shot(`register-reorder-open-${width}`, VIEWPORT_SHOT)
 
-				cy.get(PHOTO_REORDER_SELECTORS.MOVE_EARLIER).eq(1).click()
+				cy.get(PHOTO_REORDER_SELECTORS.GRIP).eq(1).click()
+				cy.get(PHOTO_REORDER_SELECTORS.MAKE_COVER).click()
 				cy.get(PHOTO_REORDER_SELECTORS.DONE).click()
 				cy.get(PHOTO_REORDER_SELECTORS.BUTTON).should('have.focus')
 				forcePseudo(PHOTO_REORDER_SELECTORS.BUTTON, [
@@ -3300,6 +3301,8 @@ describe(`UI check capture (${LABEL})`, () => {
 		capture('edit-reorder', () => {
 			const row = (index) =>
 				`${PHOTO_REORDER_SELECTORS.ROW}:nth-child(${index + 1})`
+			const grip = (index) =>
+				`${row(index)} ${PHOTO_REORDER_SELECTORS.GRIP}`
 			eachWidth((width) => {
 				visit(editTripPath)
 				cy.get(TRIP_PHOTOS_SELECTORS.COVER).should('be.visible')
@@ -3310,38 +3313,33 @@ describe(`UI check capture (${LABEL})`, () => {
 				cy.get(PHOTO_REORDER_SELECTORS.ROW).should('have.length', 4)
 				assertImagesLoaded()
 				shot(`edit-reorder-open-${width}`, VIEWPORT_SHOT)
+				forcePseudo(grip(0), ['hover', 'focus', 'focus-visible'], {
+					scroll: false,
+				})
+				shot(`edit-reorder-grip-hover-${width}`, VIEWPORT_SHOT)
+				forcePseudo(grip(0), [], { scroll: false })
 
-				cy.get(PHOTO_REORDER_SELECTORS.MOVE_EARLIER).eq(2).click()
-				cy.get(
-					`${row(1)} ${PHOTO_REORDER_SELECTORS.MOVE_EARLIER}`,
-				).should('have.focus')
-				forcePseudo(
-					`${row(1)} ${PHOTO_REORDER_SELECTORS.MOVE_EARLIER}`,
-					['focus', 'focus-visible'],
-					{ scroll: false },
-				)
+				// The fourth photo held two rows up, the rows below it slid apart
+				cy.dragReorderGrip(3, -160, { release: false })
+				shot(`edit-reorder-dragging-${width}`, VIEWPORT_SHOT)
+				cy.get(grip(3)).trigger('pointerup', { pointerId: 1 })
+				cy.get(grip(1)).should('have.focus')
+				forcePseudo(grip(1), ['focus', 'focus-visible'], {
+					scroll: false,
+				})
 				shot(`edit-reorder-moved-${width}`, VIEWPORT_SHOT)
-				forcePseudo(
-					`${row(1)} ${PHOTO_REORDER_SELECTORS.MOVE_EARLIER}`,
-					[],
-					{ scroll: false },
-				)
+				forcePseudo(grip(1), [], { scroll: false })
 
-				cy.get(PHOTO_REORDER_SELECTORS.MOVE_EARLIER).eq(1).click()
-				cy.get(
-					`${row(0)} ${PHOTO_REORDER_SELECTORS.MOVE_LATER}`,
-				).should('have.focus')
-				forcePseudo(
-					`${row(0)} ${PHOTO_REORDER_SELECTORS.MOVE_LATER}`,
-					['focus', 'focus-visible'],
-					{ scroll: false },
-				)
+				cy.get(grip(1)).click()
+				cy.get(PHOTO_REORDER_SELECTORS.MENU).should('be.visible')
+				shot(`edit-reorder-menu-${width}`, VIEWPORT_SHOT)
+				cy.get(PHOTO_REORDER_SELECTORS.MAKE_COVER).click()
+				cy.get(grip(0)).should('have.focus')
+				forcePseudo(grip(0), ['focus', 'focus-visible'], {
+					scroll: false,
+				})
 				shot(`edit-reorder-top-${width}`, VIEWPORT_SHOT)
-				forcePseudo(
-					`${row(0)} ${PHOTO_REORDER_SELECTORS.MOVE_LATER}`,
-					[],
-					{ scroll: false },
-				)
+				forcePseudo(grip(0), [], { scroll: false })
 
 				cy.get(PHOTO_REORDER_SELECTORS.DONE).click()
 				cy.get(TRIP_PHOTOS_SELECTORS.COUNT).should(

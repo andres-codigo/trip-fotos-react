@@ -26,14 +26,17 @@ export const applyOrder = (items, order, keyOf) => {
 	]
 }
 
-// Moves one item a step towards the start (-1) or the end (1); a step past either end leaves the list as it is
-export const moveItem = (items, index, step) => {
-	const target = index + step
-	if (target < 0 || target >= items.length) return items
+// Takes the item at from out and puts it back at to; a place outside the list leaves it as it is
+export const moveItemTo = (items, from, to) => {
+	if (from === to || to < 0 || to >= items.length) return items
 	const next = [...items]
-	;[next[index], next[target]] = [next[target], next[index]]
+	next.splice(to, 0, ...next.splice(from, 1))
 	return next
 }
+
+// Where a dragged row lands: past every other row whose middle its own middle has crossed
+export const dropIndexOf = (middles, from, middle) =>
+	middles.filter((other, index) => index !== from && other < middle).length
 
 const UPLOAD_ID_PREFIX = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}-/i
 
