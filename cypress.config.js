@@ -1,4 +1,3 @@
-import { rmSync } from 'node:fs'
 import path from 'node:path'
 
 import { defineConfig } from 'cypress'
@@ -16,7 +15,7 @@ import {
 import { recordSpec } from './.claude/skills/verify/spec-results.mjs'
 import {
 	CAPTURES_ROOT,
-	stampPath,
+	clearCaptures,
 	writeStamp,
 } from './.claude/skills/ui-check/main-captures.mjs'
 
@@ -119,23 +118,8 @@ export default defineConfig({
 			on('task', {
 				seedEmulators,
 				resetEmulatorData,
-				// The whole label before a full run, or one capture's folder as it starts
 				clearUiCheckScreenshots({ label, capture }) {
-					if (
-						!/^[\w-]+$/.test(label) ||
-						!/^[\w-]*$/.test(capture ?? '')
-					) {
-						throw new Error(
-							`Invalid capture folder: ${label}/${capture}`,
-						)
-					}
-					rmSync(path.join(capturesDir, label, capture ?? ''), {
-						recursive: true,
-						force: true,
-					})
-					if (!capture) {
-						rmSync(stampPath(capturesDir, label), { force: true })
-					}
+					clearCaptures(capturesDir, label, capture)
 					return null
 				},
 			})

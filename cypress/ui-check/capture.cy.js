@@ -195,6 +195,13 @@ const visit = (path) =>
 		if (onlyHashDiffers(current, path)) cy.reload()
 	})
 
+// Through history, as a link in the app would, so the page keeps what it has loaded
+const navigateInApp = (path) =>
+	cy.window().then((win) => {
+		win.history.pushState({}, '', path)
+		win.dispatchEvent(new win.PopStateEvent('popstate'))
+	})
+
 // times: 1, so a stub for a failure never also answers the real request after it
 const interceptOnce = (method, url, response) =>
 	cy.intercept({ method, url, times: 1 }, response)
@@ -246,7 +253,7 @@ const forcePseudo = (selector, states, { scroll = true } = {}) => {
 const emulatorDatabase = (path) =>
 	`${Cypress.expose('VITE_DATABASE_URL')}/${path}.json?ns=${Cypress.expose('VITE_DATABASE_NAMESPACE')}&access_token=owner`
 
-// Email-link accounts are made through the Auth emulator's REST API, so each width gets fresh ones and no seeded password changes
+// Email-link accounts are made through the Auth emulator's REST API, so each width gets fresh ones and no seeded password changes. Each capture starts with the seeded accounts only, so a fixed id and email per capture and width is free
 const AUTH_REST = Cypress.expose('API_URL')
 const AUTH_EMULATOR = new URL(AUTH_REST).origin
 const NEW_PASSWORD = 'capture-password'
@@ -258,13 +265,24 @@ const authRest = (method, body) =>
 			body,
 		)
 		.its('body')
+// The owner token lets sign-up take the id, so a traveller made for it sits at the same place in the list every run
 const newAccount = (name) => {
-	const email = `${name}-${Date.now()}@example.com`
-	return authRest('signUp', {
-		email,
-		password: NEW_PASSWORD,
-		returnSecureToken: true,
-	}).then(({ idToken }) => ({ email, idToken }))
+	const email = `${name}@example.com`
+	return cy
+		.request({
+			method: 'POST',
+			url: `${AUTH_EMULATOR}/identitytoolkit.googleapis.com/v1/projects/${Cypress.expose('FIREBASE_PROJECT_ID')}/accounts`,
+			headers: OWNER,
+			body: { localId: `capture-${name}`, email, password: NEW_PASSWORD },
+		})
+		.then(() =>
+			authRest('signInWithPassword', {
+				email,
+				password: NEW_PASSWORD,
+				returnSecureToken: true,
+			}),
+		)
+		.then(({ idToken, localId }) => ({ email, idToken, localId }))
 }
 const sendVerifyLink = ({ idToken }) =>
 	authRest('sendOobCode', { requestType: 'VERIFY_EMAIL', idToken })
@@ -323,13 +341,8 @@ const editTripPath = `${ownTripPath}/edit`
 // The emulator's owner token passes the rules, for state no user could set
 const OWNER = { Authorization: 'Bearer owner' }
 
-// Noon, so "2 h ago" stays on the same day; never later than now, or the app would see its session token as expired
-const NOW = (() => {
-	const noon = new Date()
-	if (noon.getHours() < 12) noon.setDate(noon.getDate() - 1)
-	noon.setHours(12, 0, 0, 0)
-	return noon.getTime()
-})()
+// Every capture freezes the app's Date here, so dates, "2 h ago" and countdowns read the same in every run. Noon keeps "2 h ago" on the same day; a past day, or the app would see its session token as expired
+const NOW = new Date(2026, 5, 15, 12).getTime()
 
 const LONG_MESSAGE =
 	'Hi! We are heading to Kyoto in late March and your photos of the Philosopher’s Path were the reason we booked. Could you tell us which end you started from, and whether early morning was quiet enough for photos without crowds? Also, was the ryokan near Nanzen-ji worth the price, or would you stay closer to Gion next time? Any tips on the day trip to Nara would be lovely too. Thank you so much for sharing all of this.'
@@ -404,6 +417,28 @@ const assertImagesLoaded = () =>
 			),
 		)
 
+// The unread count arrives after the page settles, so a shot waits for it whenever the signed-in user has an unread conversation. Not on Messages, where opening a thread clears it before the database does
+const UNREAD_BADGE = `${TAB_BAR_SELECTORS.UNREAD}:visible, ${TOP_NAVIGATION_SELECTORS.TOTAL_MESSAGES}:visible`
+const assertUnreadBadge = () =>
+	cy.window({ log: false }).then((win) => {
+		const uid = sdkSessionOf(win).userId
+		if (!uid || win.location.pathname.startsWith(PATHS.MESSAGES)) return
+		cy.request({
+			url: emulatorDatabase(`userConversations/${uid}`),
+			headers: OWNER,
+			log: false,
+		}).then(({ body }) => {
+			const hasUnread = Object.values(body ?? {}).some(
+				(entry) =>
+					entry.lastSenderId !== uid &&
+					entry.lastAt > (entry.readAt ?? 0),
+			)
+			if (hasUnread) {
+				cy.get(UNREAD_BADGE, { timeout: TIMEOUT }).should('exist')
+			}
+		})
+	})
+
 const assertSettled = () => {
 	cy.get(COMMON_SELECTORS.BASE_SPINNER).should('not.exist')
 	cy.get(TRAVELLERS_LIST_SELECTORS.LOADING, { timeout: TIMEOUT }).should(
@@ -420,6 +455,7 @@ const assertSettled = () => {
 		cy.get(selector, { timeout: TIMEOUT }).should('not.exist'),
 	)
 	assertSignedInName()
+	assertUnreadBadge()
 	assertImagesLoaded()
 }
 
@@ -502,6 +538,8 @@ const capture = (id, test) => {
 	;(runsCapture(ONLY, id, entry.title) ? it : it.skip)(entry.title, () => {
 		currentCapture = id
 		cy.task('clearUiCheckScreenshots', { label: LABEL, capture: id })
+		// Only Date, so the app's timers still run
+		cy.clock(NOW, ['Date'])
 		test()
 	})
 }
@@ -673,7 +711,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				visit(
 					`${PATHS.AUTHENTICATION}?mode=${API_DATABASE.AUTH_SIGNUP_MODE}`,
 				)
-				const email = `inbox-${width}-${Date.now()}@example.com`
+				const email = `inbox-${width}@example.com`
 				cy.get(EMAIL_INPUT).type(email)
 				cy.get(PASSWORD_INPUT).type(NEW_PASSWORD)
 				cy.get(LOGIN_SIGNUP_SUBMIT_BUTTON).click()
@@ -734,12 +772,7 @@ describe(`UI check capture (${LABEL})`, () => {
 
 			eachWidth((width) => {
 				// A new account made a traveller with a thread past the rules, as one made before verification was asked for would be
-				const email = `gate-${width}-${Date.now()}@example.com`
-				authRest('signUp', {
-					email,
-					password: NEW_PASSWORD,
-					returnSecureToken: true,
-				}).then(({ localId }) => {
+				newAccount(`gate-${width}`).then(({ email, localId }) => {
 					const cid = conversationId(localId, OTHER)
 					cy.request({
 						method: 'PATCH',
@@ -917,12 +950,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				settledShot(`verified-${width}`)
 
 				// A fresh unverified account, so the saved password change touches no seeded login
-				const email = `account-${width}-${Date.now()}@example.com`
-				authRest('signUp', {
-					email,
-					password: NEW_PASSWORD,
-					returnSecureToken: true,
-				}).then(() => {
+				newAccount(`account-${width}`).then(({ email }) => {
 					performLogin(email, NEW_PASSWORD)
 
 					visit(PATHS.ACCOUNT)
@@ -1190,7 +1218,7 @@ describe(`UI check capture (${LABEL})`, () => {
 		capture('auth-action-email-change', () => {
 			eachWidth((width) => {
 				newAccount(`changed-${width}`).then(({ email, idToken }) => {
-					const newEmail = `changed-new-${width}-${Date.now()}@example.org`
+					const newEmail = `changed-new-${width}@example.org`
 					performLogin(email, NEW_PASSWORD)
 					authRest('sendOobCode', {
 						requestType: 'VERIFY_AND_CHANGE_EMAIL',
@@ -1457,6 +1485,25 @@ describe(`UI check capture (${LABEL})`, () => {
 					.request(emulatorDatabase('publicTrips'))
 					.then(({ body }) => Object.values(body))
 
+			// Every load while it is set, not just the first: a second load once auth settles would replace the error or empty state with the list
+			let stubbedReply = null
+			cy.intercept('GET', publicTrips, (request) => {
+				if (stubbedReply) request.reply(stubbedReply)
+			})
+			const stubbedShot = (reply, show, name) => {
+				cy.then(() => {
+					stubbedReply = reply
+				})
+				cy.clearAllLocalStorage()
+				visit(PATHS.TRAVELLERS)
+				cy.get(show, { timeout: TIMEOUT }).should('be.visible')
+				freezeAnimation()
+				shot(name)
+				cy.then(() => {
+					stubbedReply = null
+				})
+			}
+
 			const atRest = (name, width) => {
 				visit(PATHS.TRAVELLERS)
 				cy.get(card, { timeout: TIMEOUT }).should('exist')
@@ -1525,23 +1572,16 @@ describe(`UI check capture (${LABEL})`, () => {
 				freezeAnimation()
 				shot(`public-travellers-loading-${width}`)
 
-				interceptOnce('GET', publicTrips, { statusCode: 500, body: {} })
-				cy.clearAllLocalStorage()
-				visit(PATHS.TRAVELLERS)
-				cy.get(TRAVELLERS_LIST_SELECTORS.LOAD_ERROR).should(
-					'be.visible',
+				stubbedShot(
+					{ statusCode: 500, body: {} },
+					TRAVELLERS_LIST_SELECTORS.LOAD_ERROR,
+					`public-travellers-error-${width}`,
 				)
-				freezeAnimation()
-				shot(`public-travellers-error-${width}`)
-
-				interceptOnce('GET', publicTrips, { body: null })
-				cy.clearAllLocalStorage()
-				visit(PATHS.TRAVELLERS)
-				cy.get(TRAVELLERS_LIST_SELECTORS.NO_PUBLIC_TRIPS).should(
-					'be.visible',
+				stubbedShot(
+					{ body: null },
+					TRAVELLERS_LIST_SELECTORS.NO_PUBLIC_TRIPS,
+					`public-travellers-empty-${width}`,
 				)
-				freezeAnimation()
-				shot(`public-travellers-empty-${width}`)
 
 				// The seeded summaries with the first photo pointed at an unreachable one, then cloned to 30 for paging
 				seeded().then((trips) => {
@@ -2588,8 +2628,6 @@ describe(`UI check capture (${LABEL})`, () => {
 		})
 
 		capture('messages-states', () => {
-			// Only Date, so the app's timers still run; message times then read the same in every run
-			cy.clock(NOW, ['Date'])
 			// A long first message, so the thread scrolls, and a conversation whose traveller cannot be looked up; written past the rules as the emulator owner
 			cy.request({
 				method: 'PATCH',
@@ -3188,6 +3226,7 @@ describe(`UI check capture (${LABEL})`, () => {
 					cy.get(TRIP_PHOTOS_SELECTORS.LAST_PHOTO_HINT).should(
 						'be.visible',
 					)
+					assertUnreadBadge()
 					freezeAnimation()
 					shot(`edit-trip-last-photo-${width}`)
 				})
@@ -3207,6 +3246,7 @@ describe(`UI check capture (${LABEL})`, () => {
 						'be.visible',
 					)
 					cy.get(TRIP_PHOTOS_SELECTORS.TILE).should('not.exist')
+					assertUnreadBadge()
 					freezeAnimation()
 					shot(`edit-trip-no-photos-${width}`)
 				})
@@ -3235,12 +3275,15 @@ describe(`UI check capture (${LABEL})`, () => {
 				},
 			)
 			eachWidth((width) => {
-				// The page the session left open must finish its own requests first; then the record is held back, so the loading frame stays on screen
+				// A settled page first, then the record is held back, so the loading frame stays on screen. Opened in the app, as a reload would hold back the unread count too, which the nav names its sender from
+				visit(ownTripPath)
 				assertSettled()
 				cy.then(() => {
 					isHolding = true
 				})
-				visit(`${PATHS.TRAVELLERS}/${TEST_USERS.OTHER_TRAVELLER.ID}`)
+				navigateInApp(
+					`${PATHS.TRAVELLERS}/${TEST_USERS.OTHER_TRAVELLER.ID}`,
+				)
 				cy.get(TRAVELLER_DETAIL_SELECTORS.SPINNER).should('be.visible')
 				// A delay that missed would otherwise shoot the loaded page
 				cy.get(TRAVELLER_DETAIL_SELECTORS.PROFILE).should('not.exist')
@@ -3260,14 +3303,9 @@ describe(`UI check capture (${LABEL})`, () => {
 				cy.then(() => {
 					isHolding = true
 				})
-				cy.window().then((win) => {
-					win.history.pushState(
-						{},
-						'',
-						`${PATHS.TRAVELLERS}/${TEST_USERS.OTHER_TRAVELLER.ID}#photos`,
-					)
-					win.dispatchEvent(new win.PopStateEvent('popstate'))
-				})
+				navigateInApp(
+					`${PATHS.TRAVELLERS}/${TEST_USERS.OTHER_TRAVELLER.ID}#photos`,
+				)
 				cy.location('hash').should('equal', '#photos')
 				cy.get(TRAVELLER_DETAIL_SELECTORS.SPINNER).should('be.visible')
 				freezeAnimation()
@@ -3405,6 +3443,7 @@ describe(`UI check capture (${LABEL})`, () => {
 			eachWidth((width) => {
 				visit(editTripPath)
 				cy.get(EDIT_TRIP_SELECTORS.DELETE).should('be.visible')
+				assertUnreadBadge()
 				freezeAnimation()
 				forcePseudo(EDIT_TRIP_SELECTORS.DELETE, [
 					'focus',

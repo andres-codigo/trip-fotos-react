@@ -288,7 +288,13 @@ export const needsFullSeed = (users) => {
 	return Object.values(SEED_USERS).some(({ uid }) => !uids.has(uid))
 }
 
-// The database and photos only, so cy.session stays valid; a full seed when a seeded account is gone, which the caller must follow by clearing the saved sessions
+// Accounts a capture signed up, which the next one could otherwise meet under the same fixed email
+export const extraUids = (users) => {
+	const seeded = new Set(Object.values(SEED_USERS).map(({ uid }) => uid))
+	return users.map(({ uid }) => uid).filter((uid) => !seeded.has(uid))
+}
+
+// The database, photos and extra accounts only, so cy.session stays valid; a full seed when a seeded account is gone, which the caller must follow by clearing the saved sessions
 export const resetEmulatorData = ({ now } = {}) =>
 	withEmulators(async (auth, db, bucket) => {
 		const { users } = await auth.listUsers(1000)
@@ -296,6 +302,8 @@ export const resetEmulatorData = ({ now } = {}) =>
 			await seed(auth, db, bucket, now)
 			return { reseeded: true }
 		}
+		const extra = extraUids(users)
+		if (extra.length > 0) await auth.deleteUsers(extra)
 		await writeData(db, bucket, now)
 		return { reseeded: false }
 	})

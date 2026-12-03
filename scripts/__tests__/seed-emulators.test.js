@@ -10,6 +10,7 @@ import {
 	assertEmulatorsOnly,
 	buildConversations,
 	buildTravellers,
+	extraUids,
 	needsFullSeed,
 	solidPng,
 	storageObjects,
@@ -193,6 +194,17 @@ describe('seed-emulators', () => {
 
 			expect(needsFullSeed(withoutTraveller)).toBe(true)
 			expect(needsFullSeed([])).toBe(true)
+		})
+	})
+
+	describe('extraUids', () => {
+		const seeded = Object.values(SEED_USERS).map(({ uid }) => ({ uid }))
+
+		it('names only the accounts the seed does not make', () => {
+			expect(extraUids(seeded)).toEqual([])
+			expect(extraUids([...seeded, { uid: 'capture-gate-390' }])).toEqual(
+				['capture-gate-390'],
+			)
 		})
 	})
 })

@@ -7,7 +7,9 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import {
 	BRANCH_LABEL,
+	PREVIOUS_LABEL,
 	capturesDir,
+	clearCaptures,
 	mergeBranchRecord,
 	ranCaptures,
 	readStamp,
@@ -102,6 +104,72 @@ describe('promoting the branch captures', () => {
 	})
 })
 
+describe('clearing a capture folder', () => {
+	let dir
+	const shoot = (label, id, text = id) => {
+		fs.mkdirSync(path.join(dir, label, id), { recursive: true })
+		fs.writeFileSync(path.join(dir, label, id, 'shot-390.png'), text)
+	}
+	const read = (label, id) =>
+		fs.readFileSync(path.join(dir, label, id, 'shot-390.png'), 'utf8')
+	const exists = (...parts) => fs.existsSync(path.join(dir, ...parts))
+
+	beforeEach(() => {
+		dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ui-check-clear-'))
+	})
+	afterEach(() => fs.rmSync(dir, { recursive: true, force: true }))
+
+	it('keeps the branch capture it replaces as the previous one', () => {
+		shoot(BRANCH_LABEL, 'own-trip', 'second')
+		shoot(BRANCH_LABEL, 'edit-states')
+		shoot(PREVIOUS_LABEL, 'own-trip', 'first')
+		shoot(PREVIOUS_LABEL, 'public-pages')
+
+		clearCaptures(dir, BRANCH_LABEL, 'own-trip')
+
+		expect(exists(BRANCH_LABEL, 'own-trip')).toBe(false)
+		expect(read(PREVIOUS_LABEL, 'own-trip')).toBe('second')
+		expect(exists(BRANCH_LABEL, 'edit-states')).toBe(true)
+		expect(exists(PREVIOUS_LABEL, 'public-pages')).toBe(true)
+	})
+
+	it('keeps the whole branch label before a full run, and drops its record', () => {
+		shoot(BRANCH_LABEL, 'own-trip')
+		shoot(PREVIOUS_LABEL, 'public-pages')
+		fs.writeFileSync(stampPath(dir, BRANCH_LABEL), '{}')
+
+		clearCaptures(dir, BRANCH_LABEL)
+
+		expect(exists(BRANCH_LABEL)).toBe(false)
+		expect(exists(PREVIOUS_LABEL, 'own-trip')).toBe(true)
+		expect(exists(PREVIOUS_LABEL, 'public-pages')).toBe(false)
+		expect(fs.existsSync(stampPath(dir, BRANCH_LABEL))).toBe(false)
+	})
+
+	it('leaves the previous shots alone when the branch has none of the capture', () => {
+		shoot(PREVIOUS_LABEL, 'own-trip')
+
+		clearCaptures(dir, BRANCH_LABEL, 'own-trip')
+
+		expect(exists(PREVIOUS_LABEL, 'own-trip')).toBe(true)
+	})
+
+	it('deletes a main capture outright', () => {
+		shoot('main', 'own-trip')
+
+		clearCaptures(dir, 'main', 'own-trip')
+
+		expect(exists('main', 'own-trip')).toBe(false)
+		expect(exists(PREVIOUS_LABEL)).toBe(false)
+	})
+
+	it('refuses a folder name that could leave the captures folder', () => {
+		expect(() => clearCaptures(dir, '..', 'own-trip')).toThrow(
+			'Invalid capture folder',
+		)
+	})
+})
+
 describe('promoting after a squash merge', () => {
 	const PAGE = 'src/pages/privacy/Privacy.jsx'
 	const SCRIPT_FILES = [
@@ -155,6 +223,7 @@ describe('promoting after a squash merge', () => {
 		)
 		shoot('branch', 'public-pages')
 		shoot('branch', 'own-trip')
+		shoot(PREVIOUS_LABEL, 'own-trip')
 		commit('feature')
 		git('switch -q main && git merge -q --squash feature')
 		commit('squash')
@@ -180,6 +249,7 @@ describe('promoting after a squash merge', () => {
 		})
 		expect(fs.existsSync(`${dir()}/main/own-trip/shot-390.png`)).toBe(true)
 		expect(fs.existsSync(`${dir()}/branch`)).toBe(false)
+		expect(fs.existsSync(`${dir()}/${PREVIOUS_LABEL}`)).toBe(false)
 		expect(fs.existsSync(stampPath(dir(), BRANCH_LABEL))).toBe(false)
 		expect(
 			verdict({ 'public-pages': [390], 'own-trip': [390] }).reuse,
