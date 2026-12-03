@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.32.0](https://github.com/andres-codigo/trip-fotos-react/compare/v0.31.3...v0.32.0) (2026-12-03)
+
+
+### Features
+
+* reorder photos before saving ([#844](https://github.com/andres-codigo/trip-fotos-react/issues/844)) ([4f4795f](https://github.com/andres-codigo/trip-fotos-react/commit/4f4795fb5fdeeedd30f0e24488cbc890250fdc58))
+
 ## [0.31.3](https://github.com/andres-codigo/trip-fotos-react/compare/v0.31.2...v0.31.3) (2026-12-02)
 
 
