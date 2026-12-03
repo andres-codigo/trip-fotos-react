@@ -218,6 +218,13 @@ const freezeAnimation = () => {
 	})
 }
 
+// Waits on the dialog's open state, then freezes its entrance: under load the browser can hold the first frame (opacity 0) past the default timeout
+const openDialog = (selector) => {
+	cy.get(selector).should('have.attr', 'data-state', 'open')
+	freezeAnimation()
+	cy.get(selector).should('be.visible')
+}
+
 // Queued with cy.then so it runs after the commands before it, not at spec load
 const cdp = (command, params = {}) =>
 	cy.then(() =>
@@ -3474,8 +3481,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				TRAVELLER_REGISTRATION_FORM_SELECTORS.REGISTER_BUTTON,
 			).click()
 			cy.wait('@failedSave')
-			cy.get(EDIT_TRIP_SELECTORS.ERROR_DIALOG).should('be.visible')
-			freezeAnimation()
+			openDialog(EDIT_TRIP_SELECTORS.ERROR_DIALOG)
 			shot('edit-trip-save-failed')
 
 			interceptOnce('PATCH', '**/.json*', (req) =>
@@ -3486,8 +3492,7 @@ describe(`UI check capture (${LABEL})`, () => {
 			cy.get(
 				TRAVELLER_REGISTRATION_FORM_SELECTORS.REGISTER_BUTTON,
 			).click()
-			cy.get(EDIT_TRIP_SELECTORS.SAVING_DIALOG).should('be.visible')
-			freezeAnimation()
+			openDialog(EDIT_TRIP_SELECTORS.SAVING_DIALOG)
 			shot('edit-trip-saving')
 			cy.waitForSuccess(shows(TRAVELLER_DETAIL_SELECTORS.SAVED_ALERT))
 
@@ -3570,8 +3575,7 @@ describe(`UI check capture (${LABEL})`, () => {
 			cy.get(EDIT_TRIP_SELECTORS.DELETE).click()
 			cy.get(EDIT_TRIP_SELECTORS.DELETE_CONFIRM).click()
 			cy.wait('@failedDelete')
-			cy.get(EDIT_TRIP_SELECTORS.ERROR_DIALOG).should('be.visible')
-			freezeAnimation()
+			openDialog(EDIT_TRIP_SELECTORS.ERROR_DIALOG)
 			shot('edit-trip-delete-failed')
 
 			interceptOnce('PATCH', recordDelete, (req) =>
@@ -3606,7 +3610,7 @@ describe(`UI check capture (${LABEL})`, () => {
 			cy.viewport(1280, HEIGHT)
 			visit(PATHS.TRAVELLERS)
 			cy.get(TRAVELLER_ITEM_SELECTORS.DELETE).first().click()
-			cy.get(TRAVELLER_ITEM_SELECTORS.DELETE_DIALOG).should('be.visible')
+			openDialog(TRAVELLER_ITEM_SELECTORS.DELETE_DIALOG)
 			shot('admin-delete-dialog')
 		})
 	})
