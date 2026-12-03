@@ -49,6 +49,20 @@ describe('<AddFile />', () => {
 		expect(within(list).getAllByTestId(FILE_PREVIEW.ID)).toHaveLength(2)
 	})
 
+	it('lists the files in the order given, any others after them', () => {
+		render(<AddFile order={['b.png-1-1700000000000-image/png']} />)
+		selectFiles([
+			createFile({ name: 'a.png' }),
+			createFile({ name: 'b.png' }),
+		])
+
+		expect(
+			screen
+				.getAllByTestId(FILE_PREVIEW.NAME)
+				.map((name) => name.textContent),
+		).toEqual(['b.png', 'a.png'])
+	})
+
 	it('ignores duplicates and resets the input value', () => {
 		render(<AddFile />)
 		const file = createFile()

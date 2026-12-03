@@ -11,6 +11,7 @@ import FilePreview from '@/components/forms/file-uploader/file-preview/FilePrevi
 import useFileList from '@/components/forms/file-uploader/hooks/useFileList'
 
 import { cn } from '@/utils/cn'
+import { applyOrder } from '@/utils/tripPhotos'
 
 import { fieldErrorClasses } from '@/components/ui/form/fieldClasses'
 
@@ -21,8 +22,18 @@ const AddFile = ({
 	onFilesUpdated,
 	isInvalid = false,
 	describedBy,
+	order,
 }) => {
-	const { files, errors, addFiles, removeFile, setAlt } = useFileList()
+	const {
+		files: addedFiles,
+		errors,
+		addFiles,
+		removeFile,
+		setAlt,
+	} = useFileList()
+	const files = order
+		? applyOrder(addedFiles, order, ({ id: fileId }) => fileId)
+		: addedFiles
 	const errorId = `${id}-error`
 	const listRef = useRef(null)
 	const inputRef = useRef(null)
@@ -39,8 +50,8 @@ const AddFile = ({
 			isFirstRender.current = false
 			return
 		}
-		onFilesUpdatedRef.current?.(files)
-	}, [files])
+		onFilesUpdatedRef.current?.(addedFiles)
+	}, [addedFiles])
 
 	// The pressed button goes with its row, so focus moves to the next row's, or the uploader when none is left
 	useEffect(() => {
@@ -54,7 +65,7 @@ const AddFile = ({
 			`[data-cy="${FILE_PREVIEW.REMOVE_BUTTON}"]`,
 		)
 		;(target ?? inputRef.current)?.focus()
-	}, [files])
+	}, [addedFiles])
 
 	const handleRemove = (file) => {
 		focusAfterRemove.current = files.findIndex(
@@ -164,6 +175,7 @@ AddFile.propTypes = {
 	onFilesUpdated: PropTypes.func,
 	isInvalid: PropTypes.bool,
 	describedBy: PropTypes.string,
+	order: PropTypes.arrayOf(PropTypes.string),
 }
 
 export default AddFile

@@ -51,6 +51,7 @@ import {
 	TRAVELLER_ITEM_SELECTORS,
 	TRAVELLER_REGISTRATION_FORM_SELECTORS,
 	TRIP_PHOTOS_SELECTORS,
+	PHOTO_REORDER_SELECTORS,
 	VERIFY_EMAIL_INBOX_SELECTORS,
 	VERIFY_EMAIL_NOTE_SELECTORS,
 	VERIFY_EMAIL_STRIP_SELECTORS,
@@ -66,6 +67,7 @@ import { TEST_USERS } from '../../src/constants/config/users'
 import {
 	EDIT_TRIP_CONFIG,
 	TRAVELLER_REGISTRATION_SUCCESS_MESSAGE,
+	TRIP_PHOTOS_CONFIG,
 } from '../../src/constants/travellers'
 
 import { hasSdkSession, performLogin } from '../support/utils/authHelpers'
@@ -85,8 +87,8 @@ const WIDTH_SPEC = parseWidthSpec(Cypress.expose('UI_CHECK_WIDTHS'))
 const ONLY = parseOnly(Cypress.expose('UI_CHECK_ONLY'))
 // A filtered run overwrites its own shots rather than adding `name (1).png` beside them
 const SCREENSHOT = { overwrite: true }
-// The lightbox fills the screen; a full-page shot hides the scrollbar and widens its photo track without a re-snap, which a real resize never does
-const LIGHTBOX_SHOT = { capture: 'viewport' }
+// The lightbox fills the screen; a full-page shot hides the scrollbar and widens its photo track without a re-snap, which a real resize never does. A fixed sheet or dialog repeats down a full-page shot, so an open one is shot as the screen shows it too
+const VIEWPORT_SHOT = { capture: 'viewport' }
 const HEIGHT = 900
 const BROKEN_IMAGE_ID = 'ui-check-broken-image'
 const BROKEN_IMAGE_URL = 'http://localhost:1/unreachable.png'
@@ -2018,7 +2020,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				forcePseudo(closeButton, ['focus', 'focus-visible'], {
 					scroll: false,
 				})
-				shot(`photo-states-lightbox-focus-${width}`, LIGHTBOX_SHOT)
+				shot(`photo-states-lightbox-focus-${width}`, VIEWPORT_SHOT)
 				forcePseudo(closeButton, [], { scroll: false })
 
 				// Mid swipe down: the photo follows the finger and the backdrop fades; a last move that goes nowhere makes the release slow, so it springs back
@@ -2042,7 +2044,7 @@ describe(`UI check capture (${LABEL})`, () => {
 						'style',
 						'transform: translateY(120px);',
 					)
-					shot(`photo-states-lightbox-swipe-${width}`, LIGHTBOX_SHOT)
+					shot(`photo-states-lightbox-swipe-${width}`, VIEWPORT_SHOT)
 					touchAt('touchend', 420)
 					cy.get(COMMON_SELECTORS.IMAGE_GALLERY_STAGE).should(
 						($stage) =>
@@ -2056,21 +2058,21 @@ describe(`UI check capture (${LABEL})`, () => {
 				cy.get(COMMON_SELECTORS.BASE_IMAGE_FULL)
 					.should('have.attr', 'src', portrait.file)
 					.and('be.visible')
-				shot(`photo-states-lightbox-portrait-${width}`, LIGHTBOX_SHOT)
+				shot(`photo-states-lightbox-portrait-${width}`, VIEWPORT_SHOT)
 
 				// The held photo has no thumbnail, so its place is a skeleton block with the loading status
 				next(3)
 				settleOn(4)
 				cy.contains('[role="dialog"]', 'Loading photo…')
 				freezeAnimation()
-				shot(`photo-states-lightbox-loading-${width}`, LIGHTBOX_SHOT)
+				shot(`photo-states-lightbox-loading-${width}`, VIEWPORT_SHOT)
 
 				next(1)
 				settleOn(5)
 				cy.get(COMMON_SELECTORS.BASE_IMAGE_FULL)
 					.should('have.attr', 'src', panorama.file)
 					.and('be.visible')
-				shot(`photo-states-lightbox-panorama-${width}`, LIGHTBOX_SHOT)
+				shot(`photo-states-lightbox-panorama-${width}`, VIEWPORT_SHOT)
 				// Phones held sideways keep the arrows in the bottom row, lined up with the title and Close
 				if (width === 1280) {
 					;[
@@ -2082,7 +2084,7 @@ describe(`UI check capture (${LABEL})`, () => {
 						settleOn(5)
 						shot(
 							`photo-states-lightbox-landscape-${landscapeWidth}x${landscapeHeight}`,
-							LIGHTBOX_SHOT,
+							VIEWPORT_SHOT,
 						)
 					})
 					cy.viewport(width, HEIGHT)
@@ -2100,7 +2102,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				)
 				shot(
 					`photo-states-lightbox-last-failed-${width}`,
-					LIGHTBOX_SHOT,
+					VIEWPORT_SHOT,
 				)
 
 				cy.request({
@@ -2118,7 +2120,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				cy.get(COMMON_SELECTORS.IMAGE_GALLERY_COUNTER).should(
 					'not.exist',
 				)
-				shot(`photo-states-lightbox-one-photo-${width}`, LIGHTBOX_SHOT)
+				shot(`photo-states-lightbox-one-photo-${width}`, VIEWPORT_SHOT)
 				cy.request({
 					method: 'PATCH',
 					url: emulatorDatabase(`travellers/${PHOTOS_ID}`),
@@ -2428,6 +2430,39 @@ describe(`UI check capture (${LABEL})`, () => {
 				)
 				freezeAnimation()
 				shot(`register-files-rejected-${width}`)
+			})
+		})
+
+		capture('register-reorder', () => {
+			eachWidth((width) => {
+				visit(PATHS.REGISTER)
+				cy.get(FILE_UPLOADER_SELECTORS.FILE_DROP_INPUT).selectFile(
+					[
+						'cypress/fixtures/test-image.png',
+						'cypress/fixtures/test-photo.png',
+					],
+					{ force: true },
+				)
+				cy.get(FILE_UPLOADER_SELECTORS.FILE_PREVIEW).should(
+					'have.length',
+					2,
+				)
+				freezeAnimation()
+				shot(`register-reorder-button-${width}`)
+
+				cy.get(PHOTO_REORDER_SELECTORS.BUTTON).click()
+				cy.get(PHOTO_REORDER_SELECTORS.ROW).should('have.length', 2)
+				shot(`register-reorder-open-${width}`, VIEWPORT_SHOT)
+
+				cy.get(PHOTO_REORDER_SELECTORS.MOVE_EARLIER).eq(1).click()
+				cy.get(PHOTO_REORDER_SELECTORS.DONE).click()
+				cy.get(PHOTO_REORDER_SELECTORS.BUTTON).should('have.focus')
+				forcePseudo(PHOTO_REORDER_SELECTORS.BUTTON, [
+					'focus',
+					'focus-visible',
+				])
+				shot(`register-reorder-done-${width}`)
+				forcePseudo(PHOTO_REORDER_SELECTORS.BUTTON, [])
 			})
 		})
 
@@ -3259,6 +3294,75 @@ describe(`UI check capture (${LABEL})`, () => {
 					headers: OWNER,
 					body: seeded,
 				})
+			})
+		})
+
+		capture('edit-reorder', () => {
+			const row = (index) =>
+				`${PHOTO_REORDER_SELECTORS.ROW}:nth-child(${index + 1})`
+			eachWidth((width) => {
+				visit(editTripPath)
+				cy.get(TRIP_PHOTOS_SELECTORS.COVER).should('be.visible')
+				assertUnreadBadge()
+				freezeAnimation()
+
+				cy.get(PHOTO_REORDER_SELECTORS.BUTTON).click()
+				cy.get(PHOTO_REORDER_SELECTORS.ROW).should('have.length', 4)
+				assertImagesLoaded()
+				shot(`edit-reorder-open-${width}`, VIEWPORT_SHOT)
+
+				cy.get(PHOTO_REORDER_SELECTORS.MOVE_EARLIER).eq(2).click()
+				cy.get(
+					`${row(1)} ${PHOTO_REORDER_SELECTORS.MOVE_EARLIER}`,
+				).should('have.focus')
+				forcePseudo(
+					`${row(1)} ${PHOTO_REORDER_SELECTORS.MOVE_EARLIER}`,
+					['focus', 'focus-visible'],
+					{ scroll: false },
+				)
+				shot(`edit-reorder-moved-${width}`, VIEWPORT_SHOT)
+				forcePseudo(
+					`${row(1)} ${PHOTO_REORDER_SELECTORS.MOVE_EARLIER}`,
+					[],
+					{ scroll: false },
+				)
+
+				cy.get(PHOTO_REORDER_SELECTORS.MOVE_EARLIER).eq(1).click()
+				cy.get(
+					`${row(0)} ${PHOTO_REORDER_SELECTORS.MOVE_LATER}`,
+				).should('have.focus')
+				forcePseudo(
+					`${row(0)} ${PHOTO_REORDER_SELECTORS.MOVE_LATER}`,
+					['focus', 'focus-visible'],
+					{ scroll: false },
+				)
+				shot(`edit-reorder-top-${width}`, VIEWPORT_SHOT)
+				forcePseudo(
+					`${row(0)} ${PHOTO_REORDER_SELECTORS.MOVE_LATER}`,
+					[],
+					{ scroll: false },
+				)
+
+				cy.get(PHOTO_REORDER_SELECTORS.DONE).click()
+				cy.get(TRIP_PHOTOS_SELECTORS.COUNT).should(
+					'have.text',
+					TRIP_PHOTOS_CONFIG.ORDER_CHANGED,
+				)
+				forcePseudo(PHOTO_REORDER_SELECTORS.BUTTON, [
+					'focus',
+					'focus-visible',
+				])
+				shot(`edit-reorder-done-${width}`)
+				forcePseudo(PHOTO_REORDER_SELECTORS.BUTTON, [])
+
+				cy.get(FILE_UPLOADER_SELECTORS.FILE_DROP_INPUT).selectFile(
+					'cypress/fixtures/test-image.png',
+					{ force: true },
+				)
+				cy.get(PHOTO_REORDER_SELECTORS.BUTTON).click()
+				cy.get(PHOTO_REORDER_SELECTORS.ROW).should('have.length', 5)
+				shot(`edit-reorder-saved-and-new-${width}`, VIEWPORT_SHOT)
+				cy.get(PHOTO_REORDER_SELECTORS.CANCEL).click()
 			})
 		})
 

@@ -970,7 +970,7 @@ describe('travellersSlice', () => {
 			tripEnd: '2025-03-19',
 			cities: ['tokyo'],
 			files: [],
-			keptPhotos: [kept],
+			photos: [kept],
 			removedPhotos: [removed],
 		}
 
@@ -1083,35 +1083,41 @@ describe('travellersSlice', () => {
 				expect(result.meta.requestStatus).toBe('fulfilled')
 			})
 
-			it('should append new uploads after the kept photos', async () => {
+			it('should save new uploads in their chosen place among the kept photos', async () => {
 				const testStore = preloadStore()
 				fetch.mockResolvedValueOnce(okJson())
+				const added = {
+					name: 'new.jpg',
+					file: new Blob(),
+					alt: 'Ueno Park',
+				}
 
 				await testStore.dispatch(
 					updateTraveller({
 						...edit,
-						keptPhotos: [{ ...kept, alt: '  Shibuya crossing ' }],
-						files: [
-							{
-								name: 'new.jpg',
-								file: new Blob(),
-								alt: 'Ueno Park',
-							},
+						files: [added],
+						photos: [
+							added,
+							{ ...kept, alt: '  Shibuya crossing ' },
 						],
 					}),
 				)
 
 				const body = savedBody()
 				// Descriptions line up with the photos, trimmed
-				expect(body.fileAlts).toEqual(['Shibuya crossing', 'Ueno Park'])
+				expect(body.fileAlts).toEqual(['Ueno Park', 'Shibuya crossing'])
 				expect(body.files).toEqual([
-					kept.url,
 					'https://mock-url.com/image.jpg',
+					kept.url,
 				])
-				expect(body.fileDimensions).toHaveLength(2)
-				expect(body.fileThumbnails[1]).toHaveLength(
+				expect(body.fileDimensions).toEqual([
+					expect.any(Object),
+					kept.dimensions,
+				])
+				expect(body.fileThumbnails[0]).toHaveLength(
 					GLOBAL.IMAGE_THUMBNAIL_WIDTHS.length,
 				)
+				expect(body.fileThumbnails[1]).toEqual(kept.thumbnails)
 			})
 
 			it('should update the selected traveller, the list entry and the name', async () => {
@@ -1151,7 +1157,7 @@ describe('travellersSlice', () => {
 				const result = await testStore.dispatch(
 					updateTraveller({
 						...edit,
-						files: [{ name: 'new.jpg', file: new Blob() }],
+						photos: [kept, { name: 'new.jpg', file: new Blob() }],
 					}),
 				)
 

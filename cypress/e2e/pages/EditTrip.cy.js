@@ -6,11 +6,13 @@ import {
 	TRAVELLER_REGISTRATION_FORM_SELECTORS,
 	TRAVELLERS_LIST_SELECTORS,
 	TRIP_PHOTOS_SELECTORS,
+	PHOTO_REORDER_SELECTORS,
 } from '../../../src/constants/test/selectors/components'
 import { API_DATABASE } from '../../../src/constants/api'
 import {
 	EDIT_TRIP_CONFIG,
 	TRAVELLER_ITEM_CONFIG,
+	TRIP_PHOTOS_CONFIG,
 } from '../../../src/constants/travellers'
 import { TEST_USERS } from '../../../src/constants/config/users'
 import { PATHS } from '../../../src/constants/ui/paths'
@@ -147,6 +149,38 @@ describe('Edit Trip page', () => {
 		cy.get(TRAVELLER_DETAIL_SELECTORS.IMAGES_LIST)
 			.find(COMMON_SELECTORS.BASE_IMAGE_BUTTON)
 			.should('have.length', SEEDED_PHOTO_COUNT - 1)
+	})
+
+	it('saves a new photo order, public summary included', () => {
+		// The emulator's owner token reads the seeded order past the rules
+		cy.request({
+			url: `${Cypress.expose('VITE_DATABASE_URL')}/travellers/${TRAVELLER_ID}/files.json?ns=${Cypress.expose('VITE_DATABASE_NAMESPACE')}`,
+			headers: { Authorization: 'Bearer owner' },
+		})
+			.its('body')
+			.as('seededFiles')
+		openEditPage()
+
+		cy.get(PHOTO_REORDER_SELECTORS.BUTTON).click()
+		cy.get(PHOTO_REORDER_SELECTORS.MOVE_EARLIER).eq(1).click()
+		cy.get(PHOTO_REORDER_SELECTORS.DONE).click()
+		cy.get(TRIP_PHOTOS_SELECTORS.COUNT).should(
+			'have.text',
+			TRIP_PHOTOS_CONFIG.ORDER_CHANGED,
+		)
+		save()
+
+		cy.wait('@saveTrip', { timeout: REQUEST_TIMEOUT })
+			.its('request.body')
+			.then(function (body) {
+				const [first, second, ...rest] = this.seededFiles
+				const files = body[`travellers/${TRAVELLER_ID}/files`]
+				expect(files).to.deep.equal([second, first, ...rest])
+				expect(
+					body[`publicTrips/${TRAVELLER_ID}`].photos[0].url,
+				).to.equal(second)
+			})
+		cy.waitForSuccess(atPath(detailPath))
 	})
 
 	it('deletes the profile and offers Register again', () => {

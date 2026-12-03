@@ -151,6 +151,21 @@ export const TRIP_PHOTOS_CONFIG = Object.freeze({
 	LAST_PHOTO_HINT:
 		'A trip needs at least one photo. Add another before removing this one.',
 	EMPTY_HINT: 'No photos on this trip yet. Add some below.',
+	REORDER: 'Reorder',
+	REORDER_TITLE: 'Reorder photos',
+	REORDER_INTRO:
+		'The first photo is the cover. Cards show the first five to logged-in travellers and the first three to visitors.',
+	REORDER_CLOSE: 'Close',
+	REORDER_CANCEL: 'Cancel',
+	REORDER_DONE: 'Done',
+	MOVE_EARLIER: (name) => `Move ${name} earlier`,
+	MOVE_LATER: (name) => `Move ${name} later`,
+	COVER: 'Cover',
+	NEW_PHOTO: 'New · uploads on Save',
+	REORDER_POSITION: (name, position, total) =>
+		`${name}, photo ${position} of ${total}${position === 1 ? ', cover' : ''}`,
+	ORDER_CHANGED: 'Order changed. It saves when you save the trip.',
+	UNNAMED_PHOTO: (position) => `Photo ${position}`,
 })
 
 // Where a message's sender name comes from: a traveller card, a removed card, a failed lookup, or an older message that stored only an email

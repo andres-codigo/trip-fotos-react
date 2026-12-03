@@ -32,7 +32,7 @@ export const toPublicTrip = ({
 	fileThumbnails,
 	fileAlts,
 } = {}) => {
-	// The first photos in upload order, each with its own size, thumbnails and description
+	// The first photos in the trip's order, each with its own size, thumbnails and description
 	const photos = Object.values(files ?? {})
 		.slice(0, PUBLIC_PHOTO_LIMIT)
 		.map((url, index) => ({

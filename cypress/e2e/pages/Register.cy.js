@@ -1,6 +1,7 @@
 import {
 	TRAVELLER_REGISTRATION_FORM_SELECTORS,
 	FILE_UPLOADER_SELECTORS,
+	PHOTO_REORDER_SELECTORS,
 } from '../../../src/constants/test/selectors/components'
 import { GLOBAL } from '../../../src/constants/ui/global'
 import { BASE_URL_CYPRESS, PATHS } from '../../../src/constants/ui/paths'
@@ -16,6 +17,7 @@ import { atPath } from '../../support/utils/waitForSuccess'
 const loginUrl = BASE_URL_CYPRESS + PATHS.AUTHENTICATION
 const REQUEST_TIMEOUT = 10000
 const PHOTO_ALT = 'Charles Bridge at sunrise'
+const COVER_ALT = 'Old Town Square'
 
 describe('Register Page', () => {
 	let uploadedImageUrls = []
@@ -39,7 +41,7 @@ describe('Register Page', () => {
 		cy.checkA11y()
 	})
 
-	it('registers a traveller with a photo uploaded to Storage', () => {
+	it('registers a traveller with photos uploaded to Storage in the chosen order', () => {
 		const { firstName, lastName, tripDescription, tripStart, tripEnd } =
 			MOCK_TRAVELLERS.NEW_TRAVELLER
 
@@ -65,11 +67,27 @@ describe('Register Page', () => {
 		cy.selectCity()
 
 		cy.get(FILE_UPLOADER_SELECTORS.FILE_DROP_INPUT).selectFile(
-			'cypress/fixtures/test-image.png',
+			[
+				'cypress/fixtures/test-image.png',
+				'cypress/fixtures/test-photo.png',
+			],
 			{ force: true },
 		)
-		cy.get(FILE_UPLOADER_SELECTORS.FILE_PREVIEW).should('have.length', 1)
-		cy.get(FILE_UPLOADER_SELECTORS.FILE_PREVIEW_ALT_INPUT).type(PHOTO_ALT)
+		cy.get(FILE_UPLOADER_SELECTORS.FILE_PREVIEW).should('have.length', 2)
+		cy.get(FILE_UPLOADER_SELECTORS.FILE_PREVIEW_ALT_INPUT)
+			.first()
+			.type(PHOTO_ALT)
+		cy.get(FILE_UPLOADER_SELECTORS.FILE_PREVIEW_ALT_INPUT)
+			.eq(1)
+			.type(COVER_ALT)
+
+		// The second photo becomes the cover
+		cy.get(PHOTO_REORDER_SELECTORS.BUTTON).click()
+		cy.get(PHOTO_REORDER_SELECTORS.MOVE_EARLIER).eq(1).click()
+		cy.get(PHOTO_REORDER_SELECTORS.DONE).click()
+		cy.get(FILE_UPLOADER_SELECTORS.FILE_PREVIEW_ALT_INPUT)
+			.first()
+			.should('have.value', COVER_ALT)
 
 		cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.REGISTER_BUTTON).click()
 
@@ -83,28 +101,37 @@ describe('Register Page', () => {
 				expect(
 					update[`publicTrips/${TEST_USERS.STANDARD.ID}`],
 				).not.to.have.property('tripDescription')
+				expect(
+					update[`publicTrips/${TEST_USERS.STANDARD.ID}`].photos.map(
+						({ alt }) => alt,
+					),
+				).to.deep.equal([COVER_ALT, PHOTO_ALT])
 				return update[`travellers/${TEST_USERS.STANDARD.ID}`]
 			})
 			.then((body) => {
-				expect(body.fileAlts).to.deep.equal([PHOTO_ALT])
+				expect(body.fileAlts).to.deep.equal([COVER_ALT, PHOTO_ALT])
 				expect(body.fileDimensions).to.have.length(body.files.length)
 				expect(body.fileDimensions[0].width).to.be.greaterThan(0)
 				expect(body.fileDimensions[0].height).to.be.greaterThan(0)
 				expect(body.fileThumbnails).to.have.length(body.files.length)
-				expect(
-					body.fileThumbnails[0].map(({ width }) => width),
-				).to.deep.equal([...GLOBAL.IMAGE_THUMBNAIL_WIDTHS])
-				body.fileThumbnails[0].forEach(({ url }) => {
+				body.fileThumbnails.forEach((thumbnails) => {
+					expect(thumbnails.map(({ width }) => width)).to.deep.equal([
+						...GLOBAL.IMAGE_THUMBNAIL_WIDTHS,
+					])
+					thumbnails.forEach(({ url }) => {
+						expect(url).to.include('/v0/b/')
+						uploadedImageUrls.push(url)
+					})
+				})
+				expect(body.files).to.have.length(2)
+				// Stored in the chosen order: the second file chosen is first
+				expect(decodeURIComponent(body.files[0])).to.include(
+					'test-photo.png',
+				)
+				body.files.forEach((url) => {
 					expect(url).to.include('/v0/b/')
 					uploadedImageUrls.push(url)
 				})
-			})
-			.its('files')
-			.should('have.length', 1)
-			.its('0')
-			.should('include', '/v0/b/')
-			.then((url) => {
-				uploadedImageUrls.push(url)
 			})
 
 		cy.waitForSuccess(atPath(PATHS.TRAVELLERS))

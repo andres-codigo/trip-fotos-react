@@ -105,6 +105,28 @@ describe('<TripPhotos />', () => {
 		})
 	})
 
+	it('says the order changed in place of the count', () => {
+		renderPhotos({ statusText: TRIP_PHOTOS_CONFIG.ORDER_CHANGED })
+
+		expect(screen.getByTestId(TRIP_PHOTOS.COUNT)).toHaveTextContent(
+			TRIP_PHOTOS_CONFIG.ORDER_CHANGED,
+		)
+	})
+
+	it('tags the cover tile', () => {
+		renderPhotos({ coverUrl: PHOTOS[1].url })
+
+		expect(screen.getAllByTestId(TRIP_PHOTOS.TILE)[1]).toContainElement(
+			screen.getByTestId(TRIP_PHOTOS.COVER),
+		)
+	})
+
+	it('tags no tile when the cover is marked for removal', () => {
+		renderPhotos({ coverUrl: PHOTOS[1].url, removedUrls: [PHOTOS[1].url] })
+
+		expect(screen.queryByTestId(TRIP_PHOTOS.COVER)).not.toBeInTheDocument()
+	})
+
 	it('calls onRemove with the photo url', () => {
 		const { onRemove } = renderPhotos()
 

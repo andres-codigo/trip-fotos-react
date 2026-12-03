@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 
 import { DIALOG } from '@/constants/test'
 
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import BaseDialog from '@/components/ui/dialog/BaseDialog'
 
 const defaultProps = {
@@ -69,6 +69,45 @@ describe('<BaseDialog />', () => {
 		})
 	})
 
+	describe('Panel', () => {
+		const renderPanel = (props = {}) =>
+			renderDialog({
+				panel: true,
+				description: 'The first photo is the cover.',
+				closeLabel: 'Close the list',
+				actions: <button type="button">Done</button>,
+				...props,
+			})
+
+		it('is named by its title and described by its description, with a close button and the actions', () => {
+			renderPanel()
+			const dialog = screen.getByRole('dialog')
+			expect(dialog).toHaveAccessibleName(defaultProps.title)
+			expect(dialog).toHaveAccessibleDescription(
+				'The first photo is the cover.',
+			)
+			expect(screen.getByTestId(DIALOG.TEXT_CONTENT)).toHaveTextContent(
+				defaultProps.children,
+			)
+			expect(
+				screen.getByRole('button', { name: 'Done' }),
+			).toBeInTheDocument()
+		})
+
+		it('closes from its close button', () => {
+			renderPanel()
+			fireEvent.click(screen.getByTestId(DIALOG.CLOSE))
+			expect(defaultProps.onClose).toHaveBeenCalled()
+		})
+
+		it('has no description without one', () => {
+			renderPanel({ description: undefined })
+			expect(screen.getByRole('dialog')).not.toHaveAttribute(
+				'aria-describedby',
+			)
+		})
+	})
+
 	describe('Behaviour tests', () => {
 		it('calls onClose when backdrop is clicked', () => {
 			renderDialog()
@@ -97,6 +136,35 @@ describe('<BaseDialog />', () => {
 		it('focuses the close button of an error dialog', () => {
 			renderDialog({ isError: true })
 			expect(screen.getByTestId(DIALOG.BUTTON)).toHaveFocus()
+		})
+
+		it('returns focus to whatever opened it', async () => {
+			const { rerender } = render(
+				<>
+					<button type="button">Opener</button>
+					<BaseDialog
+						{...defaultProps}
+						show={false}
+					/>
+				</>,
+			)
+			const opener = screen.getByRole('button', { name: 'Opener' })
+			opener.focus()
+			const renderWith = (show) =>
+				rerender(
+					<>
+						<button type="button">Opener</button>
+						<BaseDialog
+							{...defaultProps}
+							show={show}
+						/>
+					</>,
+				)
+			renderWith(true)
+			expect(opener).not.toHaveFocus()
+			renderWith(false)
+
+			await waitFor(() => expect(opener).toHaveFocus())
 		})
 
 		it('does not call onClose on an outside pointer press, only on a backdrop click', () => {

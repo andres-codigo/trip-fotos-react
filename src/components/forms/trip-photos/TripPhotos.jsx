@@ -95,6 +95,8 @@ const TripPhotos = ({
 	photos,
 	removedUrls = [],
 	newCount = 0,
+	coverUrl,
+	statusText,
 	alts = {},
 	onRemove,
 	onUndo,
@@ -141,8 +143,9 @@ const TripPhotos = ({
 		)
 	}
 
-	const countText =
-		removedCount || newCount
+	const countText = statusText
+		? statusText
+		: removedCount || newCount
 			? TRIP_PHOTOS_CONFIG.COUNT_AFTER_SAVE(
 					keptCount + newCount,
 					removedCount,
@@ -180,6 +183,13 @@ const TripPhotos = ({
 									thumbnails={thumbnails}
 									isRemoved={isRemoved}
 								/>
+								{url === coverUrl && !isRemoved && (
+									<span
+										className="absolute top-1.5 left-1.5 rounded-pill bg-scrim px-2 py-0.5 text-xs font-medium text-text"
+										data-cy={TRIP_PHOTOS.COVER}>
+										{TRIP_PHOTOS_CONFIG.COVER}
+									</span>
+								)}
 								{isRemoved ? (
 									<div className="absolute inset-0 flex flex-col items-center justify-center p-1 text-center">
 										<span
@@ -279,6 +289,8 @@ TripPhotos.propTypes = {
 	photos: PropTypes.arrayOf(photoShape).isRequired,
 	removedUrls: PropTypes.arrayOf(PropTypes.string),
 	newCount: PropTypes.number,
+	coverUrl: PropTypes.string,
+	statusText: PropTypes.string,
 	alts: PropTypes.objectOf(PropTypes.string),
 	onRemove: PropTypes.func.isRequired,
 	onUndo: PropTypes.func.isRequired,

@@ -33,6 +33,7 @@ export const DIALOG = Object.freeze({
 	TITLE: 'title',
 	TEXT_CONTENT: 'text-content',
 	BUTTON: 'dialog-button',
+	CLOSE: 'dialog-close',
 	ROLE_DIALOG: 'dialog',
 	ROLE_ALERTDIALOG: 'alertdialog',
 })
@@ -260,6 +261,19 @@ export const TRIP_PHOTOS = Object.freeze({
 	UNDO: 'trip-photos-undo',
 	LAST_PHOTO_HINT: 'trip-photos-last-photo-hint',
 	ALT_INPUT: 'trip-photos-alt',
+	COVER: 'trip-photos-cover',
+})
+
+export const PHOTO_REORDER = Object.freeze({
+	BUTTON: 'photo-reorder-button',
+	SHEET: 'photo-reorder-sheet',
+	DIALOG: 'photo-reorder-dialog',
+	ROW: 'photo-reorder-row',
+	MOVE_EARLIER: 'photo-reorder-move-earlier',
+	MOVE_LATER: 'photo-reorder-move-later',
+	CANCEL: 'photo-reorder-cancel',
+	DONE: 'photo-reorder-done',
+	STATUS: 'photo-reorder-status',
 })
 
 export const TRAVELLERS_WELCOME = Object.freeze({
