@@ -13,6 +13,7 @@ import {
 	ERROR_SUMMARY,
 	FILE_DROP,
 	MOCK_CITIES,
+	PHOTO_REORDER,
 	REQUIRED_LEGEND,
 	TRIP_PHOTOS,
 	UI_TEXT,
@@ -714,7 +715,7 @@ describe('<TravellerRegistrationForm />', () => {
 			expect(mockOnSubmit).toHaveBeenCalledWith({
 				...fields,
 				files: [],
-				keptPhotos: [photo(0), photo(2)],
+				photos: [photo(0), photo(2)],
 				removedPhotos: [photo(1)],
 			})
 		})
@@ -727,7 +728,7 @@ describe('<TravellerRegistrationForm />', () => {
 
 			expect(mockOnSubmit).toHaveBeenCalledWith(
 				expect.objectContaining({
-					keptPhotos: [photo(0), photo(1), photo(2)],
+					photos: [photo(0), photo(1), photo(2)],
 					removedPhotos: [],
 				}),
 			)
@@ -736,7 +737,7 @@ describe('<TravellerRegistrationForm />', () => {
 		it('refuses to save a trip left with no photos', () => {
 			// One new file lets the last photo go; the file is then gone by submit
 			useTravellerRegistration.mockReturnValueOnce(
-				withFiles([{ id: 'new' }]),
+				withFiles([{ id: 'new', name: 'new.jpg', alt: '' }]),
 			)
 			renderEdit({ initialTraveller: traveller(1) })
 			fireEvent.click(screen.getByTestId(TRIP_PHOTOS.REMOVE))
@@ -767,12 +768,84 @@ describe('<TravellerRegistrationForm />', () => {
 
 			expect(mockOnSubmit).toHaveBeenCalledWith(
 				expect.objectContaining({
-					keptPhotos: [
-						photo(0),
-						photo(1, 'Old Town Square'),
-						photo(2),
-					],
+					photos: [photo(0), photo(1, 'Old Town Square'), photo(2)],
 				}),
+			)
+		})
+
+		const newFile = {
+			id: 'new',
+			name: 'Tram 22.jpg',
+			alt: '',
+			url: 'blob:new',
+		}
+		const reorder = (moves) => {
+			fireEvent.click(screen.getByTestId(PHOTO_REORDER.BUTTON))
+			moves.forEach(([button, row]) =>
+				fireEvent.click(screen.getAllByTestId(button)[row]),
+			)
+			fireEvent.click(screen.getByTestId(PHOTO_REORDER.DONE))
+		}
+
+		it('saves saved and new photos in the order chosen in Reorder', () => {
+			useTravellerRegistration.mockReturnValue(withFiles([newFile]))
+			renderEdit({ initialTraveller: traveller(2) })
+			reorder([
+				[PHOTO_REORDER.MOVE_EARLIER, 2],
+				[PHOTO_REORDER.MOVE_EARLIER, 1],
+			])
+
+			expect(screen.getByTestId(TRIP_PHOTOS.COUNT)).toHaveTextContent(
+				TRIP_PHOTOS_CONFIG.ORDER_CHANGED,
+			)
+			submit()
+			expect(mockOnSubmit).toHaveBeenCalledWith(
+				expect.objectContaining({
+					photos: [newFile, photo(0), photo(1)],
+				}),
+			)
+		})
+
+		it('shows the saved photos in their new order, the first tagged Cover', () => {
+			renderEdit({ initialTraveller: traveller(2) })
+			reorder([[PHOTO_REORDER.MOVE_LATER, 0]])
+
+			const tiles = screen.getAllByTestId(TRIP_PHOTOS.TILE)
+			expect(tiles[0].querySelector('img')).toHaveAttribute(
+				'src',
+				photo(1).url,
+			)
+			expect(tiles[0]).toContainElement(
+				screen.getByTestId(TRIP_PHOTOS.COVER),
+			)
+		})
+
+		it('leaves photos marked for removal out of Reorder, and drops the order note', () => {
+			renderEdit()
+			reorder([[PHOTO_REORDER.MOVE_LATER, 0]])
+			fireEvent.click(screen.getAllByTestId(TRIP_PHOTOS.REMOVE)[0])
+			fireEvent.click(screen.getByTestId(PHOTO_REORDER.BUTTON))
+
+			expect(screen.getAllByTestId(PHOTO_REORDER.ROW)).toHaveLength(2)
+			expect(screen.getByTestId(TRIP_PHOTOS.COUNT)).not.toHaveTextContent(
+				TRIP_PHOTOS_CONFIG.ORDER_CHANGED,
+			)
+		})
+
+		it('uploads Register files in the order chosen in Reorder', () => {
+			const second = { ...newFile, id: 'second', name: 'Petrin.jpg' }
+			useTravellerRegistration.mockReturnValue(
+				withFiles([newFile, second]),
+			)
+			render(<TravellerRegistrationForm onSubmit={mockOnSubmit} />)
+			reorder([[PHOTO_REORDER.MOVE_LATER, 0]])
+
+			expect(
+				screen.getByText(TRIP_PHOTOS_CONFIG.ORDER_CHANGED),
+			).toBeInTheDocument()
+			submit()
+			expect(mockOnSubmit).toHaveBeenCalledWith(
+				expect.objectContaining({ files: [second, newFile] }),
 			)
 		})
 
@@ -808,14 +881,12 @@ describe('<TravellerRegistrationForm />', () => {
 		it('submits Register data unchanged, with no photo lists', () => {
 			useTravellerRegistration.mockReturnValue({
 				...mockHookReturnValue,
-				files: [{ id: 'new' }],
+				files: [{ id: 'new', name: 'new.jpg', alt: '' }],
 			})
 			render(<TravellerRegistrationForm onSubmit={mockOnSubmit} />)
 			submit()
 
-			expect(mockOnSubmit.mock.calls[0][0]).not.toHaveProperty(
-				'keptPhotos',
-			)
+			expect(mockOnSubmit.mock.calls[0][0]).not.toHaveProperty('photos')
 		})
 	})
 })

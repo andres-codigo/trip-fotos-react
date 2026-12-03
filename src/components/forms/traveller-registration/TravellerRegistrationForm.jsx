@@ -22,12 +22,18 @@ import RequiredLegend from '@/components/ui/form/required-legend/RequiredLegend'
 import ErrorMessage from '@/components/ui/error-message/ErrorMessage'
 import AddFile from '@/components/forms/file-uploader/AddFile'
 import TripPhotos from '@/components/forms/trip-photos/TripPhotos'
+import PhotoReorder from '@/components/forms/photo-reorder/PhotoReorder'
 
 import { renderVisuallyHiddenError } from '@/utils/form/errorUtils'
 import { cn } from '@/utils/cn'
 import { formatCity, getCityId } from '@/utils/formatCity'
 import { formatTripDays, getTripLength, toIsoDate } from '@/utils/tripDates'
-import { toTripPhotos } from '@/utils/tripPhotos'
+import {
+	applyOrder,
+	photoNameOf,
+	toTripPhotos,
+	withoutExtension,
+} from '@/utils/tripPhotos'
 import {
 	fieldErrorClasses,
 	helpTextClasses,
@@ -61,6 +67,9 @@ const TravellerRegistrationForm = ({
 		Object.fromEntries(photos.map(({ url, alt }) => [url, alt])),
 	)
 	const [photosError, setPhotosError] = useState('')
+	// The keys of every photo in the chosen order, saved (by url) and new (by file id); unlisted ones follow in their own order
+	const [photoOrder, setPhotoOrder] = useState([])
+	const [isOrderChanged, setIsOrderChanged] = useState(false)
 	const [summary, setSummary] = useState({ errors: [], focusKey: 0 })
 	const photosRef = useRef(null)
 
@@ -190,20 +199,59 @@ const TravellerRegistrationForm = ({
 		.map((photo) => ({ ...photo, alt: alts[photo.url] ?? '' }))
 	const removedPhotos = photos.filter(({ url }) => removedUrls.includes(url))
 
+	const keyOf = ({ key }) => key
+	const orderedPhotos = applyOrder(
+		[
+			...keptPhotos.map((photo, index) => ({
+				key: photo.url,
+				name:
+					photo.alt.trim() ||
+					photoNameOf(photo.url) ||
+					TRIP_PHOTOS_CONFIG.UNNAMED_PHOTO(index + 1),
+				url: photo.url,
+				thumbnails: photo.thumbnails,
+				isNew: false,
+				photo,
+			})),
+			...files.map((file) => ({
+				key: file.id,
+				name: file.alt?.trim() || withoutExtension(file.name),
+				url: file.url,
+				isNew: true,
+				photo: file,
+			})),
+		],
+		photoOrder,
+		keyOf,
+	)
+
+	const handleApplyOrder = (order) => {
+		setPhotoOrder(order)
+		setIsOrderChanged(true)
+	}
+
 	const handleRemovePhoto = (url) => {
 		setRemovedUrls((urls) => [...urls, url])
 		setPhotosError('')
+		setIsOrderChanged(false)
 	}
 
-	const handleUndoPhoto = (url) =>
+	const handleUndoPhoto = (url) => {
 		setRemovedUrls((urls) => urls.filter((removed) => removed !== url))
+		setIsOrderChanged(false)
+	}
 
 	const hasPhoto = keptPhotos.length + files.length > 0
 
 	const handleValidSubmit = (data) => {
 		setPhotosError('')
 		setSummary((current) => ({ ...current, errors: [] }))
-		onSubmit(isEditing ? { ...data, keptPhotos, removedPhotos } : data)
+		const ordered = orderedPhotos.map(({ photo }) => photo)
+		onSubmit(
+			isEditing
+				? { ...data, photos: ordered, removedPhotos }
+				: { ...data, files: ordered },
+		)
 	}
 
 	// The summary lists what was wrong at the submit, in field order, until the next submit
@@ -232,6 +280,7 @@ const TravellerRegistrationForm = ({
 	const handleFilesUpdated = (updatedFiles) => {
 		onFilesUpdated(updatedFiles)
 		if (updatedFiles.length) setPhotosError('')
+		if (updatedFiles.length !== files.length) setIsOrderChanged(false)
 	}
 
 	return (
@@ -403,8 +452,9 @@ const TravellerRegistrationForm = ({
 						data-cy="traveller-photos-section">
 						<fieldset
 							data-cy="traveller-photos"
-							className="mx-0 mt-2 mb-6 flex flex-col gap-4 border-0 p-0 lg:my-0">
-							<legend className="mb-2 font-bold">
+							className="mx-0 mt-2 mb-6 flex flex-wrap items-center justify-between gap-x-3 gap-y-4 border-0 p-0 lg:my-0 [&>:not(legend,button)]:w-full">
+							{/* Floated, so the legend is a flex item and shares its row with Reorder */}
+							<legend className="float-left font-bold">
 								{TRIP_PHOTOS_CONFIG.LEGEND}{' '}
 								<span
 									aria-hidden="true"
@@ -412,9 +462,22 @@ const TravellerRegistrationForm = ({
 									*
 								</span>
 							</legend>
+							<PhotoReorder
+								photos={orderedPhotos}
+								onApply={handleApplyOrder}
+								disabled={isLoading}
+							/>
+							{!isEditing && isOrderChanged && (
+								<p
+									role="status"
+									className="m-0 text-sm text-text-muted">
+									{TRIP_PHOTOS_CONFIG.ORDER_CHANGED}
+								</p>
+							)}
+							{/* 8px under the legend, as a rendered legend's margin gave, inside the group's 16px gap */}
 							<p
 								id={PHOTOS_HELP_ID}
-								className={cn(helpTextClasses, 'mt-0 mb-0')}>
+								className={cn(helpTextClasses, '-mt-2 mb-0')}>
 								{TRIP_PHOTOS_CONFIG.HELP}
 							</p>
 							{photosError && (
@@ -428,7 +491,17 @@ const TravellerRegistrationForm = ({
 							)}
 							{isEditing && (
 								<TripPhotos
-									photos={photos}
+									photos={applyOrder(
+										photos,
+										photoOrder,
+										({ url }) => url,
+									)}
+									coverUrl={orderedPhotos[0]?.key}
+									statusText={
+										isOrderChanged
+											? TRIP_PHOTOS_CONFIG.ORDER_CHANGED
+											: undefined
+									}
 									removedUrls={removedUrls}
 									newCount={files.length}
 									alts={alts}
@@ -448,6 +521,7 @@ const TravellerRegistrationForm = ({
 								<AddFile
 									id={FILES}
 									onFilesUpdated={handleFilesUpdated}
+									order={photoOrder}
 									isInvalid={Boolean(photosError)}
 									describedBy={
 										photosError

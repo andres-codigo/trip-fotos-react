@@ -6,8 +6,10 @@ import {
 	COMBOBOX_SELECTORS,
 	FILE_UPLOADER_SELECTORS,
 	MOCK_TRAVELLERS,
+	PHOTO_REORDER_SELECTORS,
 	TRAVELLER_REGISTRATION_FORM_SELECTORS,
 } from '@/constants/test'
+import { TRIP_PHOTOS_CONFIG } from '@/constants/travellers'
 import { VALIDATION_MESSAGES } from '@/constants/validation'
 
 describe('<TravellerRegistrationForm />', () => {
@@ -45,6 +47,44 @@ describe('<TravellerRegistrationForm />', () => {
 					},
 				)
 			})
+		})
+
+		// The legend is floated to share a row with Reorder, which must not move the help text further from it
+		it('keeps the help text 8px under the Photos legend, and Reorder level with it', () => {
+			const rectOf = ($element) => $element[0].getBoundingClientRect()
+			render()
+			cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.PHOTOS)
+				.find('legend')
+				.then(($legend) => {
+					cy.contains(TRIP_PHOTOS_CONFIG.HELP).should(($help) => {
+						expect(
+							rectOf($help).top - rectOf($legend).bottom,
+						).to.be.closeTo(8, 1)
+					})
+				})
+
+			// Two photos, so Reorder shows; data URLs need no network
+			const pixel = (colour) =>
+				`data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"><rect width="4" height="4" fill="${colour}"/></svg>`)}`
+			render({
+				initialTraveller: {
+					...MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE,
+					files: [pixel('#7a8f5c'), pixel('#c9a46b')],
+				},
+			})
+			cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.PHOTOS)
+				.find('legend')
+				.then(($legend) => {
+					const legend = rectOf($legend)
+					cy.get(PHOTO_REORDER_SELECTORS.BUTTON).should(($button) => {
+						const button = rectOf($button)
+						expect(button.top + button.height / 2).to.be.closeTo(
+							legend.top + legend.height / 2,
+							1,
+						)
+						expect(button.left).to.be.greaterThan(legend.right)
+					})
+				})
 		})
 
 		it('has no axe violations', () => {

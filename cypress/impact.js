@@ -26,10 +26,12 @@ const AREAS = {
 		'src/pages/register/',
 		'src/components/forms/traveller-registration/',
 		'src/components/forms/file-uploader/',
+		'src/components/forms/photo-reorder/',
 	],
 	edit: [
 		'src/pages/edit-trip/',
 		'src/components/forms/trip-photos/',
+		'src/components/forms/photo-reorder/',
 		// The edit page reuses the registration fields and the uploader
 		'src/components/forms/traveller-registration/',
 		'src/components/forms/file-uploader/',
@@ -165,6 +167,10 @@ export const CAPTURES = {
 		title: 'captures the register file list with previews and a rejected file at each width',
 		areas: ['register'],
 	},
+	'register-reorder': {
+		title: 'captures reordering new files on the register page',
+		areas: ['register'],
+	},
 	'register-dates': {
 		title: 'captures the register trip dates states at each width',
 		areas: ['register'],
@@ -220,6 +226,10 @@ export const CAPTURES = {
 	'edit-photo-count': {
 		title: 'captures a trip with one photo and with none',
 		areas: ['detail', 'edit', 'trips'],
+	},
+	'edit-reorder': {
+		title: 'captures reordering photos on the edit page: the sheet or dialog, moves, Done, and saved and new together',
+		areas: ['edit', 'trips'],
 	},
 	'detail-states': {
 		title: 'captures the detail page loading, not found, saved and with a long name',

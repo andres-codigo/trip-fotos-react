@@ -325,15 +325,29 @@ export const updateTraveller = createAsyncThunk(
 	TRAVELLERS_ACTION_TYPES.UPDATE_TRAVELLER,
 	async (data, { getState, dispatch, rejectWithValue }) => {
 		const userId = selectUserId(getState())
-		const keptPhotos = data.keptPhotos ?? []
+		// In the chosen order: saved photos as they are, new ones carrying the file to upload
+		const photos = data.photos ?? []
+		const newPhotos = photos.filter(({ file }) => file)
 		const removedPhotos = data.removedPhotos ?? []
 		const uploadedRefs = []
 
 		try {
-			const uploaded = await uploadPhotos(data.files || [], {
+			const uploaded = await uploadPhotos(newPhotos, {
 				userId,
 				dispatch,
 				uploadedRefs,
+			})
+
+			const ordered = photos.map((photo) => {
+				const index = newPhotos.indexOf(photo)
+				return index === -1
+					? photo
+					: {
+							url: uploaded.urls[index],
+							dimensions: uploaded.fileDimensions[index],
+							thumbnails: uploaded.fileThumbnails[index],
+							alt: photo.alt,
+						}
 			})
 
 			const changes = {
@@ -345,19 +359,10 @@ export const updateTraveller = createAsyncThunk(
 				// The trip dates replace the length an older record stored
 				daysInCity: null,
 				cities: data.cities,
-				files: [...keptPhotos.map(({ url }) => url), ...uploaded.urls],
-				fileDimensions: [
-					...keptPhotos.map(({ dimensions }) => dimensions),
-					...uploaded.fileDimensions,
-				],
-				fileThumbnails: [
-					...keptPhotos.map(({ thumbnails }) => thumbnails),
-					...uploaded.fileThumbnails,
-				],
-				fileAlts: [
-					...keptPhotos.map(({ alt }) => altOf(alt)),
-					...(data.files || []).map(({ alt }) => altOf(alt)),
-				],
+				files: ordered.map(({ url }) => url),
+				fileDimensions: ordered.map(({ dimensions }) => dimensions),
+				fileThumbnails: ordered.map(({ thumbnails }) => thumbnails),
+				fileAlts: ordered.map(({ alt }) => altOf(alt)),
 			}
 
 			try {

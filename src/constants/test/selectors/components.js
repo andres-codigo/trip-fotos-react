@@ -52,6 +52,7 @@ import {
 	TRAVELLERS_PAGE_SKELETON,
 	TRAVELLERS_SKELETON,
 	TRIP_PHOTOS,
+	PHOTO_REORDER,
 	TRAVELLER_FILTER,
 	TRAVELLERS_WELCOME,
 	TRAVELLER_ITEM,
@@ -341,6 +342,10 @@ export const EDIT_TRIP_SELECTORS = Object.fromEntries(
 
 export const TRIP_PHOTOS_SELECTORS = Object.fromEntries(
 	Object.entries(TRIP_PHOTOS).map(([key, id]) => [key, getByDataCy(id)]),
+)
+
+export const PHOTO_REORDER_SELECTORS = Object.fromEntries(
+	Object.entries(PHOTO_REORDER).map(([key, id]) => [key, getByDataCy(id)]),
 )
 
 export const TRAVELLER_FILTER_SELECTORS = {

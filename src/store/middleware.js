@@ -14,7 +14,7 @@ const MIDDLEWARE_OPTIONS = Object.freeze({
 			'persist/REGISTER',
 		],
 		// File objects are passed to the upload thunk, never stored in state
-		ignoredActionPaths: ['meta.arg.files'],
+		ignoredActionPaths: ['meta.arg.files', 'meta.arg.photos'],
 	},
 })
 
