@@ -62,10 +62,13 @@ describe('<PhotoReorder />', () => {
 
 	it('keeps a 44px grip and cuts a long name short on a phone', () => {
 		mountAndOpen(375)
-		cy.get(PHOTO_REORDER_SELECTORS.GRIP).each(($button) => {
-			const { width, height } = $button[0].getBoundingClientRect()
-			expect(width).to.equal(44)
-			expect(height).to.equal(44)
+		// Retried, and to a hundredth of a pixel, since the sheet may still be sliding in
+		cy.get(PHOTO_REORDER_SELECTORS.GRIP).should(($grips) => {
+			;[...$grips].forEach((grip) => {
+				const { width, height } = grip.getBoundingClientRect()
+				expect(width).to.be.closeTo(44, 0.01)
+				expect(height).to.be.closeTo(44, 0.01)
+			})
 		})
 		cy.get(PHOTO_REORDER_SELECTORS.ROW)
 			.last()
