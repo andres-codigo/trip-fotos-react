@@ -35,6 +35,7 @@ Decide this first, as a senior product designer would: drawn options are worth t
 - Reuse existing tokens and patterns, and flag anything new.
 - Sample people get invented names (e.g. Amara Okafor, Jonas Weber). Before publishing, grep the artifact for the repo owner's name and initials, since the design system's sample signed-in traveller is copied into new pages.
 - Update the design system for this change only, never all pending changes at once. A section whose final look this change settles carries an "Agreed #N" chip. One a later issue still changes carries "Due #N". When an issue lands, flip its Due tags to Agreed and mark its row Done.
+- Issue numbers belong only in the chips, the component guidelines and the Review Status artifact, never in the design system's README.
 - Each issue's row lives in the [Trip Fotos Review Status](https://claude.ai/artifact/L5LxdCTJYAoWeoQXhnsyfu) artifact, not in the design system. Change the chips and the row together, every time, then run the review check before reporting the change done. `/finish-pr` flips them when the issue merges. The check:
     - Read every `project/components/*/preview.html` of the design system and the Review Status page.
     - The issue numbers on `Due #N` chips must match the rows marked Due exactly, and every `Agreed #N` chip needs a row marked Done.
