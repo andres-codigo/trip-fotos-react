@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.33.1](https://github.com/andres-codigo/trip-fotos-react/compare/v0.33.0...v0.33.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* a deleted conversation comes back in full when you reopen the traveller ([#859](https://github.com/andres-codigo/trip-fotos-react/issues/859)) ([67c21f7](https://github.com/andres-codigo/trip-fotos-react/commit/67c21f79337cafc0144e228da6c1b909c9602b11))
+
 ## [0.33.0](https://github.com/andres-codigo/trip-fotos-react/compare/v0.32.0...v0.33.0) (2026-12-03)
 
 
