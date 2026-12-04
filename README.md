@@ -62,12 +62,12 @@ Feature parity with the original Vue app is complete (epic [#274](https://github
 
 **Recently shipped**
 
+- Messages: a deleted conversation stays cleared when you open that traveller again
 - Reorder photos: drag a photo into place, or pick Make cover or another move from its menu, on Register and Edit your trip
 - Form and polish fixes: a "Did you mean …?" hint for email typos, no error for a field you have not reached yet, trip dates where To follows From, an upload count that keeps pace with the percent, a three-dot loader under reduced motion, and Undo above dialogs
 - Account emails from Trip Fotos: verify and reset links open the app's own page, with British English copy
 - Phone polish: clearer menu hover, larger page titles closer to the header, a quieter See all photos tile, photos that load into place and tidier date fields
 - Photo viewer: swipe down to close, and arrows that line up with the title and close button on phones
-- Account settings: see your email's verified state, change your email or password
 - Developer tooling: issue-to-PR automation, faster scoped CI and local checks, an unused-code check, a leaner repo and test suite, a dev container that works outside VS Code, and AI guidance with drift checks for the code and the design system
 
 **Blocked**
