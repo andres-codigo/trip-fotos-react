@@ -101,13 +101,20 @@ const pathOf = (url) =>
 		.replace(/\.json$/, '')
 
 // Answers each read by its path, so the order of requests does not matter
-const mockDatabase = ({ failingPath } = {}) =>
+const mockDatabase = ({ failingPath, clearedAt } = {}) =>
 	fetch.mockImplementation(async (url, options = {}) => {
 		const path = pathOf(url)
+		const entries = clearedAt
+			? {
+					...DB.userConversations,
+					[CID]: { ...DB.userConversations[CID], clearedAt },
+				}
+			: DB.userConversations
 		if (failingPath && path.includes(failingPath)) return failing()
 		if (options.method && options.method !== 'GET') return okJson(null)
-		if (path === `/userConversations/${ME}`)
-			return okJson(DB.userConversations)
+		if (path === `/userConversations/${ME}`) return okJson(entries)
+		const entry = path.match(/^\/userConversations\/[^/]+\/(.+)$/)
+		if (entry) return okJson(entries[entry[1]] ?? null)
 		if (path === `/legacyMessages/${ME}`) return okJson(DB.legacyMessages)
 		if (path === `/conversations/${CID}/messages`)
 			return okJson(DB.messages)
@@ -246,6 +253,27 @@ describe('messagesSlice', () => {
 					otherName: 'Jane Smith',
 					otherStatus: SENDER_STATUS.TRAVELLER,
 				})
+			})
+
+			it('shows none of the messages from before a delete once the conversation leaves the list', async () => {
+				mockDatabase({ clearedAt: last.createdAt })
+				await store.dispatch(loadConversations())
+				expect(conversation(CID)).toBeUndefined()
+
+				await store.dispatch(loadThread(CID))
+
+				expect(selectThread(store.getState(), CID).messages).toEqual([])
+			})
+
+			it('keeps the clearedAt of a cleared conversation it adds back on a send', async () => {
+				const clearedAt = last.createdAt
+				mockDatabase({ clearedAt })
+				await store.dispatch(loadThread(CID))
+				await store.dispatch(
+					sendMessage({ otherId: OTHER_ID, message: 'Hi' }),
+				)
+
+				expect(conversation(CID)).toMatchObject({ clearedAt })
 			})
 		})
 

@@ -176,7 +176,7 @@ export const loadThread = createAsyncThunk(
 			const otherId = otherMemberId(cid, userId)
 			const known = findConversation(getState(), cid)
 
-			const [stored, other] = await Promise.all([
+			const [stored, other, entry] = await Promise.all([
 				databaseRequest(`/conversations/${cid}/messages`, {
 					token,
 				}).then((response) => response.json()),
@@ -188,8 +188,13 @@ export const loadThread = createAsyncThunk(
 							place: known.otherPlace,
 						}
 					: loadSender(otherId, token),
+				// The list drops a deleted conversation, so its clearedAt is read from your own entry
+				known ??
+					databaseRequest(`/userConversations/${userId}/${cid}`, {
+						token,
+					}).then((response) => response.json()),
 			])
-			const clearedAt = known?.clearedAt ?? 0
+			const clearedAt = entry?.clearedAt ?? null
 
 			return {
 				cid,
@@ -197,6 +202,7 @@ export const loadThread = createAsyncThunk(
 				otherName: other.name,
 				otherStatus: other.status,
 				otherPlace: other.place ?? null,
+				clearedAt,
 				messages: Object.entries(stored ?? {})
 					.map(([id, item]) => ({
 						id,
@@ -205,7 +211,7 @@ export const loadThread = createAsyncThunk(
 						createdAt: item.createdAt,
 						status: 'sent',
 					}))
-					.filter(({ createdAt }) => createdAt > clearedAt)
+					.filter(({ createdAt }) => createdAt > (clearedAt ?? 0))
 					.sort((a, b) => a.createdAt - b.createdAt),
 			}
 		} catch (error) {
@@ -466,7 +472,7 @@ const messagesSlice = createSlice({
 							thread.otherStatus ?? SENDER_STATUS.TRAVELLER,
 						otherPlace: thread.otherPlace ?? null,
 						readAt: null,
-						clearedAt: null,
+						clearedAt: thread.clearedAt ?? null,
 						...summary,
 					})
 				}

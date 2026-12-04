@@ -22,6 +22,7 @@ const REQUEST_TIMEOUT = 10000
 const LIST_URL = '**/userConversations/*.json*'
 const ENTRY_URL = '**/userConversations/*/*.json*'
 const ROOT_URL = '**/.json*'
+const THREAD_URL = '**/conversations/*/messages.json*'
 
 const ME = () => TEST_USERS.TRAVELLER.ID
 const OTHER = () => TEST_USERS.OTHER_TRAVELLER.ID
@@ -201,6 +202,48 @@ describe('Logged in > Messages page', () => {
 		cy.contains(CONVERSATION_ROW_SELECTORS.NAME, OTHER_NAME).should(
 			'not.exist',
 		)
+	})
+
+	it('keeps a deleted conversation cleared when the traveller is opened again, for you only', () => {
+		const total = MOCK_THREADS.TWO_SIDED.length
+		cy.intercept(API_DATABASE.PATCH, ENTRY_URL, (req) => {
+			if (req.body?.clearedAt) req.alias = 'clear'
+		})
+		cy.intercept(API_DATABASE.PATCH, ROOT_URL).as('send')
+		openOtherThread()
+		cy.get(THREAD_HEADER_SELECTORS.MENU_BUTTON).click()
+		cy.get(THREAD_HEADER_SELECTORS.DELETE).click()
+		cy.get(MESSAGES_PAGE_SELECTORS.UNDO_TOAST)
+			.find(TOAST_SELECTORS.DISMISS)
+			.click()
+		cy.wait('@clear', { timeout: REQUEST_TIMEOUT })
+
+		// The traveller card's Message button opens this same path
+		cy.intercept(API_DATABASE.GET, THREAD_URL).as('loadThread')
+		visitMessages(`${PATHS.MESSAGES}/${CID()}`)
+		cy.wait('@loadThread', { timeout: REQUEST_TIMEOUT })
+		cy.get(REPLY_BOX_SELECTORS.INPUT).should('be.visible')
+		cy.get(MESSAGE_BUBBLE_SELECTORS.ROOT).should('not.exist')
+
+		cy.get(REPLY_BOX_SELECTORS.INPUT).type(REPLY)
+		cy.get(REPLY_BOX_SELECTORS.SEND).click()
+		cy.wait('@send', { timeout: REQUEST_TIMEOUT })
+			.its('response.statusCode')
+			.should('eq', 200)
+		cy.reload()
+		cy.wait('@loadThread', { timeout: REQUEST_TIMEOUT })
+		cy.get(MESSAGE_BUBBLE_SELECTORS.ROOT)
+			.should('have.length', 1)
+			.and('contain', REPLY)
+
+		performLogin(
+			TEST_USERS.OTHER_TRAVELLER.EMAIL,
+			TEST_USERS.OTHER_TRAVELLER.PASSWORD,
+			PATHS.TRAVELLERS,
+		)
+		visitMessages()
+		cy.contains(CONVERSATION_ROW_SELECTORS.LINK, ME_NAME).click()
+		cy.get(MESSAGE_BUBBLE_SELECTORS.ROOT).should('have.length', total + 1)
 	})
 
 	it('shows a former traveller’s seeded thread', () => {
