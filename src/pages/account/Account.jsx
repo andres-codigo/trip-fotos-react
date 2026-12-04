@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
+import { useNavigate } from 'react-router-dom'
 import PropTypes from 'prop-types'
 
 import {
@@ -10,7 +11,7 @@ import {
 } from '@/constants/auth'
 import { ACCOUNT_PAGE } from '@/constants/test'
 import { ERROR_MESSAGES } from '@/constants/errors'
-import { ACCESSIBILITY, GLOBAL } from '@/constants/ui'
+import { ACCESSIBILITY, GLOBAL, PATHS } from '@/constants/ui'
 
 import {
 	changeEmail,
@@ -18,8 +19,18 @@ import {
 	resendEmailChange,
 	selectEmailVerified,
 	selectUserEmail,
+	selectUserId,
 } from '@/store/slices/authenticationSlice'
+import {
+	loadConversations,
+	selectConversations,
+} from '@/store/slices/messagesSlice'
+import {
+	loadTraveller,
+	selectIsTraveller,
+} from '@/store/slices/travellersSlice'
 
+import { toTripPhotos } from '@/utils/tripPhotos'
 import useVerifyEmail from '@/utils/useVerifyEmail'
 
 import BaseButton from '@/components/ui/button/BaseButton'
@@ -30,6 +41,7 @@ import VerifiedChip from '@/components/ui/verified-chip/VerifiedChip'
 
 import ChangeEmailForm from '@/components/forms/change-email/ChangeEmailForm'
 import ChangePasswordForm from '@/components/forms/change-password/ChangePasswordForm'
+import DeleteAccountDialog from '@/components/forms/delete-account/DeleteAccountDialog'
 import { ResendHint } from '@/components/forms/verify-email/VerifyEmailInbox'
 
 const CHANGE_EMAIL_ID = 'account-change-email'
@@ -330,6 +342,72 @@ PasswordSection.propTypes = {
 	onClose: PropTypes.func.isRequired,
 }
 
+const DeleteSection = () => {
+	const dispatch = useDispatch()
+	const navigate = useNavigate()
+	const userId = useSelector(selectUserId)
+	const hasTrip = useSelector(selectIsTraveller)
+	const conversations = useSelector(selectConversations)
+	const [isOpen, setIsOpen] = useState(false)
+	const [tripPhotoCount, setTripPhotoCount] = useState(null)
+
+	const open = () => {
+		setTripPhotoCount(null)
+		setIsOpen(true)
+	}
+
+	// Keyed on hasTrip: just after login the dialog can open before the trip check lands, and before the nav has loaded the inbox
+	useEffect(() => {
+		if (!isOpen || !hasTrip) return
+		let current = true
+		dispatch(loadConversations())
+		dispatch(loadTraveller(userId)).then((result) => {
+			if (current && loadTraveller.fulfilled.match(result)) {
+				setTripPhotoCount(toTripPhotos(result.payload).length)
+			}
+		})
+		return () => {
+			current = false
+		}
+	}, [isOpen, hasTrip, userId, dispatch])
+
+	const handleDeleted = () => {
+		navigate(PATHS.TRAVELLERS, {
+			replace: true,
+			state: { alertMessage: ACCOUNT_SETTINGS_CONFIG.ACCOUNT_DELETED },
+		})
+	}
+
+	return (
+		<div
+			className={sectionClasses}
+			data-cy={ACCOUNT_PAGE.DELETE_SECTION}>
+			<h2 className={headingClasses}>
+				{ACCOUNT_SETTINGS_CONFIG.DELETE_HEADING}
+			</h2>
+			<p className="m-0 text-sm text-text-muted">
+				{ACCOUNT_SETTINGS_CONFIG.DELETE_HELP}
+			</p>
+			<BaseButton
+				type="button"
+				modeType="dangerOutline"
+				className={buttonClasses}
+				onClick={open}
+				data-cy={ACCOUNT_PAGE.DELETE}>
+				{ACCOUNT_SETTINGS_CONFIG.DELETE_ACCOUNT}
+			</BaseButton>
+			<DeleteAccountDialog
+				show={isOpen}
+				onClose={() => setIsOpen(false)}
+				onDeleted={handleDeleted}
+				hasTrip={hasTrip}
+				tripPhotoCount={tripPhotoCount}
+				conversationCount={hasTrip ? conversations.length : 0}
+			/>
+		</div>
+	)
+}
+
 const Account = () => {
 	// One form is open at a time
 	const [openForm, setOpenForm] = useState(null)
@@ -357,6 +435,7 @@ const Account = () => {
 					</h1>
 					<EmailSection {...formProps(FORMS.EMAIL)} />
 					<PasswordSection {...formProps(FORMS.PASSWORD)} />
+					<DeleteSection />
 				</div>
 			</BaseCard>
 		</main>

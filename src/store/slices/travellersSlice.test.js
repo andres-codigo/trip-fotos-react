@@ -30,6 +30,7 @@ import travellersReducer, {
 	loadTraveller,
 	loadTravellers,
 	deleteTraveller,
+	deleteAccountTrip,
 	checkIsTraveller,
 	setIsTraveller,
 	setTravellers,
@@ -49,6 +50,7 @@ import { updateProfile } from 'firebase/auth'
 import {
 	deleteObject,
 	getDownloadURL,
+	listAll,
 	ref,
 	uploadBytes,
 	uploadBytesResumable,
@@ -83,6 +85,7 @@ vi.mock('firebase/storage', () => ({
 	getDownloadURL: vi.fn(() =>
 		Promise.resolve('https://mock-url.com/image.jpg'),
 	),
+	listAll: vi.fn(() => Promise.resolve({ items: [] })),
 }))
 
 // Mock image compression
@@ -1617,6 +1620,55 @@ describe('travellersSlice', () => {
 				)
 				expect(state.travellers).toHaveLength(2)
 			})
+		})
+	})
+
+	describe('deleteAccountTrip', () => {
+		const photos = ['photo-one', 'photo-two', 'photo-two-thumb']
+
+		it('should remove the record and its summary, then every photo in the folder', async () => {
+			fetch.mockResolvedValue({ ok: true })
+			listAll.mockResolvedValueOnce({ items: photos })
+
+			const result = await store.dispatch(deleteAccountTrip())
+
+			expect(result.meta.requestStatus).toBe('fulfilled')
+			expect(savedUpdate(0)).toEqual({
+				[`travellers/${MOCK_USER.USER_ID}`]: null,
+				[`publicTrips/${MOCK_USER.USER_ID}`]: null,
+			})
+			expect(ref).toHaveBeenCalledWith(
+				undefined,
+				`images/${MOCK_USER.USER_ID}`,
+			)
+			photos.forEach((photo) =>
+				expect(deleteObject).toHaveBeenCalledWith(photo),
+			)
+		})
+
+		it.each([
+			[
+				'the record update fails',
+				() => fetch.mockResolvedValue({ ok: false }),
+			],
+			[
+				'a photo cannot be deleted',
+				() => {
+					fetch.mockResolvedValue({ ok: true })
+					listAll.mockResolvedValueOnce({ items: photos })
+					deleteObject.mockRejectedValueOnce(new Error('denied'))
+				},
+			],
+		])('should reject when %s', async (_, arrange) => {
+			arrange()
+
+			const result = await store.dispatch(deleteAccountTrip())
+
+			expect(result.meta.requestStatus).toBe('rejected')
+			expect(handleApiError).toHaveBeenCalledWith(
+				expect.anything(),
+				`${API_ERROR_MESSAGE.DELETE_ACCOUNT_TRIP_CATCH}${MOCK_USER.USER_ID}.`,
+			)
 		})
 	})
 

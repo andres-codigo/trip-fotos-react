@@ -421,6 +421,47 @@ export const applyEmailChange = createAsyncThunk(
 	},
 )
 
+// Firebase deletes an account only after a recent sign-in, so the password is checked before any data goes
+export const confirmPassword = createAsyncThunk(
+	AUTHENTICATION_ACTION_TYPES.CONFIRM_PASSWORD,
+	async (password, { rejectWithValue }) => {
+		try {
+			const auth = getFirebaseAuth()
+			await auth.authStateReady()
+			const user = auth.currentUser
+
+			await reauthenticateWithCredential(
+				user,
+				EmailAuthProvider.credential(user.email, password),
+			)
+		} catch (error) {
+			return rejectWithValue(
+				CHANGE_PASSWORD_ERRORS[error?.code] ??
+					ERROR_MESSAGES.PASSWORD_CHECK_FAILED,
+			)
+		}
+	},
+)
+
+// The last step of deleting an account, once its data is gone, so a failure part-way leaves an account that can try again
+export const deleteAccount = createAsyncThunk(
+	AUTHENTICATION_ACTION_TYPES.DELETE_ACCOUNT,
+	async (_, { dispatch, rejectWithValue }) => {
+		try {
+			const auth = getFirebaseAuth()
+			await auth.authStateReady()
+			await deleteUser(auth.currentUser)
+			await dispatch(logout())
+		} catch (error) {
+			return rejectWithValue(
+				error?.code === 'auth/requires-recent-login'
+					? ERROR_MESSAGES.ACCOUNT_DELETE_SIGN_IN_AGAIN
+					: ERROR_MESSAGES.ACCOUNT_DELETE_FAILED,
+			)
+		}
+	},
+)
+
 export const logout = createAsyncThunk(
 	AUTHENTICATION_ACTION_TYPES.LOGOUT,
 	async (_, { dispatch, rejectWithValue }) => {
@@ -446,6 +487,8 @@ const signedOut = {
 	sessionChecked: true,
 	// The SDK reports a new user before sign-up has set Check your inbox, so the login result sets the session instead
 	signingIn: false,
+	// Set while an account is deleted and until its page moves on, so the signed-out redirects leave that to the page
+	deletingAccount: false,
 	status: 'idle', // 'idle' | 'loading' | 'succeeded' | 'failed'
 	error: null,
 }
@@ -471,6 +514,9 @@ const authSlice = createSlice({
 		},
 		awaitVerification(state) {
 			state.awaitingVerification = true
+		},
+		accountDeletionEnded(state) {
+			state.deletingAccount = false
 		},
 		setSession(state, action) {
 			if (state.signingIn) return
@@ -510,6 +556,13 @@ const authSlice = createSlice({
 
 			.addCase(refreshVerification.fulfilled, (state, action) => {
 				state.emailVerified = action.payload.emailVerified
+			})
+
+			.addCase(deleteAccount.pending, (state) => {
+				state.deletingAccount = true
+			})
+			.addCase(deleteAccount.rejected, (state) => {
+				state.deletingAccount = false
 			})
 
 			// LOGOUT async thunk handlers
@@ -567,6 +620,11 @@ export const selectEmailVerified = createSelector(
 export const selectAwaitingVerification = createSelector(
 	[selectAuthenticationState],
 	(authState) => authState.awaitingVerification,
+)
+
+export const selectDeletingAccount = createSelector(
+	[selectAuthenticationState],
+	(authentication) => authentication.deletingAccount,
 )
 
 export const authActions = authSlice.actions

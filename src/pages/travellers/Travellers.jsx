@@ -35,10 +35,12 @@ const Travellers = () => {
 				className={PAGE_LAYOUT.GRID}
 				data-cy="travellers-page">
 				{alertMessage && (
-					<Alerts
-						message={alertMessage}
-						onClose={() => setAlertMessage(null)}
-					/>
+					<div className="mb-4">
+						<Alerts
+							message={alertMessage}
+							onClose={() => setAlertMessage(null)}
+						/>
+					</div>
 				)}
 				<TravellersList />
 			</div>

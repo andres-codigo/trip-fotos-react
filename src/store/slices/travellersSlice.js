@@ -9,6 +9,7 @@ import { updateProfile } from 'firebase/auth'
 import {
 	deleteObject,
 	getDownloadURL,
+	listAll,
 	ref,
 	uploadBytes,
 	uploadBytesResumable,
@@ -671,6 +672,34 @@ export const deleteTraveller = createAsyncThunk(
 				handleApiError(
 					error,
 					`${API_ERROR_MESSAGE.DELETE_TRAVELLER_CATCH}${travellerId}.`,
+				),
+			)
+		}
+	},
+)
+
+// Deleting an account takes every photo under its folder, not only those its record lists, so a retry after a part-way failure, with the record already gone, still finds them
+export const deleteAccountTrip = createAsyncThunk(
+	TRAVELLERS_ACTION_TYPES.DELETE_ACCOUNT_TRIP,
+	async (_, { getState, rejectWithValue }) => {
+		const userId = selectUserId(getState())
+		try {
+			await saveTrip({
+				[`travellers/${userId}`]: null,
+				[`publicTrips/${userId}`]: null,
+			})
+
+			const { items } = await listAll(
+				ref(getFirebaseStorage(), `images/${userId}`),
+			)
+			await Promise.all(items.map((item) => deleteObject(item)))
+
+			return userId
+		} catch (error) {
+			return rejectWithValue(
+				handleApiError(
+					error,
+					`${API_ERROR_MESSAGE.DELETE_ACCOUNT_TRIP_CATCH}${userId}.`,
 				),
 			)
 		}

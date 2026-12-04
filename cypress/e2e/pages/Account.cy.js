@@ -4,6 +4,11 @@ import {
 	AUTH_ACTION_PAGE_SELECTORS,
 	CHANGE_EMAIL_FORM_SELECTORS,
 	CHANGE_PASSWORD_FORM_SELECTORS,
+	CONVERSATION_ROW_SELECTORS,
+	DELETE_ACCOUNT_DIALOG_SELECTORS,
+	MESSAGE_BUBBLE_SELECTORS,
+	REPLY_BOX_SELECTORS,
+	THREAD_NOTE_SELECTORS,
 } from '../../../src/constants/test/selectors/components'
 import { PAGE_SELECTORS } from '../../../src/constants/test/selectors/pages'
 import { ERROR_MESSAGES } from '../../../src/constants/errors'
@@ -12,12 +17,15 @@ import {
 	ACCOUNT_SETTINGS_CONFIG,
 	AUTH_ACTION_CONFIG,
 	AUTH_ACTION_MODES,
+	DELETE_ACCOUNT_CONFIG,
 	VERIFIED_CHIP_CONFIG,
 } from '../../../src/constants/auth'
+import { MESSAGES_CONFIG } from '../../../src/constants/travellers'
+import { conversationId } from '../../../src/utils/conversationId'
 import { TEST_USERS } from '../../../src/constants/config/users'
 import { BASE_URL_CYPRESS, PATHS } from '../../../src/constants/ui/paths'
 
-import { performLogin } from '../../support/utils/authHelpers'
+import { performLogin, sdkSessionOf } from '../../support/utils/authHelpers'
 
 describe('Not logged in > Account settings page', () => {
 	it('sends a signed-out visitor to log in and back', () => {
@@ -170,5 +178,212 @@ describe('Logged in > Account settings > Change email', () => {
 		}).should('have.text', AUTH_ACTION_CONFIG.EMAIL_RECOVERED_TITLE)
 		cy.get(AUTH_ACTION_PAGE_SELECTORS.EMAIL).should('have.text', email)
 		cy.checkA11y()
+	})
+})
+
+// The seeded traveller has a trip with photos and a two-sided thread with the other traveller
+describe('Logged in > Account settings > Delete account', () => {
+	const REQUEST_TIMEOUT = 20000
+	const ME = () => TEST_USERS.TRAVELLER.ID
+	const OTHER = () => TEST_USERS.OTHER_TRAVELLER.ID
+	const CID = () => conversationId(ME(), OTHER())
+	const ME_NAME = 'John Doe'
+	const PUSH_ID = '-ODeleteAccount00001'
+	const REPLY = 'Are you still there?'
+
+	const database = (path) =>
+		`${Cypress.expose('VITE_DATABASE_URL')}/${path}.json`
+	const ns = () => Cypress.expose('VITE_DATABASE_NAMESPACE')
+	// The emulator's owner token reads past the rules
+	const readAsOwner = (path) =>
+		cy
+			.request({
+				url: database(path),
+				qs: { ns: ns() },
+				headers: { Authorization: 'Bearer owner' },
+			})
+			.its('body')
+	const requestAs = (method, path, token, body) =>
+		cy.request({
+			method,
+			url: database(path),
+			qs: { ns: ns(), auth: token },
+			body,
+			failOnStatusCode: false,
+		})
+	const signedInToken = () =>
+		cy.window().then((win) => sdkSessionOf(win).token)
+
+	// The message and both summaries in one update, as the app sends them, so only the missing traveller can refuse it
+	const replyBody = () => {
+		const summary = {
+			lastId: PUSH_ID,
+			lastMessage: REPLY,
+			lastSenderId: OTHER(),
+			lastAt: API_DATABASE.SERVER_TIMESTAMP,
+		}
+		const fieldsOf = (uid, fields) =>
+			Object.fromEntries(
+				Object.entries(fields).map(([key, value]) => [
+					`userConversations/${uid}/${CID()}/${key}`,
+					value,
+				]),
+			)
+		return {
+			[`conversations/${CID()}/messages/${PUSH_ID}`]: {
+				senderId: OTHER(),
+				message: REPLY,
+				createdAt: API_DATABASE.SERVER_TIMESTAMP,
+			},
+			...fieldsOf(OTHER(), { otherId: ME(), ...summary }),
+			...fieldsOf(ME(), { otherId: OTHER(), ...summary }),
+		}
+	}
+
+	const openDialog = () => {
+		cy.visit(PATHS.ACCOUNT)
+		cy.get(ACCOUNT_PAGE_SELECTORS.DELETE, {
+			timeout: REQUEST_TIMEOUT,
+		}).click()
+		cy.get(DELETE_ACCOUNT_DIALOG_SELECTORS.CANCEL).should('have.focus')
+	}
+
+	beforeEach(() => {
+		cy.resetEmulators()
+	})
+
+	it('refuses a wrong password and deletes nothing', () => {
+		performLogin(TEST_USERS.TRAVELLER.EMAIL, TEST_USERS.TRAVELLER.PASSWORD)
+		openDialog()
+		cy.get(DELETE_ACCOUNT_DIALOG_SELECTORS.PASSWORD_INPUT).type(
+			'not-the-password',
+		)
+		cy.get(DELETE_ACCOUNT_DIALOG_SELECTORS.CONFIRM).click()
+
+		cy.get(DELETE_ACCOUNT_DIALOG_SELECTORS.PASSWORD_ERROR, {
+			timeout: REQUEST_TIMEOUT,
+		}).should('contain.text', ERROR_MESSAGES.WRONG_CURRENT_PASSWORD)
+		readAsOwner(`travellers/${ME()}`).should('not.be.null')
+		cy.checkA11y()
+	})
+
+	it('deletes the trip, photos, inbox and account, and keeps the messages for the other traveller', () => {
+		readAsOwner(`travellers/${ME()}/files`).then((files) => {
+			cy.wrap(Object.values(files)).as('photoUrls')
+		})
+
+		performLogin(TEST_USERS.TRAVELLER.EMAIL, TEST_USERS.TRAVELLER.PASSWORD)
+		openDialog()
+		cy.get('@photoUrls').then((urls) =>
+			cy
+				.get(DELETE_ACCOUNT_DIALOG_SELECTORS.ITEMS)
+				.should(
+					'contain.text',
+					DELETE_ACCOUNT_CONFIG.TRIP_ITEM(urls.length),
+				)
+				.and('contain.text', TEST_USERS.TRAVELLER.EMAIL),
+		)
+		cy.get(DELETE_ACCOUNT_DIALOG_SELECTORS.PASSWORD_INPUT).type(
+			`${TEST_USERS.TRAVELLER.PASSWORD}{enter}`,
+		)
+
+		cy.location('pathname', { timeout: REQUEST_TIMEOUT }).should(
+			'eq',
+			PATHS.TRAVELLERS,
+		)
+		cy.contains(ACCOUNT_SETTINGS_CONFIG.ACCOUNT_DELETED).should(
+			'be.visible',
+		)
+		cy.get(ACCOUNT_MENU_SELECTORS.BUTTON).should('not.exist')
+
+		readAsOwner(`travellers/${ME()}`).should('be.null')
+		readAsOwner(`publicTrips/${ME()}`).should('be.null')
+		readAsOwner(`userConversations/${ME()}`).should('be.null')
+		readAsOwner(`conversations/${CID()}/messages`).should('not.be.null')
+		readAsOwner(`userConversations/${OTHER()}/${CID()}`).should(
+			'not.be.null',
+		)
+		cy.get('@photoUrls').each((url) =>
+			cy
+				// Without the download token the rules refuse a stranger, so only the owner token tells gone (404) from refused
+				.request({
+					url,
+					headers: { Authorization: 'Bearer owner' },
+					failOnStatusCode: false,
+				})
+				.its('status')
+				.should('eq', 404),
+		)
+		cy.request({
+			method: 'POST',
+			url: `${new URL(Cypress.expose('API_URL')).origin}/identitytoolkit.googleapis.com/v1/projects/${Cypress.expose('FIREBASE_PROJECT_ID')}/accounts:lookup`,
+			headers: { Authorization: 'Bearer owner' },
+			body: { localId: [ME()] },
+		})
+			.its('body.users')
+			.should('be.undefined')
+
+		// The other traveller still reads the thread, from a former traveller, and cannot reply
+		performLogin(
+			TEST_USERS.OTHER_TRAVELLER.EMAIL,
+			TEST_USERS.OTHER_TRAVELLER.PASSWORD,
+			PATHS.TRAVELLERS,
+		)
+		cy.visit(PATHS.MESSAGES)
+		cy.contains(
+			CONVERSATION_ROW_SELECTORS.LINK,
+			MESSAGES_CONFIG.FORMER_TRAVELLER,
+			{ timeout: REQUEST_TIMEOUT },
+		).click()
+		cy.get(MESSAGE_BUBBLE_SELECTORS.ROOT).should('have.length.at.least', 1)
+		cy.get(THREAD_NOTE_SELECTORS.ROOT).should('be.visible')
+		cy.get(REPLY_BOX_SELECTORS.ROOT).should('not.exist')
+		cy.contains(ME_NAME).should('not.exist')
+
+		signedInToken().then((token) =>
+			requestAs(API_DATABASE.PATCH, '', token, replyBody())
+				.its('status')
+				.should('be.oneOf', [401, 403]),
+		)
+	})
+
+	// Talks to the emulator directly, as a script could, so a pass proves the rules and not just the UI
+	it("refuses another traveller removing the account's data", () => {
+		performLogin(
+			TEST_USERS.OTHER_TRAVELLER.EMAIL,
+			TEST_USERS.OTHER_TRAVELLER.PASSWORD,
+			PATHS.TRAVELLERS,
+		)
+		cy.visit(PATHS.TRAVELLERS)
+		signedInToken().then((token) => {
+			;[
+				`travellers/${ME()}`,
+				`publicTrips/${ME()}`,
+				`userConversations/${ME()}`,
+				`legacyMessages/${ME()}`,
+				`conversations/${CID()}`,
+			].forEach((path) =>
+				requestAs('DELETE', path, token)
+					.its('status')
+					.should('be.oneOf', [401, 403]),
+			)
+		})
+		readAsOwner(`travellers/${ME()}/files/0`).then((url) => {
+			const { origin, pathname } = new URL(url)
+			cy.window().then((win) =>
+				cy
+					.request({
+						method: 'DELETE',
+						url: `${origin}${pathname}`,
+						headers: {
+							Authorization: `Firebase ${sdkSessionOf(win).token}`,
+						},
+						failOnStatusCode: false,
+					})
+					.its('status')
+					.should('eq', 403),
+			)
+		})
+		readAsOwner(`travellers/${ME()}`).should('not.be.null')
 	})
 })

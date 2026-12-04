@@ -16,6 +16,7 @@ import { conversationId } from '../../src/utils/conversationId'
 import {
 	ACCOUNT_MENU_SELECTORS,
 	ACCOUNT_PAGE_SELECTORS,
+	DELETE_ACCOUNT_DIALOG_SELECTORS,
 	AUTHENTICATION_FORM_SELECTORS,
 	AUTH_ACTION_PAGE_SELECTORS,
 	CHANGE_EMAIL_FORM_SELECTORS,
@@ -64,6 +65,7 @@ import { PATHS } from '../../src/constants/ui/paths'
 import { GLOBAL } from '../../src/constants/ui/global'
 import { sdkSessionOf } from '../support/utils/authHelpers'
 import { TEST_USERS } from '../../src/constants/config/users'
+import { ACCOUNT_SETTINGS_CONFIG } from '../../src/constants/auth'
 import {
 	EDIT_TRIP_CONFIG,
 	TRAVELLER_REGISTRATION_SUCCESS_MESSAGE,
@@ -161,14 +163,57 @@ Cypress.on('uncaught:exception', (error) => {
 let currentCapture = null
 const shotName = (name) => `${LABEL}/${currentCapture}/${name}`
 
+// A full-page shot is stitched from screens, so a bar fixed to the bottom repeats in each one; pinned to the page's end, it shows once where scrolling to the end puts it
+const pinBottomBars = () =>
+	cy.window({ log: false }).then((win) => {
+		const { body, documentElement } = win.document
+		// A page that fits the viewport is not stitched, and a tall fixed pane (the message thread) is layout, not a bar
+		if (documentElement.scrollHeight <= win.innerHeight) {
+			win.pinnedBars = []
+			return
+		}
+		win.pinnedBars = [...body.querySelectorAll('*')]
+			.filter((el) => {
+				if (win.getComputedStyle(el).position !== 'fixed') return false
+				const rect = el.getBoundingClientRect()
+				return (
+					rect.height > 0 &&
+					rect.height < win.innerHeight / 4 &&
+					rect.top > 0 &&
+					rect.bottom >= win.innerHeight - 1
+				)
+			})
+			.map((el) => {
+				const pinned = { el, style: el.getAttribute('style') }
+				const offsetFromEnd =
+					win.innerHeight - el.getBoundingClientRect().top
+				el.style.position = 'absolute'
+				el.style.top = `${documentElement.scrollHeight - offsetFromEnd}px`
+				el.style.bottom = 'auto'
+				return pinned
+			})
+	})
+
+const unpinBottomBars = () =>
+	cy.window({ log: false }).then((win) => {
+		;(win.pinnedBars ?? []).forEach(({ el, style }) => {
+			if (style === null) el.removeAttribute('style')
+			else el.setAttribute('style', style)
+		})
+		win.pinnedBars = []
+	})
+
 // Every call site asserts the content first; the helper only names the file
 const shot = (name, options = {}) => {
+	const fullPage = (options.capture ?? 'fullPage') === 'fullPage'
+	if (fullPage) pinBottomBars()
 	// eslint-disable-next-line cypress/assertion-before-screenshot
 	cy.screenshot(shotName(name), {
 		...SCREENSHOT,
 		capture: 'fullPage',
 		...options,
 	})
+	if (fullPage) unpinBottomBars()
 }
 
 // Records each card's photo-row top, grouped by grid row, beside the shots: cards side by side should share one top
@@ -3560,7 +3605,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				forcePseudo(EDIT_TRIP_SELECTORS.DELETE, [])
 				cy.get(EDIT_TRIP_SELECTORS.DELETE).click()
 				cy.get(EDIT_TRIP_SELECTORS.DELETE_CANCEL).should('have.focus')
-				shot(`edit-trip-delete-dialog-${width}`)
+				shot(`edit-trip-delete-dialog-${width}`, VIEWPORT_SHOT)
 				cy.get(EDIT_TRIP_SELECTORS.DELETE_CANCEL).click()
 			})
 
@@ -3576,7 +3621,7 @@ describe(`UI check capture (${LABEL})`, () => {
 			cy.get(EDIT_TRIP_SELECTORS.DELETE_CONFIRM).click()
 			cy.wait('@failedDelete')
 			openDialog(EDIT_TRIP_SELECTORS.ERROR_DIALOG)
-			shot('edit-trip-delete-failed')
+			shot('edit-trip-delete-failed', VIEWPORT_SHOT)
 
 			interceptOnce('PATCH', recordDelete, (req) =>
 				req.on('response', (res) => res.setDelay(4000)),
@@ -3586,7 +3631,7 @@ describe(`UI check capture (${LABEL})`, () => {
 			cy.get(EDIT_TRIP_SELECTORS.DELETE_CONFIRM).click()
 			cy.get(EDIT_TRIP_SELECTORS.DELETING).should('be.visible')
 			freezeAnimation()
-			shot('edit-trip-deleting')
+			shot('edit-trip-deleting', VIEWPORT_SHOT)
 			cy.waitForSuccess(
 				(win) =>
 					win.document.body.textContent.includes(
@@ -3601,6 +3646,84 @@ describe(`UI check capture (${LABEL})`, () => {
 		})
 	})
 
+	context('signed in as a traveller deleting their account', () => {
+		beforeEach(() => {
+			performLogin(
+				TEST_USERS.TRAVELLER.EMAIL,
+				TEST_USERS.TRAVELLER.PASSWORD,
+			)
+		})
+
+		// It deletes the seeded traveller's account, so the next capture's reset reseeds the users
+		capture('delete-account', () => {
+			const DIALOG = DELETE_ACCOUNT_DIALOG_SELECTORS
+			const openDeleteDialog = () => {
+				visit(PATHS.ACCOUNT)
+				cy.get(ACCOUNT_PAGE_SELECTORS.DELETE, {
+					timeout: TIMEOUT,
+				}).click()
+				openDialog(DIALOG.ROOT)
+				cy.get(DIALOG.CANCEL).should('have.focus')
+			}
+			// The inbox goes in its own root update, after the trip's
+			const isInboxUpdate = (req) =>
+				JSON.stringify(req.body).includes('userConversations/')
+
+			eachWidth((width) => {
+				openDeleteDialog()
+				cy.get(DIALOG.ITEMS).should('contain', 'photos')
+				shot(`delete-account-dialog-${width}`, VIEWPORT_SHOT)
+			})
+
+			cy.viewport(390, HEIGHT)
+			openDeleteDialog()
+			cy.get(DIALOG.CONFIRM).click()
+			cy.get(DIALOG.PASSWORD_INPUT).should('have.focus')
+			shot('delete-account-empty', VIEWPORT_SHOT)
+			cy.get(DIALOG.PASSWORD_INPUT).type('not-the-password{enter}')
+			cy.get(DIALOG.PASSWORD_ERROR, {
+				timeout: TIMEOUT,
+			}).should('be.visible')
+			shot('delete-account-wrong-password', VIEWPORT_SHOT)
+
+			let inboxFails = true
+			cy.intercept(API_DATABASE.PATCH, '**/.json*', (req) => {
+				if (!isInboxUpdate(req)) return
+				if (inboxFails) {
+					inboxFails = false
+					req.reply({ statusCode: 500, body: {} })
+					return
+				}
+				req.on('response', (res) => res.setDelay(4000))
+			})
+			cy.get(DIALOG.PASSWORD_INPUT).clear()
+			cy.get(DIALOG.PASSWORD_INPUT).type(
+				`${TEST_USERS.TRAVELLER.PASSWORD}{enter}`,
+			)
+			cy.get(DIALOG.TRY_AGAIN, {
+				timeout: TIMEOUT,
+			}).should('have.focus')
+			freezeAnimation()
+			shot('delete-account-failed', VIEWPORT_SHOT)
+
+			cy.get(DIALOG.TRY_AGAIN).click()
+			cy.get(DIALOG.STEPS).should('contain', 'Inbox…')
+			freezeAnimation()
+			shot('delete-account-deleting', VIEWPORT_SHOT)
+
+			cy.location('pathname', { timeout: 30000 }).should(
+				'eq',
+				PATHS.TRAVELLERS,
+			)
+			cy.contains(ACCOUNT_SETTINGS_CONFIG.ACCOUNT_DELETED).should(
+				'be.visible',
+			)
+			assertSettled()
+			freezeAnimation()
+			shot('account-deleted')
+		})
+	})
+
 	context('signed in as an admin', () => {
 		beforeEach(() => {
 			performLogin(TEST_USERS.ADMIN.EMAIL, TEST_USERS.ADMIN.PASSWORD)
@@ -3611,7 +3734,7 @@ describe(`UI check capture (${LABEL})`, () => {
 			visit(PATHS.TRAVELLERS)
 			cy.get(TRAVELLER_ITEM_SELECTORS.DELETE).first().click()
 			openDialog(TRAVELLER_ITEM_SELECTORS.DELETE_DIALOG)
-			shot('admin-delete-dialog')
+			shot('admin-delete-dialog', VIEWPORT_SHOT)
 		})
 	})
 	context('with a short city list', () => {

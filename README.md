@@ -42,7 +42,7 @@ Worth highlighting:
 
 ## ✨ Features
 
-- **Authentication and account** — email/password sign-up and log-in with Firebase Authentication, a "Did you mean …?" hint for a mistyped common email provider, email verification and a session that lasts until you log out. Account settings shows whether your email is verified and changes the email or password.
+- **Authentication and account** — email/password sign-up and log-in with Firebase Authentication, a "Did you mean …?" hint for a mistyped common email provider, email verification and a session that lasts until you log out. Account settings shows whether your email is verified, changes the email or password, and deletes the account with its trip, photos and inbox (messages you sent stay with the other traveller).
 - **Verified email to post** — an unverified account can browse, but the database and Storage rules refuse a trip, photos or a message until its email is verified.
 - **Trip registration** — one form for the trip dates, description, cities (a type-ahead search with [Photon](https://photon.komoot.io), OpenStreetMap data) and photos, added by drag-and-drop or file picker with previews and optional alt text, put in order (the first is the cover), then compressed and uploaded to Cloud Storage with a progress bar.
 - **Public preview** — logged-out visitors browse a summary of every trip; the full trip, every photo and messaging need sign-in.
@@ -50,7 +50,7 @@ Worth highlighting:
 - **Editing your trip** — change any part of your trip, add, remove (with Undo) or reorder photos, or delete your profile.
 - **Messaging** — travellers message each other in conversation threads, like a phone text thread, with unread counts and delete with Undo; no email is shared.
 - **Navigation** — header links on desktop and a bottom tab bar on phones, with Log out in an account menu.
-- **Admin tools** — an admin role, set as a Firebase custom claim and enforced by the rules, can remove a traveller and their data.
+- **Admin tools** — an admin role, set as a Firebase custom claim and enforced by the rules, can remove a traveller and their data; on request, a script deletes a whole account as Delete account does.
 - **Privacy and accessibility** — a public privacy policy; skip link, landmarks and per-page titles, following [The Website Specification](https://specification.website).
 - **Deployment and security** — Vercel with a route allow-list, real 404s, an enforced Content Security Policy and other security headers.
 
@@ -184,6 +184,9 @@ npm run emulators:seed
 # Grant or remove the admin custom claim (see Setup > Admin Role)
 npm run admin:claim -- <email> [--remove]
 
+# Delete an account and its data on request, as Delete account does (see Setup > Admin Role)
+npm run account:delete -- <email> [--write]
+
 # Rebuild the public trip summaries from the traveller records (see Setup > Public trips)
 npm run public-trips:backfill [-- --write]
 
@@ -271,6 +274,13 @@ The admin role is a Firebase Auth custom claim (`admin: true`), so the database 
     ```
 
 3. The claim reaches the app when the ID token is next renewed (within an hour) or at the next sign-in: claims are read from the ID token and stored as `isAdmin` in the authentication slice (`selectIsAdmin`).
+
+To delete an account for someone who asks by email, use the same key. It removes what Delete account removes in the app (the trip, its summary, the photos and the inbox, then the account last) and keeps messages the account sent. It only lists what it would delete until you add `--write`:
+
+```bash
+GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json npm run account:delete -- someone@example.com
+GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json npm run account:delete -- someone@example.com --write
+```
 
 <a id="public-trips"></a>
 

@@ -444,6 +444,21 @@ export const ACCOUNT_PAGE = Object.freeze({
 	EMAIL_SENT_HINT: 'account-email-sent-hint',
 	EMAIL_SEND_AGAIN: 'account-email-send-again',
 	EMAIL_SENT_ERROR: 'account-email-sent-error',
+	DELETE_SECTION: 'account-delete-section',
+	DELETE: 'account-delete',
+})
+
+export const DELETE_ACCOUNT_DIALOG = Object.freeze({
+	ROOT: 'delete-account-dialog',
+	ITEMS: 'delete-account-items',
+	PASSWORD_INPUT: 'delete-account-password-input',
+	PASSWORD_ERROR: 'delete-account-password-error',
+	ALERT: 'delete-account-alert',
+	STEPS: 'delete-account-steps',
+	CANCEL: 'delete-account-cancel',
+	CONFIRM: 'delete-account-confirm',
+	CLOSE: 'delete-account-close',
+	TRY_AGAIN: 'delete-account-try-again',
 })
 
 export const VERIFY_EMAIL_INBOX = Object.freeze({

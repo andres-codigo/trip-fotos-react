@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { act, render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { Provider } from 'react-redux'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import configureTestStore from '@/testUtils/configureTestStore'
 
 import {
@@ -15,9 +15,34 @@ import { ERROR_MESSAGES } from '@/constants/errors'
 import { ACCESSIBILITY, GLOBAL, PATHS } from '@/constants/ui'
 
 import authenticationReducer from '@/store/slices/authenticationSlice'
-import travellersReducer from '@/store/slices/travellersSlice'
+import travellersReducer, {
+	setIsTraveller,
+} from '@/store/slices/travellersSlice'
+import messagesReducer from '@/store/slices/messagesSlice'
 
 import Account from '@/pages/account/Account'
+
+// The dialog's own steps are tested with it; here only what the page hands it and does after
+vi.mock('@/components/forms/delete-account/DeleteAccountDialog', () => ({
+	default: ({
+		show,
+		onDeleted,
+		hasTrip,
+		tripPhotoCount,
+		conversationCount,
+	}) =>
+		show ? (
+			<div role="dialog">
+				<span>{`trip:${hasTrip} conversations:${conversationCount}`}</span>
+				<span>{`photos:${tripPhotoCount}`}</span>
+				<button
+					type="button"
+					onClick={onDeleted}>
+					Finish deleting
+				</button>
+			</div>
+		) : null,
+}))
 
 const thunks = vi.hoisted(() => ({
 	changePassword: vi.fn(),
@@ -66,6 +91,7 @@ const renderPage = ({ emailVerified = true } = {}) => {
 	const reducer = {
 		authentication: authenticationReducer,
 		travellers: travellersReducer,
+		messages: messagesReducer,
 	}
 	const initial = configureTestStore({ reducer }).getState()
 	const store = configureTestStore({
@@ -403,6 +429,155 @@ describe('Account', () => {
 					field(CHANGE_EMAIL_CONFIG.CURRENT_PASSWORD_LABEL),
 				).toHaveFocus(),
 			)
+		})
+	})
+	describe('Delete account', () => {
+		const TravellersStub = () => {
+			const { state } = useLocation()
+			return <p>{`Travellers: ${state?.alertMessage}`}</p>
+		}
+
+		const renderWithRoutes = ({ isTraveller = false } = {}) => {
+			const reducer = {
+				authentication: authenticationReducer,
+				travellers: travellersReducer,
+				messages: messagesReducer,
+			}
+			const initial = configureTestStore({ reducer }).getState()
+			const store = configureTestStore({
+				reducer,
+				preloadedState: {
+					authentication: {
+						...initial.authentication,
+						userId: 'ada-uid',
+						userEmail: EMAIL,
+						emailVerified: true,
+						deletingAccount: true,
+					},
+					travellers: { ...initial.travellers, isTraveller },
+					messages: {
+						...initial.messages,
+						conversations: [{ id: 'c1' }, { id: 'c2' }],
+					},
+				},
+			})
+			render(
+				<Provider store={store}>
+					<MemoryRouter initialEntries={[PATHS.ACCOUNT]}>
+						<Routes>
+							<Route
+								path={PATHS.ACCOUNT}
+								element={<Account />}
+							/>
+							<Route
+								path={PATHS.TRAVELLERS}
+								element={<TravellersStub />}
+							/>
+						</Routes>
+					</MemoryRouter>
+				</Provider>,
+			)
+			return store
+		}
+
+		it('shows the section with its help and button', () => {
+			renderPage()
+
+			expect(
+				screen.getByRole('heading', {
+					level: 2,
+					name: ACCOUNT_SETTINGS_CONFIG.DELETE_HEADING,
+				}),
+			).toBeInTheDocument()
+			expect(
+				screen.getByText(ACCOUNT_SETTINGS_CONFIG.DELETE_HELP),
+			).toBeInTheDocument()
+		})
+
+		it.each([
+			[false, 'trip:false conversations:0'],
+			[true, 'trip:true conversations:2'],
+		])(
+			'opens the dialog with only what a traveller %s holds',
+			(isTraveller, listed) => {
+				globalThis.fetch = vi.fn(async () => ({
+					ok: true,
+					json: async () => ({ files: ['a', 'b'] }),
+				}))
+				renderWithRoutes({ isTraveller })
+
+				fireEvent.click(
+					screen.getByRole('button', {
+						name: ACCOUNT_SETTINGS_CONFIG.DELETE_ACCOUNT,
+					}),
+				)
+
+				expect(screen.getByText(listed)).toBeInTheDocument()
+			},
+		)
+
+		it('counts the photos when the trip check lands after the dialog opens', async () => {
+			globalThis.fetch = vi.fn(async () => ({
+				ok: true,
+				json: async () => ({ files: ['a', 'b'] }),
+			}))
+			const store = renderWithRoutes()
+
+			fireEvent.click(
+				screen.getByRole('button', {
+					name: ACCOUNT_SETTINGS_CONFIG.DELETE_ACCOUNT,
+				}),
+			)
+			expect(screen.getByText('photos:null')).toBeInTheDocument()
+			act(() => store.dispatch(setIsTraveller(true)))
+
+			expect(await screen.findByText('photos:2')).toBeInTheDocument()
+		})
+
+		it('loads the inbox afresh when the dialog opens', async () => {
+			globalThis.fetch = vi.fn(async (url) => ({
+				ok: true,
+				json: async () =>
+					String(url).includes('/userConversations/')
+						? {
+								c1: { otherId: 'x' },
+								c2: { otherId: 'x' },
+								c3: { otherId: 'x' },
+							}
+						: String(url).includes('/legacyMessages/')
+							? null
+							: { files: ['a'] },
+			}))
+			renderWithRoutes({ isTraveller: true })
+
+			fireEvent.click(
+				screen.getByRole('button', {
+					name: ACCOUNT_SETTINGS_CONFIG.DELETE_ACCOUNT,
+				}),
+			)
+
+			expect(
+				await screen.findByText('trip:true conversations:3'),
+			).toBeInTheDocument()
+		})
+
+		it('lands on Travellers with the notice once the account is gone', async () => {
+			renderWithRoutes()
+
+			fireEvent.click(
+				screen.getByRole('button', {
+					name: ACCOUNT_SETTINGS_CONFIG.DELETE_ACCOUNT,
+				}),
+			)
+			fireEvent.click(
+				screen.getByRole('button', { name: 'Finish deleting' }),
+			)
+
+			expect(
+				await screen.findByText(
+					`Travellers: ${ACCOUNT_SETTINGS_CONFIG.ACCOUNT_DELETED}`,
+				),
+			).toBeInTheDocument()
 		})
 	})
 })

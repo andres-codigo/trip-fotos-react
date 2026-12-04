@@ -17,6 +17,7 @@ import { PATHS } from '@/constants/ui'
 import {
 	authActions,
 	selectAwaitingVerification,
+	selectDeletingAccount,
 	selectEmailVerified,
 	selectIsAuthenticated,
 	selectSessionChecked,
@@ -138,6 +139,7 @@ function AppRoutes() {
 	const userId = useSelector(selectUserId)
 	const awaitingVerification = useSelector(selectAwaitingVerification)
 	const emailVerified = useSelector(selectEmailVerified)
+	const deletingAccount = useSelector(selectDeletingAccount)
 
 	// Below 1024px the thread screen docks its reply box at the bottom edge, where the tab bar and footer would sit
 	const isThreadScreen = Boolean(
@@ -175,6 +177,9 @@ function AppRoutes() {
 		if (!hadSession.current) return
 		hadSession.current = false
 
+		// A deleted account's page lands on Travellers itself
+		if (deletingAccount) return
+
 		if (
 			location.pathname !== PATHS.AUTHENTICATION &&
 			location.pathname !== PATHS.AUTH_ACTION &&
@@ -182,7 +187,7 @@ function AppRoutes() {
 		) {
 			navigate(PATHS.AUTHENTICATION)
 		}
-	}, [userId, location.pathname, navigate])
+	}, [userId, deletingAccount, location.pathname, navigate])
 
 	// A signed-in user has no use for the login form, unless it shows Check your inbox: after sign-up, or for an unverified account that reloads (the login page swaps to it after this runs); the login page honours the same redirect target
 	useEffect(() => {
@@ -216,11 +221,23 @@ function AppRoutes() {
 		}
 	}, [awaitingVerification, location.pathname, dispatch])
 
+	// The navigation can render after the session ends, so the flag stays until the deleted account's page has left the protected path
+	useEffect(() => {
+		if (
+			deletingAccount &&
+			!isLoggedIn &&
+			!isProtectedPath(location.pathname)
+		) {
+			dispatch(authActions.accountDeletionEnded())
+		}
+	}, [deletingAccount, isLoggedIn, location.pathname, dispatch])
+
 	// Waits for the SDK to confirm or rule out a saved session, so a reload of a protected page does not send a signed-in traveller to log in
 	useEffect(() => {
 		if (
 			sessionChecked &&
 			!isLoggedIn &&
+			!deletingAccount &&
 			isProtectedPath(location.pathname)
 		) {
 			// Logging in returns the visitor to the page they asked for, such as a trip from the public list
@@ -229,7 +246,13 @@ function AppRoutes() {
 				{ replace: true },
 			)
 		}
-	}, [sessionChecked, isLoggedIn, location.pathname, navigate])
+	}, [
+		sessionChecked,
+		isLoggedIn,
+		deletingAccount,
+		location.pathname,
+		navigate,
+	])
 
 	return (
 		<>

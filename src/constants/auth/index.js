@@ -190,6 +190,72 @@ export const ACCOUNT_SETTINGS_CONFIG = Object.freeze({
 	EMAIL_SENT_PREFIX: 'We have sent a link to',
 	EMAIL_SENT_SUFFIX: (oldEmail) =>
 		`. Your email changes when you open it. Until then, keep logging in with ${oldEmail}.`,
+	DELETE_HEADING: 'Delete account',
+	DELETE_HELP:
+		'Removes your account and your trip with its photos for good. Messages you sent stay with the other travellers.',
+	DELETE_ACCOUNT: 'Delete account',
+	ACCOUNT_DELETED: 'Your account has been deleted.',
+})
+
+// The steps run in this order: the data first and the account last, so a failure part-way leaves an account that can try again
+export const DELETE_ACCOUNT_STEPS = Object.freeze({
+	TRIP: 'trip',
+	INBOX: 'inbox',
+	ACCOUNT: 'account',
+})
+
+const STEP_NAMES = Object.freeze({
+	[DELETE_ACCOUNT_STEPS.TRIP]: 'your trip and photos',
+	[DELETE_ACCOUNT_STEPS.INBOX]: 'your inbox',
+	[DELETE_ACCOUNT_STEPS.ACCOUNT]: 'your account',
+})
+
+const capitalise = (text) => text.charAt(0).toUpperCase() + text.slice(1)
+
+const listed = (names) =>
+	names.length > 1
+		? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
+		: names[0]
+
+export const DELETE_ACCOUNT_CONFIG = Object.freeze({
+	TITLE: 'Delete your account?',
+	FAILED_TITLE: 'Not everything was deleted',
+	REMOVES: 'This permanently removes:',
+	TRIP_ITEM: (photoCount) =>
+		`Your trip and its ${photoCount} ${photoCount === 1 ? 'photo' : 'photos'}`,
+	TRIP_ITEM_LOADING: 'Your trip and its photos',
+	INBOX_ITEM: (count) =>
+		`Your inbox of ${count} ${count === 1 ? 'conversation' : 'conversations'}`,
+	ACCOUNT_ITEM: 'Your account, ',
+	MESSAGES_STAY:
+		'Messages you sent stay with the travellers you sent them to.',
+	PASSWORD_LABEL: 'Password',
+	PASSWORD_HELP: 'Enter your password to confirm.',
+	PASSWORD_REQUIRED: 'Enter your password.',
+	CANCEL: 'Cancel',
+	DELETE: 'Delete account',
+	DELETING: 'Deleting…',
+	CLOSE: 'Close',
+	TRY_AGAIN: 'Try again',
+	STEP_LABELS: Object.freeze({
+		[DELETE_ACCOUNT_STEPS.TRIP]: 'Trip and photos',
+		[DELETE_ACCOUNT_STEPS.INBOX]: 'Inbox',
+		[DELETE_ACCOUNT_STEPS.ACCOUNT]: 'Account',
+	}),
+	STEP_DONE: (label) => `${label} removed`,
+	STEP_NOW: (label) => `${label}…`,
+	FAILED_PART_WAY: (doneSteps, failedStep) => {
+		const failed = STEP_NAMES[failedStep]
+		const kept =
+			failedStep === DELETE_ACCOUNT_STEPS.ACCOUNT
+				? 'It is still here, so you can try again.'
+				: 'Your account is still here, so you can try again.'
+		if (doneSteps.length === 0) {
+			return `${capitalise(failed)} could not be removed. ${kept}`
+		}
+		const done = listed(doneSteps.map((step) => STEP_NAMES[step]))
+		return `${capitalise(done)} were removed, but ${failed} was not. ${kept}`
+	},
 })
 
 export const VERIFIED_CHIP_CONFIG = Object.freeze({

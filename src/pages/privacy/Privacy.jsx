@@ -101,12 +101,19 @@ const Privacy = () => {
 				<h2 className="mt-6 mb-[1em] text-[1.17rem]">Your choices</h2>
 				<p>
 					You can edit your trip, or delete your traveller profile
-					with its photos and messages, from Edit trip on your own
-					trip.
+					with its photos and your Messages inbox, from Edit trip on
+					your own trip.
 				</p>
 				<p>
-					To have your account removed, or to ask what data is held
-					about you, email{' '}
+					You can delete your account from Account settings. It
+					removes your account, your trip with its photos and your
+					Messages inbox for good. Messages you sent stay with the
+					travellers you sent them to, shown as from a former
+					traveller.
+				</p>
+				<p>
+					To ask what data is held about you, or for help removing it,
+					email{' '}
 					<a
 						href="mailto:phones-medleys8x@icloud.com"
 						className={LINK}>

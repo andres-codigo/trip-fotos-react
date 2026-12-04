@@ -38,6 +38,7 @@ const BaseDialog = ({
 	description,
 	closeLabel = 'Close',
 	className,
+	bodyClassName,
 	'data-cy': dataCy,
 	children,
 }) => {
@@ -140,6 +141,7 @@ const BaseDialog = ({
 									sectionClasses
 										? 'flex items-center pt-10 pb-4 *:w-full'
 										: 'p-4 [&_img]:mx-auto [&_img]:block [&_img]:object-cover [&_img]:p-2.5 [&_p]:text-center',
+									bodyClassName,
 								)}
 								data-cy={DIALOG.TEXT_CONTENT}>
 								<RadixDialog.Description asChild>
@@ -182,6 +184,7 @@ BaseDialog.propTypes = {
 	description: PropTypes.string,
 	closeLabel: PropTypes.string,
 	className: PropTypes.string,
+	bodyClassName: PropTypes.string,
 	'data-cy': PropTypes.string,
 	children: PropTypes.node,
 }

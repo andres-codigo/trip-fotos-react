@@ -7,6 +7,7 @@ const TRAVELLERS_BASE_ACTIONS = Object.freeze({
 	REGISTER_TRAVELLER: 'travellers/registerTraveller',
 	UPDATE_TRAVELLER: 'travellers/updateTraveller',
 	DELETE_TRAVELLER: 'travellers/deleteTraveller',
+	DELETE_ACCOUNT_TRIP: 'travellers/deleteAccountTrip',
 	CHECK_IS_TRAVELLER: 'travellers/checkIsTraveller',
 	LOAD_PUBLIC_TRIPS: 'travellers/loadPublicTrips',
 })
@@ -35,6 +36,8 @@ export const AUTHENTICATION_ACTION_TYPES = Object.freeze({
 	CHANGE_EMAIL: 'authentication/changeEmail',
 	RESEND_EMAIL_CHANGE: 'authentication/resendEmailChange',
 	APPLY_EMAIL_CHANGE: 'authentication/applyEmailChange',
+	CONFIRM_PASSWORD: 'authentication/confirmPassword',
+	DELETE_ACCOUNT: 'authentication/deleteAccount',
 })
 
 // Helper function to create async thunk action types
