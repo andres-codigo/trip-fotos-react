@@ -49,6 +49,34 @@ describe('writesInRepo', () => {
 		expect(writes('echo x > /tmp/other/notes.txt', inTmp)).toBe(false)
 	})
 
+	describe('follows a cd earlier in the command', () => {
+		it.each([
+			"cd /tmp/s; python3 - <<'EOF'\nopen('2.md','w').write('x')\nEOF",
+			"cd ~/.claude/memory; sed -i 's/a/b/' MEMORY.md",
+			"cd /tmp/s && node -e \"require('fs').writeFileSync('f','x')\"",
+			'cd /tmp/s; git apply fix.patch',
+			'cd /tmp/s; echo x > notes.txt',
+			"cd /tmp/s; python3 - <<'EOF'\nopen('a','w')\nEOF\ncd /repo; gh pr view",
+		])('allows %j', (command) => {
+			expect(writes(command)).toBe(false)
+		})
+
+		it.each([
+			"cd /tmp/s; sed -i 's/a/b/' /repo/README.md",
+			"cd /tmp/s; sed -i 's/a/b/' ../../repo/README.md",
+			"cd /tmp/s; python3 - <<'EOF'\nopen('/repo/a.md','w')\nEOF",
+			"cd /tmp/s; node -e \"require('fs').writeFileSync('/repo/f','x')\"",
+			"cd /tmp/s; cd /repo; sed -i 's/a/b/' README.md",
+			"cd /tmp/s; cd ../../repo/src; python3 - <<'EOF'\nopen('a','w')\nEOF",
+			'cd "$DIR"; sed -i \'s/a/b/\' a.md',
+			"cd; sed -i 's/a/b/' a.md",
+			'cd /tmp/s; echo x > /repo/notes.txt',
+			'cd /tmp/s; git rm /repo/src/old.js',
+		])('flags %j', (command) => {
+			expect(writes(command)).toBe(true)
+		})
+	})
+
 	it('resolves relative targets against the working directory', () => {
 		expect(writes('echo x > out.txt', { cwd: '/elsewhere' })).toBe(false)
 		expect(writes('echo x > ../repo/out.txt', { cwd: '/repo/src' })).toBe(
