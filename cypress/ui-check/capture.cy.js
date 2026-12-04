@@ -3732,6 +3732,8 @@ describe(`UI check capture (${LABEL})`, () => {
 		capture('admin-delete', () => {
 			cy.viewport(1280, HEIGHT)
 			visit(PATHS.TRAVELLERS)
+			// The card photos load first, so they show behind the dialog rather than blank tiles
+			assertSettled()
 			cy.get(TRAVELLER_ITEM_SELECTORS.DELETE).first().click()
 			openDialog(TRAVELLER_ITEM_SELECTORS.DELETE_DIALOG)
 			shot('admin-delete-dialog', VIEWPORT_SHOT)
