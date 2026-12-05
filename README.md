@@ -68,7 +68,7 @@ Feature parity with the original Vue app is complete (epic [#274](https://github
 - Messages: a deleted conversation stays cleared when you open that traveller again
 - Reorder photos: drag a photo into place, or pick Make cover or another move from its menu, on Register and Edit your trip
 - Form and polish fixes: a "Did you mean …?" hint for email typos, no error for a field you have not reached yet, trip dates where To follows From, an upload count that keeps pace with the percent, a three-dot loader under reduced motion, and Undo above dialogs
-- Developer tooling: issue-to-PR automation, faster scoped CI and local checks, an unused-code check, a leaner repo and test suite, a dev container that works outside VS Code, and AI guidance with drift checks for the code and the design system
+- Developer tooling: issue-to-PR automation, faster scoped CI and local checks, an unused-code check, a leaner repo and test suite, a dev container that works outside VS Code and keeps the admin key across rebuilds, and AI guidance with drift checks for the code and the design system
 
 **Blocked**
 
