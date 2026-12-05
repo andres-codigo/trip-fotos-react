@@ -24,7 +24,7 @@ import {
 	TRIP_DATES_CONFIG,
 	TRIP_PHOTOS_CONFIG,
 } from '@/constants/travellers'
-import { VALIDATION_MESSAGES } from '@/constants/validation'
+import { TRIP_LIMITS, VALIDATION_MESSAGES } from '@/constants/validation'
 
 // Test selector constants
 const FORM_SELECTORS = {
@@ -278,6 +278,23 @@ describe('<TravellerRegistrationForm />', () => {
 	})
 
 	describe('Form field configuration', () => {
+		it('caps the names and the trip description at the lengths the rules accept', () => {
+			render(<TravellerRegistrationForm onSubmit={mockOnSubmit} />)
+
+			expect(
+				screen.getByTestId(FORM_SELECTORS.FIRST_NAME_INPUT),
+			).toHaveAttribute('maxLength', String(TRIP_LIMITS.NAME_MAX_LENGTH))
+			expect(
+				screen.getByTestId(FORM_SELECTORS.LAST_NAME_INPUT),
+			).toHaveAttribute('maxLength', String(TRIP_LIMITS.NAME_MAX_LENGTH))
+			expect(
+				screen.getByTestId(FORM_SELECTORS.TRIP_DESCRIPTION_INPUT),
+			).toHaveAttribute(
+				'maxLength',
+				String(TRIP_LIMITS.TRIP_DESCRIPTION_MAX_LENGTH),
+			)
+		})
+
 		it('renders the trip dates as two date inputs in a "Trip dates" group, capped at today', () => {
 			vi.useFakeTimers({ toFake: ['Date'] })
 			vi.setSystemTime(new Date(2026, 10, 11, 12, 0))

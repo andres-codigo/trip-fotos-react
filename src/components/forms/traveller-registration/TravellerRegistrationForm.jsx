@@ -10,7 +10,7 @@ import {
 	TRAVELLER_ITEM_CONFIG,
 } from '@/constants/travellers'
 import { COLUMNS_MEDIA_QUERY, GLOBAL, PAGE_LAYOUT } from '@/constants/ui'
-import { VALIDATION_MESSAGES } from '@/constants/validation'
+import { TRIP_LIMITS, VALIDATION_MESSAGES } from '@/constants/validation'
 
 import Input from '@/components/ui/form/input/Input'
 import Textarea from '@/components/ui/form/textarea/Textarea'
@@ -128,15 +128,18 @@ const TravellerRegistrationForm = ({
 			label: 'First name',
 			testId: 'first-name-input',
 			autoComplete: 'given-name',
+			maxLength: TRIP_LIMITS.NAME_MAX_LENGTH,
 		},
 		[LAST_NAME]: {
 			label: 'Last name',
 			testId: 'last-name-input',
 			autoComplete: 'family-name',
+			maxLength: TRIP_LIMITS.NAME_MAX_LENGTH,
 		},
 		[TRIP_DESCRIPTION]: {
 			label: 'About your trip',
 			testId: 'trip-description-input',
+			maxLength: TRIP_LIMITS.TRIP_DESCRIPTION_MAX_LENGTH,
 		},
 		[TRIP_START]: {
 			label: TRIP_DATES_CONFIG.START_LABEL,
@@ -166,6 +169,7 @@ const TravellerRegistrationForm = ({
 			required: true,
 			showRequiredMark: true,
 			autoComplete: config.autoComplete,
+			maxLength: config.maxLength,
 			'data-cy': config.testId,
 		}
 	}

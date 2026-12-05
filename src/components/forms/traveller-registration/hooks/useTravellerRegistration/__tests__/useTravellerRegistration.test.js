@@ -2,7 +2,7 @@ import { renderHook, act } from '@testing-library/react'
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
 
 import { MOCK_CITIES, MOCK_TRAVELLERS } from '@/constants/test'
-import { VALIDATION_MESSAGES } from '@/constants/validation'
+import { TRIP_LIMITS, VALIDATION_MESSAGES } from '@/constants/validation'
 
 import useTravellerRegistration from '@/components/forms/traveller-registration/hooks/useTravellerRegistration'
 
@@ -127,6 +127,63 @@ describe('useTravellerRegistration', () => {
 		expect(result.current.formData.cities.message).toBe(
 			VALIDATION_MESSAGES.CITIES_REQUIRED,
 		)
+	})
+
+	describe('the city limit', () => {
+		const cityAt = (index) => ({
+			...MOCK_CITIES.TOKYO,
+			id: `city-${index}`,
+		})
+		const maxCities = Array.from(
+			{ length: TRIP_LIMITS.MAX_CITIES },
+			(_, index) => cityAt(index),
+		)
+		const tooMany = VALIDATION_MESSAGES.CITIES_TOO_MANY(
+			TRIP_LIMITS.MAX_CITIES,
+		)
+
+		it('keeps the list at the limit and says why when one more is added', () => {
+			const { result } = renderHook(() => useTravellerRegistration())
+
+			maxCities.forEach((city) => {
+				act(() => {
+					result.current.handleCityAdd(city)
+				})
+			})
+			act(() => {
+				result.current.handleCityAdd(cityAt(TRIP_LIMITS.MAX_CITIES))
+			})
+
+			expect(result.current.formData.cities.value).toEqual(maxCities)
+			expect(result.current.formData.cities.isValid).toBe(false)
+			expect(result.current.formData.cities.message).toBe(tooMany)
+
+			act(() => {
+				result.current.handleCityRemove(maxCities[0].id)
+			})
+
+			expect(result.current.formData.cities.isValid).toBe(true)
+			expect(result.current.formData.cities.message).toBe('')
+		})
+
+		it('refuses to submit an older trip with more cities than the limit', () => {
+			const { result } = renderHook(() =>
+				useTravellerRegistration({
+					...MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE,
+					cities: [...maxCities, cityAt(TRIP_LIMITS.MAX_CITIES)],
+				}),
+			)
+			const onSuccess = vi.fn()
+
+			act(() => {
+				result.current.submitHandler(onSuccess)({
+					preventDefault: vi.fn(),
+				})
+			})
+
+			expect(onSuccess).not.toHaveBeenCalled()
+			expect(result.current.formData.cities.message).toBe(tooMany)
+		})
 	})
 
 	it('should prevent default on form submission', () => {

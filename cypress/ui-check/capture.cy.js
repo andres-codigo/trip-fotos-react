@@ -67,6 +67,10 @@ import { sdkSessionOf } from '../support/utils/authHelpers'
 import { TEST_USERS } from '../../src/constants/config/users'
 import { ACCOUNT_SETTINGS_CONFIG } from '../../src/constants/auth'
 import {
+	TRIP_LIMITS,
+	VALIDATION_MESSAGES,
+} from '../../src/constants/validation'
+import {
 	EDIT_TRIP_CONFIG,
 	TRAVELLER_REGISTRATION_SUCCESS_MESSAGE,
 	TRIP_PHOTOS_CONFIG,
@@ -3113,6 +3117,42 @@ describe(`UI check capture (${LABEL})`, () => {
 				assertSettled()
 				freezeAnimation()
 				shot(`own-trip-no-photos-${width}`)
+			})
+		})
+
+		capture('edit-city-limit', () => {
+			cy.request({
+				method: 'PATCH',
+				url: emulatorDatabase(`travellers/${TEST_USERS.TRAVELLER.ID}`),
+				headers: OWNER,
+				body: {
+					cities: Array.from(
+						{ length: TRIP_LIMITS.MAX_CITIES },
+						(_, index) => ({
+							id: `city-${index}`,
+							city: `City ${index + 1}`,
+							region: '',
+							country: 'Japan',
+						}),
+					),
+				},
+			})
+
+			eachWidth((width) => {
+				visit(editTripPath)
+				cy.get(
+					TRAVELLER_REGISTRATION_FORM_SELECTORS.SELECTED_CITY,
+				).should('have.length', TRIP_LIMITS.MAX_CITIES)
+				cy.selectCity()
+				cy.contains(
+					VALIDATION_MESSAGES.CITIES_TOO_MANY(TRIP_LIMITS.MAX_CITIES),
+				).should('be.visible')
+				cy.get(
+					TRAVELLER_REGISTRATION_FORM_SELECTORS.SELECTED_CITY,
+				).should('have.length', TRIP_LIMITS.MAX_CITIES)
+				assertSettled()
+				freezeAnimation()
+				shot(`edit-city-limit-${width}`)
 			})
 		})
 
