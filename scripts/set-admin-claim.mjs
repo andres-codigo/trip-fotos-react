@@ -2,6 +2,8 @@
 import { applicationDefault, initializeApp } from 'firebase-admin/app'
 import { getAuth } from 'firebase-admin/auth'
 
+import { adminKeyProblem } from './admin-key.mjs'
+
 const USAGE =
 	'Usage: GOOGLE_APPLICATION_CREDENTIALS=<key.json> node scripts/set-admin-claim.mjs <email> [--remove]'
 
@@ -14,10 +16,9 @@ if (!email) {
 	process.exit(1)
 }
 
-if (!process.env.GOOGLE_APPLICATION_CREDENTIALS) {
-	console.error(
-		'GOOGLE_APPLICATION_CREDENTIALS must point to a service-account key stored outside the repo.',
-	)
+const keyProblem = adminKeyProblem()
+if (keyProblem) {
+	console.error(keyProblem)
 	console.error(USAGE)
 	process.exit(1)
 }
