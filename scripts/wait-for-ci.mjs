@@ -11,11 +11,14 @@ const TIMEOUT_MS = 45 * 60_000
 // Runs the ready event starts take a few seconds to be listed
 const SETTLE_MS = 60_000
 
-// Runs created before `since` (draft-time "skipping" runs) are ignored. Any
-// incomplete run keeps the wait going. Then one run stands for each workflow:
-// a cancelled run a newer one replaced drops out, a non-skipped run outranks a
-// skipped one (the ready event can start both), and the newest created wins
-const created = (run) => Date.parse(run.createdAt)
+// Runs created before `since` (draft-time "skipping" runs) are ignored, unless
+// a re-run started after it: a re-run keeps its run's createdAt, so its start
+// time stands in. Any incomplete run keeps the wait going. Then one run stands
+// for each workflow: a cancelled run a newer one replaced drops out, a
+// non-skipped run outranks a skipped one (the ready event can start both), and
+// the newest wins
+const created = (run) =>
+	Date.parse(run.attempt > 1 ? run.startedAt : run.createdAt)
 
 const standing = (runs) => {
 	const live = runs.filter(
@@ -78,7 +81,7 @@ const listRuns = (branch) =>
 				'--limit',
 				'50',
 				'--json',
-				'name,status,conclusion,createdAt,updatedAt,databaseId',
+				'name,status,conclusion,createdAt,startedAt,attempt,databaseId',
 			],
 			{ encoding: 'utf8' },
 		),

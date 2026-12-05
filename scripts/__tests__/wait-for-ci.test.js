@@ -1,18 +1,13 @@
 import { evaluate, parseArgs, summary } from '../wait-for-ci.mjs'
 
 const SINCE = Date.parse('2026-11-16T10:00:00Z')
-const run = (
-	name,
-	status,
-	conclusion,
-	createdAt = '2026-11-16T10:00:05Z',
-	updatedAt = createdAt,
-) => ({
+const run = (name, status, conclusion, createdAt = '2026-11-16T10:00:05Z') => ({
 	name,
 	status,
 	conclusion,
 	createdAt,
-	updatedAt,
+	startedAt: createdAt,
+	attempt: 1,
 	databaseId: 1,
 })
 
@@ -57,7 +52,6 @@ describe('wait-for-ci', () => {
 			'completed',
 			'skipped',
 			'2026-11-16T10:00:07Z',
-			'2026-11-16T10:00:10Z',
 		)
 		const rerun = { ...cancelled, status: 'in_progress', conclusion: '' }
 
@@ -78,32 +72,34 @@ describe('wait-for-ci', () => {
 			'completed',
 			'skipped',
 			'2026-11-16T10:00:36Z',
-			'2026-11-16T10:00:47Z',
 		)
-		const real = run(
-			'Vitest',
-			'in_progress',
-			'',
-			'2026-11-16T10:00:39Z',
-			'2026-11-16T10:00:40Z',
-		)
+		const real = run('Vitest', 'in_progress', '', '2026-11-16T10:00:39Z')
 
 		expect(evaluate([skipped, real], SINCE).state).toBe('waiting')
 		for (const conclusion of ['success', 'failure']) {
 			const result = evaluate(
-				[
-					skipped,
-					{
-						...real,
-						status: 'completed',
-						conclusion,
-						updatedAt: '2026-11-16T10:02:16Z',
-					},
-				],
+				[skipped, { ...real, status: 'completed', conclusion }],
 				SINCE,
 			)
 			expect(result.runs.map((r) => r.conclusion)).toEqual([conclusion])
 		}
+	})
+
+	it('follows a re-run of a run created before the ready time', () => {
+		// PR #867: the push's run was cancelled before the ready time, then re-run after it
+		const rerun = {
+			...run('Vitest', 'in_progress', '', '2026-11-16T09:59:30Z'),
+			startedAt: '2026-11-16T10:03:00Z',
+			attempt: 2,
+		}
+		const skipped = run('Vitest', 'completed', 'skipped')
+
+		expect(evaluate([rerun], SINCE).state).toBe('waiting')
+		const result = evaluate(
+			[{ ...rerun, status: 'completed', conclusion: 'success' }, skipped],
+			SINCE,
+		)
+		expect(result.runs.map((r) => r.conclusion)).toEqual(['success'])
 	})
 
 	it('lets a run that ran outrank a later skipped one', () => {

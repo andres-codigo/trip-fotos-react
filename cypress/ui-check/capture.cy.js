@@ -65,7 +65,10 @@ import { PATHS } from '../../src/constants/ui/paths'
 import { GLOBAL } from '../../src/constants/ui/global'
 import { sdkSessionOf } from '../support/utils/authHelpers'
 import { TEST_USERS } from '../../src/constants/config/users'
-import { ACCOUNT_SETTINGS_CONFIG } from '../../src/constants/auth'
+import {
+	ACCOUNT_SETTINGS_CONFIG,
+	DELETE_ACCOUNT_CONFIG,
+} from '../../src/constants/auth'
 import {
 	TRIP_LIMITS,
 	VALIDATION_MESSAGES,
@@ -168,8 +171,8 @@ Cypress.on('uncaught:exception', (error) => {
 let currentCapture = null
 const shotName = (name) => `${LABEL}/${currentCapture}/${name}`
 
-// A full-page shot is stitched from screens, so a bar fixed to the bottom repeats in each one; pinned to the page's end, it shows once where scrolling to the end puts it
-const pinBottomBars = () =>
+// A full-page shot is stitched from screens, so a bar fixed to the top or bottom repeats in each one; pinned to the page's start or end, it shows once where scrolling puts it
+const pinBars = () =>
 	cy.window({ log: false }).then((win) => {
 		const { body, documentElement } = win.document
 		// A page that fits the viewport is not stitched, and a tall fixed pane (the message thread) is layout, not a bar
@@ -181,25 +184,29 @@ const pinBottomBars = () =>
 			.filter((el) => {
 				if (win.getComputedStyle(el).position !== 'fixed') return false
 				const rect = el.getBoundingClientRect()
+				const atTop = rect.top <= 0 && rect.bottom > 0
+				const atBottom =
+					rect.top > 0 && rect.bottom >= win.innerHeight - 1
 				return (
 					rect.height > 0 &&
 					rect.height < win.innerHeight / 4 &&
-					rect.top > 0 &&
-					rect.bottom >= win.innerHeight - 1
+					(atTop || atBottom)
 				)
 			})
 			.map((el) => {
 				const pinned = { el, style: el.getAttribute('style') }
-				const offsetFromEnd =
-					win.innerHeight - el.getBoundingClientRect().top
+				const { top } = el.getBoundingClientRect()
 				el.style.position = 'absolute'
-				el.style.top = `${documentElement.scrollHeight - offsetFromEnd}px`
+				el.style.top =
+					top <= 0
+						? '0px'
+						: `${documentElement.scrollHeight - (win.innerHeight - top)}px`
 				el.style.bottom = 'auto'
 				return pinned
 			})
 	})
 
-const unpinBottomBars = () =>
+const unpinBars = () =>
 	cy.window({ log: false }).then((win) => {
 		;(win.pinnedBars ?? []).forEach(({ el, style }) => {
 			if (style === null) el.removeAttribute('style')
@@ -211,14 +218,14 @@ const unpinBottomBars = () =>
 // Every call site asserts the content first; the helper only names the file
 const shot = (name, options = {}) => {
 	const fullPage = (options.capture ?? 'fullPage') === 'fullPage'
-	if (fullPage) pinBottomBars()
+	if (fullPage) pinBars()
 	// eslint-disable-next-line cypress/assertion-before-screenshot
 	cy.screenshot(shotName(name), {
 		...SCREENSHOT,
 		capture: 'fullPage',
 		...options,
 	})
-	if (fullPage) unpinBottomBars()
+	if (fullPage) unpinBars()
 }
 
 // Records each card's photo-row top, grouped by grid row, beside the shots: cards side by side should share one top
@@ -3773,7 +3780,10 @@ describe(`UI check capture (${LABEL})`, () => {
 
 			eachWidth((width) => {
 				openDeleteDialog()
-				cy.get(DIALOG.ITEMS).should('contain', 'photos')
+				cy.get(DIALOG.ITEMS)
+					.should('contain', DELETE_ACCOUNT_CONFIG.TRIP_ITEM(4))
+					.and('contain', DELETE_ACCOUNT_CONFIG.INBOX_ITEM(2))
+				assertSettled()
 				shot(`delete-account-dialog-${width}`, VIEWPORT_SHOT)
 			})
 
@@ -3834,7 +3844,12 @@ describe(`UI check capture (${LABEL})`, () => {
 		capture('admin-delete', () => {
 			cy.viewport(1280, HEIGHT)
 			visit(PATHS.TRAVELLERS)
-			// The card photos load first, so they show behind the dialog rather than blank tiles
+			// The card photos load first, so they show behind the dialog rather than blank tiles; settling alone can pass before the cards render
+			cy.get(TRAVELLER_ITEM_SELECTORS.ROOT, { timeout: TIMEOUT })
+				.first()
+				.find(COMMON_SELECTORS.BASE_IMAGE)
+				.should('have.length.greaterThan', 0)
+				.and('not.have.class', 'animate-tile-pulse')
 			assertSettled()
 			cy.get(TRAVELLER_ITEM_SELECTORS.DELETE).first().click()
 			openDialog(TRAVELLER_ITEM_SELECTORS.DELETE_DIALOG)

@@ -266,7 +266,7 @@ npm run dev -- --mode emulators   # in a second terminal: the app against them
 
 The admin role is a Firebase Auth custom claim (`admin: true`), so the database and Storage rules enforce it and no admin ID is bundled into the client.
 
-1. In the Firebase Console, go to Project settings > Service accounts and generate a new private key. Save it **outside the repo**, on the host at `~/.config/trip-fotos/keys/trip-fotos-admin.json` — `.gitignore` also ignores common key file names as a safety net. The dev container mounts that folder and sets `GOOGLE_APPLICATION_CREDENTIALS` to the key, so it survives a rebuild and the admin scripts below need no prefix. Outside the dev container, put `GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json` before each command.
+1. In the Firebase Console, go to Project settings > Service accounts and generate a new private key. Save it **outside the repo**, on the host at `~/.config/trip-fotos/keys/trip-fotos-admin.json` — `.gitignore` also ignores common key file names as a safety net. The dev container mounts that folder and sets `GOOGLE_APPLICATION_CREDENTIALS` to the key, so it survives a rebuild and the admin scripts below need no prefix. A missing key file stops each admin script before it reaches Firebase, with a message saying where to save it; a key saved in the host folder while the container runs is picked up straight away, with no rebuild. Outside the dev container, put `GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json` before each command.
 2. Grant (or remove) the claim:
 
     ```bash
