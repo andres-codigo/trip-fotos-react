@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.34.0](https://github.com/andres-codigo/trip-fotos-react/compare/v0.33.1...v0.34.0) (2026-12-05)
+
+
+### Features
+
+* delete your account and everything it holds ([#867](https://github.com/andres-codigo/trip-fotos-react/issues/867)) ([c96ca44](https://github.com/andres-codigo/trip-fotos-react/commit/c96ca44cdb6aa9cbcdd17a2c3cfde7a45011b75f))
+
 ## [0.33.1](https://github.com/andres-codigo/trip-fotos-react/compare/v0.33.0...v0.33.1) (2026-12-04)
 
 
