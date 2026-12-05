@@ -15,6 +15,8 @@ const PROJECT_ID = 'demo-trip-fotos'
 const DATABASE_URL = `https://${PROJECT_ID}-default-rtdb.firebaseio.com`
 const BUCKET = `${PROJECT_ID}.appspot.com`
 const STORAGE_ORIGIN = 'http://127.0.0.1:9199'
+// The REST endpoint an upload goes to, for the specs that test the Storage rules directly
+export const STORAGE_OBJECTS_URL = `${STORAGE_ORIGIN}/v0/b/${BUCKET}/o`
 const REQUIRED_HOSTS = [
 	'FIREBASE_AUTH_EMULATOR_HOST',
 	'FIREBASE_DATABASE_EMULATOR_HOST',

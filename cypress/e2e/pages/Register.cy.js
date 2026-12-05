@@ -7,7 +7,11 @@ import { GLOBAL } from '../../../src/constants/ui/global'
 import { BASE_URL_CYPRESS, PATHS } from '../../../src/constants/ui/paths'
 import { TRAVELLER_REGISTRATION_SUCCESS_MESSAGE } from '../../../src/constants/travellers'
 import { API_DATABASE } from '../../../src/constants/api'
-import { MOCK_TRAVELLERS } from '../../../src/constants/test/mock-data/mock-travellers'
+import {
+	MOCK_CITIES,
+	MOCK_TRAVELLERS,
+} from '../../../src/constants/test/mock-data/mock-travellers'
+import { FILE_UPLOAD, TRIP_LIMITS } from '../../../src/constants/validation'
 
 import { TEST_USERS } from '../../../src/constants/config/users'
 
@@ -204,11 +208,52 @@ describe('Traveller database rules', () => {
 			.should('be.oneOf', [401, 403])
 	})
 
-	it('refuses a days-in-city length that is not 1 to 366', () => {
-		save(traveller({ daysInCity: 0 }))
+	it('refuses a field the app never writes', () => {
+		save(traveller({ isAdmin: true }))
 			.its('status')
 			.should('be.oneOf', [401, 403])
-		save(traveller({ daysInCity: '5' }))
+		// Older trips stored a length; the dates replaced it
+		save(traveller({ daysInCity: 5 }))
+			.its('status')
+			.should('be.oneOf', [401, 403])
+	})
+
+	it('accepts names and a description up to their limits and refuses longer ones', () => {
+		const { NAME_MAX_LENGTH, TRIP_DESCRIPTION_MAX_LENGTH } = TRIP_LIMITS
+		save(
+			traveller({
+				firstName: 'a'.repeat(NAME_MAX_LENGTH),
+				lastName: 'a'.repeat(NAME_MAX_LENGTH),
+				tripDescription: 'a'.repeat(TRIP_DESCRIPTION_MAX_LENGTH),
+			}),
+		)
+			.its('status')
+			.should('eq', 200)
+		save(traveller({ firstName: 'a'.repeat(NAME_MAX_LENGTH + 1) }))
+			.its('status')
+			.should('be.oneOf', [401, 403])
+		save(traveller({ lastName: 'a'.repeat(NAME_MAX_LENGTH + 1) }))
+			.its('status')
+			.should('be.oneOf', [401, 403])
+		save(
+			traveller({
+				tripDescription: 'a'.repeat(TRIP_DESCRIPTION_MAX_LENGTH + 1),
+			}),
+		)
+			.its('status')
+			.should('be.oneOf', [401, 403])
+	})
+
+	it('accepts up to the city limit and refuses one more', () => {
+		const cities = (count) =>
+			Array.from({ length: count }, (_, index) => ({
+				...MOCK_CITIES.TOKYO,
+				id: `city-${index}`,
+			}))
+		save(traveller({ cities: cities(TRIP_LIMITS.MAX_CITIES) }))
+			.its('status')
+			.should('eq', 200)
+		save(traveller({ cities: cities(TRIP_LIMITS.MAX_CITIES + 1) }))
 			.its('status')
 			.should('be.oneOf', [401, 403])
 	})
@@ -233,5 +278,43 @@ describe('Traveller database rules', () => {
 		save(traveller({ ...dates, fileAlts: ['a'.repeat(151)] }))
 			.its('status')
 			.should('be.oneOf', [401, 403])
+	})
+})
+
+describe('Photo upload rules', () => {
+	const upload = (name, contentType) =>
+		cy.window().then((win) => {
+			const { userId, token } = sdkSessionOf(win)
+			return cy.request({
+				method: 'POST',
+				url: Cypress.expose('STORAGE_OBJECTS_URL'),
+				qs: { name: `images/${userId}/${name}` },
+				headers: {
+					Authorization: `Firebase ${token}`,
+					'Content-Type': contentType,
+				},
+				body: '<svg xmlns="http://www.w3.org/2000/svg"/>',
+				failOnStatusCode: false,
+			})
+		})
+
+	beforeEach(() => {
+		cy.resetEmulators()
+		cy.visit(loginUrl)
+		performLogin()
+	})
+
+	it('refuses an SVG and accepts a type the uploader offers', () => {
+		upload(`rules-${Date.now()}.svg`, 'image/svg+xml')
+			.its('status')
+			.should('eq', 403)
+		upload(`rules-${Date.now()}.png`, FILE_UPLOAD.ACCEPTED_TYPES[1]).then(
+			({ status, body }) => {
+				expect(status).to.eq(200)
+				cy.deleteStorageObject(
+					`${Cypress.expose('STORAGE_OBJECTS_URL')}/${encodeURIComponent(body.name)}`,
+				)
+			},
+		)
 	})
 })

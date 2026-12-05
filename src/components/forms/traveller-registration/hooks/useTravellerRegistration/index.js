@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 
-import { VALIDATION_MESSAGES } from '@/constants/validation'
+import { TRIP_LIMITS, VALIDATION_MESSAGES } from '@/constants/validation'
 import {
 	TRAVELLER_REGISTRATION_FIELDS,
 	TRIP_DATES_CONFIG,
@@ -112,6 +112,13 @@ const useTravellerRegistration = (initialTraveller = null) => {
 			}
 		}
 
+		// An older trip can hold more than the rules now accept, so it must lose some before it saves
+		if (id === CITIES && value.length > TRIP_LIMITS.MAX_CITIES) {
+			return invalid(
+				VALIDATION_MESSAGES.CITIES_TOO_MANY(TRIP_LIMITS.MAX_CITIES),
+			)
+		}
+
 		return {
 			isValid: true,
 			message: '',
@@ -163,9 +170,20 @@ const useTravellerRegistration = (initialTraveller = null) => {
 
 	const updateCities = (getNextCities) => {
 		setFormData((prev) => {
-			const newCities = getNextCities(prev[CITIES].value)
-			const isValid = newCities.length > 0
-			const message = isValid ? '' : VALIDATION_MESSAGES.CITIES_REQUIRED
+			const current = prev[CITIES].value
+			const nextCities = getNextCities(current)
+			// Adding past the limit keeps the list and says why, as the rules would refuse the whole trip
+			const isAddPastLimit =
+				nextCities.length > current.length &&
+				nextCities.length > TRIP_LIMITS.MAX_CITIES
+			const newCities = isAddPastLimit ? current : nextCities
+			const { isValid, message } = isAddPastLimit
+				? invalid(
+						VALIDATION_MESSAGES.CITIES_TOO_MANY(
+							TRIP_LIMITS.MAX_CITIES,
+						),
+					)
+				: validateField(CITIES, newCities, prev)
 
 			return {
 				...prev,
@@ -201,10 +219,9 @@ const useTravellerRegistration = (initialTraveller = null) => {
 			const { value } = newFormData[key]
 			const { isValid, message } = validateField(key, value, formData)
 
-			if (!isValid) {
-				isFormValid = false
-				newFormData[key] = { ...newFormData[key], isValid, message }
-			}
+			if (!isValid) isFormValid = false
+			// A valid field still takes the result, so a city-limit notice left from adding goes
+			newFormData[key] = { ...newFormData[key], isValid, message }
 		})
 
 		setFormData(newFormData)

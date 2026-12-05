@@ -15,6 +15,8 @@ export const VALIDATION_MESSAGES = {
 	TRIP_TOO_LONG: (maxDays) =>
 		`A trip can be up to a year long (${maxDays} days).`,
 	CITIES_REQUIRED: 'Add at least one city.',
+	CITIES_TOO_MANY: (maxCities) =>
+		`A trip can have up to ${maxCities} cities. Remove one to add another.`,
 	PHOTOS_REQUIRED: 'Add at least one photo.',
 
 	// FILE UPLOAD
@@ -24,6 +26,14 @@ export const VALIDATION_MESSAGES = {
 		`${name} is larger than the ${maxMegabytes} MB limit.`,
 }
 
+// Must match the travellers and publicTrips limits in firebase/database.rules.json
+export const TRIP_LIMITS = Object.freeze({
+	NAME_MAX_LENGTH: 50,
+	TRIP_DESCRIPTION_MAX_LENGTH: 2500,
+	MAX_CITIES: 10,
+})
+
+// ACCEPTED_TYPES must match the contentType list in firebase/storage.rules
 export const FILE_UPLOAD = Object.freeze({
 	ACCEPTED_TYPES: Object.freeze([
 		'image/jpeg',

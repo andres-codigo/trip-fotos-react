@@ -204,6 +204,10 @@ export const CAPTURES = {
 		title: 'captures photo alt text on the edit page and in the dialog, and an own trip with no photos',
 		areas: ['detail', 'edit', 'trips'],
 	},
+	'edit-city-limit': {
+		title: 'captures the edit page refusing an eleventh city',
+		areas: ['edit', 'trips'],
+	},
 	'own-trip': {
 		title: 'captures your own trip and the edit page at each width',
 		areas: ['detail', 'edit', 'trips'],
