@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.34.1](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.0...v0.34.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* tighten the trip record and upload rules ([#870](https://github.com/andres-codigo/trip-fotos-react/issues/870)) ([22874d5](https://github.com/andres-codigo/trip-fotos-react/commit/22874d5ed5dbc0f1934cf8ff56899c23eeff3b74))
+
 ## [0.34.0](https://github.com/andres-codigo/trip-fotos-react/compare/v0.33.1...v0.34.0) (2026-12-05)
 
 
