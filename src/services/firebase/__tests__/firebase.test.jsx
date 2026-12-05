@@ -6,6 +6,11 @@ import {
 	initializeAuth,
 } from 'firebase/auth'
 import { connectStorageEmulator, getStorage } from 'firebase/storage'
+import {
+	getToken,
+	initializeAppCheck,
+	ReCaptchaEnterpriseProvider,
+} from 'firebase/app-check'
 
 vi.mock('firebase/app', () => ({
 	initializeApp: vi.fn(),
@@ -22,6 +27,17 @@ vi.mock('firebase/storage', () => ({
 	connectStorageEmulator: vi.fn(),
 }))
 
+vi.mock('firebase/app-check', () => ({
+	initializeAppCheck: vi.fn(() => ({ name: 'mock-app-check' })),
+	getToken: vi.fn(() => Promise.resolve({ token: 'app-check-token' })),
+	ReCaptchaEnterpriseProvider: vi.fn(),
+}))
+
+const appCheckConfig = vi.hoisted(() => ({
+	APP_CHECK_SITE_KEY: undefined,
+	APP_CHECK_DEBUG_TOKEN: undefined,
+}))
+
 const emulators = vi.hoisted(() => ({
 	ENABLED: false,
 	AUTH_URL: 'http://127.0.0.1:9099',
@@ -32,6 +48,12 @@ const emulators = vi.hoisted(() => ({
 vi.mock('@/constants/firebase', () => ({
 	FIREBASE_EMULATORS: emulators,
 	FIREBASE: {
+		get APP_CHECK_SITE_KEY() {
+			return appCheckConfig.APP_CHECK_SITE_KEY
+		},
+		get APP_CHECK_DEBUG_TOKEN() {
+			return appCheckConfig.APP_CHECK_DEBUG_TOKEN
+		},
 		API_KEY: 'test-api-key',
 		AUTH_DOMAIN: 'test-auth-domain',
 		DATABASE_URL: 'test-database-url',
@@ -54,6 +76,11 @@ describe('Firebase Configuration', () => {
 		vi.mocked(connectAuthEmulator).mockClear()
 		vi.mocked(connectStorageEmulator).mockClear()
 		emulators.ENABLED = false
+		appCheckConfig.APP_CHECK_SITE_KEY = undefined
+		appCheckConfig.APP_CHECK_DEBUG_TOKEN = undefined
+		vi.mocked(initializeAppCheck).mockClear()
+		vi.mocked(getToken).mockClear()
+		delete globalThis.FIREBASE_APPCHECK_DEBUG_TOKEN
 	})
 
 	afterEach(() => {
@@ -155,6 +182,59 @@ describe('Firebase Configuration', () => {
 				'127.0.0.1',
 				9199,
 			)
+		})
+	})
+
+	describe('App Check', () => {
+		it('stays off without a site key, and gives no token', async () => {
+			const { getAppCheckToken } =
+				await import('@/services/firebase/firebase.js')
+
+			await expect(getAppCheckToken()).resolves.toBeNull()
+			expect(initializeAppCheck).not.toHaveBeenCalled()
+		})
+
+		it('stays off on the emulators, even with a site key', async () => {
+			appCheckConfig.APP_CHECK_SITE_KEY = 'site-key'
+			emulators.ENABLED = true
+			const { startAppCheck } =
+				await import('@/services/firebase/firebase.js')
+
+			expect(startAppCheck()).toBeNull()
+			expect(initializeAppCheck).not.toHaveBeenCalled()
+		})
+
+		it('starts once with reCAPTCHA Enterprise and returns its token', async () => {
+			appCheckConfig.APP_CHECK_SITE_KEY = 'site-key'
+			const { startAppCheck, getAppCheckToken } =
+				await import('@/services/firebase/firebase.js')
+
+			startAppCheck()
+			await expect(getAppCheckToken()).resolves.toBe('app-check-token')
+
+			expect(initializeAppCheck).toHaveBeenCalledTimes(1)
+			expect(ReCaptchaEnterpriseProvider).toHaveBeenCalledWith('site-key')
+			expect(globalThis.FIREBASE_APPCHECK_DEBUG_TOKEN).toBeUndefined()
+		})
+
+		it('sets the debug token before starting when one is given', async () => {
+			appCheckConfig.APP_CHECK_SITE_KEY = 'site-key'
+			appCheckConfig.APP_CHECK_DEBUG_TOKEN = 'debug-token'
+			const { startAppCheck } =
+				await import('@/services/firebase/firebase.js')
+
+			startAppCheck()
+
+			expect(globalThis.FIREBASE_APPCHECK_DEBUG_TOKEN).toBe('debug-token')
+		})
+
+		it('gives no token when reCAPTCHA fails, so the request still goes', async () => {
+			appCheckConfig.APP_CHECK_SITE_KEY = 'site-key'
+			vi.mocked(getToken).mockRejectedValueOnce(new Error('blocked'))
+			const { getAppCheckToken } =
+				await import('@/services/firebase/firebase.js')
+
+			await expect(getAppCheckToken()).resolves.toBeNull()
 		})
 	})
 })

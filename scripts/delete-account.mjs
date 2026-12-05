@@ -14,6 +14,7 @@ export const accountDataPaths = (uid) => [
 	`publicTrips/${uid}`,
 	`userConversations/${uid}`,
 	`legacyMessages/${uid}`,
+	`messageSentAt/${uid}`,
 ]
 
 export const photoFolder = (uid) => `images/${uid}/`

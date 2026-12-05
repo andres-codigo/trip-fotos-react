@@ -65,6 +65,7 @@ const MOCK_AUTH_USER = { uid: 'mock-auth-user' }
 vi.mock('@/services/firebase/firebase', () => ({
 	getFirebaseAuth: vi.fn(() => ({ currentUser: MOCK_AUTH_USER })),
 	getFirebaseStorage: vi.fn(),
+	getAppCheckToken: () => Promise.resolve(null),
 }))
 
 vi.mock('firebase/auth', () => ({
@@ -1461,6 +1462,7 @@ describe('travellersSlice', () => {
 				expect(savedUpdate(1)).toEqual({
 					[`userConversations/${travellerId}`]: null,
 					[`legacyMessages/${travellerId}`]: null,
+					[`messageSentAt/${travellerId}`]: null,
 				})
 				// The cache is still fresh, so a GET proves the refresh was forced
 				expect(fetch).toHaveBeenCalledWith(

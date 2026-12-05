@@ -18,6 +18,10 @@ export const VALIDATION_MESSAGES = {
 	CITIES_TOO_MANY: (maxCities) =>
 		`A trip can have up to ${maxCities} cities. Remove one to add another.`,
 	PHOTOS_REQUIRED: 'Add at least one photo.',
+	PHOTOS_TOO_MANY: (maxPhotos) =>
+		`A trip can have up to ${maxPhotos} photos. Remove some to save.`,
+	PHOTOS_NOT_ADDED: (maxPhotos, count) =>
+		`A trip can have up to ${maxPhotos} photos, so ${count === 1 ? '1 photo was' : `${count} photos were`} not added.`,
 
 	// FILE UPLOAD
 	FILE_TYPE_INVALID: (name) =>
@@ -31,6 +35,7 @@ export const TRIP_LIMITS = Object.freeze({
 	NAME_MAX_LENGTH: 50,
 	TRIP_DESCRIPTION_MAX_LENGTH: 2500,
 	MAX_CITIES: 10,
+	MAX_PHOTOS: 12,
 })
 
 // ACCEPTED_TYPES must match the contentType list in firebase/storage.rules

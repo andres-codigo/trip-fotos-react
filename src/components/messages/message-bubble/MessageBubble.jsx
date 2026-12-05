@@ -14,6 +14,7 @@ function MessageBubble({
 	senderName,
 	createdAt = null,
 	status = 'sent',
+	notice = MESSAGES_CONFIG.NOT_SENT,
 	showTime = false,
 	onRetry,
 	className,
@@ -61,7 +62,7 @@ function MessageBubble({
 						role="alert"
 						className="flex items-center gap-2"
 						data-cy={MESSAGE_BUBBLE.FAILED}>
-						{MESSAGES_CONFIG.NOT_SENT}
+						{notice}
 						<button
 							type="button"
 							className="min-h-11 cursor-pointer border-0 bg-transparent p-0 font-sans text-xs text-danger-text underline underline-offset-2"
@@ -92,6 +93,7 @@ MessageBubble.propTypes = {
 	senderName: PropTypes.string.isRequired,
 	createdAt: PropTypes.number,
 	status: PropTypes.oneOf(['sent', 'sending', 'failed']),
+	notice: PropTypes.string,
 	showTime: PropTypes.bool,
 	onRetry: PropTypes.func,
 	className: PropTypes.string,

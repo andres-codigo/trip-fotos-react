@@ -118,6 +118,7 @@ function MessageThread({
 									senderName={otherName}
 									createdAt={item.createdAt}
 									status={item.status}
+									notice={item.notice}
 									showTime={endsRun}
 									onRetry={() => onRetry?.(item.id)}
 								/>

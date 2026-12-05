@@ -34,7 +34,7 @@ Trip Fotos is a place to share and find popular travel destinations: travellers 
 
 Worth highlighting:
 
-- **Rules as the security boundary** — the Firebase database and Storage rules, versioned in the repo, enforce ownership, the admin role, verified email and the public trip summary on the server, whatever the app sends.
+- **Rules as the security boundary** — the Firebase database and Storage rules, versioned in the repo, enforce ownership, the admin role, verified email, the public trip summary and limits on trips, photos and messages on the server, whatever the app sends; App Check with reCAPTCHA Enterprise keeps scripts holding the public config out.
 - **Tested at three layers** — Vitest, Cypress component tests and Cypress E2E specs against the local Firebase emulators, run in CI on every pull request.
 - **AI-assisted development** — GitHub Copilot and Claude Code share one set of repository instructions, with hooks, skills and CI enforcing the quality gates. The Vue port was largely delivered by an agent pipeline under human review: see the [AI-Assisted Development Story](docs/ai-assisted-dev-story/README.md).
 
@@ -62,12 +62,12 @@ Feature parity with the original Vue app is complete (epic [#274](https://github
 
 **Recently shipped**
 
+- Protection from abuse: App Check with reCAPTCHA, and limits of 12 photos per trip, 2 MB per stored photo and one message of up to 1,000 characters every 10 seconds
 - Tighter trip checks: names, trip descriptions and cities have limits the server enforces too, and photos must be JPEG, PNG, WebP or GIF
 - Delete account: remove your account with its trip, photos and inbox from Account settings, confirmed with your password; messages you sent stay with the other traveller
 - Messages: a deleted conversation stays cleared when you open that traveller again
 - Reorder photos: drag a photo into place, or pick Make cover or another move from its menu, on Register and Edit your trip
 - Form and polish fixes: a "Did you mean …?" hint for email typos, no error for a field you have not reached yet, trip dates where To follows From, an upload count that keeps pace with the percent, a three-dot loader under reduced motion, and Undo above dialogs
-- Phone polish: clearer menu hover, larger page titles closer to the header, a quieter See all photos tile, photos that load into place and tidier date fields
 - Developer tooling: issue-to-PR automation, faster scoped CI and local checks, an unused-code check, a leaner repo and test suite, a dev container that works outside VS Code, and AI guidance with drift checks for the code and the design system
 
 **Blocked**
@@ -94,6 +94,7 @@ This project uses the following technologies:
 - [Firebase Realtime Database](https://firebase.google.com/docs/database) for storing travellers and messages.
 - [Firebase Authentication](https://firebase.google.com/docs/auth) for managing sign-in credentials.
 - [Firebase Cloud Storage](https://firebase.google.com/docs/storage) for storing uploaded traveller images.
+- [Firebase App Check](https://firebase.google.com/docs/app-check) with reCAPTCHA Enterprise, so only the app reaches the database and Storage.
 - [Photon](https://photon.komoot.io) (OpenStreetMap data) for the city search.
 - [Vercel](https://vercel.com/) for hosting, with cookieless Web Analytics and Speed Insights.
 
@@ -218,14 +219,14 @@ npm run accounts:mark-verified [-- --write]
     - **Realtime Database**
         - Copy the database URL and add it to your `.env` file under `VITE_BACKEND_BASE_URL`.
         - Rules live in [`database.rules.json`](firebase/database.rules.json) and are deployed with `npm run firebase:rules` (see [Firebase Security Rules](#firebase-security-rules)).
-          Travellers can only change their own record, and it holds only the fields the app writes, within the form's limits (names up to 50 characters, a description up to 2,500, 1 to 10 cities). Only the two members can read a conversation; a message is accepted only from a signed-in traveller writing as themselves (`senderId`) with the server's time, together with both members' summaries in the same update, and is never edited. Each traveller alone sets their own `readAt` and `clearedAt`. The older `/messages` inboxes can only be read or deleted until the migration removes them.
+          Travellers can only change their own record, and it holds only the fields the app writes, within the form's limits (names up to 50 characters, a description up to 2,500, 1 to 10 cities, up to 12 photos). Only the two members can read a conversation; a message of up to 1,000 characters is accepted only from a signed-in traveller writing as themselves (`senderId`) with the server's time, at most one every 10 seconds (`messageSentAt`), together with both members' summaries in the same update, and is never edited. Each traveller alone sets their own `readAt` and `clearedAt`. The older `/messages` inboxes can only be read or deleted until the migration removes them.
 
     - **Authentication**
         - Go to "Sign-in Method" and enable **Email/Password**. Ensure **Email link (passwordless sign-in)** is NOT enabled.
         - Under "Templates", set the action URL of the email address verification and password reset templates to `https://<your-domain>/auth/action`, and add that domain under "Settings" > "Authorised domains", so the links open the app's own page.
 
     - **Cloud Storage**
-        - Rules live in [`firebase/storage.rules`](firebase/storage.rules): signed-in users write only to their own `images/{uid}/` folder, and only JPEG, PNG, WebP or GIF photos under 5 MB (the app signs in through the Firebase Auth SDK, so uploads carry the user's ID token), and an admin (see [Admin Role](#admin-role)) can delete other travellers' photos.
+        - Rules live in [`firebase/storage.rules`](firebase/storage.rules): signed-in users write only to their own `images/{uid}/` folder, and only JPEG, PNG, WebP or GIF photos under 2 MB (the app compresses each to about 1 MB first) (the app signs in through the Firebase Auth SDK, so uploads carry the user's ID token), and an admin (see [Admin Role](#admin-role)) can delete other travellers' photos.
 
 3. **Add Firebase to Your Web App**
     - Register your app in the Firebase Console.
@@ -317,6 +318,18 @@ GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json npm run accounts:mark-verified
 GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json npm run accounts:mark-verified -- --write
 ```
 
+<a id="app-check"></a>
+
+#### App Check
+
+App Check makes the database and Storage accept requests only from the app itself, not from a script holding the public Firebase config. The app attests with reCAPTCHA Enterprise; App Check is off on the emulators and wherever `VITE_APP_CHECK_SITE_KEY` is empty.
+
+1. In the Firebase Console, open App Check, register the web app with **reCAPTCHA Enterprise** and create its site key for the production domain. Set the key as `VITE_APP_CHECK_SITE_KEY` in `.env`, in Vercel and as a repository secret.
+2. Under Manage debug tokens, add one for local development and one for CI. Set them as `VITE_APP_CHECK_DEBUG_TOKEN` in your `.env` and as the CI secret: only the dev server reads it, so never set it in Vercel.
+3. Deploy, then watch App Check's metrics for Realtime Database and Storage. Switch enforcement on for each only once nearly all requests show as verified: an enforced service refuses every request without a valid token. The key is set for Production only, so Vercel preview builds run without App Check and lose the database and Storage once enforcement is on; to keep them working, add the key to Preview and allow the `vercel.app` domain on the reCAPTCHA key.
+
+The reCAPTCHA badge is hidden; the footer carries the attribution Google requires in its place.
+
 ### Environment Variables
 
 Copy [`.env.example`](.env.example) to `.env` and fill in the values from your Firebase web app's `firebaseConfig`:
@@ -329,6 +342,8 @@ cp .env.example .env
 | --------------------------------------------- | ------------------------------------------------------------------------ |
 | `VITE_FIREBASE_*`, `VITE_DATABASE_URL`        | Firebase SDK (Auth, Realtime Database, Storage)                          |
 | `VITE_BACKEND_BASE_URL`                       | Realtime Database REST calls                                             |
+| `VITE_APP_CHECK_SITE_KEY`                     | App Check with reCAPTCHA Enterprise; App Check is off when it is empty   |
+| `VITE_APP_CHECK_DEBUG_TOKEN` (development)    | Lets localhost and the live smoke test pass App Check; never in Vercel   |
 | `VITE_API_URL`, `VITE_API_KEY`                | Firebase Auth REST API — profile updates, and the E2E sign-in intercepts |
 | `VITE_ROOT_URL`                               | Cypress `baseUrl`                                                        |
 | `CYPRESS_USER_EMAIL`, `CYPRESS_USER_PASSWORD` | An existing test account the live smoke spec signs in with               |

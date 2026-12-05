@@ -1,5 +1,10 @@
 import { initializeApp } from 'firebase/app'
 import {
+	getToken,
+	initializeAppCheck,
+	ReCaptchaEnterpriseProvider,
+} from 'firebase/app-check'
+import {
 	browserLocalPersistence,
 	connectAuthEmulator,
 	initializeAuth,
@@ -19,6 +24,37 @@ const firebaseConfig = {
 }
 
 export const firebaseApp = initializeApp(firebaseConfig)
+
+let appCheck
+
+// Off on the emulators, which do not check it, and wherever no site key is set (tests, CI builds); Storage attaches its token itself, the database requests through getAppCheckToken
+export const startAppCheck = () => {
+	if (appCheck !== undefined) return appCheck
+	appCheck = null
+	if (FIREBASE_EMULATORS.ENABLED || !FIREBASE.APP_CHECK_SITE_KEY) return null
+
+	if (FIREBASE.APP_CHECK_DEBUG_TOKEN) {
+		globalThis.FIREBASE_APPCHECK_DEBUG_TOKEN =
+			FIREBASE.APP_CHECK_DEBUG_TOKEN
+	}
+	appCheck = initializeAppCheck(firebaseApp, {
+		provider: new ReCaptchaEnterpriseProvider(FIREBASE.APP_CHECK_SITE_KEY),
+		isTokenAutoRefreshEnabled: true,
+	})
+	return appCheck
+}
+
+// No token is not an error here: until enforcement is on the request still passes, and once it is on the database refuses it
+export const getAppCheckToken = async () => {
+	const instance = startAppCheck()
+	if (!instance) return null
+	try {
+		const { token } = await getToken(instance)
+		return token
+	} catch {
+		return null
+	}
+}
 
 let firebaseAuth
 
@@ -42,6 +78,7 @@ let firebaseStorage
 
 // Storage only attaches the user's token once Auth is initialised for the app and has restored the saved session
 export const getFirebaseStorage = () => {
+	startAppCheck()
 	getFirebaseAuth()
 	if (!firebaseStorage) {
 		firebaseStorage = getStorage(firebaseApp)

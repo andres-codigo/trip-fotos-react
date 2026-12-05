@@ -135,6 +135,10 @@ export default defineConfig({
 			// Vite only scans index.html for deps, so spec-only imports were
 			// found mid-run and the optimiser reload failed the next spec
 			viteConfig: mergeConfig(viteConfig, {
+				// Component tests never start App Check, whatever .env holds
+				define: {
+					'import.meta.env.VITE_APP_CHECK_SITE_KEY': '""',
+				},
 				optimizeDeps: {
 					entries: [
 						'cypress/support/component.{js,jsx}',

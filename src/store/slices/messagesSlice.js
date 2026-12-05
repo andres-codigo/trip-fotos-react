@@ -8,7 +8,7 @@ import {
 import { MESSAGES_ACTION_TYPES } from '@/constants/redux'
 import { API_DATABASE, API_ERROR_MESSAGE } from '@/constants/api'
 import { ERROR_MESSAGES } from '@/constants/errors'
-import { SENDER_STATUS } from '@/constants/travellers'
+import { MESSAGES_CONFIG, SENDER_STATUS } from '@/constants/travellers'
 
 import {
 	authActions,
@@ -29,6 +29,8 @@ const initialState = {
 	conversations: [],
 	legacyMessages: [],
 	threads: {},
+	// When this tab last sent, by its own clock, so a send inside the rules' gap fails with the reason rather than a refusal
+	lastSentAt: null,
 }
 
 const fullName = ({ firstName, lastName } = {}) =>
@@ -71,6 +73,7 @@ export const deleteTravellerMessages = createAsyncThunk(
 				body: {
 					[`userConversations/${travellerId}`]: null,
 					[`legacyMessages/${travellerId}`]: null,
+					[`messageSentAt/${travellerId}`]: null,
 				},
 			})
 
@@ -241,6 +244,14 @@ export const sendMessage = createAsyncThunk(
 			return rejectWithValue(ERROR_MESSAGES.INVALID_MESSAGE_PAYLOAD)
 		}
 
+		const { lastSentAt } = getState().messages
+		if (
+			lastSentAt !== null &&
+			Date.now() - lastSentAt < MESSAGES_CONFIG.SEND_GAP_MS
+		) {
+			return rejectWithValue(MESSAGES_CONFIG.NOT_SENT_TOO_SOON)
+		}
+
 		try {
 			const userId = selectUserId(getState())
 			const token = await getSessionToken()
@@ -267,6 +278,8 @@ export const sendMessage = createAsyncThunk(
 						otherId: userId,
 						...summary,
 					}),
+					// The rules refuse a message whose sender has not stamped this, and a stamp within 10 seconds of the last
+					[`messageSentAt/${userId}`]: API_DATABASE.SERVER_TIMESTAMP,
 				},
 			})
 
@@ -451,6 +464,7 @@ const messagesSlice = createSlice({
 				const sent = threadMessage(state, cid, id)
 				if (!sent) return
 				sent.status = 'sent'
+				state.lastSentAt = sent.createdAt
 				const conversation = state.conversations.find(
 					(item) => item.id === cid,
 				)
@@ -483,7 +497,10 @@ const messagesSlice = createSlice({
 				const failed = Object.values(state.threads)
 					.flatMap((thread) => thread.messages)
 					.find((message) => message.id === action.meta.requestId)
-				if (failed) failed.status = 'failed'
+				if (!failed) return
+				failed.status = 'failed'
+				if (action.payload === MESSAGES_CONFIG.NOT_SENT_TOO_SOON)
+					failed.notice = action.payload
 			})
 
 			// MARK_CONVERSATION_READ async thunk handlers

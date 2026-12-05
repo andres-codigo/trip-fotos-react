@@ -245,7 +245,13 @@ const TravellerRegistrationForm = ({
 		setIsOrderChanged(false)
 	}
 
-	const hasPhoto = keptPhotos.length + files.length > 0
+	const photoCount = keptPhotos.length + files.length
+	// Undoing a removed photo can take a trip past the limit the uploader keeps to
+	const photosProblem =
+		(photoCount === 0 && VALIDATION_MESSAGES.PHOTOS_REQUIRED) ||
+		(photoCount > TRIP_LIMITS.MAX_PHOTOS &&
+			VALIDATION_MESSAGES.PHOTOS_TOO_MANY(TRIP_LIMITS.MAX_PHOTOS)) ||
+		''
 
 	const handleValidSubmit = (data) => {
 		setPhotosError('')
@@ -260,9 +266,7 @@ const TravellerRegistrationForm = ({
 
 	// The summary lists what was wrong at the submit, in field order, until the next submit
 	const handleInvalidSubmit = (data) => {
-		const nextPhotosError = hasPhoto
-			? ''
-			: VALIDATION_MESSAGES.PHOTOS_REQUIRED
+		const nextPhotosError = photosProblem
 		setPhotosError(nextPhotosError)
 
 		const errors = [
@@ -290,7 +294,7 @@ const TravellerRegistrationForm = ({
 	return (
 		<form
 			onSubmit={submitHandler(handleValidSubmit, {
-				isExtraValid: hasPhoto,
+				isExtraValid: !photosProblem,
 				onInvalid: handleInvalidSubmit,
 			})}
 			noValidate
@@ -526,6 +530,10 @@ const TravellerRegistrationForm = ({
 									id={FILES}
 									onFilesUpdated={handleFilesUpdated}
 									order={photoOrder}
+									maxFiles={
+										TRIP_LIMITS.MAX_PHOTOS -
+										keptPhotos.length
+									}
 									isInvalid={Boolean(photosError)}
 									describedBy={
 										photosError

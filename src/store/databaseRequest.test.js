@@ -9,8 +9,11 @@ import { databaseRequest } from './databaseRequest'
 
 vi.mock('firebase/auth', () => ({ signOut: vi.fn(() => Promise.resolve()) }))
 
+const appCheck = vi.hoisted(() => ({ token: null }))
+
 vi.mock('@/services/firebase/firebase', () => ({
 	getFirebaseAuth: () => 'mock-auth',
+	getAppCheckToken: () => Promise.resolve(appCheck.token),
 }))
 
 const BASE = API_DATABASE.BASE_URL
@@ -28,6 +31,20 @@ describe('databaseRequest', () => {
 			method: API_DATABASE.GET,
 			headers: { 'Content-Type': 'application/json' },
 		})
+	})
+
+	it('adds the App Check token as the ac parameter when there is one', async () => {
+		appCheck.token = 'app-check-token'
+		try {
+			await databaseRequest('/travellers', { token: 'id-token' })
+		} finally {
+			appCheck.token = null
+		}
+
+		expect(fetch).toHaveBeenCalledWith(
+			`${BASE}/travellers.json?auth=id-token&ac=app-check-token`,
+			expect.any(Object),
+		)
 	})
 
 	it('adds the auth token as a query parameter', async () => {

@@ -23,6 +23,7 @@ const AddFile = ({
 	isInvalid = false,
 	describedBy,
 	order,
+	maxFiles,
 }) => {
 	const {
 		files: addedFiles,
@@ -30,7 +31,7 @@ const AddFile = ({
 		addFiles,
 		removeFile,
 		setAlt,
-	} = useFileList()
+	} = useFileList(maxFiles)
 	const files = order
 		? applyOrder(addedFiles, order, ({ id: fileId }) => fileId)
 		: addedFiles
@@ -176,6 +177,7 @@ AddFile.propTypes = {
 	isInvalid: PropTypes.bool,
 	describedBy: PropTypes.string,
 	order: PropTypes.arrayOf(PropTypes.string),
+	maxFiles: PropTypes.number,
 }
 
 export default AddFile

@@ -47,3 +47,9 @@ export const CITY_SEARCH = Object.freeze({
 	PROVIDER_URL: 'https://photon.komoot.io',
 	ATTRIBUTION_URL: 'https://www.openstreetmap.org/copyright',
 })
+
+// Google requires these links wherever the reCAPTCHA badge is hidden
+export const RECAPTCHA = Object.freeze({
+	PRIVACY_URL: 'https://policies.google.com/privacy',
+	TERMS_URL: 'https://policies.google.com/terms',
+})

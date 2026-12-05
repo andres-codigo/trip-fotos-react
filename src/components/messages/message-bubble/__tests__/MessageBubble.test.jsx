@@ -88,4 +88,16 @@ describe('<MessageBubble />', () => {
 		)
 		expect(onRetry).toHaveBeenCalledOnce()
 	})
+
+	it('gives the reason in place of "Not sent." when there is one', () => {
+		renderBubble({
+			isMine: true,
+			status: 'failed',
+			notice: MESSAGES_CONFIG.NOT_SENT_TOO_SOON,
+		})
+
+		expect(screen.getByRole('alert')).toHaveTextContent(
+			`${MESSAGES_CONFIG.NOT_SENT_TOO_SOON}${MESSAGES_CONFIG.TRY_AGAIN}`,
+		)
+	})
 })
