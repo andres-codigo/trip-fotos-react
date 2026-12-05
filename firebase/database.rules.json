@@ -12,7 +12,7 @@
 					".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 50"
 				},
 				"tripDescription": {
-					".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 1000"
+					".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 2500"
 				},
 				"cities": {
 					".validate": "newData.hasChildren()",

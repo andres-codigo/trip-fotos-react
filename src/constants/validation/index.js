@@ -29,7 +29,7 @@ export const VALIDATION_MESSAGES = {
 // Must match the travellers and publicTrips limits in firebase/database.rules.json
 export const TRIP_LIMITS = Object.freeze({
 	NAME_MAX_LENGTH: 50,
-	TRIP_DESCRIPTION_MAX_LENGTH: 1000,
+	TRIP_DESCRIPTION_MAX_LENGTH: 2500,
 	MAX_CITIES: 10,
 })
 

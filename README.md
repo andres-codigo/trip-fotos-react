@@ -218,14 +218,14 @@ npm run accounts:mark-verified [-- --write]
     - **Realtime Database**
         - Copy the database URL and add it to your `.env` file under `VITE_BACKEND_BASE_URL`.
         - Rules live in [`database.rules.json`](firebase/database.rules.json) and are deployed with `npm run firebase:rules` (see [Firebase Security Rules](#firebase-security-rules)).
-          Travellers can only change their own record. Only the two members can read a conversation; a message is accepted only from a signed-in traveller writing as themselves (`senderId`) with the server's time, together with both members' summaries in the same update, and is never edited. Each traveller alone sets their own `readAt` and `clearedAt`. The older `/messages` inboxes can only be read or deleted until the migration removes them.
+          Travellers can only change their own record, and it holds only the fields the app writes, within the form's limits (names up to 50 characters, a description up to 2,500, 1 to 10 cities). Only the two members can read a conversation; a message is accepted only from a signed-in traveller writing as themselves (`senderId`) with the server's time, together with both members' summaries in the same update, and is never edited. Each traveller alone sets their own `readAt` and `clearedAt`. The older `/messages` inboxes can only be read or deleted until the migration removes them.
 
     - **Authentication**
         - Go to "Sign-in Method" and enable **Email/Password**. Ensure **Email link (passwordless sign-in)** is NOT enabled.
         - Under "Templates", set the action URL of the email address verification and password reset templates to `https://<your-domain>/auth/action`, and add that domain under "Settings" > "Authorised domains", so the links open the app's own page.
 
     - **Cloud Storage**
-        - Rules live in [`firebase/storage.rules`](firebase/storage.rules): signed-in users write only to their own `images/{uid}/` folder (the app signs in through the Firebase Auth SDK, so uploads carry the user's ID token), and an admin (see [Admin Role](#admin-role)) can delete other travellers' photos.
+        - Rules live in [`firebase/storage.rules`](firebase/storage.rules): signed-in users write only to their own `images/{uid}/` folder, and only JPEG, PNG, WebP or GIF photos under 5 MB (the app signs in through the Firebase Auth SDK, so uploads carry the user's ID token), and an admin (see [Admin Role](#admin-role)) can delete other travellers' photos.
 
 3. **Add Firebase to Your Web App**
     - Register your app in the Firebase Console.
