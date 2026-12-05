@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.34.2](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.1...v0.34.2) (2026-12-05)
+
+
+### Enhancements
+
+* App Check and limits on uploads and messages ([#873](https://github.com/andres-codigo/trip-fotos-react/issues/873)) ([6e753ab](https://github.com/andres-codigo/trip-fotos-react/commit/6e753ab2d6008747f4d33d642674060c4010589a))
+
 ## [0.34.1](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.0...v0.34.1) (2026-12-05)
 
 
