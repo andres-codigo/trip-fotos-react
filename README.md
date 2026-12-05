@@ -243,6 +243,8 @@ npx firebase-tools login      # once
 npm run firebase:rules        # firebase-tools deploy --only database,storage
 ```
 
+The script deploys as the account `firebase login` signed in, never the admin key the dev container sets in `GOOGLE_APPLICATION_CREDENTIALS`, which lacks the permission the Storage rules deploy checks for.
+
 Use the Console's Rules Playground to try a rule before deploying it.
 
 <a id="firebase-emulators"></a>
