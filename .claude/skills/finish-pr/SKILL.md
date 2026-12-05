@@ -19,7 +19,7 @@ Finish the PR for the current branch (or `$ARGUMENTS`), yourself and without ask
 
 ## Merge
 
-Follow [Finishing an issue](../../../docs/ci-cd.md#finishing-an-issue): mark ready, wait for the runs the ready event starts (the draft-time "skipping" rows are not a pass: run `node scripts/wait-for-ci.mjs <branch>` with `run_in_background` straight after marking ready and wait for its one-line result, never polling by hand), check every check is green, merge, delete the head and merged local branches, re-read the Status.
+Follow [Finishing an issue](../../../docs/ci-cd.md#finishing-an-issue): after the last push, wait until `gh run list --commit $(git rev-parse HEAD)` lists the push's runs as completed, then mark ready, wait for the runs the ready event starts (the draft-time "skipping" rows are not a pass: run `node scripts/wait-for-ci.mjs <branch>` with `run_in_background` straight after marking ready and wait for its one-line result, never polling by hand), check every check is green, merge, delete the head and merged local branches, re-read the Status.
 
 - **Squash-merge** by default; **rebase-merge** multi-commit PRs whose commits are individually meaningful. Merge commits are disabled.
 
@@ -31,4 +31,5 @@ Follow [Finishing an issue](../../../docs/ci-cd.md#finishing-an-issue): mark rea
 - Asked how CI is going: run `gh pr checks <N>` and answer from it, never from a background wait that has not returned.
 - A PR that shipped user-visible work or changed Next up: post a Project status update.
 - The merged issue has `Due #N` chips in the design system: flip them to `Agreed #N`, mark its row Done in the Review Status artifact, and run the review check, all as [/design-change](../design-change/SKILL.md) says.
+- Prune Claude's memory: remove the merged issue from the queue note and delete any progress note for it, keeping only a lesson or standing decision it produced.
 - The last child of an epic ends with [Closing an epic](../../../docs/ci-cd.md#closing-an-epic).
