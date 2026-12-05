@@ -3,6 +3,7 @@ import { applicationDefault, initializeApp } from 'firebase-admin/app'
 import { getDatabase } from 'firebase-admin/database'
 
 import { toPublicTrips } from '../src/utils/publicTrip/index.js'
+import { adminKeyProblem } from './admin-key.mjs'
 
 const USAGE =
 	'Usage: GOOGLE_APPLICATION_CREDENTIALS=<key.json> npm run public-trips:backfill [-- --write]'
@@ -11,9 +12,12 @@ const USAGE =
 const write = process.argv.includes('--write')
 const databaseURL = process.env.VITE_BACKEND_BASE_URL
 
-if (!process.env.GOOGLE_APPLICATION_CREDENTIALS || !databaseURL) {
+const keyProblem = adminKeyProblem()
+
+if (keyProblem || !databaseURL) {
 	console.error(
-		'GOOGLE_APPLICATION_CREDENTIALS must point to a service-account key stored outside the repo, and VITE_BACKEND_BASE_URL (from .env) to the database.',
+		keyProblem ??
+			'VITE_BACKEND_BASE_URL (from .env) must point to the database.',
 	)
 	console.error(USAGE)
 	process.exit(1)

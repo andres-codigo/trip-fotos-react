@@ -5,6 +5,8 @@ import { getAuth } from 'firebase-admin/auth'
 import { getDatabase } from 'firebase-admin/database'
 import { getStorage } from 'firebase-admin/storage'
 
+import { adminKeyProblem } from './admin-key.mjs'
+
 const USAGE =
 	'Usage: GOOGLE_APPLICATION_CREDENTIALS=<key.json> npm run account:delete -- <email> [--write]'
 
@@ -39,14 +41,12 @@ const run = async () => {
 	const databaseURL = process.env.VITE_BACKEND_BASE_URL
 	const storageBucket = process.env.VITE_FIREBASE_STORAGE_BUCKET
 
-	if (
-		!email ||
-		!process.env.GOOGLE_APPLICATION_CREDENTIALS ||
-		!databaseURL ||
-		!storageBucket
-	) {
+	const keyProblem = adminKeyProblem()
+
+	if (!email || keyProblem || !databaseURL || !storageBucket) {
 		console.error(
-			'Give the account email. GOOGLE_APPLICATION_CREDENTIALS must point to a service-account key stored outside the repo, and VITE_BACKEND_BASE_URL and VITE_FIREBASE_STORAGE_BUCKET (from .env) to the database and bucket.',
+			keyProblem ??
+				'Give the account email. VITE_BACKEND_BASE_URL and VITE_FIREBASE_STORAGE_BUCKET (from .env) must point to the database and bucket.',
 		)
 		console.error(USAGE)
 		process.exit(1)

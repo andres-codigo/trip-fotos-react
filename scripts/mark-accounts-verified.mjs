@@ -3,6 +3,8 @@ import { pathToFileURL } from 'node:url'
 import { applicationDefault, initializeApp } from 'firebase-admin/app'
 import { getAuth } from 'firebase-admin/auth'
 
+import { adminKeyProblem } from './admin-key.mjs'
+
 const USAGE =
 	'Usage: GOOGLE_APPLICATION_CREDENTIALS=<key.json> npm run accounts:mark-verified [-- --write]'
 
@@ -35,10 +37,9 @@ const listAllUsers = async (auth) => {
 const run = async () => {
 	const write = process.argv.includes('--write')
 
-	if (!process.env.GOOGLE_APPLICATION_CREDENTIALS) {
-		console.error(
-			'GOOGLE_APPLICATION_CREDENTIALS must point to a service-account key stored outside the repo.',
-		)
+	const keyProblem = adminKeyProblem()
+	if (keyProblem) {
+		console.error(keyProblem)
 		console.error(USAGE)
 		process.exit(1)
 	}

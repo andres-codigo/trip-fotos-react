@@ -25,7 +25,8 @@
 	},
 	"containerEnv": {
 		"GIT_CONFIG_GLOBAL": "/home/vscode/.config/git/config",
-		"CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
+		"CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
+		"GOOGLE_APPLICATION_CREDENTIALS": "/home/vscode/keys/trip-fotos-admin.json"
 	},
 	"customizations": {
 		"vscode": {
@@ -55,10 +56,12 @@
 		"source=${localEnv:HOME}/.claude,target=/home/vscode/.claude,type=bind",
 		"source=${localEnv:HOME}/.config/gh,target=/home/vscode/.config/gh,type=bind",
 		"source=${localEnv:HOME}/.gitconfig,target=/home/vscode/.gitconfig,type=bind",
+		"source=${localEnv:HOME}/.config/trip-fotos/keys,target=/home/vscode/keys,type=bind,readonly",
 		"source=${localWorkspaceFolderBasename}-node_modules,target=${containerWorkspaceFolder}/node_modules,type=volume",
 		"source=${localWorkspaceFolderBasename}-npm-cache,target=/home/vscode/.npm,type=volume",
 		"source=${localWorkspaceFolderBasename}-cypress-cache,target=/home/vscode/.cache/Cypress,type=volume"
 	],
+	"initializeCommand": "mkdir -p \"${localEnv:HOME}/.config/trip-fotos/keys\"",
 	"onCreateCommand": "sudo chown -R vscode:vscode ${containerWorkspaceFolder}/node_modules /home/vscode/.npm /home/vscode/.cache",
 	"postCreateCommand": "sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libgtk2.0-0 libgtk-3-0 libgbm-dev libnotify-dev libnss3 libxss1 libasound2t64 libxtst6 xauth && npm config set allow-scripts=@anthropic-ai/claude-code --location=user && npm install -g @anthropic-ai/claude-code && npm install && npx cypress verify && mkdir -p /home/vscode/.config/git && git config --global --get-all safe.directory | grep -Fxq /workspaces/trip-fotos-react || git config --global --add safe.directory /workspaces/trip-fotos-react; gh auth setup-git || echo 'gh is not logged in: run gh auth login, then gh auth setup-git'"
 }

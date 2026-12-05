@@ -68,7 +68,7 @@ Feature parity with the original Vue app is complete (epic [#274](https://github
 - Messages: a deleted conversation stays cleared when you open that traveller again
 - Reorder photos: drag a photo into place, or pick Make cover or another move from its menu, on Register and Edit your trip
 - Form and polish fixes: a "Did you mean …?" hint for email typos, no error for a field you have not reached yet, trip dates where To follows From, an upload count that keeps pace with the percent, a three-dot loader under reduced motion, and Undo above dialogs
-- Developer tooling: issue-to-PR automation, faster scoped CI and local checks, an unused-code check, a leaner repo and test suite, a dev container that works outside VS Code, and AI guidance with drift checks for the code and the design system
+- Developer tooling: issue-to-PR automation, faster scoped CI and local checks, an unused-code check, a leaner repo and test suite, a dev container that works outside VS Code and keeps the admin key across rebuilds, and AI guidance with drift checks for the code and the design system
 
 **Blocked**
 
@@ -113,7 +113,7 @@ npm run dev       # http://localhost:3000
 
 The app needs a Firebase project and a `.env` file first — see [Setup](#setup).
 
-A [VS Code Dev Container](.devcontainer/devcontainer.json) is included. It bind-mounts `~/.gitconfig`, `~/.config/gh` and `~/.claude` from the host, so set those up first: a missing one becomes an empty placeholder and that tool is unauthenticated inside the container (Claude Code keeps its config inside `~/.claude` through `CLAUDE_CONFIG_DIR`, as a single-file mount breaks when it saves). It also works from a terminal outside VS Code (`devcontainer exec --workspace-folder . bash`): the ports are published and git authenticates through `gh`.
+A [VS Code Dev Container](.devcontainer/devcontainer.json) is included. It bind-mounts `~/.gitconfig`, `~/.config/gh` and `~/.claude` from the host, so set those up first: a missing one becomes an empty placeholder and that tool is unauthenticated inside the container (Claude Code keeps its config inside `~/.claude` through `CLAUDE_CONFIG_DIR`, as a single-file mount breaks when it saves). It also mounts `~/.config/trip-fotos/keys` read-only at `/home/vscode/keys` for the [admin key](#admin-role), creating the host folder if it is missing. It also works from a terminal outside VS Code (`devcontainer exec --workspace-folder . bash`): the ports are published and git authenticates through `gh`.
 
 <a id="scripts"></a>
 
@@ -266,12 +266,12 @@ npm run dev -- --mode emulators   # in a second terminal: the app against them
 
 The admin role is a Firebase Auth custom claim (`admin: true`), so the database and Storage rules enforce it and no admin ID is bundled into the client.
 
-1. In the Firebase Console, go to Project settings > Service accounts and generate a new private key. Save it **outside the repo** — `.gitignore` also ignores common key file names as a safety net.
+1. In the Firebase Console, go to Project settings > Service accounts and generate a new private key. Save it **outside the repo**, on the host at `~/.config/trip-fotos/keys/trip-fotos-admin.json` — `.gitignore` also ignores common key file names as a safety net. The dev container mounts that folder and sets `GOOGLE_APPLICATION_CREDENTIALS` to the key, so it survives a rebuild and the admin scripts below need no prefix. Outside the dev container, put `GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json` before each command.
 2. Grant (or remove) the claim:
 
     ```bash
-    GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json npm run admin:claim -- admin@example.com
-    GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json npm run admin:claim -- admin@example.com --remove
+    npm run admin:claim -- admin@example.com
+    npm run admin:claim -- admin@example.com --remove
     ```
 
 3. The claim reaches the app when the ID token is next renewed (within an hour) or at the next sign-in: claims are read from the ID token and stored as `isAdmin` in the authentication slice (`selectIsAdmin`).
@@ -279,8 +279,8 @@ The admin role is a Firebase Auth custom claim (`admin: true`), so the database 
 To delete an account for someone who asks by email, use the same key. It removes what Delete account removes in the app (the trip, its summary, the photos and the inbox, then the account last) and keeps messages the account sent. It only lists what it would delete until you add `--write`:
 
 ```bash
-GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json npm run account:delete -- someone@example.com
-GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json npm run account:delete -- someone@example.com --write
+npm run account:delete -- someone@example.com
+npm run account:delete -- someone@example.com --write
 ```
 
 <a id="public-trips"></a>
@@ -290,8 +290,8 @@ GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json npm run account:delete -- someo
 Logged-out visitors read `/publicTrips`, a summary of each trip (first name and last initial, the first 200 characters of the description, cities, trip dates and the first three photos); the full `/travellers` records need sign-in. The app writes both in one update, so they stay in step. To build the summaries for trips saved before they existed, or to rebuild them, run the backfill with the service-account key from Admin Role. It only counts until you add `--write`, and it runs before `npm run firebase:rules` deploys the rule that closes `/travellers`. When the summary's fields change, deploy the rules that accept the new shape first, then rerun the backfill, then deploy the app:
 
 ```bash
-GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json npm run public-trips:backfill
-GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json npm run public-trips:backfill -- --write
+npm run public-trips:backfill
+npm run public-trips:backfill -- --write
 ```
 
 <a id="message-threads"></a>
@@ -301,8 +301,8 @@ GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json npm run public-trips:backfill -
 Messages live in conversations both travellers see (`/conversations`, with a per-traveller summary in `/userConversations`); messages stored before that sit in each recipient's `/messages` inbox. The migration moves each one from a traveller into its conversation and each email-only one to `/legacyMessages` (read-only), then removes `/messages`. It only counts until you add `--write`. Deploy the rules first, then run it, then deploy the app:
 
 ```bash
-GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json npm run messages:migrate
-GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json npm run messages:migrate -- --write
+npm run messages:migrate
+npm run messages:migrate -- --write
 ```
 
 Rerunning it is safe: a traveller whose conversation entry already holds a newer message keeps it.
@@ -314,8 +314,8 @@ Rerunning it is safe: a traveller whose conversation entry already holds a newer
 The rules let only an account with a verified email write a trip, upload photos or send a message. Accounts made before sign-up asked for verification (0.28.0) never got the email, so mark them verified once with the service-account key from Admin Role. It only lists them until you add `--write`. Run it, then deploy the rules with `npm run firebase:rules`:
 
 ```bash
-GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json npm run accounts:mark-verified
-GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json npm run accounts:mark-verified -- --write
+npm run accounts:mark-verified
+npm run accounts:mark-verified -- --write
 ```
 
 <a id="app-check"></a>
