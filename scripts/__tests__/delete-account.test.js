@@ -38,6 +38,7 @@ describe('deleteAccountData', () => {
 					'publicTrips/u1': null,
 					'userConversations/u1': null,
 					'legacyMessages/u1': null,
+					'messageSentAt/u1': null,
 				},
 			],
 			['deleteFiles', { prefix: 'images/u1/' }],

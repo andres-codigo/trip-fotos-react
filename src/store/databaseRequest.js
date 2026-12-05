@@ -1,6 +1,6 @@
 import { signOut } from 'firebase/auth'
 
-import { getFirebaseAuth } from '@/services/firebase/firebase'
+import { getAppCheckToken, getFirebaseAuth } from '@/services/firebase/firebase'
 
 import { API_DATABASE, COMMON_HEADERS } from '@/constants/api'
 import { ERROR_MESSAGES } from '@/constants/errors'
@@ -24,9 +24,12 @@ export const databaseRequest = async (
 	path,
 	{ method = API_DATABASE.GET, token, params, body } = {},
 ) => {
+	const appCheckToken = await getAppCheckToken()
+	// `ac` is the parameter the database SDK's own REST requests carry the App Check token in
 	const query = new URLSearchParams({
 		...(API_DATABASE.NAMESPACE && { ns: API_DATABASE.NAMESPACE }),
 		...(token && { auth: token }),
+		...(appCheckToken && { ac: appCheckToken }),
 		...params,
 	}).toString()
 

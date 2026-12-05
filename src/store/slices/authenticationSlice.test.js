@@ -85,6 +85,7 @@ const firebaseAuth = vi.hoisted(() => ({
 vi.mock('@/services/firebase/firebase', () => ({
 	firebaseApp: {},
 	getFirebaseAuth: () => firebaseAuth,
+	getAppCheckToken: () => Promise.resolve(null),
 }))
 
 vi.mock('@/constants/api', async (importOriginal) => {

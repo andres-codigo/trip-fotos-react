@@ -487,3 +487,10 @@ main {
 		outline: none;
 	}
 }
+
+/* reCAPTCHA's own badge would sit over the tab bar; the footer carries the attribution Google requires in its place */
+@layer base {
+	.grecaptcha-badge {
+		visibility: hidden;
+	}
+}

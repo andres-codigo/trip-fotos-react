@@ -72,6 +72,7 @@ import {
 } from '../../src/constants/validation'
 import {
 	EDIT_TRIP_CONFIG,
+	MESSAGES_CONFIG,
 	TRAVELLER_REGISTRATION_SUCCESS_MESSAGE,
 	TRIP_PHOTOS_CONFIG,
 } from '../../src/constants/travellers'
@@ -2489,6 +2490,42 @@ describe(`UI check capture (${LABEL})`, () => {
 			})
 		})
 
+		capture('register-photo-limit', () => {
+			cy.readFile('cypress/fixtures/test-image.png', null).then(
+				(contents) => {
+					eachWidth((width) => {
+						visit(PATHS.REGISTER)
+						cy.get(
+							FILE_UPLOADER_SELECTORS.FILE_DROP_INPUT,
+						).selectFile(
+							Array.from(
+								{ length: TRIP_LIMITS.MAX_PHOTOS + 1 },
+								(_, index) => ({
+									contents,
+									fileName: `photo-${index + 1}.png`,
+									mimeType: 'image/png',
+								}),
+							),
+							{ force: true },
+						)
+						cy.get(FILE_UPLOADER_SELECTORS.FILE_PREVIEW).should(
+							'have.length',
+							TRIP_LIMITS.MAX_PHOTOS,
+						)
+						cy.contains(
+							FILE_UPLOADER_SELECTORS.FILE_DROP_ERRORS,
+							VALIDATION_MESSAGES.PHOTOS_NOT_ADDED(
+								TRIP_LIMITS.MAX_PHOTOS,
+								1,
+							),
+						).should('be.visible')
+						freezeAnimation()
+						shot(`register-photo-limit-${width}`)
+					})
+				},
+			)
+		})
+
 		capture('register-reorder', () => {
 			eachWidth((width) => {
 				visit(PATHS.REGISTER)
@@ -2954,6 +2991,31 @@ describe(`UI check capture (${LABEL})`, () => {
 			assertSettled()
 			freezeAnimation()
 			shot('messages-after-delete')
+		})
+
+		capture('message-too-soon', () => {
+			eachWidth((width) => {
+				// The rules time the gap by the server's clock, which the frozen page clock does not stop, and the first width's send would show in the second with the server's real time, so each width starts from the seed
+				cy.task('resetEmulatorData', { now: NOW })
+				openThread(OTHER_CID)
+				cy.get(REPLY_BOX_SELECTORS.INPUT).type('First one.')
+				cy.get(REPLY_BOX_SELECTORS.SEND).click()
+				cy.contains(MESSAGE_BUBBLE_SELECTORS.ROOT, 'First one.').should(
+					'have.attr',
+					'data-status',
+					'sent',
+				)
+				// The clock is frozen, so the second send is inside the gap
+				cy.get(REPLY_BOX_SELECTORS.INPUT).type('And another.')
+				cy.get(REPLY_BOX_SELECTORS.SEND).click()
+				cy.contains(
+					MESSAGE_BUBBLE_SELECTORS.FAILED,
+					MESSAGES_CONFIG.NOT_SENT_TOO_SOON,
+				).should('be.visible')
+				assertSettled()
+				freezeAnimation()
+				shot(`message-too-soon-${width}`)
+			})
 		})
 
 		capture('messages-empty', () => {

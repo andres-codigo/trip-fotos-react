@@ -86,6 +86,8 @@ export default defineConfig({
 	},
 	test: {
 		globals: true,
+		// Tests never start App Check, whatever .env holds
+		env: { VITE_APP_CHECK_SITE_KEY: '' },
 		// Setting up jsdom costs about 2s a file, so tests that need no DOM (any .test.js but a hook's use*.test.js) run in node
 		projects: [
 			{

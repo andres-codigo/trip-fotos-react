@@ -208,6 +208,14 @@ export const CAPTURES = {
 		title: 'captures the edit page refusing an eleventh city',
 		areas: ['edit', 'trips'],
 	},
+	'message-too-soon': {
+		title: 'captures a message sent inside the 10-second gap',
+		areas: ['messages'],
+	},
+	'register-photo-limit': {
+		title: 'captures the uploader refusing a thirteenth photo',
+		areas: ['register'],
+	},
 	'own-trip': {
 		title: 'captures your own trip and the edit page at each width',
 		areas: ['detail', 'edit', 'trips'],

@@ -258,6 +258,20 @@ describe('Traveller database rules', () => {
 			.should('be.oneOf', [401, 403])
 	})
 
+	it('accepts up to the photo limit and refuses one more', () => {
+		const photos = (count) =>
+			Array.from(
+				{ length: count },
+				(_, index) => `https://example.com/photo-${index}.jpg`,
+			)
+		save(traveller({ files: photos(TRIP_LIMITS.MAX_PHOTOS) }))
+			.its('status')
+			.should('eq', 200)
+		save(traveller({ files: photos(TRIP_LIMITS.MAX_PHOTOS + 1) }))
+			.its('status')
+			.should('be.oneOf', [401, 403])
+	})
+
 	it('refuses a trip with no photos', () => {
 		save(
 			traveller({
@@ -282,7 +296,11 @@ describe('Traveller database rules', () => {
 })
 
 describe('Photo upload rules', () => {
-	const upload = (name, contentType) =>
+	const upload = (
+		name,
+		contentType,
+		body = '<svg xmlns="http://www.w3.org/2000/svg"/>',
+	) =>
 		cy.window().then((win) => {
 			const { userId, token } = sdkSessionOf(win)
 			return cy.request({
@@ -293,7 +311,7 @@ describe('Photo upload rules', () => {
 					Authorization: `Firebase ${token}`,
 					'Content-Type': contentType,
 				},
-				body: '<svg xmlns="http://www.w3.org/2000/svg"/>',
+				body,
 				failOnStatusCode: false,
 			})
 		})
@@ -302,6 +320,16 @@ describe('Photo upload rules', () => {
 		cy.resetEmulators()
 		cy.visit(loginUrl)
 		performLogin()
+	})
+
+	it('refuses a photo of 2 MB or more', () => {
+		upload(
+			`rules-${Date.now()}.png`,
+			FILE_UPLOAD.ACCEPTED_TYPES[1],
+			'x'.repeat(2 * 1024 * 1024),
+		)
+			.its('status')
+			.should('eq', 403)
 	})
 
 	it('refuses an SVG and accepts a type the uploader offers', () => {

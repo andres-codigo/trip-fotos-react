@@ -1,7 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
 
-import { FILE_UPLOAD, VALIDATION_MESSAGES } from '@/constants/validation'
+import {
+	FILE_UPLOAD,
+	TRIP_LIMITS,
+	VALIDATION_MESSAGES,
+} from '@/constants/validation'
 
 import useFileList from '@/components/forms/file-uploader/hooks/useFileList'
 
@@ -203,5 +207,44 @@ describe('useFileList', () => {
 			'',
 			'Prague at dusk',
 		])
+	})
+
+	describe('the photo limit', () => {
+		const photos = (count, offset = 0) =>
+			Array.from({ length: count }, (_, index) =>
+				createFile({ name: `photo-${index + offset}.jpg` }),
+			)
+
+		it('adds up to the room left and says how many were not added', () => {
+			const { result } = renderHook(() => useFileList(3))
+
+			act(() => {
+				result.current.addFiles(photos(5))
+			})
+
+			expect(result.current.files).toHaveLength(3)
+			expect(result.current.errors).toEqual([
+				VALIDATION_MESSAGES.PHOTOS_NOT_ADDED(TRIP_LIMITS.MAX_PHOTOS, 2),
+			])
+
+			act(() => {
+				result.current.addFiles(photos(1, 5))
+			})
+
+			expect(result.current.files).toHaveLength(3)
+			expect(result.current.errors).toEqual([
+				VALIDATION_MESSAGES.PHOTOS_NOT_ADDED(TRIP_LIMITS.MAX_PHOTOS, 1),
+			])
+		})
+
+		it('defaults to the trip limit', () => {
+			const { result } = renderHook(() => useFileList())
+
+			act(() => {
+				result.current.addFiles(photos(TRIP_LIMITS.MAX_PHOTOS + 1))
+			})
+
+			expect(result.current.files).toHaveLength(TRIP_LIMITS.MAX_PHOTOS)
+		})
 	})
 })

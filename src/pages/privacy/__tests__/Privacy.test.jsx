@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, it, expect, vi } from 'vitest'
 
-import { CITY_SEARCH } from '@/constants/api'
+import { CITY_SEARCH, RECAPTCHA } from '@/constants/api'
 import { TEST_IDS } from '@/constants/test'
 import { ACCESSIBILITY, GLOBAL } from '@/constants/ui'
 
@@ -54,9 +54,21 @@ describe('Privacy', () => {
 				'Messages',
 				'City search',
 				'Data stored in your browser',
+				'Protection from automated abuse',
 				'Analytics',
 				'Your choices',
 			])
+		})
+
+		it("links Google's privacy policy and terms for reCAPTCHA", () => {
+			render(<Privacy />)
+
+			expect(
+				screen.getByRole('link', { name: 'Privacy Policy' }),
+			).toHaveAttribute('href', RECAPTCHA.PRIVACY_URL)
+			expect(
+				screen.getByRole('link', { name: 'Terms of Service' }),
+			).toHaveAttribute('href', RECAPTCHA.TERMS_URL)
 		})
 
 		it('says what deleting an account removes and what stays', () => {

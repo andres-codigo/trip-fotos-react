@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import { FILE_UPLOAD, VALIDATION_MESSAGES } from '@/constants/validation'
+import {
+	FILE_UPLOAD,
+	TRIP_LIMITS,
+	VALIDATION_MESSAGES,
+} from '@/constants/validation'
 
 const MAX_SIZE_BYTES = FILE_UPLOAD.MAX_SIZE_MEGABYTES * 1024 * 1024
 
@@ -20,9 +24,15 @@ const validateFile = (file) => {
 	return null
 }
 
-const useFileList = () => {
+// maxFiles is the room left on the trip, so saved photos count towards the limit too
+const useFileList = (maxFiles = TRIP_LIMITS.MAX_PHOTOS) => {
 	const [files, setFiles] = useState([])
 	const [errors, setErrors] = useState([])
+	const maxFilesRef = useRef(maxFiles)
+
+	useEffect(() => {
+		maxFilesRef.current = maxFiles
+	}, [maxFiles])
 
 	// Ref keeps actions stable and keeps object-URL side effects out of state updaters
 	const filesRef = useRef(files)
@@ -42,6 +52,8 @@ const useFileList = () => {
 		const nextErrors = []
 		const seen = new Set(filesRef.current.map(({ id }) => id))
 		const additions = []
+		const room = maxFilesRef.current - filesRef.current.length
+		let overLimit = 0
 
 		;[...(newFiles ?? [])].forEach((file) => {
 			const error = validateFile(file)
@@ -51,6 +63,10 @@ const useFileList = () => {
 			}
 			const id = getFileId(file)
 			if (seen.has(id)) return
+			if (additions.length >= room) {
+				overLimit += 1
+				return
+			}
 			seen.add(id)
 			additions.push({
 				id,
@@ -63,6 +79,14 @@ const useFileList = () => {
 			})
 		})
 
+		if (overLimit > 0) {
+			nextErrors.push(
+				VALIDATION_MESSAGES.PHOTOS_NOT_ADDED(
+					TRIP_LIMITS.MAX_PHOTOS,
+					overLimit,
+				),
+			)
+		}
 		setErrors(nextErrors)
 		if (additions.length) {
 			const next = [...filesRef.current, ...additions]

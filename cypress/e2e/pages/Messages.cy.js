@@ -308,9 +308,21 @@ describe('Conversation database rules', () => {
 			},
 			...fieldsOf(senderId, { otherId, ...summary }),
 			...fieldsOf(otherId, { otherId: senderId, ...summary }),
+			[`messageSentAt/${senderId}`]: API_DATABASE.SERVER_TIMESTAMP,
 		}
 	}
 	const PUSH_ID = '-ORulesTest000000001'
+	const SECOND_PUSH_ID = '-ORulesTest000000002'
+	// The emulator's owner token skips the rules, so a test can set when the traveller last sent
+	const lastSentAgo = (uid, ms) =>
+		cy.request({
+			method: API_DATABASE.PUT,
+			url: url(`messageSentAt/${uid}`),
+			qs: { ns: Cypress.expose('VITE_DATABASE_NAMESPACE') },
+			headers: { Authorization: 'Bearer owner' },
+			// Cypress sends only an object or a string body: a bare number crashes the runner
+			body: String(Date.now() - ms),
+		})
 
 	beforeEach(() => {
 		cy.resetEmulators()
@@ -365,6 +377,71 @@ describe('Conversation database rules', () => {
 					.its('status')
 					.should('be.oneOf', [401, 403]),
 			)
+		})
+
+		it('refuses a message sent without stamping when it was sent', () => {
+			signedInToken().then((token) => {
+				const body = sendBody(ME(), OTHER(), PUSH_ID)
+				delete body[`messageSentAt/${ME()}`]
+				write(API_DATABASE.PATCH, '', token, body)
+					.its('status')
+					.should('be.oneOf', [401, 403])
+			})
+		})
+
+		it('refuses a second message inside 10 seconds of the last, and accepts one after', () => {
+			signedInToken().then((token) => {
+				lastSentAgo(ME(), MESSAGES_CONFIG.SEND_GAP_MS / 2)
+				write(
+					API_DATABASE.PATCH,
+					'',
+					token,
+					sendBody(ME(), OTHER(), PUSH_ID),
+				)
+					.its('status')
+					.should('be.oneOf', [401, 403])
+
+				lastSentAgo(ME(), MESSAGES_CONFIG.SEND_GAP_MS + 1000)
+				write(
+					API_DATABASE.PATCH,
+					'',
+					token,
+					sendBody(ME(), OTHER(), SECOND_PUSH_ID),
+				)
+					.its('status')
+					.should('eq', 200)
+			})
+		})
+
+		it('accepts a message up to the length limit and refuses a longer one', () => {
+			signedInToken().then((token) => {
+				write(
+					API_DATABASE.PATCH,
+					'',
+					token,
+					sendBody(
+						ME(),
+						OTHER(),
+						PUSH_ID,
+						'a'.repeat(MESSAGES_CONFIG.MAX_LENGTH + 1),
+					),
+				)
+					.its('status')
+					.should('be.oneOf', [401, 403])
+				write(
+					API_DATABASE.PATCH,
+					'',
+					token,
+					sendBody(
+						ME(),
+						OTHER(),
+						SECOND_PUSH_ID,
+						'a'.repeat(MESSAGES_CONFIG.MAX_LENGTH),
+					),
+				)
+					.its('status')
+					.should('eq', 200)
+			})
 		})
 
 		it('refuses a summary written without its message', () => {

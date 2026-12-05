@@ -5,7 +5,7 @@ import { okJson, failing } from '@/testUtils/fetchResponses'
 import { MOCK_USER, MOCK_THREADS } from '@/constants/test'
 import { ERROR_MESSAGES } from '@/constants/errors'
 import { API_DATABASE, API_ERROR_MESSAGE } from '@/constants/api'
-import { SENDER_STATUS } from '@/constants/travellers'
+import { MESSAGES_CONFIG, SENDER_STATUS } from '@/constants/travellers'
 import { conversationId } from '@/utils/conversationId'
 
 import messagesReducer, {
@@ -152,6 +152,7 @@ describe('messagesSlice', () => {
 				conversations: [],
 				legacyMessages: [],
 				threads: {},
+				lastSentAt: null,
 			})
 		})
 	})
@@ -333,6 +334,7 @@ describe('messagesSlice', () => {
 							],
 						),
 					),
+					[`messageSentAt/${ME}`]: API_DATABASE.SERVER_TIMESTAMP,
 				})
 			})
 
@@ -406,6 +408,35 @@ describe('messagesSlice', () => {
 				)
 
 				expect(selectThread(store.getState(), CID).messages).toEqual([])
+			})
+
+			it('fails a second message inside the gap with the reason, without writing it, and sends once the gap has passed', async () => {
+				vi.useFakeTimers({ toFake: ['Date'] })
+				try {
+					await store.dispatch(sendMessage(payload))
+					fetch.mockClear()
+
+					vi.advanceTimersByTime(MESSAGES_CONFIG.SEND_GAP_MS - 1)
+					const tooSoon = await store.dispatch(sendMessage(payload))
+
+					expect(tooSoon.payload).toBe(
+						MESSAGES_CONFIG.NOT_SENT_TOO_SOON,
+					)
+					expect(fetch).not.toHaveBeenCalled()
+					expect(
+						selectThread(store.getState(), CID).messages.at(-1),
+					).toMatchObject({
+						status: 'failed',
+						notice: MESSAGES_CONFIG.NOT_SENT_TOO_SOON,
+					})
+
+					vi.advanceTimersByTime(1)
+					const later = await store.dispatch(sendMessage(payload))
+
+					expect(later.meta.requestStatus).toBe('fulfilled')
+				} finally {
+					vi.useRealTimers()
+				}
 			})
 
 			it('keeps a message still sending when the thread reloads under it', async () => {
@@ -590,6 +621,7 @@ describe('messagesSlice', () => {
 						body: {
 							[`userConversations/${travellerId}`]: null,
 							[`legacyMessages/${travellerId}`]: null,
+							[`messageSentAt/${travellerId}`]: null,
 						},
 					},
 				])

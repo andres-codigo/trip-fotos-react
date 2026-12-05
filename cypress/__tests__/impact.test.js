@@ -37,6 +37,7 @@ describe('affectedCaptures', () => {
 			'messages-states',
 			'messages-fallback',
 			'messages-empty',
+			'message-too-soon',
 			'landscape-phones',
 		])
 	})

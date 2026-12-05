@@ -222,7 +222,10 @@ export const MESSAGES_CONFIG = Object.freeze({
 	UNDO: 'Undo',
 	UNDO_DURATION_MS: 8000,
 	// Mirrors the message length limit in firebase/database.rules.json
-	MAX_LENGTH: 5000,
+	MAX_LENGTH: 1000,
+	// Mirrors the messageSentAt gap in firebase/database.rules.json
+	SEND_GAP_MS: 10000,
+	NOT_SENT_TOO_SOON: 'Not sent: you can send one message every 10 seconds.',
 	REPLY_MAX_LINES: 5,
 	SUMMARY: (unread, total) =>
 		`${unread > 0 ? `${unread} unread · ` : ''}${total} conversation${total === 1 ? '' : 's'}`,

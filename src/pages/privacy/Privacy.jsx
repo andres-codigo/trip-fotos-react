@@ -1,4 +1,4 @@
-import { CITY_SEARCH } from '@/constants/api'
+import { CITY_SEARCH, RECAPTCHA } from '@/constants/api'
 import { ACCESSIBILITY, GLOBAL } from '@/constants/ui'
 
 import BaseCard from '@/components/ui/card/BaseCard'
@@ -87,8 +87,35 @@ const Privacy = () => {
 				<p>
 					The app keeps your sign-in session and loaded traveller data
 					in your browser&apos;s local storage so you stay signed in
-					between visits. Logging out clears your session. No
-					advertising or tracking cookies are set.
+					between visits. Logging out clears your session. Trip Fotos
+					sets no advertising or tracking cookies.
+				</p>
+
+				<h2 className="mt-6 mb-[1em] text-[1.17rem]">
+					Protection from automated abuse
+				</h2>
+				<p>
+					Every page loads Google reCAPTCHA, which looks at your
+					browser and how the page is used, and may set its own
+					cookie, to tell people from scripts. The app sends its
+					result with each request to Firebase, which refuses requests
+					that fail it. Google&apos;s{' '}
+					<a
+						href={RECAPTCHA.PRIVACY_URL}
+						target="_blank"
+						rel="noopener noreferrer"
+						className={LINK}>
+						Privacy Policy
+					</a>{' '}
+					and{' '}
+					<a
+						href={RECAPTCHA.TERMS_URL}
+						target="_blank"
+						rel="noopener noreferrer"
+						className={LINK}>
+						Terms of Service
+					</a>{' '}
+					apply.
 				</p>
 
 				<h2 className="mt-6 mb-[1em] text-[1.17rem]">Analytics</h2>

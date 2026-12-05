@@ -766,6 +766,18 @@ describe('<TravellerRegistrationForm />', () => {
 			)
 		})
 
+		it('refuses to save an older trip with more photos than the limit', () => {
+			renderEdit({
+				initialTraveller: traveller(TRIP_LIMITS.MAX_PHOTOS + 1),
+			})
+			submit()
+
+			expect(mockOnSubmit).not.toHaveBeenCalled()
+			expect(screen.getByTestId('photos-error')).toHaveTextContent(
+				VALIDATION_MESSAGES.PHOTOS_TOO_MANY(TRIP_LIMITS.MAX_PHOTOS),
+			)
+		})
+
 		it('asks an older trip that never had photos for one before it saves', () => {
 			renderEdit({ initialTraveller: { firstName: 'Kofi' } })
 			submit()

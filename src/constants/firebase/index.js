@@ -11,6 +11,11 @@ export const FIREBASE = Object.freeze({
 	STORAGE_BUCKET: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
 	MESSAGING_SENDER_ID: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
 	APP_ID: import.meta.env.VITE_FIREBASE_APP_ID,
+	APP_CHECK_SITE_KEY: import.meta.env.VITE_APP_CHECK_SITE_KEY,
+	// Development only: a debug token registered in the Firebase console stands in for reCAPTCHA on localhost and in the live smoke test
+	APP_CHECK_DEBUG_TOKEN: import.meta.env.DEV
+		? import.meta.env.VITE_APP_CHECK_DEBUG_TOKEN
+		: undefined,
 })
 
 // The dev server, or a build made with `--mode emulators` (the E2E runner's); a Vercel build (production mode) ignores the flag, so it can never point at local emulators

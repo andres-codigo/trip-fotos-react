@@ -76,6 +76,15 @@ describe('Verified email rules', () => {
 	}
 	const PUSH_ID = '-ORulesTest000000002'
 	const cid = () => conversationId(ME(), OTHER())
+	// The message with the send stamp the rules require beside it, as the app sends them
+	const message = (userId) => ({
+		[`conversations/${cid()}/messages/${PUSH_ID}`]: {
+			senderId: userId,
+			message: 'Hello from rules.',
+			createdAt: API_DATABASE.SERVER_TIMESTAMP,
+		},
+		[`messageSentAt/${userId}`]: API_DATABASE.SERVER_TIMESTAMP,
+	})
 
 	describe('unverified', () => {
 		beforeEach(signInUnverifiedTraveller)
@@ -96,16 +105,7 @@ describe('Verified email rules', () => {
 
 		it('refuses a message', () => {
 			signedIn(({ userId, token }) =>
-				database(
-					API_DATABASE.PATCH,
-					`conversations/${cid()}/messages/${PUSH_ID}`,
-					token,
-					{
-						senderId: userId,
-						message: 'Hello from rules.',
-						createdAt: API_DATABASE.SERVER_TIMESTAMP,
-					},
-				)
+				database(API_DATABASE.PATCH, '', token, message(userId))
 					.its('status')
 					.should('be.oneOf', [401, 403]),
 			)
@@ -140,16 +140,7 @@ describe('Verified email rules', () => {
 
 		it('accepts the same message and upload', () => {
 			signedIn(({ userId, token }) => {
-				database(
-					API_DATABASE.PATCH,
-					`conversations/${cid()}/messages/${PUSH_ID}`,
-					token,
-					{
-						senderId: userId,
-						message: 'Hello from rules.',
-						createdAt: API_DATABASE.SERVER_TIMESTAMP,
-					},
-				)
+				database(API_DATABASE.PATCH, '', token, message(userId))
 					.its('status')
 					.should('eq', 200)
 				upload(userId, token)
