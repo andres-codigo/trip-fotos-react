@@ -34,6 +34,7 @@ import {
 	NEW_PASSWORD_FORM,
 	AUTH_ACTION_PAGE,
 	ACCOUNT_PAGE,
+	DELETE_ACCOUNT_DIALOG,
 	VERIFY_EMAIL_INBOX,
 	VERIFY_EMAIL_NOTE,
 	VERIFY_EMAIL_STRIP,
@@ -455,6 +456,13 @@ export const AUTH_ACTION_PAGE_SELECTORS = Object.fromEntries(
 
 export const ACCOUNT_PAGE_SELECTORS = Object.fromEntries(
 	Object.entries(ACCOUNT_PAGE).map(([key, id]) => [key, getByDataCy(id)]),
+)
+
+export const DELETE_ACCOUNT_DIALOG_SELECTORS = Object.fromEntries(
+	Object.entries(DELETE_ACCOUNT_DIALOG).map(([key, id]) => [
+		key,
+		key.endsWith('_ERROR') ? getByDataCyError(id) : getByDataCy(id),
+	]),
 )
 
 export const VERIFY_EMAIL_INBOX_SELECTORS = Object.fromEntries(

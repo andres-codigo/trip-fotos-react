@@ -5,6 +5,7 @@ import { ACCOUNT_PAGE_SELECTORS } from '@/constants/test'
 import { PATHS } from '@/constants/ui'
 
 import authenticationReducer from '@/store/slices/authenticationSlice'
+import messagesReducer from '@/store/slices/messagesSlice'
 import travellersReducer from '@/store/slices/travellersSlice'
 
 import Account from '@/pages/account/Account'
@@ -14,6 +15,7 @@ describe('<Account />', () => {
 		const store = configureTestStore({
 			reducer: {
 				authentication: authenticationReducer,
+				messages: messagesReducer,
 				travellers: travellersReducer,
 			},
 		})

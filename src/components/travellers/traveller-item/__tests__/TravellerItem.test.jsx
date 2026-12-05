@@ -298,7 +298,7 @@ describe('<TravellerItem />', () => {
 				TRAVELLER_ITEM_CONFIG.DELETE_DIALOG_TITLE,
 			)
 			expect(dialog).toHaveTextContent(
-				"Ada Lovelace's profile, photos and messages",
+				"Ada Lovelace's profile, photos and inbox",
 			)
 			expect(dispatch).not.toHaveBeenCalled()
 		})

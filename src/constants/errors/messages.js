@@ -36,6 +36,12 @@ export const ERROR_MESSAGES = Object.freeze({
 		'For your safety, enter your current password again to send a new link.',
 	PASSWORD_CHANGE_FAILED:
 		'Your password was not changed. Check your connection and try again.',
+	PASSWORD_CHECK_FAILED:
+		'We could not check your password. Check your connection and try again.',
+	ACCOUNT_DELETE_SIGN_IN_AGAIN:
+		'For your safety, close this and enter your password again.',
+	ACCOUNT_DELETE_FAILED:
+		'Your account could not be deleted. Check your connection and try again.',
 
 	// Traveller-specific errors
 	FAILED_TO_REGISTER_TRAVELLER:

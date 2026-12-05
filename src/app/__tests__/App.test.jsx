@@ -49,6 +49,9 @@ vi.mock('@/store/slices/authenticationSlice', () => ({
 		clearAwaitingVerification: () => ({
 			type: 'authentication/clearAwaitingVerification',
 		}),
+		accountDeletionEnded: () => ({
+			type: 'authentication/accountDeletionEnded',
+		}),
 	},
 	selectUserId: (state) => state.authentication.userId,
 	selectIsAuthenticated: (state) => Boolean(state.authentication.userId),
@@ -56,6 +59,7 @@ vi.mock('@/store/slices/authenticationSlice', () => ({
 	selectAwaitingVerification: (state) =>
 		state.authentication.awaitingVerification,
 	selectEmailVerified: (state) => state.authentication.emailVerified,
+	selectDeletingAccount: (state) => state.authentication.deletingAccount,
 }))
 
 vi.mock('@/store/slices/travellersSlice', () => ({
@@ -149,12 +153,14 @@ describe('App', () => {
 		awaitingVerification = false,
 		emailVerified = true,
 		sessionChecked = true,
+		deletingAccount = false,
 	} = {}) {
 		authState = {
 			userId,
 			awaitingVerification,
 			emailVerified,
 			sessionChecked,
+			deletingAccount,
 		}
 		useSelectorMock.mockImplementation((fn) =>
 			fn({ authentication: authState }),
@@ -514,6 +520,43 @@ describe('App', () => {
 
 			await waitFor(() => {
 				expect(screen.getByText('AuthActionPage')).toBeInTheDocument()
+			})
+			expect(navigateMock).not.toHaveBeenCalled()
+		})
+
+		// The page lands on Travellers itself once the account is gone
+		it('leaves a deleted account on its page when its session ends', async () => {
+			setAuthState({ userId: 'user-1' })
+			vi.spyOn(router, 'useLocation').mockReturnValue({
+				pathname: PATHS.ACCOUNT,
+			})
+
+			const { rerender } = renderWithRoute(PATHS.ACCOUNT)
+
+			setAuthState({ deletingAccount: true })
+			rerender(
+				<router.MemoryRouter initialEntries={[PATHS.ACCOUNT]}>
+					<App />
+				</router.MemoryRouter>,
+			)
+
+			await waitFor(() => {
+				expect(screen.getByText('AccountPage')).toBeInTheDocument()
+			})
+			expect(navigateMock).not.toHaveBeenCalled()
+		})
+
+		it('ends the account deletion once its page has landed on Travellers', async () => {
+			const dispatch = vi.fn()
+			useDispatchMock.mockReturnValue(dispatch)
+			setAuthState({ deletingAccount: true })
+
+			renderAt(PATHS.TRAVELLERS)
+
+			await waitFor(() => {
+				expect(dispatch).toHaveBeenCalledWith({
+					type: 'authentication/accountDeletionEnded',
+				})
 			})
 			expect(navigateMock).not.toHaveBeenCalled()
 		})

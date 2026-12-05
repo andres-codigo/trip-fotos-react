@@ -20,6 +20,9 @@ import authenticationReducer, {
 	confirmPasswordReset,
 	changePassword,
 	changeEmail,
+	confirmPassword,
+	deleteAccount,
+	selectDeletingAccount,
 	resendEmailChange,
 	applyEmailChange,
 	logout,
@@ -145,6 +148,7 @@ describe('authenticationSlice', () => {
 				awaitingVerification: false,
 				sessionChecked: true,
 				signingIn: false,
+				deletingAccount: false,
 				status: 'idle',
 				error: null,
 			}
@@ -870,6 +874,95 @@ describe('authenticationSlice', () => {
 
 			expect(result.payload).toBe(VALIDATION_MESSAGES.PASSWORD_TOO_SHORT)
 		})
+	})
+
+	describe('confirmPassword', () => {
+		let user
+
+		beforeEach(() => {
+			user = { email: MOCK_KEYS.EMAIL }
+			firebaseAuth.currentUser = user
+			return () => {
+				firebaseAuth.currentUser = null
+			}
+		})
+
+		it('re-authenticates with the password', async () => {
+			reauthenticateWithCredential.mockResolvedValueOnce()
+
+			const result = await store.dispatch(confirmPassword('secret'))
+
+			expect(result.type).toBe(confirmPassword.fulfilled.type)
+			expect(reauthenticateWithCredential).toHaveBeenCalledWith(user, {
+				email: MOCK_KEYS.EMAIL,
+				password: 'secret',
+			})
+		})
+
+		it.each([
+			['auth/invalid-credential', ERROR_MESSAGES.WRONG_CURRENT_PASSWORD],
+			['auth/too-many-requests', ERROR_MESSAGES.TOO_MANY_ATTEMPTS],
+			[
+				'auth/network-request-failed',
+				ERROR_MESSAGES.PASSWORD_CHECK_FAILED,
+			],
+		])('rejects a %s with its message', async (code, message) => {
+			reauthenticateWithCredential.mockRejectedValueOnce({ code })
+
+			const result = await store.dispatch(confirmPassword('secret'))
+
+			expect(result.payload).toBe(message)
+		})
+	})
+
+	describe('deleteAccount', () => {
+		let user
+
+		beforeEach(() => {
+			user = { email: MOCK_KEYS.EMAIL }
+			firebaseAuth.currentUser = user
+			return () => {
+				firebaseAuth.currentUser = null
+			}
+		})
+
+		it('deletes the account, signs out and keeps the flag for the page to move on', async () => {
+			deleteUser.mockResolvedValueOnce()
+
+			const pending = store.dispatch(deleteAccount())
+			expect(selectDeletingAccount(store.getState())).toBe(true)
+			const result = await pending
+
+			expect(result.type).toBe(deleteAccount.fulfilled.type)
+			expect(deleteUser).toHaveBeenCalledWith(user)
+			expect(signOut).toHaveBeenCalledWith(firebaseAuth)
+			expect(selectDeletingAccount(store.getState())).toBe(true)
+
+			store.dispatch(authActions.accountDeletionEnded())
+			expect(selectDeletingAccount(store.getState())).toBe(false)
+		})
+
+		it.each([
+			[
+				'auth/requires-recent-login',
+				ERROR_MESSAGES.ACCOUNT_DELETE_SIGN_IN_AGAIN,
+			],
+			[
+				'auth/network-request-failed',
+				ERROR_MESSAGES.ACCOUNT_DELETE_FAILED,
+			],
+		])(
+			'rejects a %s, keeps the session and clears the flag',
+			async (code, message) => {
+				deleteUser.mockRejectedValueOnce({ code })
+
+				const result = await store.dispatch(deleteAccount())
+
+				expect(result.payload).toBe(message)
+				expect(signOut).not.toHaveBeenCalled()
+				expect(selectDeletingAccount(store.getState())).toBe(false)
+			},
+		)
 	})
 
 	describe('changeEmail', () => {

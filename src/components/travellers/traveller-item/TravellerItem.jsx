@@ -134,8 +134,7 @@ const TravellerItem = ({
 							</BaseButton>
 						</>
 					}>
-					This permanently removes {fullName}&apos;s profile, photos
-					and messages.
+					{TRAVELLER_ITEM_CONFIG.DELETE_DIALOG_MESSAGE(fullName)}
 				</BaseDialog>
 			)}
 			{isDeleting ? (

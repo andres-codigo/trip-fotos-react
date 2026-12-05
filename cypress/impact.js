@@ -16,6 +16,7 @@ const AREAS = {
 		'src/pages/account/',
 		'src/components/forms/change-password/',
 		'src/components/ui/verified-chip/',
+		'src/components/forms/delete-account/',
 		'src/store/slices/authenticationSlice.js',
 	],
 	privacy: ['src/pages/privacy/'],
@@ -242,6 +243,10 @@ export const CAPTURES = {
 	'delete-profile': {
 		title: 'captures deleting your own profile, failed and for real',
 		areas: ['travellers', 'edit', 'trips'],
+	},
+	'delete-account': {
+		title: 'captures the delete account dialog, its password errors, failed part-way, deleting, and Travellers once deleted',
+		areas: ['account', 'travellers'],
 	},
 	'admin-delete': {
 		title: 'captures the admin travellers list and the delete dialog',

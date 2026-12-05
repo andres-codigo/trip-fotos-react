@@ -47,6 +47,8 @@ export const TRAVELLER_ITEM_CONFIG = Object.freeze({
 	MESSAGE_LABEL: (firstName) => `Message ${firstName}`,
 	PHOTOS_ANCHOR: 'photos',
 	DELETE_DIALOG_TITLE: 'Delete traveller?',
+	DELETE_DIALOG_MESSAGE: (fullName) =>
+		`This permanently removes ${fullName}'s profile, photos and inbox. Messages they sent stay with the travellers they sent them to.`,
 	YOU_LABEL: 'You',
 })
 
@@ -122,10 +124,10 @@ export const EDIT_TRIP_CONFIG = Object.freeze({
 	DELETE_HEADING: 'Delete my profile',
 	DELETE_LABEL: 'Delete my profile',
 	DELETE_SUMMARY: (photoCount) =>
-		`Removes your trip${photosPhrase(photoCount)} and your messages for good. Your account stays, so you can register a new trip later.`,
+		`Removes your trip${photosPhrase(photoCount)} and your inbox for good. Messages you sent stay with the travellers you sent them to. Your account stays, so you can register a new trip later.`,
 	DELETE_DIALOG_TITLE: 'Delete your profile?',
 	DELETE_DIALOG_MESSAGE: (photoCount) =>
-		`This permanently removes your trip${photosPhrase(photoCount)} and your messages. Your account stays, so you can log in and register a new trip.`,
+		`This permanently removes your trip${photosPhrase(photoCount)} and your inbox. Messages you sent stay with the travellers you sent them to. Your account stays, so you can log in and register a new trip.`,
 	DELETING_MESSAGE: 'Deleting your profile…',
 	DELETED_MESSAGE: 'Your profile has been deleted.',
 })

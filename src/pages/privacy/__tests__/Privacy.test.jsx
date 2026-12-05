@@ -59,6 +59,18 @@ describe('Privacy', () => {
 			])
 		})
 
+		it('says what deleting an account removes and what stays', () => {
+			render(<Privacy />)
+
+			expect(
+				screen.getByText(
+					/You can delete your account from Account settings/,
+				),
+			).toHaveTextContent(
+				'Messages you sent stay with the travellers you sent them to',
+			)
+		})
+
 		it('credits Photon and OpenStreetMap for city search', () => {
 			render(<Privacy />)
 

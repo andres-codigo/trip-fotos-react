@@ -14,6 +14,8 @@ export const API_ERROR_MESSAGE = Object.freeze({
 	CHECK_IS_TRAVELLER_CATCH:
 		'An error occurred while checking traveller registration for ',
 	DELETE_TRAVELLER_CATCH: 'An error occurred while deleting traveller ',
+	DELETE_ACCOUNT_TRIP_CATCH:
+		'An error occurred while deleting the trip of account ',
 	DELETE_TRAVELLER_MESSAGES_CATCH:
 		'An error occurred while deleting messages for traveller ',
 	LOAD_CONVERSATIONS_CATCH: 'An error occurred while loading conversations ',

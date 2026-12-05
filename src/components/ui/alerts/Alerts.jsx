@@ -1,6 +1,8 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { cva } from 'class-variance-authority'
 import PropTypes from 'prop-types'
+
+import { ACCESSIBILITY } from '@/constants/ui'
 
 import BaseButton from '@/components/ui/button/BaseButton'
 
@@ -25,6 +27,12 @@ const alertVariants = cva(
 const Alerts = ({ message, type = 'success', duration = 5000, onClose }) => {
 	const [isVisible, setIsVisible] = useState(true)
 	const [isClosing, setIsClosing] = useState(false)
+	const rootRef = useRef(null)
+
+	// A notice follows a navigation, so focus starts on it rather than on whatever the last page left
+	useEffect(() => {
+		rootRef.current?.focus()
+	}, [])
 
 	const handleClose = useCallback(() => {
 		if (isClosing) return
@@ -36,6 +44,10 @@ const Alerts = ({ message, type = 'success', duration = 5000, onClose }) => {
 		(event) => {
 			if (!isClosing || event.currentTarget !== event.target) return
 
+			// Focus inside the notice would drop to the page with it, so it moves on to the page's content
+			if (event.currentTarget.contains(document.activeElement)) {
+				document.getElementById(ACCESSIBILITY.MAIN_CONTENT_ID)?.focus()
+			}
 			setIsVisible(false)
 			if (onClose) onClose()
 		},
@@ -58,6 +70,8 @@ const Alerts = ({ message, type = 'success', duration = 5000, onClose }) => {
 		<div
 			className={alertVariants({ type, closing: isClosing })}
 			onAnimationEnd={handleAnimationEnd}
+			ref={rootRef}
+			tabIndex={-1}
 			role="alert">
 			<p>{message}</p>
 			<BaseButton

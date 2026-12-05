@@ -26,6 +26,29 @@ describe('Alerts Component', () => {
 		)
 	})
 
+	it('takes focus when it shows', () => {
+		render(<Alerts {...defaultProps} />)
+
+		expect(screen.getByRole('alert')).toHaveFocus()
+	})
+
+	it('hands focus to the main content when it closes with focus inside', () => {
+		render(
+			<main
+				id="main-content"
+				tabIndex={-1}>
+				<Alerts {...defaultProps} />
+			</main>,
+		)
+
+		fireEvent.click(screen.getByLabelText('Close message'))
+		act(() => {
+			fireEvent.animationEnd(screen.getByRole('alert'))
+		})
+
+		expect(screen.getByRole('main')).toHaveFocus()
+	})
+
 	it('starts fade-out on close button click and unmounts after animation ends', () => {
 		render(<Alerts {...defaultProps} />)
 
