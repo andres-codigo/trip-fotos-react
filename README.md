@@ -18,6 +18,7 @@
 - [📦 Build and Deployment](#build-and-deployment)
 - [📁 Folder Structure](#folder-structure)
 - [🧯 Troubleshooting](#troubleshooting)
+- [📄 Licence](#licence)
 
 <a id="about-this-project"></a>
 
@@ -487,6 +488,7 @@ trip-fotos-react/
 ├── index.html                   # Vite HTML entry point
 ├── jsconfig.json                # JavaScript project configuration for editor support (paths, aliases, IntelliSense)
 ├── knip.json                    # knip unused-code check configuration (entry points and ignores)
+├── LICENSE                      # MIT licence
 ├── package.json                 # Project dependencies and scripts
 ├── README.md                    # Project documentation
 ├── vercel.json                  # Vercel deployment configuration
@@ -510,3 +512,9 @@ trip-fotos-react/
 
 - **Issue**: Browser shows "Your connection is not private" on `https://localhost:3000`
     - **Solution**: This is normal for self-signed certificates. Click "Advanced" and "Proceed" to continue. If the error names an expired certificate (`NET::ERR_CERT_DATE_INVALID`), the dev server is still using it: generate a new one as described in [docs/local-https.md](docs/local-https.md).
+
+<a id="licence"></a>
+
+## 📄 Licence
+
+Released under the [MIT Licence](LICENSE).

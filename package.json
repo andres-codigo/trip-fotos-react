@@ -2,6 +2,7 @@
 	"name": "trip-fotos-react",
 	"version": "0.34.2",
 	"private": true,
+	"license": "MIT",
 	"description": "Conversion to React and extension of Udemy's Vue - The Complete Guide (incl. Router & Composition API) 'Find a coach' project.",
 	"type": "module",
 	"scripts": {
