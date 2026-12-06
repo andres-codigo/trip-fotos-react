@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.34.3](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.2...v0.34.3) (2026-12-06)
+
+
+### Bug Fixes
+
+* cache photo thumbnails so revisits skip the skeleton ([#883](https://github.com/andres-codigo/trip-fotos-react/issues/883)) ([aad0331](https://github.com/andres-codigo/trip-fotos-react/commit/aad03319dbb68b99d75e58340ad36e2115efda5b))
+
 ## [0.34.2](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.1...v0.34.2) (2026-12-05)
 
 
