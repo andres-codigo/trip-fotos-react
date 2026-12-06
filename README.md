@@ -18,6 +18,7 @@
 - [📦 Build and Deployment](#build-and-deployment)
 - [📁 Folder Structure](#folder-structure)
 - [🧯 Troubleshooting](#troubleshooting)
+- [📄 Licence](#licence)
 
 <a id="about-this-project"></a>
 
@@ -68,7 +69,7 @@ Feature parity with the original Vue app is complete (epic [#274](https://github
 - Messages: a deleted conversation stays cleared when you open that traveller again
 - Reorder photos: drag a photo into place, or pick Make cover or another move from its menu, on Register and Edit your trip
 - Form and polish fixes: a "Did you mean …?" hint for email typos, no error for a field you have not reached yet, trip dates where To follows From, an upload count that keeps pace with the percent, a three-dot loader under reduced motion, and Undo above dialogs
-- Developer tooling: issue-to-PR automation, faster scoped CI and local checks, an unused-code check, a leaner repo and test suite, a dev container that works outside VS Code and keeps the admin key across rebuilds, steadier visual checks, and AI guidance with drift checks for the code and the design system
+- Developer tooling: issue-to-PR automation, faster scoped CI and local checks, an unused-code check, a leaner repo and test suite, a dev container that works outside VS Code and keeps the admin key across rebuilds, steadier visual checks, and AI guidance with drift checks for the code and the design system; the code is now MIT-licensed
 
 **Blocked**
 
@@ -487,6 +488,7 @@ trip-fotos-react/
 ├── index.html                   # Vite HTML entry point
 ├── jsconfig.json                # JavaScript project configuration for editor support (paths, aliases, IntelliSense)
 ├── knip.json                    # knip unused-code check configuration (entry points and ignores)
+├── LICENSE                      # MIT licence
 ├── package.json                 # Project dependencies and scripts
 ├── README.md                    # Project documentation
 ├── vercel.json                  # Vercel deployment configuration
@@ -510,3 +512,9 @@ trip-fotos-react/
 
 - **Issue**: Browser shows "Your connection is not private" on `https://localhost:3000`
     - **Solution**: This is normal for self-signed certificates. Click "Advanced" and "Proceed" to continue. If the error names an expired certificate (`NET::ERR_CERT_DATE_INVALID`), the dev server is still using it: generate a new one as described in [docs/local-https.md](docs/local-https.md).
+
+<a id="licence"></a>
+
+## 📄 Licence
+
+Released under the [MIT Licence](LICENSE).
