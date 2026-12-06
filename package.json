@@ -30,7 +30,8 @@
 		"account:delete": "node --env-file-if-exists=.env scripts/delete-account.mjs",
 		"public-trips:backfill": "node --env-file-if-exists=.env scripts/backfill-public-trips.mjs",
 		"messages:migrate": "node --env-file-if-exists=.env scripts/migrate-messages-to-threads.mjs",
-		"accounts:mark-verified": "node scripts/mark-accounts-verified.mjs"
+		"accounts:mark-verified": "node scripts/mark-accounts-verified.mjs",
+		"photos:cache-control": "node --env-file-if-exists=.env scripts/set-photo-cache-control.mjs"
 	},
 	"dependencies": {
 		"@radix-ui/react-dialog": "^1.3.1",

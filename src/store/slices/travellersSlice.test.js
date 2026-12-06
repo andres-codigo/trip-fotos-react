@@ -44,6 +44,7 @@ import travellersReducer, {
 	selectUploadProgress,
 } from './travellersSlice'
 
+import { STORAGE_CACHE_CONTROL } from '@/constants/firebase'
 import { GLOBAL } from '@/constants/ui'
 import { handleApiError } from '@/utils/errorHandler'
 import { updateProfile } from 'firebase/auth'
@@ -495,6 +496,17 @@ describe('travellersSlice', () => {
 
 				const paths = uploadBytes.mock.calls.map(([path]) => path)
 				expect(paths).toHaveLength(GLOBAL.IMAGE_THUMBNAIL_WIDTHS.length)
+				// Browsers reuse a saved photo on revisits instead of asking Storage first
+				;[
+					...uploadBytes.mock.calls,
+					...uploadBytesResumable.mock.calls,
+				].forEach(([, , metadata]) =>
+					expect(metadata).toEqual(
+						expect.objectContaining({
+							cacheControl: STORAGE_CACHE_CONTROL,
+						}),
+					),
+				)
 				GLOBAL.IMAGE_THUMBNAIL_WIDTHS.forEach((width) => {
 					expect(paths).toContainEqual(
 						expect.stringMatching(

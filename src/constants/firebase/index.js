@@ -28,3 +28,5 @@ export const FIREBASE_EMULATORS = Object.freeze({
 	STORAGE_HOST: '127.0.0.1',
 	STORAGE_PORT: 9199,
 })
+
+export * from './storage.js'
