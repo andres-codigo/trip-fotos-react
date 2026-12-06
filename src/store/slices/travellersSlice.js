@@ -23,6 +23,7 @@ import {
 import { TRAVELLERS_ACTION_TYPES } from '@/constants/redux'
 import { API_DATABASE, API_ERROR_MESSAGE } from '@/constants/api'
 import { ERROR_MESSAGES } from '@/constants/errors'
+import { STORAGE_CACHE_CONTROL } from '@/constants/firebase'
 import { GLOBAL } from '@/constants/ui'
 
 import {
@@ -142,6 +143,7 @@ const uploadPhotos = async (files, { userId, dispatch, uploadedRefs }) => {
 		const storageRef = ref(storage, pathFor())
 
 		const metadata = {
+			cacheControl: STORAGE_CACHE_CONTROL,
 			customMetadata: {
 				userId: userId,
 			},

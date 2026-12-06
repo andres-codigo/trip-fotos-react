@@ -197,6 +197,9 @@ npm run messages:migrate [-- --write]
 
 # Mark accounts made before email verification as verified (see Setup > Verified email)
 npm run accounts:mark-verified [-- --write]
+
+# Let browsers keep photos uploaded before Cache-Control was set (see Setup > Photo caching)
+npm run photos:cache-control [-- --write]
 ```
 
 <a id="setup"></a>
@@ -319,6 +322,17 @@ The rules let only an account with a verified email write a trip, upload photos 
 ```bash
 npm run accounts:mark-verified
 npm run accounts:mark-verified -- --write
+```
+
+<a id="photo-caching"></a>
+
+#### Photo caching
+
+Uploads carry `Cache-Control: public, max-age=31536000, immutable`, so a browser reuses a saved photo or thumbnail on revisits instead of asking Storage first: every upload path has its own id, so a URL's content never changes. Photos uploaded before that have no `Cache-Control`; set it on them once with the service-account key from Admin Role. It only counts until you add `--write`, and rerunning it skips files already set:
+
+```bash
+npm run photos:cache-control
+npm run photos:cache-control -- --write
 ```
 
 <a id="app-check"></a>
