@@ -140,6 +140,15 @@ Order within an epic:
 
 An issue body has a **Scope** checklist and a **Done when** list. When the work removes, renames or replaces something (a component, constant, selector, action type, persisted key, helper or doc), its Scope also lists every reference to the old thing, found by searching `src`, `cypress`, `scripts`, `config`, `.github` and `docs` (following aliases and destructures of the object it sits in), and its Done when gains a line that searching for the old names finds nothing. The same sweep runs again before review (`/finish-pr`).
 
+### Findings batches
+
+A finding met while working (see "Raise findings as they are found" in `.github/copilot-instructions.md`) that the user files for later goes into one of two batches, never an issue of its own:
+
+- **Visual batch**: anything that changes how the app looks. One `fix/` or `enhancement/` issue and PR, with `/ui-check`; the issue links the design system and lists any redraw as a step, as filing never edits it.
+- **Refactor batch**: code, docs and tooling with no visible change. One `refactor/` issue and PR, no `/ui-check`.
+
+Filing writes no code and opens no branch. While a batch issue is open and not started, a new finding is appended to its Scope and the issue is retitled in the same edit so the title covers every item. Once it is started or merged, the next finding starts a new batch. Triage a new batch issue as any other (Kind and Workstream, then an area label after the first 60 seconds), unless the user asks to leave it in Triage. Its last Scope item is "Human review of all the changes; the PR will not be merged until the user approves", and it is never merged without that approval.
+
 ### Starting an issue
 
 `node scripts/start-issue.mjs N` (the `/start-issue` skill) runs this sequence end to end, without asking, and prints one summary line. It applies to an issue just created for the work in hand too. This section is for the hard-blocker cases and manual recovery.

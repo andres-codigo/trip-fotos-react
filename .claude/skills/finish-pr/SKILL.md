@@ -12,7 +12,7 @@ Finish the PR for the current branch (or `$ARGUMENTS`), yourself and without ask
 
 1. `/verify` has passed on the current code, and a UI-affecting change has had `/ui-check`.
 1. Nothing is left for the user to settle: compare the issue's Scope and Done when with what was built, and list every choice the issue did not settle, any conflict between them, and every finding of the change, including those already raised ([Raise findings as they are found](../../../.github/copilot-instructions.md)). If there is one, ask (AskUserQuestion) and hold the merge until it is answered. The post-merge report holds outcomes only, never "decisions for you".
-1. Nothing the diff removes, renames or replaces is left with no users: for each removed or renamed name, `git grep` the old name across `src`, `cypress`, `scripts`, `config`, `.github` and `docs`, and delete any export, constant key, selector, action type, persisted key, test helper, mock data or doc line it orphaned (then `/verify` again).
+1. Nothing the diff removes, renames or replaces is left with no users: run the search in [Remove what a change leaves unused](../../../.github/copilot-instructions.md) for each old name and delete what it orphaned (then `/verify` again).
 1. README Status refreshed (Dependabot PRs excepted): add what shipped to Recently shipped as one user-facing line (5–7 lines in all, no issue numbers, no test or process detail; developer tooling stays one line; replace the oldest, never append), drop closed issues from Next up. Version bumps are automatic: never edit `version`.
 1. Project README's Recently shipped matches, via `gh project edit` ([how](../../../docs/ci-cd.md#project-readme-and-status-updates)). It is outside git, so no diff shows it missing.
 1. The PR title is a conventional-commit title: `feat:`/`feature:` bumps minor; `enhancement:`, `fix:`, `perf:` bump patch; `chore`, `docs`, `test`, `refactor` do not release.
@@ -21,6 +21,7 @@ Finish the PR for the current branch (or `$ARGUMENTS`), yourself and without ask
 
 Follow [Finishing an issue](../../../docs/ci-cd.md#finishing-an-issue): after the last push, wait until `gh run list --commit $(git rev-parse HEAD)` lists the push's runs as completed, then mark ready, wait for the runs the ready event starts (the draft-time "skipping" rows are not a pass: run `node scripts/wait-for-ci.mjs <branch>` with `run_in_background` straight after marking ready and wait for its one-line result, never polling by hand), check every check is green, merge, delete the head and merged local branches, re-read the Status.
 
+- A rebase that needs a force-push: auto mode blocks it, so give the user `! git push --force-with-lease origin <branch>` straight away (or merge `main` in instead, which needs none), and check CI with one-off `gh pr checks <N>`, not `--watch`.
 - **Squash-merge** by default; **rebase-merge** multi-commit PRs whose commits are individually meaningful. Merge commits are disabled.
 
 ## After merging
@@ -33,4 +34,9 @@ Follow [Finishing an issue](../../../docs/ci-cd.md#finishing-an-issue): after th
 - The merged issue has `Due #N` chips in the design system: flip them to `Agreed #N`, mark its row Done in the Review Status artifact with the issue's close date (`gh issue view <N> --json closedAt`), move the row to the top of the Done rows, and run the review check, all as [/design-change](../design-change/SKILL.md) says.
 - The merged issue lists [Trip Fotos showcase](https://claude.ai/artifact/1SoJQeivwXpHnf4J5LMimT) shots: once the deploy is live, retake them from the live site at the showcase's widths and republish the showcase (it is public: pass `shared_live` "public"), then tick its Showcase scope item.
 - Prune Claude's memory: remove the merged issue from the queue note and delete any progress note for it, keeping only a lesson or standing decision it produced.
+- Refresh the next-issues list in all three places: the queue note, README Status "Next up" and the Project README "Next up" line (drop closed issues). Check blocked-by links, the `Do after` line and the whole body before naming an item next.
 - The last child of an epic ends with [Closing an epic](../../../docs/ci-cd.md#closing-an-epic).
+
+## Then stop
+
+Tell the user it is merged, with the refreshed next-issues list, and stop: the next issue starts in a new session, even inside an epic. Do not run `/start-issue` for it.
