@@ -4,6 +4,8 @@ This folder archives the Claude Code tooling that ported the remaining features 
 
 The tooling has been retired. Claude Code and Copilot no longer load these files. They are kept here as a record of the approach.
 
+The admin role this mentions (a Firebase custom claim that could delete other travellers) was removed later, in [#898](https://github.com/andres-codigo/trip-fotos-react/issues/898) (remove the admin role).
+
 ## Contents
 
 - [Goal](#goal)
