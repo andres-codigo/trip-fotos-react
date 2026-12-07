@@ -4,6 +4,7 @@ import { Provider } from 'react-redux'
 import { BrowserRouter } from 'react-router-dom'
 import configureTestStore from '@/testUtils/configureTestStore'
 
+import { AUTH_FORM_CONFIG } from '@/constants/auth'
 import { PATHS } from '@/constants/ui'
 
 import Header from '@/components/layout/header/Header'
@@ -65,8 +66,16 @@ describe('<Header />', () => {
 			).toHaveAttribute('href', PATHS.AUTHENTICATION)
 		})
 
+		it('offers Sign up beside Log in, opening the sign-up form', () => {
+			renderWithProviders(null)
+
+			expect(
+				screen.getByRole('link', { name: AUTH_FORM_CONFIG.SIGN_UP }),
+			).toHaveAttribute('href', `${PATHS.AUTHENTICATION}?mode=signup`)
+		})
+
 		it.each([PATHS.AUTHENTICATION, PATHS.AUTH_ACTION])(
-			'hides Log in on %s, which offers its own way in',
+			'hides Log in and Sign up on %s, which offers its own way in',
 			(path) => {
 				window.history.pushState({}, '', path)
 				renderWithProviders(null)
@@ -74,23 +83,34 @@ describe('<Header />', () => {
 				expect(
 					screen.queryByRole('link', { name: 'Log in' }),
 				).not.toBeInTheDocument()
+				expect(
+					screen.queryByRole('link', {
+						name: AUTH_FORM_CONFIG.SIGN_UP,
+					}),
+				).not.toBeInTheDocument()
 				window.history.pushState({}, '', '/')
 			},
 		)
 
-		it('offers no Log in while a saved session is being restored', () => {
+		it('offers no Log in or Sign up while a saved session is being restored', () => {
 			renderWithProviders(null, false, false)
 
 			expect(
 				screen.queryByRole('link', { name: 'Log in' }),
 			).not.toBeInTheDocument()
+			expect(
+				screen.queryByRole('link', { name: AUTH_FORM_CONFIG.SIGN_UP }),
+			).not.toBeInTheDocument()
 		})
 
-		it('hides Log in once signed in', () => {
+		it('hides Log in and Sign up once signed in', () => {
 			renderWithProviders('traveller-uid')
 
 			expect(
 				screen.queryByRole('link', { name: 'Log in' }),
+			).not.toBeInTheDocument()
+			expect(
+				screen.queryByRole('link', { name: AUTH_FORM_CONFIG.SIGN_UP }),
 			).not.toBeInTheDocument()
 		})
 

@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { useSelector } from 'react-redux'
 import { Link, useLocation } from 'react-router-dom'
 
+import { API_DATABASE } from '@/constants/api'
 import { AUTH_FORM_CONFIG } from '@/constants/auth'
 import { PATHS } from '@/constants/ui'
 
@@ -15,6 +16,9 @@ import BaseButton from '@/components/ui/button/BaseButton'
 
 const MainNav = lazy(() => import('@/components/layout/main-nav/MainNav'))
 
+// The Authentication page reads this param and opens on its sign-up form
+const SIGNUP_PATH = `${PATHS.AUTHENTICATION}?${AUTH_FORM_CONFIG.MODE_PARAM}=${API_DATABASE.AUTH_SIGNUP_MODE}`
+
 function Header() {
 	// A new account on Check your inbox is shown the signed-out chrome, so its only ways on are in the card
 	const isAuthenticated = useSelector(selectIsAuthenticated)
@@ -23,7 +27,7 @@ function Header() {
 	// Hidden while a saved session is restored, so a signed-in traveller is not offered Log in on every reload
 	const sessionChecked = useSelector(selectSessionChecked)
 	const { pathname } = useLocation()
-	// Travellers is public, so a logged-out visitor needs a way in from every page but the login form and the email-link page, which offers its own next step
+	// Travellers is public, so a logged-out visitor needs Log in and Sign up on every page but the login form and the email-link page, which offers its own next step
 	const showLogIn =
 		sessionChecked &&
 		!isLoggedIn &&
@@ -48,14 +52,25 @@ function Header() {
 				<MainNav isLoggedIn={isLoggedIn} />
 			</Suspense>
 			{showLogIn && (
-				<BaseButton
-					isLink
-					to={PATHS.AUTHENTICATION}
-					modeType="outline"
-					className="mr-4 mobile:mr-2"
-					data-cy="site-header-log-in">
-					{AUTH_FORM_CONFIG.LOGIN_TITLE}
-				</BaseButton>
+				// 16px side padding on both, so the pair fits beside the brand at 375px
+				<div className="mr-4 flex items-center gap-2 mobile:mr-2">
+					<BaseButton
+						isLink
+						to={PATHS.AUTHENTICATION}
+						modeType="outline"
+						className="px-4"
+						data-cy="site-header-log-in">
+						{AUTH_FORM_CONFIG.LOGIN_TITLE}
+					</BaseButton>
+					<BaseButton
+						isLink
+						to={SIGNUP_PATH}
+						modeType="primary"
+						className="px-4"
+						data-cy="site-header-sign-up">
+						{AUTH_FORM_CONFIG.SIGN_UP}
+					</BaseButton>
+				</div>
 			)}
 		</header>
 	)

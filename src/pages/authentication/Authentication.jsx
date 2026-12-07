@@ -52,7 +52,7 @@ const VERIFY_IDLE = {
 	error: '',
 }
 
-// The welcome band opens sign-up, and the email-link page's expired reset opens the reset view
+// Sign up in the header opens sign-up, and the email-link page's expired reset opens the reset view
 const initialMode = (param) =>
 	param === API_DATABASE.AUTH_SIGNUP_MODE || param === RESET_MODE
 		? param

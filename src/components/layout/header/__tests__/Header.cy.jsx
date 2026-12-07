@@ -1,5 +1,6 @@
 import {
 	ACCOUNT_MENU_SELECTORS,
+	HEADER_SELECTORS,
 	TOP_NAVIGATION_SELECTORS,
 } from '@/constants/test'
 
@@ -30,6 +31,30 @@ describe('<Header />', () => {
 		})
 	})
 
+	// The narrowest supported phone: Log in and Sign up sit on one row beside the brand, inside the screen
+	it('fits Log in and Sign up beside the brand at 375px', () => {
+		cy.viewport(375, 667)
+		cy.createMockStore(null).then((store) => {
+			cy.mountWithProviders(<Header />, store)
+
+			cy.get(HEADER_SELECTORS.SITE_HEADER_TITLE_LINK).then(($brand) => {
+				cy.get(HEADER_SELECTORS.LOG_IN).then(($logIn) => {
+					cy.get(HEADER_SELECTORS.SIGN_UP).should(($signUp) => {
+						const brand = $brand[0].getBoundingClientRect()
+						const logIn = $logIn[0].getBoundingClientRect()
+						const signUp = $signUp[0].getBoundingClientRect()
+						expect(logIn.left).to.be.at.least(brand.right)
+						expect(signUp.left).to.be.greaterThan(logIn.right)
+						expect(signUp.top).to.equal(logIn.top)
+						expect(signUp.right).to.be.at.most(375)
+						expect(logIn.height).to.be.at.least(44)
+						expect(signUp.height).to.be.at.least(44)
+					})
+				})
+			})
+		})
+	})
+
 	it('shows the account menu, and the nav items from the tablet width, when logged in', () => {
 		cy.createMockStore(true).then((store) => {
 			cy.mountWithProviders(<Header />, store)
@@ -43,6 +68,7 @@ describe('<Header />', () => {
 				cy.assertHeaderTitleLink()
 				assertNav({ exists: true, visible: navVisible })
 				cy.get(ACCOUNT_MENU_SELECTORS.BUTTON).should('be.visible')
+				cy.get(HEADER_SELECTORS.SIGN_UP).should('not.exist')
 			})
 		})
 	})

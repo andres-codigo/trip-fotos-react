@@ -95,6 +95,7 @@ export const AVATAR_SELECTORS = {
 export const HEADER_SELECTORS = {
 	SITE_HEADER_TITLE_LINK: getByDataCy('site-header-title-link'),
 	LOG_IN: getByDataCy('site-header-log-in'),
+	SIGN_UP: getByDataCy('site-header-sign-up'),
 }
 
 export const ACCOUNT_MENU_SELECTORS = {
@@ -365,8 +366,6 @@ export const TRAVELLER_FILTER_SELECTORS = {
 
 export const TRAVELLERS_WELCOME_SELECTORS = {
 	ROOT: getByDataCy(TRAVELLERS_WELCOME.ROOT),
-	CREATE_ACCOUNT: getByDataCy(TRAVELLERS_WELCOME.CREATE_ACCOUNT),
-	LOG_IN: getByDataCy(TRAVELLERS_WELCOME.LOG_IN),
 }
 
 export const MESSAGES_PAGE_SELECTORS = Object.fromEntries(

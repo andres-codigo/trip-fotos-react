@@ -282,8 +282,6 @@ export const PHOTO_REORDER = Object.freeze({
 
 export const TRAVELLERS_WELCOME = Object.freeze({
 	ROOT: 'travellers-welcome',
-	CREATE_ACCOUNT: 'travellers-welcome-create-account',
-	LOG_IN: 'travellers-welcome-log-in',
 })
 
 export const TRAVELLER_FILTER = Object.freeze({

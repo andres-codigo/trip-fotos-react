@@ -1,6 +1,7 @@
 import { API_DATABASE } from '../../../src/constants/api'
 import {
 	AUTHENTICATION_FORM_SELECTORS,
+	HEADER_SELECTORS,
 	PUBLIC_TRAVELLER_ITEM_SELECTORS,
 	TRAVELLERS_LIST_SELECTORS,
 	TRAVELLERS_WELCOME_SELECTORS,
@@ -219,8 +220,8 @@ describe('Travellers page > logged out', () => {
 		cy.contains(FIRST.tripDescription).should('be.visible')
 	})
 
-	it('opens the sign-up form from Create an account', () => {
-		cy.get(TRAVELLERS_WELCOME_SELECTORS.CREATE_ACCOUNT).click()
+	it('opens the sign-up form from Sign up in the header', () => {
+		cy.get(HEADER_SELECTORS.SIGN_UP).click()
 		cy.location('pathname').should('eq', PATHS.AUTHENTICATION)
 		cy.get('h1').should('have.text', 'Create an account')
 	})

@@ -32,7 +32,7 @@ describe('<TravellersPageSkeleton />', () => {
 			})
 	})
 
-	it('puts the welcome band above the heading for a visitor', () => {
+	it('puts the welcome line above the heading for a visitor', () => {
 		mountPage()
 		cy.get(TRAVELLERS_WELCOME_SELECTORS.ROOT).then(($welcome) => {
 			cy.contains('h1', 'Travellers').should(($heading) => {
