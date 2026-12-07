@@ -34,6 +34,7 @@ Decide this first, as a senior product designer would: drawn options are worth t
 - Draw every state: empty, loading, error, one item, many items, long text, keyboard focus, mobile.
 - Draw dark only (the app has one theme), at the design system's frames: 375, 768 and 1280px. The breakpoints (640, 768/769, 1024) are where layouts change, not draw widths: add a frame at one only where that page's layout changes there.
 - Reuse existing tokens and patterns, and flag anything new.
+- A new design-system section links `project/doc.css` and takes its text sizes and colours from its variables, never values of its own.
 - Sample people get invented names (e.g. Amara Okafor, Jonas Weber). Before publishing, grep the artifact for the repo owner's name and initials, since the design system's sample signed-in traveller is copied into new pages.
 - Update the design system for this change only, never all pending changes at once. A section whose final look this change settles carries an "Agreed #N" chip. One a later issue still changes carries "Due #N". When an issue lands, flip its Due tags to Agreed and mark its row Done.
 - Issue numbers belong only in the chips, the component guidelines and the Review Status artifact, never in the design system's README.
