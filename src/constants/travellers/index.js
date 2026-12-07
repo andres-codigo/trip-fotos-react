@@ -46,9 +46,6 @@ export const TRAVELLER_ITEM_CONFIG = Object.freeze({
 	VIEW_LABEL: 'View trip',
 	MESSAGE_LABEL: (firstName) => `Message ${firstName}`,
 	PHOTOS_ANCHOR: 'photos',
-	DELETE_DIALOG_TITLE: 'Delete traveller?',
-	DELETE_DIALOG_MESSAGE: (fullName) =>
-		`This permanently removes ${fullName}'s profile, photos and inbox. Messages they sent stay with the travellers they sent them to.`,
 	YOU_LABEL: 'You',
 })
 

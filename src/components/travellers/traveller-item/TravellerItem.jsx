@@ -1,10 +1,8 @@
-import { useRef, useState } from 'react'
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
 import { Link } from 'react-router-dom'
 import PropTypes from 'prop-types'
 
 import { cn } from '@/utils/cn'
-import { handleApiError } from '@/utils/errorHandler'
 import { TRAVELLER_ITEM } from '@/constants/test'
 import { TRAVELLER_ITEM_CONFIG } from '@/constants/travellers'
 import { CARD_PHOTOS, GLOBAL, PATHS } from '@/constants/ui'
@@ -12,18 +10,13 @@ import { CARD_PHOTOS, GLOBAL, PATHS } from '@/constants/ui'
 import { formatCity, getCityId } from '@/utils/formatCity'
 import { conversationId } from '@/utils/conversationId'
 
-import { selectIsAdmin, selectUserId } from '@/store/slices/authenticationSlice'
-import {
-	deleteTraveller,
-	selectIsTraveller,
-} from '@/store/slices/travellersSlice'
+import { selectUserId } from '@/store/slices/authenticationSlice'
+import { selectIsTraveller } from '@/store/slices/travellersSlice'
 
 import BaseBadge from '@/components/ui/badge/BaseBadge'
 import BaseButton from '@/components/ui/button/BaseButton'
-import BaseDialog from '@/components/ui/dialog/BaseDialog'
 import ImageGallery from '@/components/ui/image-gallery/ImageGallery'
 import TravellerCardHead from '@/components/travellers/traveller-card-head/TravellerCardHead'
-import BaseSpinner from '@/components/ui/spinner/BaseSpinner'
 
 const shortenTripDescription = (tripDescription = '') =>
 	tripDescription.length >= TRAVELLER_ITEM_CONFIG.TRIP_DESCRIPTION_MAX_LENGTH
@@ -44,14 +37,7 @@ const TravellerItem = ({
 	fileThumbnails,
 	fileAlts,
 }) => {
-	const [isDeleting, setIsDeleting] = useState(false)
-	const [error, setError] = useState(null)
-	const [isConfirming, setIsConfirming] = useState(false)
-	const deleteButtonRef = useRef(null)
-
-	const dispatch = useDispatch()
 	const userId = useSelector(selectUserId)
-	const isAdmin = useSelector(selectIsAdmin)
 	const isTraveller = useSelector(selectIsTraveller)
 
 	const fullName = `${firstName} ${lastName}`
@@ -72,208 +58,122 @@ const TravellerItem = ({
 	const messageLink = canContact
 		? `${PATHS.MESSAGES}/${conversationId(userId, id)}`
 		: null
-	const canDelete = isAdmin && !isOwnRecord
-
-	const openConfirm = () => setIsConfirming(true)
-
-	const cancelDelete = () => {
-		setIsConfirming(false)
-		deleteButtonRef.current?.focus()
-	}
-
-	const confirmDelete = async () => {
-		setIsConfirming(false)
-		setIsDeleting(true)
-		const result = await dispatch(
-			deleteTraveller({ travellerId: id, files, fileThumbnails }),
-		)
-
-		if (deleteTraveller.rejected.match(result)) {
-			setError(handleApiError(result.payload))
-			setIsDeleting(false)
-		}
-	}
-
-	const clearError = () => setError(null)
 
 	return (
-		<>
-			{error && (
-				<BaseDialog
-					show={true}
-					isError={true}
-					title={GLOBAL.ERROR_DIALOG_TITLE}
-					onClose={clearError}
-					data-cy={TRAVELLER_ITEM.ERROR_DIALOG}>
-					{error}
-				</BaseDialog>
+		<li
+			className={cn(
+				'traveller-card focus-ring',
+				isOwnRecord &&
+					'outline-2 -outline-offset-2 outline-accent-text',
 			)}
-			{isConfirming && (
-				<BaseDialog
-					show={true}
-					title={TRAVELLER_ITEM_CONFIG.DELETE_DIALOG_TITLE}
-					onClose={cancelDelete}
-					data-cy={TRAVELLER_ITEM.DELETE_DIALOG}
-					actions={
-						<>
-							{/* Cancel takes focus so a stray Enter cannot confirm an irreversible delete */}
-							<BaseButton
-								type="button"
-								modeType="outline"
-								autoFocus
-								onClick={cancelDelete}
-								data-cy={TRAVELLER_ITEM.DELETE_CANCEL}>
-								Cancel
-							</BaseButton>
-							<BaseButton
-								type="button"
-								modeType="danger"
-								onClick={confirmDelete}
-								data-cy={TRAVELLER_ITEM.DELETE_CONFIRM}>
-								Delete
-							</BaseButton>
-						</>
-					}>
-					{TRAVELLER_ITEM_CONFIG.DELETE_DIALOG_MESSAGE(fullName)}
-				</BaseDialog>
-			)}
-			{isDeleting ? (
-				<li
-					className="row-span-5 my-2 list-none"
-					data-cy={TRAVELLER_ITEM.SPINNER}>
-					<BaseSpinner
-						label={GLOBAL.SPINNER_LABEL.DELETING_TRAVELLER}
+			data-own={isOwnRecord}
+			data-cy={TRAVELLER_ITEM.ROOT}>
+			<TravellerCardHead
+				name={fullName}
+				isOwn={isOwnRecord}
+				tripStart={tripStart}
+				tripEnd={tripEnd}
+				daysInCity={daysInCity}
+				nameDataCy={TRAVELLER_ITEM.NAME}
+				tripDataCy={TRAVELLER_ITEM.TRIP}
+			/>
+			<p
+				className="mt-3.5 mb-3 italic"
+				data-cy={TRAVELLER_ITEM.TRIP_DESCRIPTION}>
+				{shortenTripDescription(tripDescription)}
+			</p>
+			<div
+				className="flex flex-wrap gap-2 self-start"
+				data-cy={TRAVELLER_ITEM.BADGES}>
+				{cities.map((city) => (
+					<BaseBadge
+						key={getCityId(city)}
+						type={getCityId(city)}
+						title={formatCity(city)}
 					/>
-				</li>
-			) : (
-				<li
-					className={cn(
-						'traveller-card focus-ring',
-						isOwnRecord &&
-							'outline-2 -outline-offset-2 outline-accent-text',
-					)}
-					data-own={isOwnRecord}
-					data-cy={TRAVELLER_ITEM.ROOT}>
-					<TravellerCardHead
-						name={fullName}
-						isOwn={isOwnRecord}
-						tripStart={tripStart}
-						tripEnd={tripEnd}
-						daysInCity={daysInCity}
-						nameDataCy={TRAVELLER_ITEM.NAME}
-						tripDataCy={TRAVELLER_ITEM.TRIP}
-					/>
-					<p
-						className="mt-3.5 mb-3 italic"
-						data-cy={TRAVELLER_ITEM.TRIP_DESCRIPTION}>
-						{shortenTripDescription(tripDescription)}
-					</p>
-					<div
-						className="flex flex-wrap gap-2 self-start"
-						data-cy={TRAVELLER_ITEM.BADGES}>
-						{cities.map((city) => (
-							<BaseBadge
-								key={getCityId(city)}
-								type={getCityId(city)}
-								title={formatCity(city)}
-							/>
-						))}
-					</div>
-					{/* The photo row is always there, empty without photos, so the actions stay in the card's last row */}
-					<div className="pt-3.5">
-						{files.length > 0 && (
-							<ul
-								className={CARD_PHOTOS.LIST}
-								data-cy={TRAVELLER_ITEM.IMAGES_LIST}>
-								<ImageGallery
-									title={fullName}
-									dimensions={fileDimensions}
-									thumbnails={fileThumbnails}
-									alts={fileAlts}
-									sizes={GLOBAL.IMAGE_CARD_THUMBNAIL_SIZES}
-									urls={files.slice(0, shownCount)}
+				))}
+			</div>
+			{/* The photo row is always there, empty without photos, so the actions stay in the card's last row */}
+			<div className="pt-3.5">
+				{files.length > 0 && (
+					<ul
+						className={CARD_PHOTOS.LIST}
+						data-cy={TRAVELLER_ITEM.IMAGES_LIST}>
+						<ImageGallery
+							title={fullName}
+							dimensions={fileDimensions}
+							thumbnails={fileThumbnails}
+							alts={fileAlts}
+							sizes={GLOBAL.IMAGE_CARD_THUMBNAIL_SIZES}
+							urls={files.slice(0, shownCount)}
+						/>
+						{hasSeeAll && (
+							<li
+								className={cn(
+									'relative aspect-square overflow-hidden bg-skeleton tile-focus-ring',
+									CARD_PHOTOS.TILE_WIDTH,
+								)}>
+								<img
+									src={seeAllPhoto}
+									alt=""
+									loading="lazy"
+									className="absolute inset-0 block h-full w-full object-cover"
 								/>
-								{hasSeeAll && (
-									<li
-										className={cn(
-											'relative aspect-square overflow-hidden bg-skeleton tile-focus-ring',
-											CARD_PHOTOS.TILE_WIDTH,
-										)}>
-										<img
-											src={seeAllPhoto}
-											alt=""
-											loading="lazy"
-											className="absolute inset-0 block h-full w-full object-cover"
-										/>
-										<Link
-											className="group absolute inset-0 flex flex-col items-center justify-center gap-0.5 bg-scrim p-2 text-center text-text transition-colors duration-200 ease-out hover:bg-scrim-hover active:translate-y-px motion-reduce:transition-none"
-											to={photosLink}
-											aria-label={TRAVELLER_ITEM_CONFIG.SEE_ALL_LABEL(
-												files.length,
-											)}
-											data-cy={
-												TRAVELLER_ITEM.SEE_ALL_LINK
-											}>
-											<span
-												aria-hidden="true"
-												className="text-2xl leading-tight font-bold">
-												{TRAVELLER_ITEM_CONFIG.SEE_ALL_COUNT(
-													files.length - shownCount,
-												)}
-											</span>
-											<span
-												aria-hidden="true"
-												className="text-[0.8125rem] leading-snug font-medium underline-offset-3 group-hover:underline">
-												{TRAVELLER_ITEM_CONFIG.SEE_ALL_SHORT(
-													files.length,
-												)}
-											</span>
-										</Link>
-									</li>
-								)}
-							</ul>
+								<Link
+									className="group absolute inset-0 flex flex-col items-center justify-center gap-0.5 bg-scrim p-2 text-center text-text transition-colors duration-200 ease-out hover:bg-scrim-hover active:translate-y-px motion-reduce:transition-none"
+									to={photosLink}
+									aria-label={TRAVELLER_ITEM_CONFIG.SEE_ALL_LABEL(
+										files.length,
+									)}
+									data-cy={TRAVELLER_ITEM.SEE_ALL_LINK}>
+									<span
+										aria-hidden="true"
+										className="text-2xl leading-tight font-bold">
+										{TRAVELLER_ITEM_CONFIG.SEE_ALL_COUNT(
+											files.length - shownCount,
+										)}
+									</span>
+									<span
+										aria-hidden="true"
+										className="text-[0.8125rem] leading-snug font-medium underline-offset-3 group-hover:underline">
+										{TRAVELLER_ITEM_CONFIG.SEE_ALL_SHORT(
+											files.length,
+										)}
+									</span>
+								</Link>
+							</li>
 						)}
-					</div>
-					<div className="flex flex-wrap items-center justify-end gap-2 self-end">
-						{canContact && (
-							<BaseButton
-								isLink
-								to={messageLink}
-								modeType="outline"
-								data-cy={TRAVELLER_ITEM.MESSAGE}>
-								{TRAVELLER_ITEM_CONFIG.MESSAGE_LABEL(firstName)}
-							</BaseButton>
-						)}
-						{isOwnRecord && (
-							<BaseButton
-								isLink
-								to={editLink}
-								modeType="outline"
-								data-cy={TRAVELLER_ITEM.EDIT}>
-								{TRAVELLER_ITEM_CONFIG.EDIT_LABEL}
-							</BaseButton>
-						)}
-						<BaseButton
-							isLink
-							to={detailsLink}
-							modeType="primary"
-							data-cy={TRAVELLER_ITEM.VIEW_TRIP}>
-							{TRAVELLER_ITEM_CONFIG.VIEW_LABEL}
-						</BaseButton>
-						{canDelete && (
-							<BaseButton
-								type="button"
-								modeType="danger"
-								ref={deleteButtonRef}
-								onClick={openConfirm}
-								data-cy={TRAVELLER_ITEM.DELETE}>
-								Delete
-							</BaseButton>
-						)}
-					</div>
-				</li>
-			)}
-		</>
+					</ul>
+				)}
+			</div>
+			<div className="flex flex-wrap items-center justify-end gap-2 self-end">
+				{canContact && (
+					<BaseButton
+						isLink
+						to={messageLink}
+						modeType="outline"
+						data-cy={TRAVELLER_ITEM.MESSAGE}>
+						{TRAVELLER_ITEM_CONFIG.MESSAGE_LABEL(firstName)}
+					</BaseButton>
+				)}
+				{isOwnRecord && (
+					<BaseButton
+						isLink
+						to={editLink}
+						modeType="outline"
+						data-cy={TRAVELLER_ITEM.EDIT}>
+						{TRAVELLER_ITEM_CONFIG.EDIT_LABEL}
+					</BaseButton>
+				)}
+				<BaseButton
+					isLink
+					to={detailsLink}
+					modeType="primary"
+					data-cy={TRAVELLER_ITEM.VIEW_TRIP}>
+					{TRAVELLER_ITEM_CONFIG.VIEW_LABEL}
+				</BaseButton>
+			</div>
+		</li>
 	)
 }
 

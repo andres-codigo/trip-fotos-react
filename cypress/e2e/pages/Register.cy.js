@@ -239,7 +239,7 @@ describe('Traveller database rules', () => {
 	})
 
 	it('refuses a field the app never writes', () => {
-		save(traveller({ isAdmin: true }))
+		save(traveller({ featured: true }))
 			.its('status')
 			.should('be.oneOf', [401, 403])
 		// Older trips stored a length; the dates replaced it

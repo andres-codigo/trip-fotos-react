@@ -26,7 +26,6 @@ const FULL_NAME = 'Ada Lovelace'
 const SESSION = {
 	userId: TRAVELLER.id,
 	userEmail: 'ada@example.com',
-	isAdmin: false,
 }
 
 const createStore = () =>

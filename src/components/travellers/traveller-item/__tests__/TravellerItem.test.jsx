@@ -1,11 +1,9 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
-import { useDispatch, useSelector } from 'react-redux'
+import { render, screen } from '@testing-library/react'
+import { useSelector } from 'react-redux'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
-import { ERROR_MESSAGES } from '@/constants/errors'
 import { TRAVELLER_ITEM_CONFIG } from '@/constants/travellers'
-import { GLOBAL } from '@/constants/ui'
 import { BADGE, IMAGE, TRAVELLER_ITEM } from '@/constants/test'
 
 vi.mock('react-redux', async () => {
@@ -16,17 +14,13 @@ vi.mock('react-redux', async () => {
 
 vi.mock('@/store/slices/authenticationSlice', () => ({
 	selectUserId: 'selectUserId',
-	selectIsAdmin: 'selectIsAdmin',
 }))
 
-vi.mock('@/store/slices/travellersSlice', () => {
-	const deleteTraveller = vi.fn((arg) => ({ type: 'delete', arg }))
-	deleteTraveller.rejected = { match: (result) => result?.rejected === true }
-	return { deleteTraveller, selectIsTraveller: 'selectIsTraveller' }
-})
+vi.mock('@/store/slices/travellersSlice', () => ({
+	selectIsTraveller: 'selectIsTraveller',
+}))
 
 import TravellerItem from '@/components/travellers/traveller-item/TravellerItem'
-import { deleteTraveller } from '@/store/slices/travellersSlice'
 
 const baseProps = {
 	id: 'abc',
@@ -43,14 +37,9 @@ const baseProps = {
 	registered: '2024-03-05T10:00:00.000Z',
 }
 
-const setup = ({
-	userId = 'me',
-	isAdmin = false,
-	isTraveller = false,
-} = {}) => {
+const setup = ({ userId = 'me', isTraveller = false } = {}) => {
 	const values = {
 		selectUserId: userId,
-		selectIsAdmin: isAdmin,
 		selectIsTraveller: isTraveller,
 	}
 	vi.mocked(useSelector).mockImplementation((selector) => values[selector])
@@ -71,12 +60,8 @@ const renderItem = (props = {}) =>
 const files = (n) => Array.from({ length: n }, (_, i) => `https://img/${i}.jpg`)
 
 describe('<TravellerItem />', () => {
-	let dispatch
-
 	beforeEach(() => {
 		vi.clearAllMocks()
-		dispatch = vi.fn().mockResolvedValue({})
-		vi.mocked(useDispatch).mockReturnValue(dispatch)
 		setup()
 	})
 
@@ -242,14 +227,11 @@ describe('<TravellerItem />', () => {
 			).not.toBeInTheDocument()
 		})
 
-		it('hides contact and delete on own record', () => {
-			setup({ userId: 'abc', isTraveller: true, isAdmin: true })
+		it('hides contact on own record', () => {
+			setup({ userId: 'abc', isTraveller: true })
 			renderItem()
 			expect(
 				screen.queryByTestId(TRAVELLER_ITEM.MESSAGE),
-			).not.toBeInTheDocument()
-			expect(
-				screen.queryByTestId(TRAVELLER_ITEM.DELETE),
 			).not.toBeInTheDocument()
 		})
 
@@ -266,133 +248,12 @@ describe('<TravellerItem />', () => {
 			).toBeTruthy()
 		})
 
-		it("does not offer Edit trip on someone else's record, even to an admin", () => {
-			setup({ isTraveller: true, isAdmin: true })
+		it("does not offer Edit trip on someone else's record", () => {
+			setup({ isTraveller: true })
 			renderItem()
 			expect(
 				screen.queryByTestId(TRAVELLER_ITEM.EDIT),
 			).not.toBeInTheDocument()
-		})
-
-		it('hides delete for non-admins', () => {
-			renderItem()
-			expect(
-				screen.queryByTestId(TRAVELLER_ITEM.DELETE),
-			).not.toBeInTheDocument()
-		})
-	})
-
-	describe('Delete', () => {
-		beforeEach(() => setup({ isAdmin: true }))
-
-		const confirmDelete = () => {
-			fireEvent.click(screen.getByTestId(TRAVELLER_ITEM.DELETE))
-			fireEvent.click(screen.getByTestId(TRAVELLER_ITEM.DELETE_CONFIRM))
-		}
-
-		it('asks for confirmation naming the traveller before deleting', () => {
-			renderItem()
-			fireEvent.click(screen.getByTestId(TRAVELLER_ITEM.DELETE))
-			const dialog = screen.getByTestId(TRAVELLER_ITEM.DELETE_DIALOG)
-			expect(dialog).toHaveTextContent(
-				TRAVELLER_ITEM_CONFIG.DELETE_DIALOG_TITLE,
-			)
-			expect(dialog).toHaveTextContent(
-				"Ada Lovelace's profile, photos and inbox",
-			)
-			expect(dispatch).not.toHaveBeenCalled()
-		})
-
-		it('focuses cancel when the confirmation opens', () => {
-			renderItem()
-			fireEvent.click(screen.getByTestId(TRAVELLER_ITEM.DELETE))
-			expect(
-				screen.getByTestId(TRAVELLER_ITEM.DELETE_CANCEL),
-			).toHaveFocus()
-		})
-
-		it('cancels without deleting and returns focus to the delete button', async () => {
-			renderItem()
-			fireEvent.click(screen.getByTestId(TRAVELLER_ITEM.DELETE))
-			fireEvent.click(screen.getByTestId(TRAVELLER_ITEM.DELETE_CANCEL))
-			await waitFor(() =>
-				expect(
-					screen.queryByTestId(TRAVELLER_ITEM.DELETE_DIALOG),
-				).not.toBeInTheDocument(),
-			)
-			expect(dispatch).not.toHaveBeenCalled()
-			expect(screen.getByTestId(TRAVELLER_ITEM.DELETE)).toHaveFocus()
-		})
-
-		it('cancels on Escape', async () => {
-			renderItem()
-			fireEvent.click(screen.getByTestId(TRAVELLER_ITEM.DELETE))
-			fireEvent.keyDown(
-				screen.getByTestId(TRAVELLER_ITEM.DELETE_DIALOG),
-				{
-					key: 'Escape',
-				},
-			)
-			await waitFor(() =>
-				expect(
-					screen.queryByTestId(TRAVELLER_ITEM.DELETE_DIALOG),
-				).not.toBeInTheDocument(),
-			)
-			expect(dispatch).not.toHaveBeenCalled()
-			expect(screen.getByTestId(TRAVELLER_ITEM.DELETE)).toHaveFocus()
-		})
-
-		it('dispatches deleteTraveller with id, files and thumbnails on confirm', async () => {
-			const urls = files(2)
-			const fileThumbnails = [[{ width: 320, url: '/0-320w.jpg' }]]
-			renderItem({ files: urls, fileThumbnails })
-			confirmDelete()
-			await waitFor(() => expect(dispatch).toHaveBeenCalled())
-			expect(deleteTraveller).toHaveBeenCalledWith({
-				travellerId: 'abc',
-				files: urls,
-				fileThumbnails,
-			})
-		})
-
-		it('shows a spinner while pending', async () => {
-			dispatch.mockReturnValue(new Promise(() => {}))
-			renderItem()
-			confirmDelete()
-			expect(
-				await screen.findByTestId(TRAVELLER_ITEM.SPINNER),
-			).toBeInTheDocument()
-			expect(
-				screen.queryByTestId(TRAVELLER_ITEM.ROOT),
-			).not.toBeInTheDocument()
-		})
-
-		it('shows the payload in a dialog on failure and clears it on close', async () => {
-			dispatch.mockResolvedValue({ rejected: true, payload: 'Nope' })
-			renderItem()
-			confirmDelete()
-			const dialog = await screen.findByTestId(
-				TRAVELLER_ITEM.ERROR_DIALOG,
-			)
-			expect(dialog).toHaveTextContent('Nope')
-			expect(dialog).toHaveTextContent(GLOBAL.ERROR_DIALOG_TITLE)
-			expect(screen.getByTestId(TRAVELLER_ITEM.ROOT)).toBeInTheDocument()
-
-			fireEvent.click(screen.getByRole('button', { name: /close/i }))
-			await waitFor(() =>
-				expect(
-					screen.queryByTestId(TRAVELLER_ITEM.ERROR_DIALOG),
-				).not.toBeInTheDocument(),
-			)
-		})
-
-		it('falls back to the generic message without a payload', async () => {
-			dispatch.mockResolvedValue({ rejected: true })
-			renderItem()
-			confirmDelete()
-			expect(
-				await screen.findByText(ERROR_MESSAGES.SOMETHING_WENT_WRONG),
-			).toBeInTheDocument()
 		})
 	})
 })

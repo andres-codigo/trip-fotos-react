@@ -31,7 +31,6 @@ import authenticationReducer, {
 	restoreSavedSession,
 	authActions,
 	selectIsAuthenticated,
-	selectIsAdmin,
 } from './authenticationSlice'
 
 import { setupMocks } from '@/testUtils/vitest/testingLibrarySetup'
@@ -144,7 +143,6 @@ describe('authenticationSlice', () => {
 				userId: null,
 				userName: null,
 				userEmail: null,
-				isAdmin: false,
 				emailVerified: false,
 				awaitingVerification: false,
 				sessionChecked: true,
@@ -163,7 +161,6 @@ describe('authenticationSlice', () => {
 				userId: MOCK_USER.USER_ID,
 				userName: MOCK_USER.USER_NAME,
 				userEmail: MOCK_USER.USER_EMAIL,
-				isAdmin: true,
 				sessionChecked: true,
 				status: 'succeeded',
 				error: 'Test error message',
@@ -177,7 +174,6 @@ describe('authenticationSlice', () => {
 				userId: null,
 				userName: null,
 				userEmail: null,
-				isAdmin: false,
 				emailVerified: false,
 				awaitingVerification: false,
 				sessionChecked: true,
@@ -192,7 +188,6 @@ describe('authenticationSlice', () => {
 				userId: MOCK_USER.USER_ID,
 				userName: '',
 				userEmail: MOCK_USER.USER_EMAIL,
-				isAdmin: false,
 				emailVerified: false,
 			}
 			let state = authenticationReducer(undefined, {
@@ -237,7 +232,6 @@ describe('authenticationSlice', () => {
 					userId: MOCK_USER.USER_ID,
 					userName: '',
 					userEmail: MOCK_USER.USER_EMAIL,
-					isAdmin: false,
 					emailVerified: false,
 				}),
 			)
@@ -257,7 +251,6 @@ describe('authenticationSlice', () => {
 					userId: MOCK_USER.USER_ID,
 					userName: MOCK_USER.USER_NAME,
 					userEmail: MOCK_USER.USER_EMAIL,
-					isAdmin: true,
 					emailVerified: false,
 				}),
 			)
@@ -265,7 +258,6 @@ describe('authenticationSlice', () => {
 				userId: MOCK_USER.USER_ID,
 				userName: MOCK_USER.USER_NAME,
 				userEmail: MOCK_USER.USER_EMAIL,
-				isAdmin: true,
 				emailVerified: false,
 				awaitingVerification: true,
 				sessionChecked: true,
@@ -293,20 +285,11 @@ describe('authenticationSlice', () => {
 				email: MOCK_KEYS.EMAIL,
 				password: MOCK_KEYS.PASSWORD,
 			}
-			const expirationTime = new Date(
-				Date.now() + MOCK_KEYS.EXPIRES_IN * 1000,
-			).toUTCString()
-
-			const mockUserCredential = (displayName, claims = {}) => ({
+			const mockUserCredential = (displayName) => ({
 				user: {
 					uid: MOCK_KEYS.LOCAL_ID,
 					email: MOCK_KEYS.EMAIL,
 					displayName,
-					getIdTokenResult: vi.fn().mockResolvedValue({
-						token: MOCK_KEYS.ID_TOKEN,
-						expirationTime,
-						claims,
-					}),
 				},
 			})
 
@@ -361,38 +344,6 @@ describe('authenticationSlice', () => {
 						expect(state).not.toHaveProperty('token')
 
 						expect(localStorage.setItem).not.toHaveBeenCalled()
-					},
-				)
-			})
-
-			describe('admin claim', () => {
-				it.each([
-					{
-						description: 'present',
-						claims: { admin: true },
-						isAdmin: true,
-					},
-					{ description: 'absent', claims: {}, isAdmin: false },
-					{
-						description: 'not true',
-						claims: { admin: 'yes' },
-						isAdmin: false,
-					},
-				])(
-					'sets isAdmin to $isAdmin when the claim is $description',
-					async ({ claims, isAdmin }) => {
-						signInWithEmailAndPassword.mockResolvedValueOnce(
-							mockUserCredential('', claims),
-						)
-
-						await store.dispatch(
-							login({
-								mode: API_DATABASE.AUTH_LOGIN_MODE,
-								...credentials,
-							}),
-						)
-
-						expect(selectIsAdmin(store.getState())).toBe(isAdmin)
 					},
 				)
 			})
@@ -475,9 +426,6 @@ describe('authenticationSlice', () => {
 				email: MOCK_KEYS.EMAIL,
 				displayName: MOCK_USER.FULL_NAME,
 				emailVerified: true,
-				getIdTokenResult: vi
-					.fn()
-					.mockResolvedValue({ claims: { admin: true } }),
 				...overrides,
 			})
 
@@ -514,7 +462,7 @@ describe('authenticationSlice', () => {
 				}
 			})
 
-			it('sets the user, with isAdmin from the token claims, when the SDK reports one', async () => {
+			it('sets the user when the SDK reports one', async () => {
 				store.dispatch(watchSession())
 
 				await report(sdkUser())
@@ -523,28 +471,10 @@ describe('authenticationSlice', () => {
 					userId: MOCK_KEYS.LOCAL_ID,
 					userName: MOCK_USER.FULL_NAME,
 					userEmail: MOCK_KEYS.EMAIL,
-					isAdmin: true,
 					emailVerified: true,
 					sessionChecked: true,
 				})
 				expect(localStorage.setItem).not.toHaveBeenCalled()
-			})
-
-			it('keeps the user, without admin, when the claims cannot be read offline', async () => {
-				store.dispatch(watchSession())
-
-				await report(
-					sdkUser({
-						getIdTokenResult: vi.fn().mockRejectedValue({
-							code: 'auth/network-request-failed',
-						}),
-					}),
-				)
-
-				const state = store.getState().authentication
-				expect(state.userId).toBe(MOCK_KEYS.LOCAL_ID)
-				expect(state.isAdmin).toBe(false)
-				expect(signOut).not.toHaveBeenCalled()
 			})
 
 			it('clears the user when the SDK reports none (logged out, revoked or disabled)', async () => {
@@ -555,34 +485,13 @@ describe('authenticationSlice', () => {
 
 				const state = store.getState().authentication
 				expect(state.userId).toBeNull()
-				expect(state.isAdmin).toBe(false)
 				expect(state.sessionChecked).toBe(true)
-			})
-
-			it('ignores a user whose claims arrive after a later change', async () => {
-				store.dispatch(watchSession())
-				const listener = onIdTokenChanged.mock.calls.at(-1)[1]
-				let resolveClaims
-				const slowUser = sdkUser({
-					getIdTokenResult: () =>
-						new Promise((resolve) => (resolveClaims = resolve)),
-				})
-				firebaseAuth.currentUser = slowUser
-				const pending = listener(slowUser)
-
-				await report(null)
-				resolveClaims({ claims: {} })
-				await pending
-
-				expect(store.getState().authentication.userId).toBeNull()
 			})
 		})
 
 		describe('restoreSavedSession', () => {
 			const API_KEY = 'demo-api-key'
 			const KEY = `firebase:authUser:${API_KEY}:[DEFAULT]`
-			const encode = (claims) =>
-				`header.${btoa(JSON.stringify(claims)).replace(/=+$/, '')}.signature`
 			const storageWith = (user) => ({
 				getItem: (key) => (key === KEY ? JSON.stringify(user) : null),
 			})
@@ -591,10 +500,7 @@ describe('authenticationSlice', () => {
 				email: MOCK_KEYS.EMAIL,
 				displayName: MOCK_USER.FULL_NAME,
 				emailVerified: true,
-				stsTokenManager: {
-					accessToken: encode({ admin: true }),
-					expirationTime: 1,
-				},
+				stsTokenManager: { accessToken: 'token', expirationTime: 1 },
 				...overrides,
 			})
 
@@ -605,30 +511,9 @@ describe('authenticationSlice', () => {
 					userId: MOCK_KEYS.LOCAL_ID,
 					userName: MOCK_USER.FULL_NAME,
 					userEmail: MOCK_KEYS.EMAIL,
-					isAdmin: true,
 					emailVerified: true,
 					sessionChecked: false,
 				})
-			})
-
-			it('reads admin from the saved token claims, even an expired one', () => {
-				const user = savedUser({
-					stsTokenManager: { accessToken: encode({}) },
-				})
-
-				expect(
-					restoreSavedSession(storageWith(user), API_KEY).isAdmin,
-				).toBe(false)
-			})
-
-			it('keeps the user, without admin, when the saved token cannot be read', () => {
-				const user = savedUser({
-					stsTokenManager: { accessToken: 'not-a-token' },
-				})
-
-				const session = restoreSavedSession(storageWith(user), API_KEY)
-				expect(session.userId).toBe(MOCK_KEYS.LOCAL_ID)
-				expect(session.isAdmin).toBe(false)
 			})
 
 			it('restores nothing when the SDK saved no user', () => {
@@ -716,7 +601,6 @@ describe('authenticationSlice', () => {
 				expect(state.userId).toBeNull()
 				expect(state.userName).toBeNull()
 				expect(state.userEmail).toBeNull()
-				expect(state.isAdmin).toBe(false)
 				expect(signOut).toHaveBeenCalledWith(firebaseAuth)
 				expect(localStorage.removeItem).not.toHaveBeenCalled()
 			})
@@ -1126,11 +1010,7 @@ describe('authenticationSlice', () => {
 			displayName: '',
 			emailVerified: false,
 			reload: vi.fn(() => Promise.resolve()),
-			getIdTokenResult: vi.fn().mockResolvedValue({
-				token: 'fresh-token',
-				expirationTime: new Date(Date.now() + 3600000).toISOString(),
-				claims: {},
-			}),
+			getIdToken: vi.fn().mockResolvedValue('fresh-token'),
 			...overrides,
 		})
 
@@ -1231,7 +1111,7 @@ describe('authenticationSlice', () => {
 
 			const result = await store.dispatch(refreshVerification())
 
-			expect(user.getIdTokenResult).toHaveBeenCalledWith(true)
+			expect(user.getIdToken).toHaveBeenCalledWith(true)
 			expect(result.payload.emailVerified).toBe(true)
 			const state = store.getState().authentication
 			expect(state.emailVerified).toBe(true)
@@ -1285,7 +1165,7 @@ describe('authenticationSlice', () => {
 			const result = await store.dispatch(refreshVerification())
 
 			expect(result.payload).toEqual({ emailVerified: false })
-			expect(user.getIdTokenResult).not.toHaveBeenCalled()
+			expect(user.getIdToken).not.toHaveBeenCalled()
 		})
 
 		it('deletes the new account and signs out on Start again', async () => {

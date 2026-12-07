@@ -3886,26 +3886,6 @@ describe(`UI check capture (${LABEL})`, () => {
 		})
 	})
 
-	context('signed in as an admin', () => {
-		beforeEach(() => {
-			performLogin(TEST_USERS.ADMIN.EMAIL, TEST_USERS.ADMIN.PASSWORD)
-		})
-
-		capture('admin-delete', () => {
-			cy.viewport(1280, HEIGHT)
-			visit(PATHS.TRAVELLERS)
-			// The card photos load first, so they show behind the dialog rather than blank tiles; settling alone can pass before the cards render
-			cy.get(TRAVELLER_ITEM_SELECTORS.ROOT, { timeout: TIMEOUT })
-				.first()
-				.find(COMMON_SELECTORS.BASE_IMAGE)
-				.should('have.length.greaterThan', 0)
-				.and('not.have.class', 'animate-tile-pulse')
-			assertSettled()
-			cy.get(TRAVELLER_ITEM_SELECTORS.DELETE).first().click()
-			openDialog(TRAVELLER_ITEM_SELECTORS.DELETE_DIALOG)
-			shot('admin-delete-dialog', VIEWPORT_SHOT)
-		})
-	})
 	context('with a short city list', () => {
 		capture('city-filter-three', () => {
 			cy.request({

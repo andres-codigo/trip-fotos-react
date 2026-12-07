@@ -1519,18 +1519,6 @@ describe('travellersSlice', () => {
 				expect(state.travellerName).toBe('')
 			})
 
-			it('should keep an admin a traveller when they delete someone else', async () => {
-				const testStore = preloadStore()
-				testStore.dispatch(setIsTraveller(true))
-				mockFetchByUrl()
-
-				await testStore.dispatch(
-					deleteTraveller({ travellerId, files }),
-				)
-
-				expect(testStore.getState().travellers.isTraveller).toBe(true)
-			})
-
 			// tripPhotos.test.js owns the index-keyed object case
 			it('should delete each thumbnail too', async () => {
 				const testStore = preloadStore()

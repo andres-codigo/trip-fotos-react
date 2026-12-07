@@ -35,7 +35,7 @@ Trip Fotos is a place to share and find popular travel destinations: travellers 
 
 Worth highlighting:
 
-- **Rules as the security boundary** — the Firebase database and Storage rules, versioned in the repo, enforce ownership, the admin role, verified email, the public trip summary and limits on trips, photos and messages on the server, whatever the app sends; App Check with reCAPTCHA Enterprise keeps scripts holding the public config out.
+- **Rules as the security boundary** — the Firebase database and Storage rules, versioned in the repo, enforce ownership, verified email, the public trip summary and limits on trips, photos and messages on the server, whatever the app sends; App Check with reCAPTCHA Enterprise keeps scripts holding the public config out.
 - **Tested at three layers** — Vitest, Cypress component tests and Cypress E2E specs against the local Firebase emulators, run in CI on every pull request.
 - **AI-assisted development** — GitHub Copilot and Claude Code share one set of repository instructions, with hooks, skills and CI enforcing the quality gates. The Vue port was largely delivered by an agent pipeline under human review: see the [AI-Assisted Development Story](docs/ai-assisted-dev-story/README.md).
 
@@ -51,7 +51,7 @@ Worth highlighting:
 - **Editing your trip** — change any part of your trip, add, remove (with Undo) or reorder photos, or delete your profile. Leaving Register or Edit your trip with unsaved changes asks before discarding them.
 - **Messaging** — travellers message each other in conversation threads, like a phone text thread, with unread counts and delete with Undo; no email is shared.
 - **Navigation** — header links on desktop and a bottom tab bar on phones, with Log out in an account menu.
-- **Admin tools** — an admin role, set as a Firebase custom claim and enforced by the rules, can remove a traveller and their data; on request, a script deletes a whole account as Delete account does.
+- **Account deletion on request** — a script run with the service-account key deletes a whole account as Delete account does.
 - **Privacy and accessibility** — a public privacy policy; skip link, landmarks and per-page titles, following [The Website Specification](https://specification.website).
 - **Deployment and security** — Vercel with a route allow-list, real 404s, an enforced Content Security Policy and other security headers.
 
@@ -63,13 +63,13 @@ Feature parity with the original Vue app is complete (epic [#274](https://github
 
 **Recently shipped**
 
-- Sign up in the header: logged-out visitors get Sign up beside Log in, and Travellers opens with one short line in place of the welcome band
 - Protection from abuse: App Check with reCAPTCHA, and limits of 12 photos per trip, 2 MB per stored photo and one message of up to 1,000 characters every 10 seconds
 - Tighter trip checks: names, trip descriptions and cities have limits the server enforces too, and photos must be JPEG, PNG, WebP or GIF
 - Delete account: remove your account with its trip, photos and inbox from Account settings, confirmed with your password; messages you sent stay with the other traveller
 - Messages: a deleted conversation stays cleared when you open that traveller again
 - Unsaved changes: leaving Register or Edit your trip with unsaved changes asks before discarding them
-- Developer tooling: issue-to-PR automation, faster scoped CI and local checks, an unused-code check, a leaner repo and test suite, a dev container that works outside VS Code and keeps the admin key across rebuilds, steadier visual checks, and AI guidance with drift checks for the code and the design system; the code is now MIT-licensed
+- No admin role: no account can change or delete another traveller's trip or read their messages; deletion on request runs as a script
+- Developer tooling: issue-to-PR automation, faster scoped CI and local checks, an unused-code check, a leaner repo and test suite, a dev container that works outside VS Code and keeps the service-account key across rebuilds, steadier visual checks, and AI guidance with drift checks for the code and the design system; the code is now MIT-licensed
 
 **Blocked**
 
@@ -114,7 +114,7 @@ npm run dev       # http://localhost:3000
 
 The app needs a Firebase project and a `.env` file first — see [Setup](#setup).
 
-A [VS Code Dev Container](.devcontainer/devcontainer.json) is included. It bind-mounts `~/.gitconfig`, `~/.config/gh` and `~/.claude` from the host, so set those up first: a missing one becomes an empty placeholder and that tool is unauthenticated inside the container (Claude Code keeps its config inside `~/.claude` through `CLAUDE_CONFIG_DIR`, as a single-file mount breaks when it saves). It also mounts `~/.config/trip-fotos/keys` read-only at `/home/vscode/keys` for the [admin key](#admin-role), creating the host folder if it is missing. It also works from a terminal outside VS Code (`devcontainer exec --workspace-folder . bash`): the ports are published and git authenticates through `gh`.
+A [VS Code Dev Container](.devcontainer/devcontainer.json) is included. It bind-mounts `~/.gitconfig`, `~/.config/gh` and `~/.claude` from the host, so set those up first: a missing one becomes an empty placeholder and that tool is unauthenticated inside the container (Claude Code keeps its config inside `~/.claude` through `CLAUDE_CONFIG_DIR`, as a single-file mount breaks when it saves). It also mounts `~/.config/trip-fotos/keys` read-only at `/home/vscode/keys` for the [service-account key](#service-account-key), creating the host folder if it is missing. It also works from a terminal outside VS Code (`devcontainer exec --workspace-folder . bash`): the ports are published and git authenticates through `gh`.
 
 <a id="scripts"></a>
 
@@ -183,10 +183,7 @@ npm run emulators
 # Reset the running emulators to the deterministic seed data (refuses to run without the emulator host variables)
 npm run emulators:seed
 
-# Grant or remove the admin custom claim (see Setup > Admin Role)
-npm run admin:claim -- <email> [--remove]
-
-# Delete an account and its data on request, as Delete account does (see Setup > Admin Role)
+# Delete an account and its data on request, as Delete account does (see Setup > Service-account key)
 npm run account:delete -- <email> [--write]
 
 # Rebuild the public trip summaries from the traveller records (see Setup > Public trips)
@@ -264,25 +261,17 @@ npm run dev -- --mode emulators   # in a second terminal: the app against them
 
 `--mode emulators` loads [`.env.emulators`](.env.emulators), which sets `VITE_USE_FIREBASE_EMULATORS` (the dev server, or a build made with `--mode emulators` as the E2E runner does; a Vercel build ignores it) and `VITE_DATABASE_NAMESPACE`. The namespace is added to every Realtime Database request as `?ns=`, because the emulator serves a request without one from a namespace that has no rules. **Never set either variable in Vercel.**
 
-`npm run emulators:seed` clears the emulators and loads a fixed data set: a standard user (not a traveller), two travellers (one with four photos and all eight badge tones, one with none), an admin (`admin: true` claim) and conversations for the first traveller (an unread two-sided thread with the second traveller, a read one from a former traveller, and an older email-only message). Run it through `firebase emulators:exec` so the host variables are set; it refuses to run without them, so it can never write to the live project. The accounts are listed in [`scripts/seed-emulators.mjs`](scripts/seed-emulators.mjs), and `cy.task('seedEmulators')` re-seeds from a spec.
+`npm run emulators:seed` clears the emulators and loads a fixed data set: a standard user (not a traveller), two travellers (one with four photos and all eight badge tones, one with none) and conversations for the first traveller (an unread two-sided thread with the second traveller, a read one from a former traveller, and an older email-only message). Run it through `firebase emulators:exec` so the host variables are set; it refuses to run without them, so it can never write to the live project. The accounts are listed in [`scripts/seed-emulators.mjs`](scripts/seed-emulators.mjs), and `cy.task('seedEmulators')` re-seeds from a spec.
 
-<a id="admin-role"></a>
+<a id="service-account-key"></a>
 
-#### Admin Role
+#### Service-account key
 
-The admin role is a Firebase Auth custom claim (`admin: true`), so the database and Storage rules enforce it and no admin ID is bundled into the client.
+The scripts that change the live project (account deletion, backfills and fixes) use a Firebase service-account key, never a signed-in user.
 
-1. In the Firebase Console, go to Project settings > Service accounts and generate a new private key. Save it **outside the repo**, on the host at `~/.config/trip-fotos/keys/trip-fotos-admin.json` — `.gitignore` also ignores common key file names as a safety net. The dev container mounts that folder and sets `GOOGLE_APPLICATION_CREDENTIALS` to the key, so it survives a rebuild and the admin scripts below need no prefix. A missing key file stops each admin script before it reaches Firebase, with a message saying where to save it; a key saved in the host folder while the container runs is picked up straight away, with no rebuild. Outside the dev container, put `GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json` before each command.
-2. Grant (or remove) the claim:
+In the Firebase Console, go to Project settings > Service accounts and generate a new private key. Save it **outside the repo**, on the host at `~/.config/trip-fotos/keys/trip-fotos-admin.json` — `.gitignore` also ignores common key file names as a safety net. The dev container mounts that folder and sets `GOOGLE_APPLICATION_CREDENTIALS` to the key, so it survives a rebuild and the scripts below need no prefix. A missing key file stops each of them before it reaches Firebase, with a message saying where to save it; a key saved in the host folder while the container runs is picked up straight away, with no rebuild. Outside the dev container, put `GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json` before each command.
 
-    ```bash
-    npm run admin:claim -- admin@example.com
-    npm run admin:claim -- admin@example.com --remove
-    ```
-
-3. The claim reaches the app when the ID token is next renewed (within an hour) or at the next sign-in: claims are read from the ID token and stored as `isAdmin` in the authentication slice (`selectIsAdmin`).
-
-To delete an account for someone who asks by email, use the same key. It removes what Delete account removes in the app (the trip, its summary, the photos and the inbox, then the account last) and keeps messages the account sent. It only lists what it would delete until you add `--write`:
+To delete an account for someone who asks by email, use the key. It removes what Delete account removes in the app (the trip, its summary, the photos and the inbox, then the account last) and keeps messages the account sent. It only lists what it would delete until you add `--write`:
 
 ```bash
 npm run account:delete -- someone@example.com
@@ -293,7 +282,7 @@ npm run account:delete -- someone@example.com --write
 
 #### Public trips
 
-Logged-out visitors read `/publicTrips`, a summary of each trip (first name and last initial, the first 200 characters of the description, cities, trip dates and the first three photos); the full `/travellers` records need sign-in. The app writes both in one update, so they stay in step. To build the summaries for trips saved before they existed, or to rebuild them, run the backfill with the service-account key from Admin Role. It only counts until you add `--write`, and it runs before `npm run firebase:rules` deploys the rule that closes `/travellers`. When the summary's fields change, deploy the rules that accept the new shape first, then rerun the backfill, then deploy the app:
+Logged-out visitors read `/publicTrips`, a summary of each trip (first name and last initial, the first 200 characters of the description, cities, trip dates and the first three photos); the full `/travellers` records need sign-in. The app writes both in one update, so they stay in step. To build the summaries for trips saved before they existed, or to rebuild them, run the backfill with the [service-account key](#service-account-key). It only counts until you add `--write`, and it runs before `npm run firebase:rules` deploys the rule that closes `/travellers`. When the summary's fields change, deploy the rules that accept the new shape first, then rerun the backfill, then deploy the app:
 
 ```bash
 npm run public-trips:backfill
@@ -317,7 +306,7 @@ Rerunning it is safe: a traveller whose conversation entry already holds a newer
 
 #### Verified email
 
-The rules let only an account with a verified email write a trip, upload photos or send a message. Accounts made before sign-up asked for verification (0.28.0) never got the email, so mark them verified once with the service-account key from Admin Role. It only lists them until you add `--write`. Run it, then deploy the rules with `npm run firebase:rules`:
+The rules let only an account with a verified email write a trip, upload photos or send a message. Accounts made before sign-up asked for verification (0.28.0) never got the email, so mark them verified once with the [service-account key](#service-account-key). It only lists them until you add `--write`. Run it, then deploy the rules with `npm run firebase:rules`:
 
 ```bash
 npm run accounts:mark-verified
@@ -328,7 +317,7 @@ npm run accounts:mark-verified -- --write
 
 #### Photo caching
 
-Uploads carry `Cache-Control: public, max-age=31536000, immutable`, so a browser reuses a saved photo or thumbnail on revisits instead of asking Storage first: every upload path has its own id, so a URL's content never changes. Photos uploaded before that have no `Cache-Control`; set it on them once with the service-account key from Admin Role. It only counts until you add `--write`, and rerunning it skips files already set:
+Uploads carry `Cache-Control: public, max-age=31536000, immutable`, so a browser reuses a saved photo or thumbnail on revisits instead of asking Storage first: every upload path has its own id, so a URL's content never changes. Photos uploaded before that have no `Cache-Control`; set it on them once with the [service-account key](#service-account-key). It only counts until you add `--write`, and rerunning it skips files already set:
 
 ```bash
 npm run photos:cache-control
@@ -471,7 +460,7 @@ trip-fotos-react/
 ├── docs/                       # Detailed guides (CI/CD, testing, AI assistance, local HTTPS, the AI-assisted development story) and README screenshots
 ├── firebase/                   # Realtime Database and Cloud Storage security rules
 ├── public/                     # Static assets, app icons, social image, 404 page, robots.txt, sitemap, manifest and .well-known files
-├── scripts/                    # Repo maintenance scripts (admin claim, emulator seed, data migrations, start-issue, E2E grouping and CI wait, with their tests)
+├── scripts/                    # Repo maintenance scripts (account deletion, emulator seed, data migrations, start-issue, E2E grouping and CI wait, with their tests)
 ├── src/
 │   ├── app/            # Main application component
 │   ├── assets/         # Fonts, SVGs, and other static assets

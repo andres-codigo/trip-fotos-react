@@ -48,16 +48,12 @@ const sendVerification = (user) =>
 		PATHS.REGISTER,
 	)
 
-const sessionFrom = (user, claims) => ({
+const sessionFrom = (user) => ({
 	userId: user.uid,
 	userName: user.displayName || '',
 	userEmail: user.email,
-	isAdmin: claims?.admin === true,
 	emailVerified: user.emailVerified,
 })
-
-const sessionOf = async (user, forceRefresh = false) =>
-	sessionFrom(user, (await user.getIdTokenResult(forceRefresh)).claims)
 
 // The app kept its own copy of the session before the SDK was its only source; a browser that still has it no longer needs it
 const LEGACY_SESSION_KEYS = [
@@ -69,19 +65,6 @@ const LEGACY_SESSION_KEYS = [
 	'isAdmin',
 ]
 
-// The claims of the last token the SDK saved; it may have expired, but admin is only a hint until the SDK confirms the session
-const savedClaims = (accessToken) => {
-	try {
-		const payload = accessToken
-			.split('.')[1]
-			.replace(/-/g, '+')
-			.replace(/_/g, '/')
-		return JSON.parse(atob(payload))
-	} catch {
-		return {}
-	}
-}
-
 // Read at once on start-up, so a signed-in traveller sees their pages without waiting for the SDK's network round trip; watchSession then confirms the user or clears it
 export const restoreSavedSession = (storage, apiKey) => {
 	try {
@@ -89,10 +72,7 @@ export const restoreSavedSession = (storage, apiKey) => {
 		if (!saved?.uid) return null
 
 		return {
-			...sessionFrom(
-				saved,
-				savedClaims(saved.stsTokenManager?.accessToken),
-			),
+			...sessionFrom(saved),
 			// A saved user still needs the SDK's answer before a protected page can be trusted to it
 			sessionChecked: false,
 		}
@@ -124,19 +104,12 @@ export const getSessionToken = async () => {
 export const watchSession = () => (dispatch) => {
 	LEGACY_SESSION_KEYS.forEach((key) => localStorage.removeItem(key))
 
-	return onIdTokenChanged(getFirebaseAuth(), async (user) => {
-		if (!user) {
-			dispatch(authActions.clearUser())
-			return
-		}
-
-		// Offline with an expired token the claims cannot be read yet; the renewal once back online reports the user again
-		const session = await sessionOf(user).catch(() => sessionFrom(user, {}))
-
-		// A later change may have reported before this one finished
-		if (getFirebaseAuth().currentUser?.uid !== user.uid) return
-
-		dispatch(authActions.setSession(session))
+	return onIdTokenChanged(getFirebaseAuth(), (user) => {
+		dispatch(
+			user
+				? authActions.setSession(sessionFrom(user))
+				: authActions.clearUser(),
+		)
 	})
 }
 
@@ -163,7 +136,7 @@ export const login = createAsyncThunk(
 			if (isSignup) await sendVerification(user).catch(() => {})
 
 			return {
-				...(await sessionOf(user)),
+				...sessionFrom(user),
 				awaitingVerification: isSignup,
 			}
 		} catch (error) {
@@ -208,7 +181,8 @@ export const refreshVerification = createAsyncThunk(
 			if (!user.emailVerified) return { emailVerified: false }
 
 			// The rules read email_verified from the ID token, so a fresh token makes it live at once
-			return sessionOf(user, true)
+			await user.getIdToken(true)
+			return sessionFrom(user)
 		} catch {
 			return rejectWithValue(ERROR_MESSAGES.VERIFICATION_CHECK_FAILED)
 		}
@@ -479,7 +453,6 @@ const signedOut = {
 	userId: null,
 	userName: null,
 	userEmail: null,
-	isAdmin: false,
 	emailVerified: false,
 	// Set by sign-up so the login page shows Check your inbox instead of moving on
 	awaitingVerification: false,
@@ -502,7 +475,6 @@ const authSlice = createSlice({
 			state.userId = null
 			state.userName = null
 			state.userEmail = null
-			state.isAdmin = false
 			state.emailVerified = false
 			state.awaitingVerification = false
 			state.sessionChecked = true
@@ -523,7 +495,6 @@ const authSlice = createSlice({
 			state.userId = action.payload.userId
 			state.userName = action.payload.userName
 			state.userEmail = action.payload.userEmail
-			state.isAdmin = action.payload.isAdmin
 			state.emailVerified = action.payload.emailVerified
 			state.sessionChecked = true
 		},
@@ -541,7 +512,6 @@ const authSlice = createSlice({
 				state.userId = action.payload.userId
 				state.userName = action.payload.userName
 				state.userEmail = action.payload.userEmail
-				state.isAdmin = action.payload.isAdmin
 				state.emailVerified = action.payload.emailVerified
 				state.awaitingVerification = action.payload.awaitingVerification
 				state.sessionChecked = true
@@ -605,11 +575,6 @@ export const selectUserName = createSelector(
 export const selectUserEmail = createSelector(
 	[selectAuthenticationState],
 	(authState) => authState.userEmail,
-)
-
-export const selectIsAdmin = createSelector(
-	[selectAuthenticationState],
-	(authState) => authState.isAdmin,
 )
 
 export const selectEmailVerified = createSelector(

@@ -12,19 +12,17 @@ import travellersReducer, {
 	selectSelectedTraveller,
 } from '@/store/slices/travellersSlice'
 
-const ADMIN_SESSION = {
-	userId: 'admin-uid',
-	userName: 'Admin',
-	userEmail: 'admin@example.com',
-	isAdmin: true,
+const TRAVELLER_SESSION = {
+	userId: 'traveller-uid',
+	userName: 'Traveller',
+	userEmail: 'traveller@example.com',
 }
 const STANDARD_SESSION = {
 	userId: 'standard-uid',
 	userName: 'Standard',
 	userEmail: 'standard@example.com',
-	isAdmin: false,
 }
-const VIEWED_TRAVELLER = { id: 'traveller-uid', firstName: 'Ada' }
+const VIEWED_TRAVELLER = { id: 'viewed-uid', firstName: 'Ada' }
 
 const createStore = () =>
 	configureTestStore({
@@ -38,11 +36,11 @@ const signInAs = (store, session) =>
 	store.dispatch(login.fulfilled(session, 'req', {}))
 
 describe('signing out and in as another user', () => {
-	it('does not carry over admin, traveller or selected traveller state', () => {
+	it('does not carry over traveller or selected traveller state', () => {
 		const store = createStore()
-		signInAs(store, ADMIN_SESSION)
+		signInAs(store, TRAVELLER_SESSION)
 		store.dispatch(
-			checkIsTraveller.fulfilled(true, 'req', ADMIN_SESSION.userId),
+			checkIsTraveller.fulfilled(true, 'req', TRAVELLER_SESSION.userId),
 		)
 		store.dispatch(
 			loadTraveller.fulfilled(
@@ -51,17 +49,13 @@ describe('signing out and in as another user', () => {
 				VIEWED_TRAVELLER.id,
 			),
 		)
-		expect(store.getState().authentication.isAdmin).toBe(true)
 		expect(selectIsTraveller(store.getState())).toBe(true)
 
 		store.dispatch(authActions.clearUser())
 		signInAs(store, STANDARD_SESSION)
 
 		const state = store.getState()
-		expect(state.authentication).toMatchObject({
-			userId: STANDARD_SESSION.userId,
-			isAdmin: false,
-		})
+		expect(state.authentication.userId).toBe(STANDARD_SESSION.userId)
 		expect(selectIsTraveller(state)).toBe(false)
 		expect(selectSelectedTraveller(state)).toBeNull()
 	})

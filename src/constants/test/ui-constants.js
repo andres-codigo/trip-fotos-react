@@ -142,12 +142,6 @@ export const TRAVELLER_ITEM = Object.freeze({
 	SEE_ALL_LINK: 'traveller-item-see-all',
 	MESSAGE: 'traveller-item-message',
 	VIEW_TRIP: 'traveller-item-view-trip',
-	DELETE: 'traveller-item-delete',
-	SPINNER: 'traveller-item-spinner',
-	ERROR_DIALOG: 'traveller-item-error-dialog',
-	DELETE_DIALOG: 'traveller-item-delete-dialog',
-	DELETE_CANCEL: 'traveller-item-delete-cancel',
-	DELETE_CONFIRM: 'traveller-item-delete-confirm',
 	EDIT: 'traveller-item-edit',
 })
 
