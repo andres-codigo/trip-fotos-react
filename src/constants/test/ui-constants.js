@@ -459,6 +459,12 @@ export const DELETE_ACCOUNT_DIALOG = Object.freeze({
 	TRY_AGAIN: 'delete-account-try-again',
 })
 
+export const DISCARD_CHANGES_DIALOG = Object.freeze({
+	ROOT: 'discard-changes-dialog',
+	KEEP: 'discard-changes-keep',
+	DISCARD: 'discard-changes-discard',
+})
+
 export const VERIFY_EMAIL_INBOX = Object.freeze({
 	ROOT: 'verify-email-inbox',
 	STATUS: 'verify-email-inbox-status',

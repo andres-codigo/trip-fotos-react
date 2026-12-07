@@ -48,7 +48,7 @@ Worth highlighting:
 - **Trip registration** — one form for the trip dates, description, cities (a type-ahead search with [Photon](https://photon.komoot.io), OpenStreetMap data) and photos, added by drag-and-drop or file picker with previews and optional alt text, put in order (the first is the cover), then compressed and uploaded to Cloud Storage with a progress bar.
 - **Public preview** — logged-out visitors browse a summary of every trip; the full trip, every photo and messaging need sign-in.
 - **Travellers** — a card grid with a city filter and paging, and a details page per traveller with a full-screen, swipeable photo viewer.
-- **Editing your trip** — change any part of your trip, add, remove (with Undo) or reorder photos, or delete your profile.
+- **Editing your trip** — change any part of your trip, add, remove (with Undo) or reorder photos, or delete your profile. Leaving Register or Edit your trip with unsaved changes asks before discarding them.
 - **Messaging** — travellers message each other in conversation threads, like a phone text thread, with unread counts and delete with Undo; no email is shared.
 - **Navigation** — header links on desktop and a bottom tab bar on phones, with Log out in an account menu.
 - **Admin tools** — an admin role, set as a Firebase custom claim and enforced by the rules, can remove a traveller and their data; on request, a script deletes a whole account as Delete account does.
@@ -68,7 +68,7 @@ Feature parity with the original Vue app is complete (epic [#274](https://github
 - Tighter trip checks: names, trip descriptions and cities have limits the server enforces too, and photos must be JPEG, PNG, WebP or GIF
 - Delete account: remove your account with its trip, photos and inbox from Account settings, confirmed with your password; messages you sent stay with the other traveller
 - Messages: a deleted conversation stays cleared when you open that traveller again
-- Reorder photos: drag a photo into place, or pick Make cover or another move from its menu, on Register and Edit your trip
+- Unsaved changes: leaving Register or Edit your trip with unsaved changes asks before discarding them
 - Developer tooling: issue-to-PR automation, faster scoped CI and local checks, an unused-code check, a leaner repo and test suite, a dev container that works outside VS Code and keeps the admin key across rebuilds, steadier visual checks, and AI guidance with drift checks for the code and the design system; the code is now MIT-licensed
 
 **Blocked**

@@ -7,7 +7,8 @@ import {
 	matchPath,
 	useNavigate,
 	useLocation,
-	BrowserRouter,
+	createBrowserRouter,
+	RouterProvider,
 	useInRouterContext,
 	useParams,
 } from 'react-router-dom'
@@ -347,14 +348,22 @@ function AppRoutes() {
 	)
 }
 
+let browserRouter
+
+// A data router, so Register and Edit your trip can block a navigation with unsaved changes; the routes stay in AppRoutes as descendant routes
+const getBrowserRouter = () => {
+	browserRouter ??= createBrowserRouter([
+		{ path: '*', element: <AppRoutes /> },
+	])
+	return browserRouter
+}
+
 export default function App() {
 	const inRouter = useInRouterContext()
 
 	return inRouter ? (
 		<AppRoutes />
 	) : (
-		<BrowserRouter>
-			<AppRoutes />
-		</BrowserRouter>
+		<RouterProvider router={getBrowserRouter()} />
 	)
 }

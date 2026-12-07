@@ -56,6 +56,7 @@ const TravellerRegistrationForm = ({
 	actions = null,
 	backLink = null,
 	focusPhotos = false,
+	onDirtyChange,
 }) => {
 	const isEditing = Boolean(initialTraveller)
 	const photos = useMemo(
@@ -228,6 +229,29 @@ const TravellerRegistrationForm = ({
 		photoOrder,
 		keyOf,
 	)
+
+	const initialCityIds = (initialTraveller?.cities ?? []).map(getCityId)
+	const isDirty =
+		formData[FIRST_NAME].value !== (initialTraveller?.firstName ?? '') ||
+		formData[LAST_NAME].value !== (initialTraveller?.lastName ?? '') ||
+		formData[TRIP_DESCRIPTION].value !==
+			(initialTraveller?.tripDescription ?? '') ||
+		formData[TRIP_START].value !== (initialTraveller?.tripStart ?? '') ||
+		formData[TRIP_END].value !== (initialTraveller?.tripEnd ?? '') ||
+		formData[CITIES].value.map(getCityId).join() !==
+			initialCityIds.join() ||
+		files.length > 0 ||
+		removedUrls.length > 0 ||
+		photos.some(({ url, alt }) => (alts[url] ?? '') !== (alt ?? '')) ||
+		orderedPhotos.map(keyOf).join() !==
+			[
+				...keptPhotos.map(({ url }) => url),
+				...files.map(({ id }) => id),
+			].join()
+
+	useEffect(() => {
+		onDirtyChange?.(isDirty)
+	}, [isDirty, onDirtyChange])
 
 	const handleApplyOrder = (order) => {
 		setPhotoOrder(order)
@@ -592,6 +616,7 @@ TravellerRegistrationForm.propTypes = {
 	actions: PropTypes.node,
 	backLink: PropTypes.node,
 	focusPhotos: PropTypes.bool,
+	onDirtyChange: PropTypes.func,
 }
 
 export default TravellerRegistrationForm

@@ -1,5 +1,7 @@
 import {
 	COMMON_SELECTORS,
+	DISCARD_CHANGES_DIALOG_SELECTORS,
+	TAB_BAR_SELECTORS,
 	EDIT_TRIP_SELECTORS,
 	FILE_UPLOADER_SELECTORS,
 	TRAVELLER_DETAIL_SELECTORS,
@@ -10,12 +12,14 @@ import {
 } from '../../../src/constants/test/selectors/components'
 import { API_DATABASE } from '../../../src/constants/api'
 import {
+	DISCARD_CHANGES_CONFIG,
 	EDIT_TRIP_CONFIG,
 	TRAVELLER_ITEM_CONFIG,
 	TRIP_PHOTOS_CONFIG,
 } from '../../../src/constants/travellers'
 import { TEST_USERS } from '../../../src/constants/config/users'
 import { PATHS } from '../../../src/constants/ui/paths'
+import { VIEWPORTS } from '../../../src/constants/config/viewports'
 
 import { performLogin } from '../../support/utils/authHelpers'
 import { atPath } from '../../support/utils/waitForSuccess'
@@ -64,6 +68,31 @@ describe('Edit Trip page', () => {
 		)
 
 		cy.checkA11y()
+	})
+
+	it('asks before the tab bar leaves an unsaved edit: Keep editing keeps it, Discard leaves', () => {
+		const { ROOT, KEEP, DISCARD } = DISCARD_CHANGES_DIALOG_SELECTORS
+		cy.viewport(VIEWPORTS.MOBILE.WIDTH, VIEWPORTS.MOBILE.HEIGHT)
+		openEditPage()
+		cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.FIRST_NAME_INPUT)
+			.clear()
+			.type('Grace')
+
+		cy.get(TAB_BAR_SELECTORS.TRAVELLERS).click()
+		cy.get(ROOT)
+			.should('be.visible')
+			.and('contain.text', DISCARD_CHANGES_CONFIG.EDIT_MESSAGE)
+		cy.get(KEEP).should('have.focus').click()
+		cy.get(ROOT).should('not.exist')
+		cy.location('pathname').should('eq', editPath)
+		cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.FIRST_NAME_INPUT).should(
+			'have.value',
+			'Grace',
+		)
+
+		cy.get(TAB_BAR_SELECTORS.TRAVELLERS).click()
+		cy.get(DISCARD).click()
+		cy.location('pathname').should('eq', PATHS.TRAVELLERS)
 	})
 
 	it('saves an edited field and shows it on the trip with the alert', () => {

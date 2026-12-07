@@ -8,6 +8,7 @@ import { toTripPhotos } from '@/utils/tripPhotos'
 import { cn } from '@/utils/cn'
 import { EDIT_TRIP, TRAVELLER_DETAIL } from '@/constants/test'
 import {
+	DISCARD_CHANGES_CONFIG,
 	EDIT_TRIP_CONFIG,
 	TRAVELLER_DETAIL_CONFIG,
 	TRAVELLER_ITEM_CONFIG,
@@ -35,6 +36,7 @@ import BaseProgress from '@/components/ui/progress/BaseProgress'
 import BaseSpinner from '@/components/ui/spinner/BaseSpinner'
 import ErrorMessage from '@/components/ui/error-message/ErrorMessage'
 
+import UnsavedChangesGuard from '@/components/forms/unsaved-changes-guard/UnsavedChangesGuard'
 import TravellerRegistrationForm from '@/components/forms/traveller-registration/TravellerRegistrationForm'
 import VerifyEmailNote from '@/components/forms/verify-email-note/VerifyEmailNote'
 
@@ -59,6 +61,7 @@ const EditTrip = () => {
 	const [isDeleting, setIsDeleting] = useState(false)
 	const [error, setError] = useState(null)
 	const [deleteError, setDeleteError] = useState(null)
+	const [isDirty, setIsDirty] = useState(false)
 	const deleteButtonRef = useRef(null)
 
 	const isOwnRecord = Boolean(userId) && id === userId
@@ -179,6 +182,11 @@ const EditTrip = () => {
 			tabIndex={-1}
 			className="mainContainer cardPage text-left">
 			<title>{`${EDIT_TRIP_CONFIG.TITLE} · ${GLOBAL.SITE_NAME}`}</title>
+			{/* Off while saving or deleting, so the move away afterwards goes through */}
+			<UnsavedChangesGuard
+				when={isDirty && !isSaving && !isDeleting}
+				message={DISCARD_CHANGES_CONFIG.EDIT_MESSAGE}
+			/>
 			{(error || deleteError) && (
 				<BaseDialog
 					show={true}
@@ -304,6 +312,7 @@ const EditTrip = () => {
 							key={traveller.id}
 							isLoading={isSaving}
 							onSubmit={handleSubmit}
+							onDirtyChange={setIsDirty}
 							initialTraveller={traveller}
 							title={EDIT_TRIP_CONFIG.TITLE}
 							submitLabel={EDIT_TRIP_CONFIG.SAVE_LABEL}

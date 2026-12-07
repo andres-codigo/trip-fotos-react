@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
 	fireEvent,
 	render,
@@ -7,18 +7,26 @@ import {
 	within,
 } from '@testing-library/react'
 import { Provider } from 'react-redux'
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
+import {
+	createMemoryRouter,
+	RouterProvider,
+	useLocation,
+} from 'react-router-dom'
 import configureTestStore from '@/testUtils/configureTestStore'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 
 import {
+	DISCARD_CHANGES_DIALOG,
 	EDIT_TRIP,
 	TRAVELLER_DETAIL,
 	VERIFY_EMAIL_NOTE,
 } from '@/constants/test'
 import { ERROR_MESSAGES } from '@/constants/errors'
 import { GLOBAL } from '@/constants/ui'
-import { EDIT_TRIP_CONFIG } from '@/constants/travellers'
+import {
+	DISCARD_CHANGES_CONFIG,
+	EDIT_TRIP_CONFIG,
+} from '@/constants/travellers'
 
 import EditTrip from '@/pages/edit-trip/EditTrip'
 import authenticationReducer from '@/store/slices/authenticationSlice'
@@ -62,10 +70,15 @@ vi.mock(
 			actions,
 			backLink,
 			focusPhotos,
+			onDirtyChange,
 		}) {
 			const [firstName, setFirstName] = useState(
 				initialTraveller.firstName,
 			)
+			const isDirty = firstName !== initialTraveller.firstName
+			useEffect(() => {
+				onDirtyChange(isDirty)
+			}, [isDirty, onDirtyChange])
 			return (
 				<form
 					data-cy="mock-form"
@@ -149,22 +162,16 @@ const renderPage = ({
 
 	return render(
 		<Provider store={store}>
-			<MemoryRouter initialEntries={[`/travellers/${id}/edit${hash}`]}>
-				<Routes>
-					<Route
-						path="/travellers/:id/edit"
-						element={<EditTrip />}
-					/>
-					<Route
-						path="/travellers/:id"
-						element={<LocationProbe />}
-					/>
-					<Route
-						path="/travellers"
-						element={<LocationProbe />}
-					/>
-				</Routes>
-			</MemoryRouter>
+			<RouterProvider
+				router={createMemoryRouter(
+					[
+						{ path: '/travellers/:id/edit', element: <EditTrip /> },
+						{ path: '/travellers/:id', element: <LocationProbe /> },
+						{ path: '/travellers', element: <LocationProbe /> },
+					],
+					{ initialEntries: [`/travellers/${id}/edit${hash}`] },
+				)}
+			/>
 		</Provider>,
 	)
 }
@@ -332,6 +339,9 @@ describe('<EditTrip />', () => {
 			}),
 		)
 		renderPage()
+		fireEvent.change(await screen.findByLabelText('First name'), {
+			target: { value: 'Grace' },
+		})
 		const dialog = await openDeleteDialog()
 		fireEvent.click(within(dialog).getByTestId(EDIT_TRIP.DELETE_CONFIRM))
 
@@ -375,5 +385,75 @@ describe('<EditTrip />', () => {
 		await waitFor(() =>
 			expect(screen.getByTestId(EDIT_TRIP.DELETE)).toHaveFocus(),
 		)
+	})
+
+	describe('Unsaved changes', () => {
+		const leave = () =>
+			fireEvent.click(screen.getByTestId(EDIT_TRIP.BACK_TO_TRIP))
+
+		it('leaves at once when nothing has changed', async () => {
+			renderPage()
+			await screen.findByLabelText('First name')
+			leave()
+
+			expect(await screen.findByTestId('probe')).toHaveTextContent(
+				'/travellers/me|',
+			)
+			expect(
+				screen.queryByTestId(DISCARD_CHANGES_DIALOG.ROOT),
+			).not.toBeInTheDocument()
+		})
+
+		it('asks before leaving with changes; Keep editing stays with them, Discard leaves', async () => {
+			renderPage()
+			const firstName = await screen.findByLabelText('First name')
+			fireEvent.change(firstName, { target: { value: 'Grace' } })
+			leave()
+
+			const dialog = await screen.findByTestId(
+				DISCARD_CHANGES_DIALOG.ROOT,
+			)
+			expect(dialog).toHaveTextContent(
+				DISCARD_CHANGES_CONFIG.EDIT_MESSAGE,
+			)
+			expect(
+				within(dialog).getByTestId(DISCARD_CHANGES_DIALOG.KEEP),
+			).toHaveFocus()
+
+			fireEvent.click(
+				within(dialog).getByTestId(DISCARD_CHANGES_DIALOG.KEEP),
+			)
+			await waitFor(() =>
+				expect(
+					screen.queryByTestId(DISCARD_CHANGES_DIALOG.ROOT),
+				).not.toBeInTheDocument(),
+			)
+			expect(screen.getByLabelText('First name')).toHaveValue('Grace')
+			expect(screen.queryByTestId('probe')).not.toBeInTheDocument()
+
+			leave()
+			fireEvent.click(
+				await screen.findByTestId(DISCARD_CHANGES_DIALOG.DISCARD),
+			)
+			expect(await screen.findByTestId('probe')).toHaveTextContent(
+				'/travellers/me|',
+			)
+		})
+
+		it('does not ask after a save', async () => {
+			mockUpdate.mockResolvedValue({ ...traveller, id: 'me' })
+			renderPage()
+			fireEvent.change(await screen.findByLabelText('First name'), {
+				target: { value: 'Grace' },
+			})
+			fireEvent.click(screen.getByText(EDIT_TRIP_CONFIG.SAVE_LABEL))
+
+			expect(await screen.findByTestId('probe')).toHaveTextContent(
+				`/travellers/me|${EDIT_TRIP_CONFIG.SAVED_MESSAGE}`,
+			)
+			expect(
+				screen.queryByTestId(DISCARD_CHANGES_DIALOG.ROOT),
+			).not.toBeInTheDocument()
+		})
 	})
 })

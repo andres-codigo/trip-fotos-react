@@ -35,6 +35,7 @@ import {
 	AUTH_ACTION_PAGE,
 	ACCOUNT_PAGE,
 	DELETE_ACCOUNT_DIALOG,
+	DISCARD_CHANGES_DIALOG,
 	VERIFY_EMAIL_INBOX,
 	VERIFY_EMAIL_NOTE,
 	VERIFY_EMAIL_STRIP,
@@ -461,6 +462,13 @@ export const DELETE_ACCOUNT_DIALOG_SELECTORS = Object.fromEntries(
 	Object.entries(DELETE_ACCOUNT_DIALOG).map(([key, id]) => [
 		key,
 		key.endsWith('_ERROR') ? getByDataCyError(id) : getByDataCy(id),
+	]),
+)
+
+export const DISCARD_CHANGES_DIALOG_SELECTORS = Object.fromEntries(
+	Object.entries(DISCARD_CHANGES_DIALOG).map(([key, id]) => [
+		key,
+		getByDataCy(id),
 	]),
 )
 

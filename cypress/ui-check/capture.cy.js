@@ -17,6 +17,7 @@ import {
 	ACCOUNT_MENU_SELECTORS,
 	ACCOUNT_PAGE_SELECTORS,
 	DELETE_ACCOUNT_DIALOG_SELECTORS,
+	DISCARD_CHANGES_DIALOG_SELECTORS,
 	AUTHENTICATION_FORM_SELECTORS,
 	AUTH_ACTION_PAGE_SELECTORS,
 	CHANGE_EMAIL_FORM_SELECTORS,
@@ -595,6 +596,29 @@ const fallbackThenLoading = ({ path, chunk, data, loading, name }) => {
 		shot(`${name}-loading-after-fallback-${width}`)
 	})
 	cy.then(() => Cypress.config('defaultCommandTimeout', commandTimeout))
+}
+
+// Leaves by the tab bar at and below 768px and by the header link above it, then shows the dialog with Keep editing focused, then Discard. Viewport shots, as the dialog is fixed to the window
+const discardDialogShots = (name, width) => {
+	const { ROOT, KEEP, DISCARD } = DISCARD_CHANGES_DIALOG_SELECTORS
+	cy.viewport(width, 720)
+	cy.get(
+		width <= 768
+			? TAB_BAR_SELECTORS.TRAVELLERS
+			: TOP_NAVIGATION_SELECTORS.NAV_MENU_ITEM_TRAVELLERS,
+	).click()
+	cy.get(ROOT).should('be.visible')
+	cy.get(KEEP).should('have.focus')
+	freezeAnimation()
+	forcePseudo(KEEP, ['focus', 'focus-visible'], { scroll: false })
+	shot(`${name}-keep-focused-${width}`, { capture: 'viewport' })
+	forcePseudo(KEEP, [], { scroll: false })
+	cy.get(DISCARD).focus()
+	forcePseudo(DISCARD, ['focus', 'focus-visible'], { scroll: false })
+	shot(`${name}-discard-focused-${width}`, { capture: 'viewport' })
+	forcePseudo(DISCARD, [], { scroll: false })
+	cy.get(KEEP).click()
+	cy.get(ROOT).should('not.exist')
 }
 
 // Skipped rather than left out, so the run lists what UI_CHECK_ONLY filtered away
@@ -2472,6 +2496,17 @@ describe(`UI check capture (${LABEL})`, () => {
 			})
 		})
 
+		capture('register-discard', () => {
+			eachWidth((width) => {
+				visit(PATHS.REGISTER)
+				cy.get(
+					TRAVELLER_REGISTRATION_FORM_SELECTORS.FIRST_NAME_INPUT,
+				).type('Amara')
+				assertSettled()
+				discardDialogShots('register-discard', width)
+			})
+		})
+
 		capture('register-files', () => {
 			eachWidth((width) => {
 				visit(PATHS.REGISTER)
@@ -3398,6 +3433,17 @@ describe(`UI check capture (${LABEL})`, () => {
 			})
 		})
 
+		capture('edit-discard', () => {
+			eachWidth((width) => {
+				visit(editTripPath)
+				cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.FIRST_NAME_INPUT)
+					.clear()
+					.type('Grace')
+				assertSettled()
+				discardDialogShots('edit-discard', width)
+			})
+		})
+
 		capture('edit-photo-count', () => {
 			cy.request({
 				url: emulatorDatabase(`travellers/${TEST_USERS.TRAVELLER.ID}`),
@@ -3493,6 +3539,10 @@ describe(`UI check capture (${LABEL})`, () => {
 
 				cy.get(grip(1)).click()
 				cy.get(PHOTO_REORDER_SELECTORS.MENU).should('be.visible')
+				// The moved row's tint clears on a timer, so wait it out to shoot the same frame every run
+				cy.get(PHOTO_REORDER_SELECTORS.ROW)
+					.eq(1)
+					.should('not.have.class', 'bg-surface-accent')
 				shot(`edit-reorder-menu-${width}`, VIEWPORT_SHOT)
 				cy.get(PHOTO_REORDER_SELECTORS.MAKE_COVER).click()
 				cy.get(grip(0)).should('have.focus')

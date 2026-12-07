@@ -128,6 +128,17 @@ export const EDIT_TRIP_CONFIG = Object.freeze({
 	DELETED_MESSAGE: 'Your profile has been deleted.',
 })
 
+// Asked on Register and Edit your trip before an in-app route leaves unsaved changes behind
+export const DISCARD_CHANGES_CONFIG = Object.freeze({
+	TITLE: 'Discard changes?',
+	REGISTER_MESSAGE:
+		"Your trip isn't registered yet. If you leave now, what you've entered and the photos you've added will be lost.",
+	EDIT_MESSAGE:
+		"Your changes to this trip aren't saved. If you leave now, they'll be lost.",
+	KEEP_LABEL: 'Keep editing',
+	DISCARD_LABEL: 'Discard',
+})
+
 export const TRIP_PHOTOS_CONFIG = Object.freeze({
 	LEGEND: 'Photos',
 	HELP: 'JPEG, PNG, WebP or GIF, up to 5 MB each.',
