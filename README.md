@@ -63,12 +63,12 @@ Feature parity with the original Vue app is complete (epic [#274](https://github
 
 **Recently shipped**
 
-- Protection from abuse: App Check with reCAPTCHA, and limits of 12 photos per trip, 2 MB per stored photo and one message of up to 1,000 characters every 10 seconds
 - Tighter trip checks: names, trip descriptions and cities have limits the server enforces too, and photos must be JPEG, PNG, WebP or GIF
 - Delete account: remove your account with its trip, photos and inbox from Account settings, confirmed with your password; messages you sent stay with the other traveller
 - Messages: a deleted conversation stays cleared when you open that traveller again
 - Unsaved changes: leaving Register or Edit your trip with unsaved changes asks before discarding them
 - No admin role: no account can change or delete another traveller's trip or read their messages; deletion on request runs as a script
+- Trip titles: every trip has a title that heads its card and details page, with the traveller's name as a byline
 - Developer tooling: issue-to-PR automation, faster scoped CI and local checks, an unused-code check, a leaner repo and test suite, a dev container that works outside VS Code and keeps the service-account key across rebuilds, steadier visual checks, and AI guidance with drift checks for the code and the design system; the code is now MIT-licensed
 
 **Blocked**
