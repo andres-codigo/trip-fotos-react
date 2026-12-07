@@ -76,8 +76,14 @@ describe('Register Page', () => {
 	})
 
 	it('registers a traveller with photos uploaded to Storage in the chosen order', () => {
-		const { firstName, lastName, tripDescription, tripStart, tripEnd } =
-			MOCK_TRAVELLERS.NEW_TRAVELLER
+		const {
+			firstName,
+			lastName,
+			title,
+			tripDescription,
+			tripStart,
+			tripEnd,
+		} = MOCK_TRAVELLERS.NEW_TRAVELLER
 
 		// A real Storage upload to the emulator (deleted in afterEach), not spied on: an intercepted upload stores an image the browser cannot show
 		// The trip and its public summary are saved in one root update
@@ -89,6 +95,7 @@ describe('Register Page', () => {
 		cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.LAST_NAME_INPUT).type(
 			lastName,
 		)
+		cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.TITLE_INPUT).type(title)
 		cy.get(
 			TRAVELLER_REGISTRATION_FORM_SELECTORS.TRIP_DESCRIPTION_INPUT,
 		).type(tripDescription)
@@ -131,7 +138,11 @@ describe('Register Page', () => {
 				// Only an excerpt of the description is public
 				expect(
 					update[`publicTrips/${TEST_USERS.STANDARD.ID}`],
-				).to.include({ firstName, tripExcerpt: tripDescription })
+				).to.include({
+					firstName,
+					title,
+					tripExcerpt: tripDescription,
+				})
 				expect(
 					update[`publicTrips/${TEST_USERS.STANDARD.ID}`],
 				).not.to.have.property('tripDescription')
@@ -175,6 +186,7 @@ describe('Register Page', () => {
 		cy.assertTravellerPersisted(TEST_USERS.STANDARD.ID, {
 			firstName,
 			lastName,
+			title,
 			tripStart,
 			tripEnd,
 		})
@@ -199,6 +211,7 @@ describe('Traveller database rules', () => {
 	const traveller = (fields) => ({
 		firstName: 'Rules',
 		lastName: 'Test',
+		title: 'Rules test',
 		tripDescription: 'Checking the trip date rules.',
 		cities: ['tokyo'],
 		files: ['https://example.com/photo.jpg'],
@@ -238,6 +251,15 @@ describe('Traveller database rules', () => {
 			.should('be.oneOf', [401, 403])
 	})
 
+	it('refuses a trip without a title', () => {
+		save(traveller({ title: undefined }))
+			.its('status')
+			.should('be.oneOf', [401, 403])
+		save(traveller({ title: '' }))
+			.its('status')
+			.should('be.oneOf', [401, 403])
+	})
+
 	it('refuses a field the app never writes', () => {
 		save(traveller({ featured: true }))
 			.its('status')
@@ -248,17 +270,25 @@ describe('Traveller database rules', () => {
 			.should('be.oneOf', [401, 403])
 	})
 
-	it('accepts names and a description up to their limits and refuses longer ones', () => {
-		const { NAME_MAX_LENGTH, TRIP_DESCRIPTION_MAX_LENGTH } = TRIP_LIMITS
+	it('accepts names, a title and a description up to their limits and refuses longer ones', () => {
+		const {
+			NAME_MAX_LENGTH,
+			TITLE_MAX_LENGTH,
+			TRIP_DESCRIPTION_MAX_LENGTH,
+		} = TRIP_LIMITS
 		save(
 			traveller({
 				firstName: 'a'.repeat(NAME_MAX_LENGTH),
 				lastName: 'a'.repeat(NAME_MAX_LENGTH),
+				title: 'a'.repeat(TITLE_MAX_LENGTH),
 				tripDescription: 'a'.repeat(TRIP_DESCRIPTION_MAX_LENGTH),
 			}),
 		)
 			.its('status')
 			.should('eq', 200)
+		save(traveller({ title: 'a'.repeat(TITLE_MAX_LENGTH + 1) }))
+			.its('status')
+			.should('be.oneOf', [401, 403])
 		save(traveller({ firstName: 'a'.repeat(NAME_MAX_LENGTH + 1) }))
 			.its('status')
 			.should('be.oneOf', [401, 403])

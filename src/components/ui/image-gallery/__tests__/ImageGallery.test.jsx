@@ -35,7 +35,8 @@ const renderGallery = ({
 		<MemoryRouter initialEntries={[initialEntry]}>
 			<ul>
 				<ImageGallery
-					title="Ada"
+					title="Turin by train"
+					name="Ada"
 					urls={galleryUrls}
 					dimensions={dimensions}
 					thumbnails={thumbnails}
@@ -78,7 +79,7 @@ const swipe = (points, { msPerMove = 100 } = {}) => {
 }
 
 describe('<ImageGallery />', () => {
-	it('uses a photo’s description as its alt text and caption, and the name and number otherwise', () => {
+	it('takes the trip title as its name, and a photo’s description as its alt text and caption, or the traveller and number otherwise', () => {
 		renderGallery({ alts: { 1: 'Charles Bridge at sunrise' } })
 		expect(
 			screen.getByRole('button', {
@@ -87,6 +88,10 @@ describe('<ImageGallery />', () => {
 		).toBeInTheDocument()
 
 		openAt(1)
+		// The lightbox is named after the trip; the photos after their traveller
+		expect(
+			screen.getByRole('dialog', { name: 'Turin by train' }),
+		).toBeInTheDocument()
 		expect(full()).toHaveAttribute('alt', 'Charles Bridge at sunrise')
 		expect(screen.getByTestId(IMAGE.CAPTION)).toHaveTextContent(
 			'Charles Bridge at sunrise',

@@ -135,6 +135,7 @@ export const UI_TEXT = {
 export const TRAVELLER_ITEM = Object.freeze({
 	ROOT: 'traveller-item',
 	NAME: 'traveller-item-name',
+	TITLE: 'traveller-item-title',
 	TRIP_DESCRIPTION: 'traveller-item-trip-description',
 	TRIP: 'traveller-item-trip',
 	BADGES: 'traveller-item-badges',
@@ -156,6 +157,7 @@ export const TRAVELLER_CARD_HEAD = Object.freeze({
 export const PUBLIC_TRAVELLER_ITEM = Object.freeze({
 	ROOT: 'public-traveller-item',
 	NAME: 'public-traveller-item-name',
+	TITLE: 'public-traveller-item-title',
 	TRIP: 'public-traveller-item-trip',
 	EXCERPT: 'public-traveller-item-excerpt',
 	BADGES: 'public-traveller-item-badges',
@@ -165,6 +167,7 @@ export const PUBLIC_TRAVELLER_ITEM = Object.freeze({
 
 export const TRAVELLER_SKELETON = Object.freeze({
 	ROOT: 'traveller-skeleton',
+	HEAD: 'traveller-skeleton-head',
 	TEXT: 'traveller-skeleton-text',
 	CHIP: 'traveller-skeleton-chip',
 	PHOTOS: 'traveller-skeleton-photos',
@@ -217,6 +220,7 @@ export const TRAVELLER_DETAIL = Object.freeze({
 	LAYOUT: 'traveller-detail-layout',
 	COLUMNS: 'traveller-detail-columns',
 	NAME: 'traveller-detail-name',
+	TITLE: 'traveller-detail-title',
 	SPINNER: 'traveller-detail-spinner',
 	NOT_FOUND: 'traveller-detail-not-found',
 	BACK_TO_TRAVELLERS: 'traveller-detail-back-to-travellers',

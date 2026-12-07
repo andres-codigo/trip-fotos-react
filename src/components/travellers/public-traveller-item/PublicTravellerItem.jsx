@@ -17,6 +17,7 @@ const PublicTravellerItem = ({
 	id,
 	firstName,
 	lastInitial,
+	title,
 	tripExcerpt,
 	cities,
 	tripStart,
@@ -36,23 +37,24 @@ const PublicTravellerItem = ({
 			data-cy={PUBLIC_TRAVELLER_ITEM.ROOT}>
 			<TravellerCardHead
 				name={name}
+				title={title}
 				tripStart={tripStart}
 				tripEnd={tripEnd}
 				daysInCity={daysInCity}
 				nameDataCy={PUBLIC_TRAVELLER_ITEM.NAME}
-				tripDataCy={PUBLIC_TRAVELLER_ITEM.TRIP}
-			/>
-			{/* Only the opening of the description is public; the clamp ends it in an ellipsis */}
-			{/* Always rendered, so the card keeps the five rows it shares with its neighbours; the clamp also needs a block parent, as a grid item it collapses to no height */}
-			<div className={cn('mt-3.5', tripExcerpt && 'mb-3')}>
-				{tripExcerpt && (
-					<p
-						className="m-0 line-clamp-2 italic"
-						data-cy={PUBLIC_TRAVELLER_ITEM.EXCERPT}>
-						{tripExcerpt}
-					</p>
-				)}
-			</div>
+				titleDataCy={PUBLIC_TRAVELLER_ITEM.TITLE}
+				tripDataCy={PUBLIC_TRAVELLER_ITEM.TRIP}>
+				{/* Only the opening of the description is public; the clamp ends it in an ellipsis. Always rendered, so a trip with no excerpt keeps the gap above its tags */}
+				<div className={cn('mt-3.5', tripExcerpt && 'mb-3')}>
+					{tripExcerpt && (
+						<p
+							className="m-0 line-clamp-2 italic"
+							data-cy={PUBLIC_TRAVELLER_ITEM.EXCERPT}>
+							{tripExcerpt}
+						</p>
+					)}
+				</div>
+			</TravellerCardHead>
 			<div
 				className="flex flex-wrap gap-2 self-start"
 				data-cy={PUBLIC_TRAVELLER_ITEM.BADGES}>
@@ -100,6 +102,7 @@ PublicTravellerItem.propTypes = {
 	id: PropTypes.string.isRequired,
 	firstName: PropTypes.string,
 	lastInitial: PropTypes.string,
+	title: PropTypes.string.isRequired,
 	tripExcerpt: PropTypes.string,
 	cities: PropTypes.arrayOf(
 		PropTypes.oneOfType([

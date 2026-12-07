@@ -5,11 +5,16 @@ import TravellerDetail from '@/pages/traveller-detail/TravellerDetail'
 import authenticationReducer from '@/store/slices/authenticationSlice'
 import travellersReducer from '@/store/slices/travellersSlice'
 
-import { COMMON_SELECTORS, TRAVELLER_DETAIL_SELECTORS } from '@/constants/test'
+import {
+	COMMON_SELECTORS,
+	TRAVELLER_CARD_HEAD_SELECTORS,
+	TRAVELLER_DETAIL_SELECTORS,
+} from '@/constants/test'
 
 const traveller = {
 	firstName: 'Ada',
 	lastName: 'Lovelace',
+	title: 'Engines of Turin',
 	tripDescription: 'Loves analytical engines',
 	tripStart: '2024-03-05',
 	tripEnd: '2024-03-11',
@@ -63,20 +68,20 @@ describe('<TravellerDetail />', () => {
 		cy.intercept('GET', '**/travellers/nope.json', { body: null })
 	})
 
-	it('keeps the placeholder heading hidden while loading, then shows the name inside the profile card', () => {
+	it('keeps the placeholder heading hidden while loading, then shows the trip title inside the profile card', () => {
 		cy.intercept('GET', '**/travellers/abc.json', {
 			body: traveller,
 			delay: 500,
 		}).as('slowTraveller')
 		mountPage()
-		cy.get(TRAVELLER_DETAIL_SELECTORS.NAME)
+		cy.get(TRAVELLER_DETAIL_SELECTORS.TITLE)
 			.should('have.text', 'Traveller')
 			.and('have.css', 'width', '1px')
 		cy.wait('@slowTraveller')
 		cy.get(TRAVELLER_DETAIL_SELECTORS.PROFILE)
 			.parent()
-			.find(TRAVELLER_DETAIL_SELECTORS.NAME)
-			.should('have.text', 'Ada Lovelace')
+			.find(TRAVELLER_DETAIL_SELECTORS.TITLE)
+			.should('have.text', 'Engines of Turin')
 			.and('not.have.css', 'width', '1px')
 	})
 
@@ -222,13 +227,13 @@ describe('<TravellerDetail />', () => {
 			})
 			cy.viewport(1280, 900)
 			mountPage()
-			// The visible icon, not its full-width wrapper, starts where the name will
+			// The visible icon, not its full-width wrapper, starts where the card head will
 			cy.get(
 				`${TRAVELLER_DETAIL_SELECTORS.SPINNER} ${COMMON_SELECTORS.BASE_SPINNER_ICON}`,
 			).then(($icon) => {
 				const left = $icon[0].getBoundingClientRect().left
-				cy.get(TRAVELLER_DETAIL_SELECTORS.NAME).should(($name) => {
-					expect($name[0].getBoundingClientRect().left).to.be.closeTo(
+				cy.get(TRAVELLER_CARD_HEAD_SELECTORS.ROOT).should(($head) => {
+					expect($head[0].getBoundingClientRect().left).to.be.closeTo(
 						left,
 						1,
 					)

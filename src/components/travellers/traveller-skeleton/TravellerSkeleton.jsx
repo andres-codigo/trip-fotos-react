@@ -24,36 +24,43 @@ const TravellerSkeleton = ({ isPublic = false }) => (
 		aria-hidden="true"
 		className="traveller-card"
 		data-cy={TRAVELLER_SKELETON.ROOT}>
-		{/* The card head: avatar, then the name and the trip line */}
-		<div className="flex items-start gap-3">
+		{/* The card head: the avatar beside the name and trip line, then the title over the text, as the card's own two rows */}
+		<div
+			className="flex items-center gap-3"
+			data-cy={TRAVELLER_SKELETON.HEAD}>
 			<span className={cn(BLOCK, 'size-10 shrink-0 rounded-full')} />
-			<div className="flex flex-1 flex-col gap-1">
-				<span className="flex h-[1.425rem] items-center">
-					<span className={cn(BLOCK, 'h-4.5 w-3/5')} />
+			<div className="flex flex-1 flex-col gap-px">
+				<span className="flex h-[1.21875rem] items-center">
+					<span className={cn(BLOCK, 'h-3.5 w-[45%]')} />
 				</span>
-				<span className="flex h-5 items-center">
-					<span className={cn(BLOCK, 'h-3 w-2/5')} />
+				<span className="flex h-[1.1rem] items-center">
+					<span className={cn(BLOCK, 'h-[0.6875rem] w-[35%]')} />
 				</span>
 			</div>
 		</div>
-		{/* The signed-in description runs to its 250-character cap; the public excerpt is clamped to two lines */}
-		<div
-			className="mt-3.5 mb-3"
-			data-cy={TRAVELLER_SKELETON.TEXT}>
-			{isPublic ? (
-				<>
-					<Line className="w-full" />
-					<Line className="w-3/4" />
-				</>
-			) : (
-				<>
-					<Line className="w-full" />
-					<Line className="w-full" />
-					<Line className="w-full" />
-					<Line className="w-11/12" />
-					<Line className="w-1/3" />
-				</>
-			)}
+		<div>
+			<span className="mt-3.5 flex h-[1.425rem] items-center">
+				<span className={cn(BLOCK, 'h-4.5 w-4/5')} />
+			</span>
+			{/* The signed-in description runs to its 250-character cap; the public excerpt is clamped to two lines */}
+			<div
+				className="mt-3.5 mb-3"
+				data-cy={TRAVELLER_SKELETON.TEXT}>
+				{isPublic ? (
+					<>
+						<Line className="w-full" />
+						<Line className="w-3/4" />
+					</>
+				) : (
+					<>
+						<Line className="w-full" />
+						<Line className="w-full" />
+						<Line className="w-full" />
+						<Line className="w-11/12" />
+						<Line className="w-1/3" />
+					</>
+				)}
+			</div>
 		</div>
 		{/* A tag's line of small text and its padding */}
 		<div className="flex flex-wrap gap-2 self-start text-sm">

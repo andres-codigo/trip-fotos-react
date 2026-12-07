@@ -11,6 +11,7 @@ const renderHead = (props = {}) =>
 	render(
 		<TravellerCardHead
 			name="Amara Okafor"
+			title="Old Prague, then Tokyo night markets"
 			tripStart="2025-03-12"
 			tripEnd="2025-03-19"
 			nameDataCy={NAME_ID}
@@ -23,12 +24,25 @@ describe('<TravellerCardHead />', () => {
 	it.each([
 		['a full name', 'Amara Okafor'],
 		['a public short name', 'Amara O.'],
-	])('shows the initials for %s', (_, name) => {
+	])('shows the initials and byline for %s', (_, name) => {
 		renderHead({ name })
 
 		expect(screen.getByTestId(AVATAR.ROOT)).toHaveTextContent(/^AO$/)
+		expect(screen.getByTestId(NAME_ID)).toHaveTextContent(name)
+		expect(screen.queryByRole('heading', { name })).not.toBeInTheDocument()
+	})
+
+	it.each([
+		['a card', undefined, 3],
+		['Traveller detail', 'h1', 1],
+	])('heads %s with the trip title', (_, titleAs, level) => {
+		renderHead({ titleAs })
+
 		expect(
-			screen.getByRole('heading', { level: 3, name }),
+			screen.getByRole('heading', {
+				level,
+				name: 'Old Prague, then Tokyo night markets',
+			}),
 		).toBeInTheDocument()
 	})
 
@@ -39,6 +53,7 @@ describe('<TravellerCardHead />', () => {
 		rerender(
 			<TravellerCardHead
 				name="Amara Okafor"
+				title="Old Prague, then Tokyo night markets"
 				isOwn
 			/>,
 		)

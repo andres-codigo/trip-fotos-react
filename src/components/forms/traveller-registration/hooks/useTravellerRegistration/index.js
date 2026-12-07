@@ -46,6 +46,7 @@ const useTravellerRegistration = (initialTraveller = null) => {
 	const {
 		FIRST_NAME,
 		LAST_NAME,
+		TITLE,
 		TRIP_DESCRIPTION,
 		TRIP_START,
 		TRIP_END,
@@ -56,6 +57,7 @@ const useTravellerRegistration = (initialTraveller = null) => {
 	const [formData, setFormData] = useState(() => ({
 		[FIRST_NAME]: field(initialTraveller?.firstName ?? ''),
 		[LAST_NAME]: field(initialTraveller?.lastName ?? ''),
+		[TITLE]: field(initialTraveller?.title ?? ''),
 		[TRIP_DESCRIPTION]: field(initialTraveller?.tripDescription ?? ''),
 		[TRIP_START]: field(initialTraveller?.tripStart ?? ''),
 		[TRIP_END]: field(initialTraveller?.tripEnd ?? ''),
@@ -95,6 +97,13 @@ const useTravellerRegistration = (initialTraveller = null) => {
 			return {
 				isValid: false,
 				message: VALIDATION_MESSAGES.LAST_NAME_REQUIRED,
+			}
+		}
+
+		if (id === TITLE && value.trim() === '') {
+			return {
+				isValid: false,
+				message: VALIDATION_MESSAGES.TITLE_REQUIRED,
 			}
 		}
 
@@ -242,6 +251,7 @@ const useTravellerRegistration = (initialTraveller = null) => {
 			const dataToSubmit = {
 				[FIRST_NAME]: formData[FIRST_NAME].value,
 				[LAST_NAME]: formData[LAST_NAME].value,
+				[TITLE]: formData[TITLE].value,
 				[TRIP_DESCRIPTION]: formData[TRIP_DESCRIPTION].value,
 				[TRIP_START]: formData[TRIP_START].value,
 				[TRIP_END]: formData[TRIP_END].value,

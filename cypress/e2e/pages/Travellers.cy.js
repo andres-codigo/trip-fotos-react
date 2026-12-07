@@ -135,6 +135,9 @@ describe('Travellers page > logged out', () => {
 		cy.get(PUBLIC_TRAVELLER_ITEM_SELECTORS.NAME)
 			.first()
 			.should('have.text', `${FIRST.firstName} ${FIRST.lastName[0]}.`)
+		cy.get(PUBLIC_TRAVELLER_ITEM_SELECTORS.TITLE)
+			.first()
+			.should('have.text', FIRST.title)
 		cy.get(PUBLIC_TRAVELLER_ITEM_SELECTORS.NAME)
 			.last()
 			.should('have.text', `${SECOND.firstName} ${SECOND.lastName[0]}.`)
@@ -187,6 +190,7 @@ describe('Public trips database rules', () => {
 	const PUBLIC_FIELDS = [
 		'firstName',
 		'lastInitial',
+		'title',
 		'tripExcerpt',
 		'cities',
 		'tripStart',
@@ -214,6 +218,7 @@ describe('Public trips database rules', () => {
 	const summary = (fields) => ({
 		firstName: 'Rules',
 		lastInitial: 'T',
+		title: 'Rules test',
 		cities: ['tokyo'],
 		...fields,
 	})

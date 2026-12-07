@@ -32,7 +32,8 @@ const mountGallery = (
 		<MemoryRouter initialEntries={[initialEntry]}>
 			<ul>
 				<ImageGallery
-					title="Ada"
+					title="Turin by train"
+					name="Ada"
 					urls={urls}
 					urlParam="photo"
 				/>

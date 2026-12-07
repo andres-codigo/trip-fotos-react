@@ -33,8 +33,7 @@ import BaseCard from '@/components/ui/card/BaseCard'
 import ImageGallery from '@/components/ui/image-gallery/ImageGallery'
 import ErrorMessage from '@/components/ui/error-message/ErrorMessage'
 import BaseSpinner from '@/components/ui/spinner/BaseSpinner'
-import TripSummary from '@/components/travellers/trip-summary/TripSummary'
-import YouTag from '@/components/travellers/you-tag/YouTag'
+import TravellerCardHead from '@/components/travellers/traveller-card-head/TravellerCardHead'
 import TabBarIcon from '@/components/layout/tab-bar/TabBarIcon'
 
 import useScrollToAnchor from '@/pages/traveller-detail/hooks/useScrollToAnchor'
@@ -89,6 +88,9 @@ const TravellerDetail = () => {
 	const showProfile = !isLoading && traveller
 	const fullName = showProfile
 		? `${traveller.firstName} ${traveller.lastName}`
+		: null
+	const pageTitle = showProfile
+		? traveller.title
 		: TRAVELLER_DETAIL_CONFIG.FALLBACK_TITLE
 	const isOwnRecord = id === userId
 	const canContact = !isOwnRecord && isTraveller
@@ -107,27 +109,14 @@ const TravellerDetail = () => {
 		isActive: shouldScrollToPhotos,
 	})
 
-	const name = (
+	// Loading and not found have no trip to head, so the page keeps its <h1>; hidden rather than removed while loading, so no placeholder flashes above the spinner
+	const heading = (
 		<h1
-			className={cn(
-				'm-0 text-title font-bold',
-				// Hidden rather than removed while loading, so the page still has its <h1> without a placeholder flashing above the spinner
-				isLoading && 'sr-only',
-			)}
-			data-cy={TRAVELLER_DETAIL.NAME}>
-			{fullName}
+			className={cn('m-0 text-title font-bold', isLoading && 'sr-only')}
+			data-cy={TRAVELLER_DETAIL.TITLE}>
+			{pageTitle}
 		</h1>
 	)
-	// Your own trip carries the same "You" tag as its Travellers card, wrapping under a long name
-	const heading =
-		showProfile && isOwnRecord ? (
-			<div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-				{name}
-				<YouTag />
-			</div>
-		) : (
-			name
-		)
 
 	return (
 		<main
@@ -135,7 +124,7 @@ const TravellerDetail = () => {
 			tabIndex={-1}
 			className="mainContainer cardPage text-left"
 			data-cy={TRAVELLER_DETAIL.ROOT}>
-			<title>{`${fullName} · ${GLOBAL.SITE_NAME}`}</title>
+			<title>{`${pageTitle} · ${GLOBAL.SITE_NAME}`}</title>
 			{/* Not found stays in one column; loading takes the profile's width, so the spinner sits where the name will be */}
 			<div
 				className={
@@ -209,14 +198,19 @@ const TravellerDetail = () => {
 									/>
 								</div>
 							)}
-							{heading}
+							<TravellerCardHead
+								name={fullName}
+								title={traveller.title}
+								titleAs="h1"
+								isOwn={isOwnRecord}
+								tripStart={traveller.tripStart}
+								tripEnd={traveller.tripEnd}
+								daysInCity={traveller.daysInCity}
+								nameDataCy={TRAVELLER_DETAIL.NAME}
+								titleDataCy={TRAVELLER_DETAIL.TITLE}
+								tripDataCy={TRAVELLER_DETAIL.TRIP}
+							/>
 							<section data-cy={TRAVELLER_DETAIL.PROFILE}>
-								<TripSummary
-									tripStart={traveller.tripStart}
-									tripEnd={traveller.tripEnd}
-									daysInCity={traveller.daysInCity}
-									data-cy={TRAVELLER_DETAIL.TRIP}
-								/>
 								<p
 									className="whitespace-pre-line italic"
 									data-cy={TRAVELLER_DETAIL.TRIP_DESCRIPTION}>
@@ -330,7 +324,8 @@ const TravellerDetail = () => {
 									className={IMAGES_LIST}
 									data-cy={TRAVELLER_DETAIL.IMAGES_LIST}>
 									<ImageGallery
-										title={fullName}
+										title={traveller.title}
+										name={fullName}
 										urls={files}
 										dimensions={traveller?.fileDimensions}
 										thumbnails={traveller?.fileThumbnails}

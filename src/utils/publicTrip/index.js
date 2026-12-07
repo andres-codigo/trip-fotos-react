@@ -22,6 +22,7 @@ const toExcerpt = (description) => {
 export const toPublicTrip = ({
 	firstName,
 	lastName,
+	title,
 	tripDescription,
 	cities,
 	tripStart,
@@ -47,6 +48,7 @@ export const toPublicTrip = ({
 	return {
 		firstName: firstName?.trim() ?? null,
 		lastInitial: lastInitial?.toLocaleUpperCase('en-GB') ?? null,
+		title: title?.trim() || null,
 		tripExcerpt: toExcerpt(tripDescription),
 		cities: cities ?? null,
 		tripStart: tripStart ?? null,

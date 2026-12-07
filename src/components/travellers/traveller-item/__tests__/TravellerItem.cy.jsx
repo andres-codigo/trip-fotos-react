@@ -5,11 +5,13 @@ import authenticationReducer from '@/store/slices/authenticationSlice'
 import travellersReducer from '@/store/slices/travellersSlice'
 
 import { COMMON_SELECTORS, TRAVELLER_ITEM_SELECTORS } from '@/constants/test'
+import { TRAVELLERS_GRID } from '@/constants/ui'
 
 const traveller = {
 	id: 'abc',
 	firstName: 'Ada',
 	lastName: 'Lovelace',
+	title: 'Engines of Turin',
 	tripDescription: 'Loves analytical engines',
 	tripStart: '2024-03-05',
 	tripEnd: '2024-03-11',
@@ -25,13 +27,8 @@ const photos = (n) =>
 	Array.from({ length: n }, (_, i) => `https://example.com/${i}.jpg`)
 
 describe('<TravellerItem />', () => {
-	const render = ({
-		props = {},
-		auth = {},
-		isTraveller = false,
-		width,
-	} = {}) => {
-		const store = configureTestStore({
+	const makeStore = ({ auth = {}, isTraveller = false } = {}) =>
+		configureTestStore({
 			reducer: {
 				authentication: authenticationReducer,
 				travellers: travellersReducer,
@@ -48,6 +45,9 @@ describe('<TravellerItem />', () => {
 				},
 			},
 		})
+
+	const render = ({ props = {}, auth, isTraveller, width } = {}) => {
+		const store = makeStore({ auth, isTraveller })
 
 		cy.mountWithProviders(
 			<ul style={width ? { width } : undefined}>
@@ -112,6 +112,72 @@ describe('<TravellerItem />', () => {
 				expect(Math.abs(down - across)).to.be.lessThan(6)
 			})
 		})
+	})
+
+	// Cards in a row share their rows: a one-line title must not leave a gap above its description, and the buttons stay under the photos
+	it('keeps each description under its own title and every row level across cards', () => {
+		cy.viewport(1280, 900)
+		const titles = [
+			'Rain, river and rooftops in Prague',
+			'Neon Tokyo, then slow mornings in Kyoto and the hills',
+			'Old souks and open dunes in Dubai',
+		]
+		cy.mountWithProviders(
+			<ul
+				className={TRAVELLERS_GRID}
+				style={{ width: 1160 }}>
+				{titles.map((title, index) => (
+					<TravellerItem
+						key={title}
+						{...traveller}
+						id={`trip-${index}`}
+						title={title}
+						files={photos(8)}
+					/>
+				))}
+			</ul>,
+			makeStore(),
+		)
+
+		const rects = (selector) =>
+			cy
+				.get(selector)
+				.then(($els) =>
+					[...$els].map((el) => el.getBoundingClientRect()),
+				)
+
+		rects(TRAVELLER_ITEM_SELECTORS.TITLE).then((titleRects) => {
+			expect(titleRects[1].height).to.be.greaterThan(
+				titleRects[0].height * 1.5,
+			)
+			rects(TRAVELLER_ITEM_SELECTORS.TRIP_DESCRIPTION).then(
+				(descriptionRects) =>
+					descriptionRects.forEach((description, index) =>
+						expect(
+							description.top - titleRects[index].bottom,
+						).to.be.closeTo(14, 0.5),
+					),
+			)
+		})
+		;[
+			TRAVELLER_ITEM_SELECTORS.NAME,
+			TRAVELLER_ITEM_SELECTORS.BADGES,
+			TRAVELLER_ITEM_SELECTORS.IMAGES_LIST,
+			TRAVELLER_ITEM_SELECTORS.VIEW_TRIP,
+		].forEach((selector) =>
+			rects(selector).then(([first, ...others]) =>
+				others.forEach((rect) =>
+					expect(rect.top).to.be.closeTo(first.top, 0.5),
+				),
+			),
+		)
+		rects(TRAVELLER_ITEM_SELECTORS.IMAGES_LIST).then((lists) =>
+			rects(TRAVELLER_ITEM_SELECTORS.VIEW_TRIP).then((buttons) =>
+				buttons.forEach((button, index) =>
+					expect(button.top).to.be.at.least(lists[index].bottom),
+				),
+			),
+		)
 	})
 
 	it('has no axe violations', () => {

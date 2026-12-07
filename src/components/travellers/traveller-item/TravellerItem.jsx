@@ -27,6 +27,7 @@ const TravellerItem = ({
 	id,
 	firstName,
 	lastName,
+	title,
 	tripDescription,
 	tripStart,
 	tripEnd,
@@ -70,18 +71,20 @@ const TravellerItem = ({
 			data-cy={TRAVELLER_ITEM.ROOT}>
 			<TravellerCardHead
 				name={fullName}
+				title={title}
 				isOwn={isOwnRecord}
 				tripStart={tripStart}
 				tripEnd={tripEnd}
 				daysInCity={daysInCity}
 				nameDataCy={TRAVELLER_ITEM.NAME}
-				tripDataCy={TRAVELLER_ITEM.TRIP}
-			/>
-			<p
-				className="mt-3.5 mb-3 italic"
-				data-cy={TRAVELLER_ITEM.TRIP_DESCRIPTION}>
-				{shortenTripDescription(tripDescription)}
-			</p>
+				titleDataCy={TRAVELLER_ITEM.TITLE}
+				tripDataCy={TRAVELLER_ITEM.TRIP}>
+				<p
+					className="mt-3.5 mb-3 italic"
+					data-cy={TRAVELLER_ITEM.TRIP_DESCRIPTION}>
+					{shortenTripDescription(tripDescription)}
+				</p>
+			</TravellerCardHead>
 			<div
 				className="flex flex-wrap gap-2 self-start"
 				data-cy={TRAVELLER_ITEM.BADGES}>
@@ -100,7 +103,8 @@ const TravellerItem = ({
 						className={CARD_PHOTOS.LIST}
 						data-cy={TRAVELLER_ITEM.IMAGES_LIST}>
 						<ImageGallery
-							title={fullName}
+							title={title}
+							name={fullName}
 							dimensions={fileDimensions}
 							thumbnails={fileThumbnails}
 							alts={fileAlts}
@@ -181,6 +185,7 @@ TravellerItem.propTypes = {
 	id: PropTypes.string.isRequired,
 	firstName: PropTypes.string,
 	lastName: PropTypes.string,
+	title: PropTypes.string.isRequired,
 	tripDescription: PropTypes.string,
 	tripStart: PropTypes.string,
 	tripEnd: PropTypes.string,

@@ -21,6 +21,7 @@ import {
 import { COLUMNS_MEDIA_QUERY, GLOBAL } from '@/constants/ui'
 import {
 	TRAVELLER_REGISTRATION_FIELDS,
+	TRAVELLER_REGISTRATION_TEXT,
 	TRIP_DATES_CONFIG,
 	TRIP_PHOTOS_CONFIG,
 } from '@/constants/travellers'
@@ -31,6 +32,7 @@ const FORM_SELECTORS = {
 	FORM: 'traveller-registration-form',
 	FIRST_NAME_INPUT: 'first-name-input',
 	LAST_NAME_INPUT: 'last-name-input',
+	TITLE_INPUT: 'title-input',
 	TRIP_DESCRIPTION_INPUT: 'trip-description-input',
 	TRIP_START_INPUT: 'trip-start-input',
 	TRIP_END_INPUT: 'trip-end-input',
@@ -75,6 +77,7 @@ describe('<TravellerRegistrationForm />', () => {
 		formData: {
 			firstName: { value: '', message: '', isValid: true },
 			lastName: { value: '', message: '', isValid: true },
+			title: { value: '', message: '', isValid: true },
 			tripDescription: { value: '', message: '', isValid: true },
 			tripStart: { value: '', message: '', isValid: true },
 			tripEnd: { value: '', message: '', isValid: true },
@@ -97,6 +100,7 @@ describe('<TravellerRegistrationForm />', () => {
 				onSuccess?.({
 					firstName: '',
 					lastName: '',
+					title: '',
 					tripDescription: '',
 					tripStart: '',
 					tripEnd: '',
@@ -115,6 +119,7 @@ describe('<TravellerRegistrationForm />', () => {
 		const FIELDS = [
 			FORM_SELECTORS.FIRST_NAME_INPUT,
 			FORM_SELECTORS.LAST_NAME_INPUT,
+			FORM_SELECTORS.TITLE_INPUT,
 			FORM_SELECTORS.TRIP_DESCRIPTION_INPUT,
 			FORM_SELECTORS.TRIP_START_INPUT,
 			FORM_SELECTORS.TRIP_END_INPUT,
@@ -139,6 +144,7 @@ describe('<TravellerRegistrationForm />', () => {
 			;[
 				FORM_SELECTORS.FIRST_NAME_INPUT,
 				FORM_SELECTORS.LAST_NAME_INPUT,
+				FORM_SELECTORS.TITLE_INPUT,
 				FORM_SELECTORS.TRIP_START_INPUT,
 				FORM_SELECTORS.TRIP_END_INPUT,
 			].forEach((field) =>
@@ -190,6 +196,7 @@ describe('<TravellerRegistrationForm />', () => {
 				formData: {
 					firstName: { value: '', message: '', isValid: true },
 					lastName: { value: '', message: '', isValid: true },
+					title: { value: '', message: '', isValid: true },
 					tripDescription: { value: '', message: '', isValid: true },
 					tripStart: { value: '', message: '', isValid: true },
 					tripEnd: { value: '', message: '', isValid: true },
@@ -278,8 +285,12 @@ describe('<TravellerRegistrationForm />', () => {
 	})
 
 	describe('Form field configuration', () => {
-		it('caps the names and the trip description at the lengths the rules accept', () => {
+		it('caps the names, the title and the trip description at the lengths the rules accept', () => {
 			render(<TravellerRegistrationForm onSubmit={mockOnSubmit} />)
+
+			expect(
+				screen.getByTestId(FORM_SELECTORS.TITLE_INPUT),
+			).toHaveAttribute('maxLength', String(TRIP_LIMITS.TITLE_MAX_LENGTH))
 
 			expect(
 				screen.getByTestId(FORM_SELECTORS.FIRST_NAME_INPUT),
@@ -293,6 +304,31 @@ describe('<TravellerRegistrationForm />', () => {
 				'maxLength',
 				String(TRIP_LIMITS.TRIP_DESCRIPTION_MAX_LENGTH),
 			)
+		})
+
+		it('asks for the trip title between Last name and About your trip, with its rule up front', () => {
+			render(<TravellerRegistrationForm onSubmit={mockOnSubmit} />)
+
+			const title = screen.getByLabelText(
+				TRAVELLER_REGISTRATION_TEXT.TITLE_LABEL,
+				{ exact: false },
+			)
+			expect(title).toHaveAccessibleDescription(
+				TRAVELLER_REGISTRATION_TEXT.TITLE_HELP,
+			)
+			const order = [
+				FORM_SELECTORS.LAST_NAME_INPUT,
+				FORM_SELECTORS.TITLE_INPUT,
+				FORM_SELECTORS.TRIP_DESCRIPTION_INPUT,
+			].map((id) => screen.getByTestId(id))
+			expect(
+				order[0].compareDocumentPosition(order[1]) &
+					Node.DOCUMENT_POSITION_FOLLOWING,
+			).toBeTruthy()
+			expect(
+				order[1].compareDocumentPosition(order[2]) &
+					Node.DOCUMENT_POSITION_FOLLOWING,
+			).toBeTruthy()
 		})
 
 		it('renders the trip dates as two date inputs in a "Trip dates" group, capped at today', () => {
@@ -429,6 +465,7 @@ describe('<TravellerRegistrationForm />', () => {
 						isValid: false,
 					},
 					lastName: { value: '', message: '', isValid: true },
+					title: { value: '', message: '', isValid: true },
 					tripDescription: { value: '', message: '', isValid: true },
 					tripStart: { value: '', message: '', isValid: true },
 					tripEnd: { value: '', message: '', isValid: true },
@@ -452,6 +489,7 @@ describe('<TravellerRegistrationForm />', () => {
 				formData: {
 					firstName: { value: '', message: '', isValid: true },
 					lastName: { value: '', message: '', isValid: true },
+					title: { value: '', message: '', isValid: true },
 					tripDescription: { value: '', message: '', isValid: true },
 					tripStart: { value: '', message: '', isValid: true },
 					tripEnd: { value: '', message: '', isValid: true },
@@ -589,6 +627,11 @@ describe('<TravellerRegistrationForm />', () => {
 				isValid: false,
 				message: VALIDATION_MESSAGES.FIRST_NAME_REQUIRED,
 			},
+			title: {
+				value: '',
+				isValid: false,
+				message: VALIDATION_MESSAGES.TITLE_REQUIRED,
+			},
 			cities: {
 				value: [],
 				isValid: false,
@@ -617,6 +660,7 @@ describe('<TravellerRegistrationForm />', () => {
 				.map((link) => [link.textContent, link.getAttribute('href')]),
 		).toEqual([
 			[VALIDATION_MESSAGES.FIRST_NAME_REQUIRED, '#firstName'],
+			[VALIDATION_MESSAGES.TITLE_REQUIRED, '#title'],
 			[VALIDATION_MESSAGES.CITIES_REQUIRED, '#cities'],
 			[VALIDATION_MESSAGES.PHOTOS_REQUIRED, '#files'],
 		])
@@ -656,6 +700,7 @@ describe('<TravellerRegistrationForm />', () => {
 		const fields = {
 			firstName: 'Amara',
 			lastName: '',
+			title: '',
 			tripDescription: '',
 			tripStart: '',
 			tripEnd: '',
@@ -942,6 +987,17 @@ describe('<TravellerRegistrationForm />', () => {
 
 			useTravellerRegistration.mockReturnValue(
 				withField('firstName', 'Amara'),
+			)
+			rerender(
+				<TravellerRegistrationForm
+					onSubmit={mockOnSubmit}
+					onDirtyChange={onDirtyChange}
+				/>,
+			)
+			expect(lastDirty(onDirtyChange)).toBe(true)
+
+			useTravellerRegistration.mockReturnValue(
+				withField('title', 'A week in Lisbon'),
 			)
 			rerender(
 				<TravellerRegistrationForm

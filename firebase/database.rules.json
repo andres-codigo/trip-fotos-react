@@ -4,12 +4,15 @@
 			".read": "auth != null",
 			"$uid": {
 				".write": "auth != null && auth.uid === $uid && (auth.token.email_verified === true || !newData.exists())",
-				".validate": "newData.hasChildren(['firstName', 'lastName', 'tripDescription', 'cities', 'files'])",
+				".validate": "newData.hasChildren(['firstName', 'lastName', 'title', 'tripDescription', 'cities', 'files'])",
 				"firstName": {
 					".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 50"
 				},
 				"lastName": {
 					".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 50"
+				},
+				"title": {
+					".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60"
 				},
 				"tripDescription": {
 					".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 2500"
@@ -95,12 +98,15 @@
 			".read": true,
 			"$uid": {
 				".write": "auth != null && auth.uid === $uid && (auth.token.email_verified === true || !newData.exists())",
-				".validate": "newData.hasChildren(['firstName', 'cities'])",
+				".validate": "newData.hasChildren(['firstName', 'title', 'cities'])",
 				"firstName": {
 					".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 50"
 				},
 				"lastInitial": {
 					".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 2"
+				},
+				"title": {
+					".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60"
 				},
 				"tripExcerpt": {
 					".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200"

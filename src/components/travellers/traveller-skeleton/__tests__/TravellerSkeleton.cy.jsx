@@ -1,7 +1,11 @@
 import TravellerSkeleton from '@/components/travellers/traveller-skeleton/TravellerSkeleton'
 import BaseBadge from '@/components/ui/badge/BaseBadge'
 import BaseButton from '@/components/ui/button/BaseButton'
-import { TRAVELLER_SKELETON_SELECTORS } from '@/constants/test'
+import TravellerCardHead from '@/components/travellers/traveller-card-head/TravellerCardHead'
+import {
+	TRAVELLER_CARD_HEAD_SELECTORS,
+	TRAVELLER_SKELETON_SELECTORS,
+} from '@/constants/test'
 
 const mountCard = () =>
 	cy.mount(
@@ -30,6 +34,44 @@ describe('<TravellerSkeleton />', () => {
 				expect(width).to.equal(40)
 				expect(height).to.equal(40)
 			})
+	})
+
+	// The real byline and one-line title, so the description starts where the card's will
+	it('matches the card head: a byline as tall as the real one, then a title line 14px below', () => {
+		cy.mount(
+			<div>
+				<ul className="m-0 w-full list-none p-0">
+					<TravellerSkeleton />
+				</ul>
+				<div className="grid">
+					<TravellerCardHead
+						name="Amara Okafor"
+						title="Old Prague"
+						tripStart="2025-03-12"
+						tripEnd="2025-03-19"
+					/>
+				</div>
+			</div>,
+		)
+		cy.get(TRAVELLER_SKELETON_SELECTORS.HEAD).then(($skeleton) => {
+			cy.get(TRAVELLER_CARD_HEAD_SELECTORS.ROOT).should(($head) => {
+				expect(
+					$skeleton[0].getBoundingClientRect().height,
+				).to.be.closeTo($head[0].getBoundingClientRect().height, 0.5)
+			})
+			cy.get(TRAVELLER_SKELETON_SELECTORS.TEXT).then(($text) => {
+				cy.get('h3').should(($title) => {
+					const skeletonGap =
+						$text[0].getBoundingClientRect().top -
+						$skeleton[0].getBoundingClientRect().bottom
+					const cardGap =
+						$title[0].getBoundingClientRect().bottom +
+						14 -
+						$title.parent().prev()[0].getBoundingClientRect().bottom
+					expect(skeletonGap).to.be.closeTo(cardGap, 1)
+				})
+			})
+		})
 	})
 
 	it('sets each text line one body line apart', () => {

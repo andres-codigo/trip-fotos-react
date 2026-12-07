@@ -95,10 +95,14 @@ describe('Edit Trip page', () => {
 		cy.location('pathname').should('eq', PATHS.TRAVELLERS)
 	})
 
-	it('saves an edited field and shows it on the trip with the alert', () => {
+	it('saves edited fields and shows them on the trip with the alert', () => {
+		const title = 'A slower week than planned'
 		const description = 'Rewritten after the trip.'
 		openEditPage()
 
+		cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.TITLE_INPUT)
+			.clear()
+			.type(title)
 		cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.TRIP_DESCRIPTION_INPUT)
 			.clear()
 			.type(description)
@@ -110,11 +114,13 @@ describe('Edit Trip page', () => {
 			'contain.text',
 			EDIT_TRIP_CONFIG.SAVED_MESSAGE,
 		)
+		cy.get(TRAVELLER_DETAIL_SELECTORS.TITLE).should('have.text', title)
 		cy.get(TRAVELLER_DETAIL_SELECTORS.TRIP_DESCRIPTION).should(
 			'have.text',
 			description,
 		)
 		cy.assertTravellerPersisted(TRAVELLER_ID, {
+			title,
 			tripDescription: description,
 		})
 	})
