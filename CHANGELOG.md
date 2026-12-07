@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.34.7](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.6...v0.34.7) (2026-12-07)
+
+
+### Enhancements
+
+* a trip title heads the cards and detail page, with the name as a byline ([#902](https://github.com/andres-codigo/trip-fotos-react/issues/902)) ([09f49b9](https://github.com/andres-codigo/trip-fotos-react/commit/09f49b9498a6695a9fedd790b0e75397976c776d))
+
 ## [0.34.6](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.5...v0.34.6) (2026-12-07)
 
 
