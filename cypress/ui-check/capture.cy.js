@@ -872,6 +872,7 @@ describe(`UI check capture (${LABEL})`, () => {
 							[`travellers/${localId}`]: {
 								firstName: 'Amara',
 								lastName: 'Okafor',
+								title: 'Tiles and trams in Lisbon',
 								tripDescription:
 									'Three days of tiles and trams.',
 								cities: ['lisbon'],
@@ -1780,6 +1781,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				body: {
 					firstName: 'Broken',
 					lastName: 'Image',
+					title: 'New Year in Oslo',
 					tripDescription:
 						'A traveller whose photo URL is unreachable.',
 					tripStart: '2024-12-28',
@@ -1848,6 +1850,7 @@ describe(`UI check capture (${LABEL})`, () => {
 					body: {
 						firstName: `Many${index}`,
 						lastName: 'Cities',
+						title: 'Two days away',
 						tripDescription: 'Seeded for the city filter.',
 						daysInCity: 2,
 						cities: [city],
@@ -1966,6 +1969,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				body: {
 					firstName: 'Photo',
 					lastName: 'States',
+					title: 'A day in Lisbon',
 					tripDescription:
 						'Thumbnails, a legacy photo, a failing thumbnail and a slow photo.',
 					tripStart: '2025-06-14',
@@ -2461,16 +2465,16 @@ describe(`UI check capture (${LABEL})`, () => {
 				// Each summary link focuses its own field, the error now sitting between its label and the field
 				const { FIRST_NAME_INPUT, TRIP_START_INPUT } =
 					TRAVELLER_REGISTRATION_FORM_SELECTORS
-				cy.get(ERROR_SUMMARY_SELECTORS.LINK).should('have.length', 7)
-				cy.get(ERROR_SUMMARY_SELECTORS.LINK).eq(3).click()
+				cy.get(ERROR_SUMMARY_SELECTORS.LINK).should('have.length', 8)
+				cy.get(ERROR_SUMMARY_SELECTORS.LINK).eq(4).click()
 				cy.get(TRIP_START_INPUT).should('have.focus')
-				cy.get(ERROR_SUMMARY_SELECTORS.LINK).eq(6).click()
+				cy.get(ERROR_SUMMARY_SELECTORS.LINK).eq(7).click()
 				cy.get(FILE_UPLOADER_SELECTORS.FILE_DROP_INPUT).should(
 					'have.focus',
 				)
 				cy.get(ERROR_SUMMARY_SELECTORS.LINK).first().click()
 				cy.get(FIRST_NAME_INPUT).should('have.focus')
-				cy.get(ERROR_SUMMARY_SELECTORS.LINK).eq(5).click()
+				cy.get(ERROR_SUMMARY_SELECTORS.LINK).eq(6).click()
 				cy.get(COMBOBOX_SELECTORS.INPUT).should('have.focus')
 				shot(`register-errors-cities-link-${width}`)
 
@@ -2701,6 +2705,9 @@ describe(`UI check capture (${LABEL})`, () => {
 			)
 			cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.LAST_NAME_INPUT).type(
 				'Check',
+			)
+			cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.TITLE_INPUT).type(
+				'A capture-script trip',
 			)
 			cy.get(
 				TRAVELLER_REGISTRATION_FORM_SELECTORS.TRIP_DESCRIPTION_INPUT,
@@ -3659,6 +3666,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				body: {
 					firstName: 'María Fernanda',
 					lastName: 'Castellanos-Whitfield de la Torre',
+					title: 'Slow trains and long lunches across the whole of Patagonia',
 				},
 			})
 			eachWidth((width) => {
@@ -3901,6 +3909,7 @@ describe(`UI check capture (${LABEL})`, () => {
 					body: {
 						firstName: `Few${index}`,
 						lastName: 'Cities',
+						title: 'Two days away',
 						tripDescription: 'Seeded for the short city filter.',
 						daysInCity: 2,
 						cities: [city],

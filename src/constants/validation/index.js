@@ -7,6 +7,7 @@ export const VALIDATION_MESSAGES = {
 	// TRAVELLER REGISTRATION FORM
 	FIRST_NAME_REQUIRED: 'Enter your first name.',
 	LAST_NAME_REQUIRED: 'Enter your last name.',
+	TITLE_REQUIRED: 'Enter a trip title.',
 	TRIP_DESCRIPTION_REQUIRED: 'Tell other travellers about your trip.',
 	TRIP_START_REQUIRED: 'Enter the day your trip started.',
 	TRIP_END_REQUIRED: 'Enter the day your trip ended.',
@@ -33,6 +34,7 @@ export const VALIDATION_MESSAGES = {
 // Must match the travellers and publicTrips limits in firebase/database.rules.json
 export const TRIP_LIMITS = Object.freeze({
 	NAME_MAX_LENGTH: 50,
+	TITLE_MAX_LENGTH: 60,
 	TRIP_DESCRIPTION_MAX_LENGTH: 2500,
 	MAX_CITIES: 10,
 	MAX_PHOTOS: 12,

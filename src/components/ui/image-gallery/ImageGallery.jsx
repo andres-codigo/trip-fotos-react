@@ -177,8 +177,10 @@ Slide.propTypes = {
 }
 
 // With a `urlParam` the open photo lives in the URL as a 1-based number, so it can be shared and Back closes it
+// `title` names the lightbox; `name` is whose photos they are, for the tiles' fallback descriptions
 const ImageGallery = ({
 	title,
+	name,
 	urls,
 	dimensions,
 	thumbnails,
@@ -374,7 +376,7 @@ const ImageGallery = ({
 	}, [currentUrl, isCurrentSettled])
 
 	const altFor = (position) =>
-		alts?.[position] || `${title}'s photo ${position + 1}`
+		alts?.[position] || `${name}'s photo ${position + 1}`
 	const description = isOpen ? (alts?.[index] ?? '') : ''
 	const addTo = (setter, url) =>
 		setter((prev) => (prev.has(url) ? prev : new Set(prev).add(url)))
@@ -384,7 +386,7 @@ const ImageGallery = ({
 			{urls.map((url, position) => (
 				<BaseImage
 					key={url}
-					title={title}
+					title={name}
 					url={url}
 					dimensions={dimensions?.[position]}
 					thumbnails={thumbnails?.[position]}
@@ -434,7 +436,7 @@ const ImageGallery = ({
 									<RadixDialog.Title
 										className="m-0 min-w-0 truncate text-[0.9375rem] font-medium text-text-muted"
 										data-cy={DIALOG.TITLE}>
-										{`${title}'s photos`}
+										{title}
 									</RadixDialog.Title>
 									<RadixDialog.Close
 										type="button"
@@ -571,6 +573,7 @@ const ImageGallery = ({
 
 ImageGallery.propTypes = {
 	title: PropTypes.string.isRequired,
+	name: PropTypes.string.isRequired,
 	urls: PropTypes.arrayOf(PropTypes.string).isRequired,
 	dimensions: PropTypes.oneOfType([
 		PropTypes.arrayOf(PropTypes.object),

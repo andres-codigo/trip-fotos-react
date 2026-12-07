@@ -11,6 +11,7 @@ export const TRAVELLER_AREAS = TRAVELLER_REGISTRATION_CITIES.map(({ id }) => id)
 export const TRAVELLER_REGISTRATION_FIELDS = Object.freeze({
 	FIRST_NAME: 'firstName',
 	LAST_NAME: 'lastName',
+	TITLE: 'title',
 	TRIP_DESCRIPTION: 'tripDescription',
 	TRIP_START: 'tripStart',
 	TRIP_END: 'tripEnd',
@@ -29,6 +30,8 @@ export const TRIP_DATES_CONFIG = Object.freeze({
 
 export const TRAVELLER_REGISTRATION_TEXT = Object.freeze({
 	TRIP_DETAILS_HEADING: 'Trip details',
+	TITLE_LABEL: 'Trip title',
+	TITLE_HELP: 'A few words that head your trip’s card, up to 60 characters.',
 })
 
 export const TRAVELLER_REGISTRATION_SUCCESS_MESSAGE =

@@ -278,6 +278,7 @@ export const registerTraveller = createAsyncThunk(
 			const travellerData = {
 				firstName: data.firstName,
 				lastName: data.lastName,
+				title: data.title,
 				tripDescription: data.tripDescription,
 				tripStart: data.tripStart,
 				tripEnd: data.tripEnd,
@@ -356,6 +357,7 @@ export const updateTraveller = createAsyncThunk(
 			const changes = {
 				firstName: data.firstName,
 				lastName: data.lastName,
+				title: data.title,
 				tripDescription: data.tripDescription,
 				tripStart: data.tripStart,
 				tripEnd: data.tripEnd,
@@ -444,6 +446,7 @@ export const updateTravellers = createAsyncThunk(
 				id: key,
 				firstName: responseData[key].firstName,
 				lastName: responseData[key].lastName,
+				title: responseData[key].title,
 				tripDescription: responseData[key].tripDescription,
 				tripStart: responseData[key].tripStart,
 				tripEnd: responseData[key].tripEnd,

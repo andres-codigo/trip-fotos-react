@@ -24,6 +24,7 @@ const mountItem = (photos, width = 600, tripExcerpt) =>
 					id="abc"
 					firstName="Amara"
 					lastInitial="O"
+					title="Lanterns and temples"
 					tripExcerpt={tripExcerpt}
 					tripStart="2024-03-05"
 					tripEnd="2024-03-11"

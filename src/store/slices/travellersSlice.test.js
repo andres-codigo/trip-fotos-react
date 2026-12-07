@@ -362,6 +362,7 @@ describe('travellersSlice', () => {
 		const mockRegistrationData = {
 			firstName: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.firstName,
 			lastName: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.lastName,
+			title: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.title,
 			tripDescription:
 				MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.tripDescription,
 			tripStart: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.tripStart,
@@ -392,6 +393,7 @@ describe('travellersSlice', () => {
 					id: MOCK_USER.USER_ID,
 					firstName: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.firstName,
 					lastName: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.lastName,
+					title: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.title,
 					tripDescription:
 						MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.tripDescription,
 					tripStart: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.tripStart,
@@ -412,6 +414,7 @@ describe('travellersSlice', () => {
 					savedUpdate()[`publicTrips/${MOCK_USER.USER_ID}`]
 				expect(summary).toMatchObject({
 					firstName: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.firstName,
+					title: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.title,
 					tripExcerpt:
 						MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.tripDescription,
 					cities: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.cities,
@@ -981,6 +984,7 @@ describe('travellersSlice', () => {
 		const edit = {
 			firstName: 'Amara',
 			lastName: 'Okafor',
+			title: 'Cherry blossom week',
 			tripDescription: 'Cherry blossom season.',
 			tripStart: '2025-03-12',
 			tripEnd: '2025-03-19',
@@ -1030,6 +1034,7 @@ describe('travellersSlice', () => {
 				expect(savedBody()).toEqual({
 					firstName: 'Amara',
 					lastName: 'Okafor',
+					title: 'Cherry blossom week',
 					tripDescription: 'Cherry blossom season.',
 					tripStart: '2025-03-12',
 					tripEnd: '2025-03-19',
@@ -1047,6 +1052,7 @@ describe('travellersSlice', () => {
 				).toEqual({
 					firstName: 'Amara',
 					lastInitial: 'O',
+					title: 'Cherry blossom week',
 					tripExcerpt: 'Cherry blossom season.',
 					cities: ['tokyo'],
 					tripStart: '2025-03-12',

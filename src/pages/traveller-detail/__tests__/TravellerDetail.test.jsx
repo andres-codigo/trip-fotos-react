@@ -1,5 +1,5 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react'
-import { COLUMNS_MEDIA_QUERY } from '@/constants/ui'
+import { COLUMNS_MEDIA_QUERY, GLOBAL } from '@/constants/ui'
 import { Provider } from 'react-redux'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import configureTestStore from '@/testUtils/configureTestStore'
@@ -20,6 +20,7 @@ import travellersReducer from '@/store/slices/travellersSlice'
 const traveller = {
 	firstName: 'Ada',
 	lastName: 'Lovelace',
+	title: 'Engines of Turin',
 	tripDescription: 'a'.repeat(300),
 	tripStart: '2024-12-28',
 	tripEnd: '2025-01-03',
@@ -118,8 +119,9 @@ describe('<TravellerDetail />', () => {
 	it('tags your own trip "You" after the name, and nobody else\'s', async () => {
 		const { unmount } = renderPage({ userId: 'abc' })
 		await screen.findByTestId(TRAVELLER_DETAIL.PROFILE)
-		const name = screen.getByTestId(TRAVELLER_DETAIL.NAME)
-		expect(name.nextElementSibling).toHaveTextContent(/^You$/)
+		expect(screen.getByTestId(TRAVELLER_DETAIL.NAME)).toHaveTextContent(
+			/^Ada LovelaceYou$/,
+		)
 		unmount()
 
 		renderPage({ userId: 'someone-else' })
@@ -127,14 +129,18 @@ describe('<TravellerDetail />', () => {
 		expect(screen.queryByText('You')).not.toBeInTheDocument()
 	})
 
-	it('renders the full profile and all photos', async () => {
+	it('renders the full profile, headed by the trip title, and all photos', async () => {
 		renderPage()
 		expect(
 			await screen.findByRole('heading', {
 				level: 1,
-				name: 'Ada Lovelace',
+				name: 'Engines of Turin',
 			}),
 		).toBeInTheDocument()
+		expect(document.title).toBe(`Engines of Turin · ${GLOBAL.SITE_NAME}`)
+		expect(screen.getByTestId(TRAVELLER_DETAIL.NAME)).toHaveTextContent(
+			/^Ada Lovelace$/,
+		)
 		expect(
 			screen.getByTestId(TRAVELLER_DETAIL.TRIP_DESCRIPTION).textContent,
 		).toBe('a'.repeat(300))

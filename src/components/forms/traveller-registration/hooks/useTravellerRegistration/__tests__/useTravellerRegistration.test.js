@@ -13,6 +13,7 @@ describe('useTravellerRegistration', () => {
 		expect(result.current.formData).toEqual({
 			firstName: { value: '', message: '', isValid: true },
 			lastName: { value: '', message: '', isValid: true },
+			title: { value: '', message: '', isValid: true },
 			tripDescription: { value: '', message: '', isValid: true },
 			tripStart: { value: '', message: '', isValid: true },
 			tripEnd: { value: '', message: '', isValid: true },
@@ -26,6 +27,7 @@ describe('useTravellerRegistration', () => {
 			useTravellerRegistration({
 				firstName: 'Amara',
 				lastName: 'Okafor',
+				title: 'Cherry blossom week',
 				tripDescription: 'Cherry blossom season.',
 				tripStart: '2025-03-12',
 				tripEnd: '2025-03-19',
@@ -36,6 +38,11 @@ describe('useTravellerRegistration', () => {
 		expect(result.current.formData).toEqual({
 			firstName: { value: 'Amara', message: '', isValid: true },
 			lastName: { value: 'Okafor', message: '', isValid: true },
+			title: {
+				value: 'Cherry blossom week',
+				message: '',
+				isValid: true,
+			},
 			tripDescription: {
 				value: 'Cherry blossom season.',
 				message: '',
@@ -215,6 +222,10 @@ describe('useTravellerRegistration', () => {
 			VALIDATION_MESSAGES.FIRST_NAME_REQUIRED,
 		)
 		expect(result.current.formData.lastName.isValid).toBe(false)
+		expect(result.current.formData.title).toMatchObject({
+			isValid: false,
+			message: VALIDATION_MESSAGES.TITLE_REQUIRED,
+		})
 		expect(result.current.formData.tripDescription.isValid).toBe(false)
 		expect(result.current.formData.tripDescription.message).toBe(
 			VALIDATION_MESSAGES.TRIP_DESCRIPTION_REQUIRED,
@@ -235,8 +246,14 @@ describe('useTravellerRegistration', () => {
 		const mockOnSuccess = vi.fn()
 		const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {})
 
-		const { firstName, lastName, tripDescription, tripStart, tripEnd } =
-			MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE
+		const {
+			firstName,
+			lastName,
+			title,
+			tripDescription,
+			tripStart,
+			tripEnd,
+		} = MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE
 
 		act(() => {
 			result.current.handleInputChange({
@@ -244,6 +261,9 @@ describe('useTravellerRegistration', () => {
 			})
 			result.current.handleInputChange({
 				target: { id: 'lastName', value: lastName },
+			})
+			result.current.handleInputChange({
+				target: { id: 'title', value: title },
 			})
 			result.current.handleInputChange({
 				target: { id: 'tripDescription', value: tripDescription },
@@ -265,6 +285,7 @@ describe('useTravellerRegistration', () => {
 		expect(mockOnSuccess).toHaveBeenCalledWith({
 			firstName,
 			lastName,
+			title,
 			tripDescription,
 			tripStart,
 			tripEnd,
@@ -273,6 +294,24 @@ describe('useTravellerRegistration', () => {
 		})
 
 		consoleSpy.mockRestore()
+	})
+
+	it('refuses a title of only spaces on submit', () => {
+		const { result } = renderHook(() => useTravellerRegistration())
+
+		act(() => {
+			result.current.handleInputChange({
+				target: { id: 'title', value: '   ' },
+			})
+		})
+		act(() => {
+			result.current.submitHandler(vi.fn())({ preventDefault: vi.fn() })
+		})
+
+		expect(result.current.formData.title).toMatchObject({
+			isValid: false,
+			message: VALIDATION_MESSAGES.TITLE_REQUIRED,
+		})
 	})
 
 	it('raises no error while typing, or when an empty or blank field is left', () => {
@@ -344,6 +383,9 @@ describe('useTravellerRegistration', () => {
 			})
 			result.current.handleInputChange({
 				target: { id: 'lastName', value: 'Lovelace' },
+			})
+			result.current.handleInputChange({
+				target: { id: 'title', value: 'Engines of Turin' },
 			})
 			result.current.handleInputChange({
 				target: { id: 'tripDescription', value: 'Hi' },

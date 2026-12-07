@@ -17,6 +17,7 @@ const STALE_TRAVELLER = {
 	id: STALE_ID,
 	firstName: 'Stale',
 	lastName: 'Traveller',
+	title: 'Left behind',
 	tripDescription: 'Left behind in localStorage',
 	daysInCity: '3',
 	cities: ['Nowhere'],

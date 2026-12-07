@@ -117,6 +117,7 @@ const TravellerRegistrationForm = ({
 	const {
 		FIRST_NAME,
 		LAST_NAME,
+		TITLE,
 		TRIP_DESCRIPTION,
 		TRIP_START,
 		TRIP_END,
@@ -136,6 +137,12 @@ const TravellerRegistrationForm = ({
 			testId: 'last-name-input',
 			autoComplete: 'family-name',
 			maxLength: TRIP_LIMITS.NAME_MAX_LENGTH,
+		},
+		[TITLE]: {
+			label: TRAVELLER_REGISTRATION_TEXT.TITLE_LABEL,
+			testId: 'title-input',
+			helpText: TRAVELLER_REGISTRATION_TEXT.TITLE_HELP,
+			maxLength: TRIP_LIMITS.TITLE_MAX_LENGTH,
 		},
 		[TRIP_DESCRIPTION]: {
 			label: 'About your trip',
@@ -170,6 +177,7 @@ const TravellerRegistrationForm = ({
 			required: true,
 			showRequiredMark: true,
 			autoComplete: config.autoComplete,
+			helpText: config.helpText,
 			maxLength: config.maxLength,
 			'data-cy': config.testId,
 		}
@@ -234,6 +242,7 @@ const TravellerRegistrationForm = ({
 	const isDirty =
 		formData[FIRST_NAME].value !== (initialTraveller?.firstName ?? '') ||
 		formData[LAST_NAME].value !== (initialTraveller?.lastName ?? '') ||
+		formData[TITLE].value !== (initialTraveller?.title ?? '') ||
 		formData[TRIP_DESCRIPTION].value !==
 			(initialTraveller?.tripDescription ?? '') ||
 		formData[TRIP_START].value !== (initialTraveller?.tripStart ?? '') ||
@@ -296,6 +305,7 @@ const TravellerRegistrationForm = ({
 		const errors = [
 			FIRST_NAME,
 			LAST_NAME,
+			TITLE,
 			TRIP_DESCRIPTION,
 			TRIP_START,
 			TRIP_END,
@@ -363,6 +373,15 @@ const TravellerRegistrationForm = ({
 						{renderVisuallyHiddenError(
 							formData[LAST_NAME],
 							'last-name-error',
+							'sr-only',
+						)}
+					</div>
+
+					<div className="my-2">
+						<Input {...getInputProps(TITLE)} />
+						{renderVisuallyHiddenError(
+							formData[TITLE],
+							'title-error',
 							'sr-only',
 						)}
 					</div>
@@ -596,6 +615,7 @@ TravellerRegistrationForm.propTypes = {
 	initialTraveller: PropTypes.shape({
 		firstName: PropTypes.string,
 		lastName: PropTypes.string,
+		title: PropTypes.string,
 		tripDescription: PropTypes.string,
 		tripStart: PropTypes.string,
 		tripEnd: PropTypes.string,

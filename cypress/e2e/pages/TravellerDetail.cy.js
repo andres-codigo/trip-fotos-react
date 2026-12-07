@@ -5,6 +5,7 @@ import {
 } from '../../../src/constants/test/selectors/components'
 import { MOCK_TRAVELLERS } from '../../../src/constants/test/mock-data/mock-travellers'
 import { TEST_USERS } from '../../../src/constants/config/users'
+import { GLOBAL } from '../../../src/constants/ui/global'
 import { PATHS } from '../../../src/constants/ui/paths'
 import { conversationId } from '../../../src/utils/conversationId'
 
@@ -35,6 +36,12 @@ describe('Traveller Detail page', () => {
 			'eq',
 			detailPath(TEST_USERS.TRAVELLER.ID),
 		)
+		// The trip's title heads the page and names the tab, with the traveller as its byline
+		cy.get(TRAVELLER_DETAIL_SELECTORS.TITLE).should(
+			'have.text',
+			PHOTOGRAPHER.title,
+		)
+		cy.title().should('eq', `${PHOTOGRAPHER.title} · ${GLOBAL.SITE_NAME}`)
 		cy.get(TRAVELLER_DETAIL_SELECTORS.NAME).should(
 			'contain.text',
 			`${PHOTOGRAPHER.firstName} ${PHOTOGRAPHER.lastName}`,

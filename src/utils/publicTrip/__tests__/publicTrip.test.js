@@ -11,6 +11,7 @@ import {
 const record = {
 	firstName: 'Amara',
 	lastName: 'okafor',
+	title: ' Old Prague, then Tokyo night markets ',
 	tripDescription: 'Eight slow days in Prague.',
 	tripStart: '2025-03-12',
 	tripEnd: '2025-03-19',
@@ -37,6 +38,7 @@ describe('toPublicTrip', () => {
 		expect(toPublicTrip(record)).toEqual({
 			firstName: 'Amara',
 			lastInitial: 'O',
+			title: 'Old Prague, then Tokyo night markets',
 			tripExcerpt: 'Eight slow days in Prague.',
 			cities: ['prague', 'tokyo'],
 			tripStart: '2025-03-12',
@@ -164,6 +166,7 @@ describe('toPublicTrip', () => {
 		expect(toPublicTrip({ firstName: 'Kofi', daysInCity: 8 })).toEqual({
 			firstName: 'Kofi',
 			lastInitial: null,
+			title: null,
 			tripExcerpt: null,
 			cities: null,
 			tripStart: null,

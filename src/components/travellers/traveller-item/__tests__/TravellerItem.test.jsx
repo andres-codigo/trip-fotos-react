@@ -26,6 +26,7 @@ const baseProps = {
 	id: 'abc',
 	firstName: 'Ada',
 	lastName: 'Lovelace',
+	title: 'Engines of Turin',
 	tripDescription: 'Loves analytical engines',
 	tripStart: '2024-03-05',
 	tripEnd: '2024-03-11',
@@ -66,8 +67,14 @@ describe('<TravellerItem />', () => {
 	})
 
 	describe('Rendering', () => {
-		it('renders name, trip dates and length, and trip description', () => {
+		it('renders the title as the heading, then name, trip dates and length, and trip description', () => {
 			renderItem()
+			expect(
+				screen.getByRole('heading', {
+					level: 3,
+					name: 'Engines of Turin',
+				}),
+			).toHaveAttribute('data-cy', TRAVELLER_ITEM.TITLE)
 			expect(screen.getByTestId(TRAVELLER_ITEM.NAME)).toHaveTextContent(
 				'Ada Lovelace',
 			)

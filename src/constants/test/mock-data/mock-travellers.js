@@ -3,6 +3,7 @@ export const MOCK_TRAVELLERS = {
 		id: 'user1',
 		firstName: 'John',
 		lastName: 'Doe',
+		title: 'A week in the city',
 		tripDescription: 'Test description',
 		tripStart: '2025-03-12',
 		tripEnd: '2025-03-19',
@@ -14,6 +15,7 @@ export const MOCK_TRAVELLERS = {
 		id: 'user2',
 		firstName: 'Jane',
 		lastName: 'Smith',
+		title: 'Five days away',
 		tripDescription: 'Another test description',
 		// An older traveller, registered before trip dates, with only a length
 		daysInCity: 5,
@@ -32,6 +34,7 @@ export const MOCK_TRAVELLERS = {
 	NEW_TRAVELLER: {
 		firstName: 'John',
 		lastName: 'Doe',
+		title: 'Four days in Tokyo',
 		tripDescription: 'Traveller description',
 		tripStart: '2025-03-12',
 		tripEnd: '2025-03-16',

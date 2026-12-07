@@ -13,6 +13,7 @@ export const MOCK_API_RESPONSES = {
 		user1: {
 			firstName: 'John',
 			lastName: 'Doe',
+			title: 'A week in the city',
 			tripDescription: 'Test description',
 			tripStart: '2025-03-12',
 			tripEnd: '2025-03-19',

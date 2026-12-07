@@ -70,6 +70,7 @@ describe('Verified email rules', () => {
 	const trip = {
 		firstName: 'Rules',
 		lastName: 'Test',
+		title: 'Rules test',
 		tripDescription: 'Checking the verified email rules.',
 		cities: ['tokyo'],
 		files: ['https://example.com/photo.jpg'],
@@ -96,6 +97,7 @@ describe('Verified email rules', () => {
 					.should('be.oneOf', [401, 403])
 				database(API_DATABASE.PUT, `publicTrips/${userId}`, token, {
 					firstName: 'Rules',
+					title: 'Rules test',
 					cities: { tokyo: true },
 				})
 					.its('status')

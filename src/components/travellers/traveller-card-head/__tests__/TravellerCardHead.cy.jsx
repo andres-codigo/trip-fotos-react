@@ -15,6 +15,7 @@ const mountHead = (props = {}, width) =>
 		<div style={width ? { width: `${width}px` } : undefined}>
 			<TravellerCardHead
 				name="Amara Okafor"
+				title="Old Prague, then Tokyo night markets"
 				tripStart="2025-03-12"
 				tripEnd="2025-03-19"
 				nameDataCy="card-head-name-test"
@@ -30,7 +31,7 @@ describe('<TravellerCardHead />', () => {
 		cy.checkA11y()
 	})
 
-	it('shows a 40px avatar top-aligned with the name', () => {
+	it('centres the byline on a 40px avatar and sets the title 14px below it', () => {
 		mountHead()
 
 		cy.get(AVATAR_SELECTORS.ROOT)
@@ -40,9 +41,22 @@ describe('<TravellerCardHead />', () => {
 				expect(avatar.width).to.be.closeTo(40, 0.5)
 				expect(avatar.height).to.be.closeTo(40, 0.5)
 
-				cy.get(NAME).then(($name) => {
-					const name = $name[0].getBoundingClientRect()
-					expect(Math.abs(name.top - avatar.top)).to.be.at.most(1)
+				cy.get(NAME)
+					.parent()
+					.then(($byline) => {
+						const byline = $byline[0].getBoundingClientRect()
+						expect(
+							Math.abs(
+								byline.top +
+									byline.height / 2 -
+									(avatar.top + avatar.height / 2),
+							),
+						).to.be.at.most(1)
+					})
+				cy.get('h3').then(($title) => {
+					expect(
+						$title[0].getBoundingClientRect().top - avatar.bottom,
+					).to.be.closeTo(14, 0.5)
 				})
 			})
 	})

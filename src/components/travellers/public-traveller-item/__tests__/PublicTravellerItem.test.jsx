@@ -29,6 +29,7 @@ const baseProps = {
 	id: 'abc',
 	firstName: 'Amara',
 	lastInitial: 'O',
+	title: 'Lanterns and temples',
 	tripExcerpt: 'Eight slow days between Tokyo and Paris.',
 	tripStart: '2024-03-05',
 	tripEnd: '2024-03-11',
@@ -52,11 +53,17 @@ const renderItem = (props = {}) =>
 	)
 
 describe('<PublicTravellerItem />', () => {
-	it('shows the first name and last initial', () => {
+	it('heads the card with the trip title, the first name and last initial as its byline', () => {
 		renderItem()
 		expect(
-			screen.getByRole('heading', { level: 3, name: 'Amara O.' }),
-		).toHaveAttribute('data-cy', PUBLIC_TRAVELLER_ITEM.NAME)
+			screen.getByRole('heading', {
+				level: 3,
+				name: 'Lanterns and temples',
+			}),
+		).toHaveAttribute('data-cy', PUBLIC_TRAVELLER_ITEM.TITLE)
+		expect(
+			screen.getByTestId(PUBLIC_TRAVELLER_ITEM.NAME),
+		).toHaveTextContent(/^Amara O\.$/)
 	})
 
 	it('shows only the first name when there is no last initial', () => {

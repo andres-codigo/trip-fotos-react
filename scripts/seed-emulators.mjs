@@ -123,6 +123,7 @@ export const buildTravellers = () => {
 		[SEED_USERS.TRAVELLER_ONE.uid]: {
 			firstName: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.firstName,
 			lastName: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.lastName,
+			title: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.title,
 			tripDescription:
 				MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.tripDescription,
 			tripStart: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.tripStart,
@@ -141,6 +142,7 @@ export const buildTravellers = () => {
 		[SEED_USERS.TRAVELLER_TWO.uid]: {
 			firstName: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_TWO.firstName,
 			lastName: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_TWO.lastName,
+			title: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_TWO.title,
 			tripDescription:
 				MOCK_TRAVELLERS.SAMPLE_TRAVELLER_TWO.tripDescription,
 			daysInCity: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_TWO.daysInCity,

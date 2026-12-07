@@ -24,7 +24,7 @@
 
 ## 📘 About This Project
 
-Trip Fotos is a place to share and find popular travel destinations: travellers register a trip with its dates, cities and photos, browse each other's trips and message one another. It began as a UI and functional conversion of the "Find a coach" project from the Udemy course _Vue - The Complete Guide (incl. Router & Composition API)_, and has since been rebuilt and extended well beyond it.
+Trip Fotos is a place to share and find popular travel destinations: travellers register a trip with a title, its dates, cities and photos, browse each other's trips and message one another. It began as a UI and functional conversion of the "Find a coach" project from the Udemy course _Vue - The Complete Guide (incl. Router & Composition API)_, and has since been rebuilt and extended well beyond it.
 
 **Live:** [trip-fotos-project-react.vercel.app](https://trip-fotos-project-react.vercel.app)
 
@@ -45,9 +45,9 @@ Worth highlighting:
 
 - **Authentication and account** — email/password sign-up and log-in with Firebase Authentication, a "Did you mean …?" hint for a mistyped common email provider, email verification and a session that lasts until you log out. Account settings shows whether your email is verified, changes the email or password, and deletes the account with its trip, photos and inbox (messages you sent stay with the other traveller).
 - **Verified email to post** — an unverified account can browse, but the database and Storage rules refuse a trip, photos or a message until its email is verified.
-- **Trip registration** — one form for the trip dates, description, cities (a type-ahead search with [Photon](https://photon.komoot.io), OpenStreetMap data) and photos, added by drag-and-drop or file picker with previews and optional alt text, put in order (the first is the cover), then compressed and uploaded to Cloud Storage with a progress bar.
+- **Trip registration** — one form for the trip's title, dates, description, cities (a type-ahead search with [Photon](https://photon.komoot.io), OpenStreetMap data) and photos, added by drag-and-drop or file picker with previews and optional alt text, put in order (the first is the cover), then compressed and uploaded to Cloud Storage with a progress bar.
 - **Public preview** — logged-out visitors browse a summary of every trip; the full trip, every photo and messaging need sign-in.
-- **Travellers** — a card grid with a city filter and paging, and a details page per traveller with a full-screen, swipeable photo viewer.
+- **Travellers** — a card grid with a city filter and paging, each card headed by its trip's title with the traveller as a byline, and a details page per traveller with a full-screen, swipeable photo viewer.
 - **Editing your trip** — change any part of your trip, add, remove (with Undo) or reorder photos, or delete your profile. Leaving Register or Edit your trip with unsaved changes asks before discarding them.
 - **Messaging** — travellers message each other in conversation threads, like a phone text thread, with unread counts and delete with Undo; no email is shared.
 - **Navigation** — header links on desktop and a bottom tab bar on phones, with Log out in an account menu.
@@ -220,7 +220,7 @@ npm run photos:cache-control [-- --write]
     - **Realtime Database**
         - Copy the database URL and add it to your `.env` file under `VITE_BACKEND_BASE_URL`.
         - Rules live in [`database.rules.json`](firebase/database.rules.json) and are deployed with `npm run firebase:rules` (see [Firebase Security Rules](#firebase-security-rules)).
-          Travellers can only change their own record, and it holds only the fields the app writes, within the form's limits (names up to 50 characters, a description up to 2,500, 1 to 10 cities, up to 12 photos). Only the two members can read a conversation; a message of up to 1,000 characters is accepted only from a signed-in traveller writing as themselves (`senderId`) with the server's time, at most one every 10 seconds (`messageSentAt`), together with both members' summaries in the same update, and is never edited. Each traveller alone sets their own `readAt` and `clearedAt`. The older `/messages` inboxes can only be read or deleted until the migration removes them.
+          Travellers can only change their own record, and it holds only the fields the app writes, within the form's limits (names up to 50 characters, a title up to 60, a description up to 2,500, 1 to 10 cities, up to 12 photos). Only the two members can read a conversation; a message of up to 1,000 characters is accepted only from a signed-in traveller writing as themselves (`senderId`) with the server's time, at most one every 10 seconds (`messageSentAt`), together with both members' summaries in the same update, and is never edited. Each traveller alone sets their own `readAt` and `clearedAt`. The older `/messages` inboxes can only be read or deleted until the migration removes them.
 
     - **Authentication**
         - Go to "Sign-in Method" and enable **Email/Password**. Ensure **Email link (passwordless sign-in)** is NOT enabled.
@@ -282,7 +282,7 @@ npm run account:delete -- someone@example.com --write
 
 #### Public trips
 
-Logged-out visitors read `/publicTrips`, a summary of each trip (first name and last initial, the first 200 characters of the description, cities, trip dates and the first three photos); the full `/travellers` records need sign-in. The app writes both in one update, so they stay in step. To build the summaries for trips saved before they existed, or to rebuild them, run the backfill with the [service-account key](#service-account-key). It only counts until you add `--write`, and it runs before `npm run firebase:rules` deploys the rule that closes `/travellers`. When the summary's fields change, deploy the rules that accept the new shape first, then rerun the backfill, then deploy the app:
+Logged-out visitors read `/publicTrips`, a summary of each trip (first name and last initial, the trip's title, the first 200 characters of the description, cities, trip dates and the first three photos); the full `/travellers` records need sign-in. The app writes both in one update, so they stay in step. To build the summaries for trips saved before they existed, or to rebuild them, run the backfill with the [service-account key](#service-account-key). It only counts until you add `--write`, and it runs before `npm run firebase:rules` deploys the rule that closes `/travellers`. When the summary's fields change, deploy the rules that accept the new shape first, then rerun the backfill, then deploy the app:
 
 ```bash
 npm run public-trips:backfill
