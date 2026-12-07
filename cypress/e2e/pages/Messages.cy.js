@@ -242,7 +242,10 @@ describe('Logged in > Messages page', () => {
 			PATHS.TRAVELLERS,
 		)
 		visitMessages()
-		cy.contains(CONVERSATION_ROW_SELECTORS.LINK, ME_NAME).click()
+		// Straight after a fresh login the row's name can land after the list request
+		cy.contains(CONVERSATION_ROW_SELECTORS.LINK, ME_NAME, {
+			timeout: REQUEST_TIMEOUT,
+		}).click()
 		cy.get(MESSAGE_BUBBLE_SELECTORS.ROOT).should('have.length', total + 1)
 	})
 
