@@ -3,7 +3,7 @@
 		"travellers": {
 			".read": "auth != null",
 			"$uid": {
-				".write": "auth != null && (auth.token.admin === true || (auth.uid === $uid && (auth.token.email_verified === true || !newData.exists())))",
+				".write": "auth != null && auth.uid === $uid && (auth.token.email_verified === true || !newData.exists())",
 				".validate": "newData.hasChildren(['firstName', 'lastName', 'tripDescription', 'cities', 'files'])",
 				"firstName": {
 					".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 50"
@@ -94,7 +94,7 @@
 		"publicTrips": {
 			".read": true,
 			"$uid": {
-				".write": "auth != null && (auth.token.admin === true || (auth.uid === $uid && (auth.token.email_verified === true || !newData.exists())))",
+				".write": "auth != null && auth.uid === $uid && (auth.token.email_verified === true || !newData.exists())",
 				".validate": "newData.hasChildren(['firstName', 'cities'])",
 				"firstName": {
 					".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 50"
@@ -183,10 +183,10 @@
 		},
 		"messages": {
 			"$travellerId": {
-				".read": "auth != null && (auth.uid === $travellerId || auth.token.admin === true)",
-				".write": "auth != null && !newData.exists() && (auth.uid === $travellerId || auth.token.admin === true)",
+				".read": "auth != null && auth.uid === $travellerId",
+				".write": "auth != null && !newData.exists() && auth.uid === $travellerId",
 				"$messageId": {
-					".write": "auth != null && !newData.exists() && (auth.uid === $travellerId || auth.token.admin === true)"
+					".write": "auth != null && !newData.exists() && auth.uid === $travellerId"
 				}
 			}
 		},
@@ -219,7 +219,7 @@
 		"userConversations": {
 			"$uid": {
 				".read": "auth != null && auth.uid === $uid",
-				".write": "auth != null && !newData.exists() && (auth.uid === $uid || auth.token.admin === true)",
+				".write": "auth != null && !newData.exists() && auth.uid === $uid",
 				"$cid": {
 					".validate": "newData.hasChildren(['otherId', 'lastId', 'lastMessage', 'lastSenderId', 'lastAt'])",
 					"otherId": {
@@ -258,16 +258,16 @@
 		},
 		"messageSentAt": {
 			"$uid": {
-				".write": "auth != null && ((auth.uid === $uid && auth.token.email_verified === true) || (!newData.exists() && (auth.uid === $uid || auth.token.admin === true)))",
+				".write": "auth != null && auth.uid === $uid && (auth.token.email_verified === true || !newData.exists())",
 				".validate": "newData.isNumber() && newData.val() === now && (!data.exists() || newData.val() >= data.val() + 10000)"
 			}
 		},
 		"legacyMessages": {
 			"$uid": {
-				".read": "auth != null && (auth.uid === $uid || auth.token.admin === true)",
-				".write": "auth != null && !newData.exists() && (auth.uid === $uid || auth.token.admin === true)",
+				".read": "auth != null && auth.uid === $uid",
+				".write": "auth != null && !newData.exists() && auth.uid === $uid",
 				"$messageId": {
-					".write": "auth != null && !newData.exists() && (auth.uid === $uid || auth.token.admin === true)"
+					".write": "auth != null && !newData.exists() && auth.uid === $uid"
 				}
 			}
 		}

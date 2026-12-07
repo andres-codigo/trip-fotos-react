@@ -81,7 +81,6 @@ export const GLOBAL = Object.freeze({
 		TRAVELLER: 'Loading traveller…',
 		PHOTO: 'Loading photo…',
 		DELETING_MESSAGE: 'Deleting message…',
-		DELETING_TRAVELLER: 'Deleting traveller…',
 	},
 
 	// BREAKPOINTS

@@ -12,7 +12,5 @@ export const MOCK_KEYS = Object.freeze({
 	EMAIL: 'test@example.com',
 	EMAIL_INVALID: 'test@example',
 	PASSWORD: 'password123',
-	ID_TOKEN: 'mock-id-token',
 	LOCAL_ID: 'mock-local-id',
-	EXPIRES_IN: '3600',
 })

@@ -6,7 +6,6 @@ import {
 	TRAVELLERS_LIST_SELECTORS,
 	TRAVELLERS_WELCOME_SELECTORS,
 	TRAVELLER_FILTER_SELECTORS,
-	TRAVELLER_ITEM_SELECTORS,
 } from '../../../src/constants/test/selectors/components'
 import { PAGE_SELECTORS } from '../../../src/constants/test/selectors/pages'
 import { BASE_URL_CYPRESS, PATHS } from '../../../src/constants/ui/paths'
@@ -111,50 +110,6 @@ describe('Travellers page > city filter', () => {
 			2,
 		)
 		cy.get(TRAVELLER_FILTER_SELECTORS.CHECKBOX).should('not.be.checked')
-	})
-})
-
-describe('Travellers page > admin and standard users', () => {
-	const { SAMPLE_TRAVELLER_TWO: SECOND } = MOCK_TRAVELLERS
-
-	beforeEach(() => {
-		cy.resetEmulators()
-	})
-
-	it('does not offer delete to a standard user', () => {
-		performLogin()
-		cy.get(TRAVELLERS_LIST_SELECTORS.TRAVELLER_ITEM).should(
-			'have.length',
-			2,
-		)
-
-		cy.get(TRAVELLER_ITEM_SELECTORS.DELETE).should('not.exist')
-	})
-
-	it('lets an admin delete a traveller after confirming', () => {
-		performLogin(TEST_USERS.ADMIN.EMAIL, TEST_USERS.ADMIN.PASSWORD)
-		cy.get(TRAVELLERS_LIST_SELECTORS.TRAVELLER_ITEM).should(
-			'have.length',
-			2,
-		)
-		cy.get(TRAVELLER_ITEM_SELECTORS.DELETE).should('have.length', 2)
-
-		cy.contains(TRAVELLER_ITEM_SELECTORS.ROOT, SECOND.firstName)
-			.find(TRAVELLER_ITEM_SELECTORS.DELETE)
-			.click()
-		cy.get(TRAVELLER_ITEM_SELECTORS.DELETE_CONFIRM).click()
-
-		cy.get(TRAVELLERS_LIST_SELECTORS.TRAVELLER_ITEM).should(
-			'have.length',
-			1,
-		)
-		cy.contains(SECOND.firstName).should('not.exist')
-
-		cy.reload()
-		cy.get(TRAVELLERS_LIST_SELECTORS.TRAVELLER_ITEM).should(
-			'have.length',
-			1,
-		)
 	})
 })
 

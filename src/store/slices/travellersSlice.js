@@ -632,7 +632,7 @@ export const deleteTraveller = createAsyncThunk(
 	TRAVELLERS_ACTION_TYPES.DELETE_TRAVELLER,
 	async (
 		{ travellerId, files = [], fileThumbnails },
-		{ getState, dispatch, rejectWithValue },
+		{ dispatch, rejectWithValue },
 	) => {
 		try {
 			await saveTrip({
@@ -660,11 +660,9 @@ export const deleteTraveller = createAsyncThunk(
 			)
 
 			await dispatch(deleteTravellerMessages(travellerId)).unwrap()
-			// Deleting your own profile leaves you signed in, but no longer a traveller
-			if (travellerId === selectUserId(getState())) {
-				dispatch(setIsTraveller(false))
-				dispatch(setTravellerName(''))
-			}
+			// Deleting your profile leaves you signed in, but no longer a traveller
+			dispatch(setIsTraveller(false))
+			dispatch(setTravellerName(''))
 			// The record is already gone, so a failed refresh must not report the delete as failed
 			await dispatch(loadTravellers({ forceRefresh: true }))
 

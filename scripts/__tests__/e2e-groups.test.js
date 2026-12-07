@@ -95,7 +95,7 @@ describe('e2e-groups', () => {
 						'cypress/ui-check/capture.cy.js',
 						'cypress/e2e-live/LiveSmoke.cy.js',
 						'scripts/start-issue.mjs',
-						'scripts/set-admin-claim.mjs',
+						'scripts/delete-account.mjs',
 						'docs/ci-cd.md',
 					],
 					suite,

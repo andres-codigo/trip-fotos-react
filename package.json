@@ -26,7 +26,6 @@
 		"firebase:rules": "env -u GOOGLE_APPLICATION_CREDENTIALS npx firebase-tools@15.34.2 deploy --only database,storage",
 		"emulators": "npx firebase-tools@15.34.2 emulators:start --project demo-trip-fotos",
 		"emulators:seed": "node scripts/seed-emulators.mjs",
-		"admin:claim": "node scripts/set-admin-claim.mjs",
 		"account:delete": "node --env-file-if-exists=.env scripts/delete-account.mjs",
 		"public-trips:backfill": "node --env-file-if-exists=.env scripts/backfill-public-trips.mjs",
 		"messages:migrate": "node --env-file-if-exists=.env scripts/migrate-messages-to-threads.mjs",

@@ -27,9 +27,4 @@ export const TEST_USERS = {
 		EMAIL: getCypressExposed('EMULATOR_OTHER_TRAVELLER_EMAIL'),
 		PASSWORD: getCypressExposed('CYPRESS_USER_PASSWORD'),
 	},
-	// Seeded account with the admin custom claim
-	ADMIN: {
-		EMAIL: getCypressExposed('EMULATOR_ADMIN_EMAIL'),
-		PASSWORD: getCypressExposed('CYPRESS_USER_PASSWORD'),
-	},
 }

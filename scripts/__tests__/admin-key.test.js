@@ -29,7 +29,6 @@ describe('adminKeyProblem', () => {
 })
 
 describe.each([
-	['set-admin-claim.mjs', ['someone@example.com']],
 	['delete-account.mjs', ['someone@example.com']],
 	['backfill-public-trips.mjs', []],
 	['migrate-messages-to-threads.mjs', []],

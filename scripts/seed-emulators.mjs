@@ -29,7 +29,6 @@ export const SEED_USERS = Object.freeze({
 	STANDARD: { uid: 'seed-standard', email: 'standard@example.com' },
 	TRAVELLER_ONE: { uid: 'seed-traveller-one', email: 'one@example.com' },
 	TRAVELLER_TWO: { uid: 'seed-traveller-two', email: 'two@example.com' },
-	ADMIN: { uid: 'seed-admin', email: 'admin@example.com', admin: true },
 })
 export const SEED_PASSWORD = PASSWORD
 // No account or card: a traveller who has since deleted their profile
@@ -265,14 +264,13 @@ const seed = async (auth, db, bucket, now) => {
 		await auth.deleteUsers(users.map(({ uid }) => uid))
 	}
 
-	for (const { uid, email, admin } of Object.values(SEED_USERS)) {
+	for (const { uid, email } of Object.values(SEED_USERS)) {
 		await auth.createUser({
 			uid,
 			email,
 			password: PASSWORD,
 			emailVerified: true,
 		})
-		if (admin) await auth.setCustomUserClaims(uid, { admin: true })
 	}
 
 	await writeData(db, bucket, now)

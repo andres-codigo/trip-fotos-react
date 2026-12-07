@@ -268,10 +268,6 @@ export const CAPTURES = {
 		title: 'captures the delete account dialog, its password errors, failed part-way, deleting, and Travellers once deleted',
 		areas: ['account', 'travellers'],
 	},
-	'admin-delete': {
-		title: 'captures the admin travellers list and the delete dialog',
-		areas: ['travellers', 'trips'],
-	},
 	'city-filter-three': {
 		title: 'captures the city filter with three cities',
 		areas: ['travellers'],
