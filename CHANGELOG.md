@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.34.6](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.5...v0.34.6) (2026-12-07)
+
+
+### Enhancements
+
+* remove the admin role and its delete button ([#900](https://github.com/andres-codigo/trip-fotos-react/issues/900)) ([52385f8](https://github.com/andres-codigo/trip-fotos-react/commit/52385f84a57b011a81d2d40f015f721d3be09243))
+
 ## [0.34.5](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.4...v0.34.5) (2026-12-07)
 
 
