@@ -919,4 +919,105 @@ describe('<TravellerRegistrationForm />', () => {
 			expect(mockOnSubmit.mock.calls[0][0]).not.toHaveProperty('photos')
 		})
 	})
+
+	describe('Unsaved changes', () => {
+		const withField = (id, value) => ({
+			...mockHookReturnValue,
+			formData: {
+				...mockHookReturnValue.formData,
+				[id]: { value, message: '', isValid: true },
+			},
+		})
+		const lastDirty = (onDirtyChange) => onDirtyChange.mock.lastCall[0]
+
+		it('reports a Register form as clean until a field or a photo changes', () => {
+			const onDirtyChange = vi.fn()
+			const { rerender } = render(
+				<TravellerRegistrationForm
+					onSubmit={mockOnSubmit}
+					onDirtyChange={onDirtyChange}
+				/>,
+			)
+			expect(lastDirty(onDirtyChange)).toBe(false)
+
+			useTravellerRegistration.mockReturnValue(
+				withField('firstName', 'Amara'),
+			)
+			rerender(
+				<TravellerRegistrationForm
+					onSubmit={mockOnSubmit}
+					onDirtyChange={onDirtyChange}
+				/>,
+			)
+			expect(lastDirty(onDirtyChange)).toBe(true)
+
+			useTravellerRegistration.mockReturnValue({
+				...mockHookReturnValue,
+				files: [{ id: 'new', name: 'new.jpg', alt: '' }],
+			})
+			rerender(
+				<TravellerRegistrationForm
+					onSubmit={mockOnSubmit}
+					onDirtyChange={onDirtyChange}
+				/>,
+			)
+			expect(lastDirty(onDirtyChange)).toBe(true)
+		})
+
+		it('compares an edited trip with the saved one, photos and cities included', () => {
+			const city = MOCK_CITIES.TOKYO
+			const saved = {
+				firstName: 'Amara',
+				cities: [city],
+				files: ['https://img/0.jpg', 'https://img/1.jpg'],
+			}
+			useTravellerRegistration.mockReturnValue({
+				...withField('firstName', 'Amara'),
+				formData: {
+					...withField('firstName', 'Amara').formData,
+					cities: { value: [city], message: '', isValid: true },
+				},
+			})
+			const onDirtyChange = vi.fn()
+			render(
+				<TravellerRegistrationForm
+					onSubmit={mockOnSubmit}
+					initialTraveller={saved}
+					onDirtyChange={onDirtyChange}
+				/>,
+			)
+			expect(lastDirty(onDirtyChange)).toBe(false)
+
+			fireEvent.click(screen.getAllByTestId(TRIP_PHOTOS.REMOVE)[0])
+			expect(lastDirty(onDirtyChange)).toBe(true)
+
+			fireEvent.click(screen.getByTestId(TRIP_PHOTOS.UNDO))
+			expect(lastDirty(onDirtyChange)).toBe(false)
+
+			fireEvent.click(screen.getByTestId(PHOTO_REORDER.BUTTON))
+			fireEvent.click(screen.getAllByTestId(PHOTO_REORDER.GRIP)[0])
+			fireEvent.click(screen.getByTestId(PHOTO_REORDER.MOVE_LATER))
+			fireEvent.click(screen.getByTestId(PHOTO_REORDER.DONE))
+			expect(lastDirty(onDirtyChange)).toBe(true)
+		})
+
+		it('counts a removed city as a change', () => {
+			useTravellerRegistration.mockReturnValue(
+				withField('firstName', 'Amara'),
+			)
+			const onDirtyChange = vi.fn()
+			render(
+				<TravellerRegistrationForm
+					onSubmit={mockOnSubmit}
+					initialTraveller={{
+						firstName: 'Amara',
+						cities: [MOCK_CITIES.TOKYO],
+						files: ['https://img/0.jpg'],
+					}}
+					onDirtyChange={onDirtyChange}
+				/>,
+			)
+			expect(lastDirty(onDirtyChange)).toBe(true)
+		})
+	})
 })

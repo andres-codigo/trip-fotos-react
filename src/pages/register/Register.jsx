@@ -11,13 +11,17 @@ import { VERIFY_EMAIL_PROMPT_CONFIG } from '@/constants/auth'
 import { ERROR_MESSAGES } from '@/constants/errors'
 import { handleApiError } from '@/utils/errorHandler'
 import { ACCESSIBILITY, GLOBAL, PAGE_LAYOUT, PATHS } from '@/constants/ui'
-import { TRAVELLER_REGISTRATION_SUCCESS_MESSAGE } from '@/constants/travellers'
+import {
+	DISCARD_CHANGES_CONFIG,
+	TRAVELLER_REGISTRATION_SUCCESS_MESSAGE,
+} from '@/constants/travellers'
 
 import BaseCard from '@/components/ui/card/BaseCard'
 import BaseDialog from '@/components/ui/dialog/BaseDialog'
 import BaseProgress from '@/components/ui/progress/BaseProgress'
 import BaseSpinner from '@/components/ui/spinner/BaseSpinner'
 
+import UnsavedChangesGuard from '@/components/forms/unsaved-changes-guard/UnsavedChangesGuard'
 import TravellerRegistrationForm from '@/components/forms/traveller-registration/TravellerRegistrationForm'
 import VerifyEmailNote from '@/components/forms/verify-email-note/VerifyEmailNote'
 
@@ -31,6 +35,7 @@ const Register = () => {
 	const [isLoading, setIsLoading] = useState(false)
 	const [hasNewPhotos, setHasNewPhotos] = useState(false)
 	const [error, setError] = useState(null)
+	const [isDirty, setIsDirty] = useState(false)
 
 	const handleCloseError = () => setError(null)
 
@@ -67,6 +72,11 @@ const Register = () => {
 			data-cy="main-container"
 			data-cy-alt="register-main-container">
 			<title>{`${TITLE} · ${GLOBAL.SITE_NAME}`}</title>
+			{/* Off while registering, so the move to Travellers after a save goes through */}
+			<UnsavedChangesGuard
+				when={isDirty && !isLoading}
+				message={DISCARD_CHANGES_CONFIG.REGISTER_MESSAGE}
+			/>
 			{error && (
 				<BaseDialog
 					show={true}
@@ -118,6 +128,7 @@ const Register = () => {
 						title={TITLE}
 						isLoading={isLoading}
 						onSubmit={handleRegistrationSubmit}
+						onDirtyChange={setIsDirty}
 					/>
 				) : (
 					// A card at every width, as the note has no sections to open up into

@@ -164,6 +164,10 @@ export const CAPTURES = {
 		title: 'captures the register error summary and the photo rows with alt text at each width',
 		areas: ['register'],
 	},
+	'register-discard': {
+		title: 'captures the discard changes dialog on Register, Keep editing and Discard focused',
+		areas: ['register'],
+	},
 	'register-files': {
 		title: 'captures the register file list with previews and a rejected file at each width',
 		areas: ['register'],
@@ -234,6 +238,10 @@ export const CAPTURES = {
 	},
 	'edit-states': {
 		title: 'captures the edit page photo and field states',
+		areas: ['edit', 'trips'],
+	},
+	'edit-discard': {
+		title: 'captures the discard changes dialog on Edit your trip, Keep editing and Discard focused',
 		areas: ['edit', 'trips'],
 	},
 	'edit-photo-count': {

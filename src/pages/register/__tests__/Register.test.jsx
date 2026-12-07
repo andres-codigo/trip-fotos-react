@@ -1,14 +1,32 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import {
+	act,
+	render,
+	screen,
+	fireEvent,
+	waitFor,
+	within,
+} from '@testing-library/react'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { Provider } from 'react-redux'
 import configureTestStore from '@/testUtils/configureTestStore'
-import { MemoryRouter, useNavigate } from 'react-router-dom'
+import {
+	createMemoryRouter,
+	RouterProvider,
+	useNavigate,
+} from 'react-router-dom'
 
 import { registerTraveller } from '@/store/slices/travellersSlice'
-import { TEST_IDS, VERIFY_EMAIL_NOTE } from '@/constants/test'
+import {
+	DISCARD_CHANGES_DIALOG,
+	TEST_IDS,
+	VERIFY_EMAIL_NOTE,
+} from '@/constants/test'
 import { VERIFY_EMAIL_PROMPT_CONFIG } from '@/constants/auth'
 import { GLOBAL, PATHS } from '@/constants/ui'
-import { TRAVELLER_REGISTRATION_SUCCESS_MESSAGE } from '@/constants/travellers'
+import {
+	DISCARD_CHANGES_CONFIG,
+	TRAVELLER_REGISTRATION_SUCCESS_MESSAGE,
+} from '@/constants/travellers'
 
 import Register from '@/pages/register/Register'
 
@@ -33,10 +51,11 @@ vi.mock('@/store/slices/travellersSlice', async (importOriginal) => {
 vi.mock(
 	'@/components/forms/traveller-registration/TravellerRegistrationForm',
 	() => ({
-		default: ({ isLoading, onSubmit }) => (
+		default: ({ isLoading, onSubmit, onDirtyChange }) => (
 			<div
 				data-cy="traveller-registration-form"
 				data-loading={isLoading ? 'true' : 'false'}>
+				<button onClick={() => onDirtyChange(true)}>Mock Change</button>
 				<button onClick={() => onSubmit({ firstName: 'Test' })}>
 					Mock Submit
 				</button>
@@ -58,7 +77,11 @@ const createMockStore = (initialState, emailVerified = true) => {
 	return configureTestStore({
 		reducer: {
 			authentication: (
-				state = { emailVerified, userEmail: 'me@example.com' },
+				state = {
+					emailVerified,
+					userEmail: 'me@example.com',
+					userId: 'me',
+				},
 			) => state,
 			travellers: (
 				state = { status: 'idle', error: null, uploadProgress: null },
@@ -94,9 +117,11 @@ describe('Register', () => {
 	const renderRegister = () => {
 		render(
 			<Provider store={store}>
-				<MemoryRouter>
-					<Register />
-				</MemoryRouter>
+				<RouterProvider
+					router={createMemoryRouter([
+						{ path: '/', element: <Register /> },
+					])}
+				/>
 			</Provider>,
 		)
 	}
@@ -283,6 +308,71 @@ describe('Register', () => {
 					screen.queryByTestId(TEST_IDS.REGISTER.ERROR_DIALOG),
 				).not.toBeInTheDocument(),
 			)
+		})
+	})
+
+	describe('Unsaved changes', () => {
+		const TRAVELLERS_PAGE = 'Travellers page'
+
+		const renderWithRouter = () => {
+			const router = createMemoryRouter([
+				{ path: '/', element: <Register /> },
+				{ path: PATHS.TRAVELLERS, element: <p>{TRAVELLERS_PAGE}</p> },
+			])
+			render(
+				<Provider store={store}>
+					<RouterProvider router={router} />
+				</Provider>,
+			)
+			return router
+		}
+		const change = () =>
+			fireEvent.click(screen.getByRole('button', { name: 'Mock Change' }))
+
+		it('leaves at once with nothing entered', async () => {
+			const router = renderWithRouter()
+			act(() => {
+				router.navigate(PATHS.TRAVELLERS)
+			})
+
+			expect(await screen.findByText(TRAVELLERS_PAGE)).toBeInTheDocument()
+		})
+
+		it('asks before leaving what was entered, and Discard leaves', async () => {
+			const router = renderWithRouter()
+			change()
+			act(() => {
+				router.navigate(PATHS.TRAVELLERS)
+			})
+
+			const dialog = await screen.findByTestId(
+				DISCARD_CHANGES_DIALOG.ROOT,
+			)
+			expect(dialog).toHaveTextContent(
+				DISCARD_CHANGES_CONFIG.REGISTER_MESSAGE,
+			)
+			fireEvent.click(
+				within(dialog).getByTestId(DISCARD_CHANGES_DIALOG.DISCARD),
+			)
+			expect(await screen.findByText(TRAVELLERS_PAGE)).toBeInTheDocument()
+		})
+
+		it('lets the move to Travellers through while registering', async () => {
+			store.dispatch.mockReturnValue({
+				unwrap: () => new Promise(() => {}),
+			})
+			const router = renderWithRouter()
+			change()
+			submit()
+			await screen.findByTestId(TEST_IDS.REGISTER.REGISTERING_DIALOG)
+			act(() => {
+				router.navigate(PATHS.TRAVELLERS)
+			})
+
+			expect(await screen.findByText(TRAVELLERS_PAGE)).toBeInTheDocument()
+			expect(
+				screen.queryByTestId(DISCARD_CHANGES_DIALOG.ROOT),
+			).not.toBeInTheDocument()
 		})
 	})
 })

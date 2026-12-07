@@ -1,11 +1,17 @@
 import {
+	DISCARD_CHANGES_DIALOG_SELECTORS,
+	TAB_BAR_SELECTORS,
 	TRAVELLER_REGISTRATION_FORM_SELECTORS,
 	FILE_UPLOADER_SELECTORS,
 	PHOTO_REORDER_SELECTORS,
 } from '../../../src/constants/test/selectors/components'
 import { GLOBAL } from '../../../src/constants/ui/global'
 import { BASE_URL_CYPRESS, PATHS } from '../../../src/constants/ui/paths'
-import { TRAVELLER_REGISTRATION_SUCCESS_MESSAGE } from '../../../src/constants/travellers'
+import {
+	DISCARD_CHANGES_CONFIG,
+	TRAVELLER_REGISTRATION_SUCCESS_MESSAGE,
+} from '../../../src/constants/travellers'
+import { VIEWPORTS } from '../../../src/constants/config/viewports'
 import { API_DATABASE } from '../../../src/constants/api'
 import {
 	MOCK_CITIES,
@@ -43,6 +49,30 @@ describe('Register Page', () => {
 		cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.FORM).should('be.visible')
 
 		cy.checkA11y()
+	})
+
+	it('asks before the tab bar leaves what was entered: Keep editing keeps it, Discard leaves', () => {
+		const { ROOT, KEEP, DISCARD } = DISCARD_CHANGES_DIALOG_SELECTORS
+		cy.viewport(VIEWPORTS.MOBILE.WIDTH, VIEWPORTS.MOBILE.HEIGHT)
+		cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.FIRST_NAME_INPUT).type(
+			'Amara',
+		)
+
+		cy.get(TAB_BAR_SELECTORS.TRAVELLERS).click()
+		cy.get(ROOT)
+			.should('be.visible')
+			.and('contain.text', DISCARD_CHANGES_CONFIG.REGISTER_MESSAGE)
+		cy.get(KEEP).should('have.focus').click()
+		cy.get(ROOT).should('not.exist')
+		cy.location('pathname').should('eq', PATHS.REGISTER)
+		cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.FIRST_NAME_INPUT).should(
+			'have.value',
+			'Amara',
+		)
+
+		cy.get(TAB_BAR_SELECTORS.TRAVELLERS).click()
+		cy.get(DISCARD).click()
+		cy.location('pathname').should('eq', PATHS.TRAVELLERS)
 	})
 
 	it('registers a traveller with photos uploaded to Storage in the chosen order', () => {
