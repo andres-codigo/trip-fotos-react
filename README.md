@@ -68,7 +68,7 @@ Feature parity with the original Vue app is complete (epic [#274](https://github
 - Tighter trip checks: names, trip descriptions and cities have limits the server enforces too, and photos must be JPEG, PNG, WebP or GIF
 - Delete account: remove your account with its trip, photos and inbox from Account settings, confirmed with your password; messages you sent stay with the other traveller
 - Messages: a deleted conversation stays cleared when you open that traveller again
-- Reorder photos: drag a photo into place, or pick Make cover or another move from its menu, on Register and Edit your trip
+- Unsaved changes: leaving Register or Edit your trip with unsaved changes asks before discarding them
 - Developer tooling: issue-to-PR automation, faster scoped CI and local checks, an unused-code check, a leaner repo and test suite, a dev container that works outside VS Code and keeps the admin key across rebuilds, steadier visual checks, and AI guidance with drift checks for the code and the design system; the code is now MIT-licensed
 
 **Blocked**
