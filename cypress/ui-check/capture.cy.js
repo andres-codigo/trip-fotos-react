@@ -1544,7 +1544,7 @@ describe(`UI check capture (${LABEL})`, () => {
 		capture('public-travellers', () => {
 			const card = PUBLIC_TRAVELLER_ITEM_SELECTORS.ROOT
 			const viewTrip = PUBLIC_TRAVELLER_ITEM_SELECTORS.VIEW_TRIP
-			const band = TRAVELLERS_WELCOME_SELECTORS.ROOT
+			const welcomeLine = TRAVELLERS_WELCOME_SELECTORS.ROOT
 			const publicTrips = '**/publicTrips.json*'
 			const seeded = () =>
 				cy
@@ -1573,7 +1573,7 @@ describe(`UI check capture (${LABEL})`, () => {
 			const atRest = (name, width) => {
 				visit(PATHS.TRAVELLERS)
 				cy.get(card, { timeout: TIMEOUT }).should('exist')
-				cy.get(band).should('be.visible')
+				cy.get(welcomeLine).should('be.visible')
 				assertSettled()
 				freezeAnimation()
 				shot(`${name}-${width}`)
@@ -1619,7 +1619,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				cy.get(card).should('have.length', 1)
 				shot(`public-travellers-narrowed-${width}`)
 
-				// Held open, so the skeletons stay on screen beside the band
+				// Held open, so the skeletons stay on screen beside the welcome line
 				interceptOnce('GET', publicTrips, (request) =>
 					request.on('response', (response) =>
 						response.setDelay(60000),
@@ -1634,7 +1634,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				cy.get(TRAVELLERS_LIST_SELECTORS.REFRESH_BUTTON).should(
 					'be.disabled',
 				)
-				cy.get(band).should('be.visible')
+				cy.get(welcomeLine).should('be.visible')
 				freezeAnimation()
 				shot(`public-travellers-loading-${width}`)
 

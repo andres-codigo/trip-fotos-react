@@ -46,7 +46,7 @@ describe('TravellersPageSkeleton', () => {
 		).toBeInTheDocument()
 	})
 
-	it('shows a visitor the welcome band and the public card shape', () => {
+	it('shows a visitor the welcome line and the public card shape', () => {
 		renderPage()
 		expect(
 			screen.queryByTestId(TRAVELLERS_WELCOME.ROOT),
@@ -56,7 +56,7 @@ describe('TravellersPageSkeleton', () => {
 		).toHaveLength(2)
 	})
 
-	it('shows a signed-in user no welcome band and the signed-in card shape', () => {
+	it('shows a signed-in user no welcome line and the signed-in card shape', () => {
 		renderPage('traveller-uid')
 		expect(
 			screen.queryByTestId(TRAVELLERS_WELCOME.ROOT),

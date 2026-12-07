@@ -766,7 +766,7 @@ describe('<TravellersList />', () => {
 			})
 		}
 
-		it('shows the welcome band and the public cards, never the full records', async () => {
+		it('shows the welcome line and the public cards, never the full records', async () => {
 			vi.mocked(travellersSlice.selectPublicTrips).mockReturnValue(
 				PUBLIC_TRIPS,
 			)
@@ -774,9 +774,7 @@ describe('<TravellersList />', () => {
 			await renderLoaded()
 
 			expect(
-				screen.getByRole('region', {
-					name: TRAVELLERS_WELCOME_CONFIG.TITLE,
-				}),
+				screen.getByText(TRAVELLERS_WELCOME_CONFIG.TEXT),
 			).toBeInTheDocument()
 			expect(
 				screen.getAllByTestId(PUBLIC_TRAVELLER_ITEM.ROOT),
@@ -832,13 +830,11 @@ describe('<TravellersList />', () => {
 				screen.queryByText(UI_TEXT.TRAVELLERS.NO_TRAVELLERS_MESSAGE),
 			).not.toBeInTheDocument()
 			expect(
-				screen.getByRole('region', {
-					name: TRAVELLERS_WELCOME_CONFIG.TITLE,
-				}),
+				screen.getByText(TRAVELLERS_WELCOME_CONFIG.TEXT),
 			).toBeInTheDocument()
 		})
 
-		it('keeps the welcome band when the public list fails to load', async () => {
+		it('keeps the welcome line when the public list fails to load', async () => {
 			vi.mocked(travellersSlice.loadPublicTrips).rejected = {
 				match: () => true,
 			}
@@ -849,9 +845,7 @@ describe('<TravellersList />', () => {
 				TRAVELLERS_LIST_CONFIG.LOAD_ERROR_TITLE,
 			)
 			expect(
-				screen.getByRole('region', {
-					name: TRAVELLERS_WELCOME_CONFIG.TITLE,
-				}),
+				screen.getByText(TRAVELLERS_WELCOME_CONFIG.TEXT),
 			).toBeInTheDocument()
 			expect(
 				screen.queryByTestId(TEST_IDS.TRAVELLERS_LIST.NO_PUBLIC_TRIPS),

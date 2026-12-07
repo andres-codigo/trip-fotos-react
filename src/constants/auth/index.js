@@ -27,6 +27,7 @@ export const AUTH_FORM_CONFIG = Object.freeze({
 	FORGOT_PASSWORD: 'Forgot password?',
 	TO_SIGNUP_PROMPT: 'New here?',
 	TO_SIGNUP: 'Create an account',
+	SIGN_UP: 'Sign up',
 	TO_LOGIN_PROMPT: 'Already have an account?',
 	TO_LOGIN: 'Log in',
 	MODE_PARAM: 'mode',
