@@ -18,11 +18,11 @@ describe('Logged in > PageNotFound page', () => {
 })
 
 describe('Not logged in > PageNotFound page', () => {
-	it('sends its action to Log in', () => {
+	it('sends its action to Travellers', () => {
 		visitMissingPage()
 
 		cy.get(PAGE_NOT_FOUND_SELECTORS.ACTION).click()
-		cy.location('pathname').should('eq', PATHS.AUTHENTICATION)
+		cy.location('pathname').should('eq', PATHS.TRAVELLERS)
 	})
 
 	it('has no axe violations', () => {

@@ -1,17 +1,10 @@
 import { render, screen } from '@testing-library/react'
 import { describe, it, expect, afterEach, vi } from 'vitest'
-import { useSelector } from 'react-redux'
 
 import { TEST_IDS } from '@/constants/test'
 import { ACCESSIBILITY, GLOBAL, PATHS } from '@/constants/ui'
 
 import PageNotFound from '@/pages/page-not-found/PageNotFound'
-
-vi.mock('react-redux', async () => {
-	const { createReactReduxMock } =
-		await import('@/testUtils/vitest/mockReactRedux')
-	return createReactReduxMock()
-})
 
 vi.mock('@/components/ui/button/BaseButton', () => ({
 	__esModule: true,
@@ -29,14 +22,6 @@ describe('PageNotFound', () => {
 	afterEach(() => {
 		vi.clearAllMocks()
 	})
-
-	const renderAs = (userId) => {
-		useSelector.mockImplementation((fn) =>
-			fn({ authentication: { userId } }),
-		)
-		render(<PageNotFound />)
-		return screen.getByTestId(TEST_IDS.PAGE_NOT_FOUND.ACTION)
-	}
 
 	it('renders <main> as the skip link target with its class and data attributes', () => {
 		render(<PageNotFound />)
@@ -75,18 +60,12 @@ describe('PageNotFound', () => {
 		expect(document.title).toBe(`Page not found · ${GLOBAL.SITE_NAME}`)
 	})
 
-	it.each([
-		[
-			'Go to Travellers when logged in',
-			'abc',
-			'Go to Travellers',
-			PATHS.TRAVELLERS,
-		],
-		['Log in when logged out', null, 'Log in', PATHS.AUTHENTICATION],
-	])('offers %s', (_, userId, label, href) => {
-		const action = renderAs(userId)
+	// Log in and Sign up sit in the header for a logged-out visitor, and Travellers is public, so one action serves everyone
+	it('offers Go to Travellers', () => {
+		render(<PageNotFound />)
+		const action = screen.getByTestId(TEST_IDS.PAGE_NOT_FOUND.ACTION)
 
-		expect(action).toHaveTextContent(label)
-		expect(action).toHaveAttribute('href', href)
+		expect(action).toHaveTextContent('Go to Travellers')
+		expect(action).toHaveAttribute('href', PATHS.TRAVELLERS)
 	})
 })

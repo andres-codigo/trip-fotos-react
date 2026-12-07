@@ -15,5 +15,4 @@ export const PAGE_NOT_FOUND_CONFIG = Object.freeze({
 	TITLE: 'This page is not available.',
 	TEXT: 'The link may be old, or the trip may have been removed.',
 	TRAVELLERS_LABEL: 'Go to Travellers',
-	LOG_IN_LABEL: 'Log in',
 })

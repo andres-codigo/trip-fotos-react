@@ -1,8 +1,4 @@
-import { useSelector } from 'react-redux'
-
 import { TEST_IDS } from '@/constants/test'
-
-import { selectIsAuthenticated } from '@/store/slices/authenticationSlice'
 
 import {
 	ACCESSIBILITY,
@@ -15,8 +11,6 @@ import BaseCard from '@/components/ui/card/BaseCard'
 import BaseButton from '@/components/ui/button/BaseButton'
 
 const PageNotFound = () => {
-	const isLoggedIn = useSelector(selectIsAuthenticated)
-
 	return (
 		<main
 			id={ACCESSIBILITY.MAIN_CONTENT_ID}
@@ -33,11 +27,9 @@ const PageNotFound = () => {
 				<BaseButton
 					isLink
 					modeType="primary"
-					to={isLoggedIn ? PATHS.TRAVELLERS : PATHS.AUTHENTICATION}
+					to={PATHS.TRAVELLERS}
 					data-cy={TEST_IDS.PAGE_NOT_FOUND.ACTION}>
-					{isLoggedIn
-						? PAGE_NOT_FOUND_CONFIG.TRAVELLERS_LABEL
-						: PAGE_NOT_FOUND_CONFIG.LOG_IN_LABEL}
+					{PAGE_NOT_FOUND_CONFIG.TRAVELLERS_LABEL}
 				</BaseButton>
 			</BaseCard>
 		</main>

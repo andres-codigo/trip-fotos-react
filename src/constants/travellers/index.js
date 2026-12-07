@@ -64,7 +64,7 @@ export const TRAVELLERS_LIST_CONFIG = Object.freeze({
 	LOAD_ERROR_TITLE: 'Travellers could not be loaded.',
 	TRY_AGAIN: 'Try again',
 	NO_PUBLIC_TRIPS_TITLE: 'No trips to show yet.',
-	NO_PUBLIC_TRIPS_TEXT: 'Create an account and add the first one.',
+	NO_PUBLIC_TRIPS_TEXT: 'Sign up and add the first one.',
 })
 
 export const TRAVELLERS_WELCOME_CONFIG = Object.freeze({
