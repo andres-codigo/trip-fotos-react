@@ -83,6 +83,19 @@ export const GLOBAL = Object.freeze({
 		DELETING_MESSAGE: 'Deleting message…',
 	},
 
+	// PULL TO REFRESH: distances in px of finger travel; the strip shows the words for each state
+	PULL_TO_REFRESH: Object.freeze({
+		THRESHOLD: 72,
+		MAX_PULL: 120,
+		RESISTANCE: 0.5,
+		REFRESHING_HEIGHT: 48,
+		LABEL: Object.freeze({
+			PULL: 'Pull to refresh',
+			READY: 'Release to refresh',
+			REFRESHING: 'Refreshing…',
+		}),
+	}),
+
 	// BREAKPOINTS
 	BREAKPOINT: {
 		MOBILE: 768,

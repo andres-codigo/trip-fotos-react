@@ -47,7 +47,7 @@ Worth highlighting:
 - **Verified email to post** — an unverified account can browse, but the database and Storage rules refuse a trip, photos or a message until its email is verified.
 - **Trip registration** — one form for the trip's title, dates, description, cities (a type-ahead search with [Photon](https://photon.komoot.io), OpenStreetMap data) and photos, added by drag-and-drop or file picker with previews and optional alt text, put in order (the first is the cover), then compressed and uploaded to Cloud Storage with a progress bar.
 - **Public preview** — logged-out visitors browse a summary of every trip; the full trip, every photo and messaging need sign-in.
-- **Travellers** — a card grid with a city filter and paging, each card headed by its trip's title with the traveller as a byline, and a details page per traveller with a full-screen, swipeable photo viewer.
+- **Travellers** — a card grid with a city filter and paging, refreshed by pulling down on phones and tablets, each card headed by its trip's title with the traveller as a byline, and a details page per traveller with a full-screen, swipeable photo viewer.
 - **Editing your trip** — change any part of your trip, add, remove (with Undo) or reorder photos, or delete your profile. Leaving Register or Edit your trip with unsaved changes asks before discarding them.
 - **Messaging** — travellers message each other in conversation threads, like a phone text thread, with unread counts and delete with Undo; no email is shared.
 - **Navigation** — header links on desktop and a bottom tab bar on phones, with Log out in an account menu.

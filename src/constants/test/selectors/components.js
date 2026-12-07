@@ -7,6 +7,8 @@ import {
 	getByDataCyError,
 } from '../../../testUtils/cypress/selectors'
 
+import { TEST_IDS } from './_ids'
+
 import {
 	ACCOUNT_MENU,
 	AVATAR,
@@ -88,6 +90,10 @@ export const COMMON_SELECTORS = {
 
 export const AVATAR_SELECTORS = {
 	ROOT: getByDataCy(AVATAR.ROOT),
+}
+
+export const PULL_TO_REFRESH_INDICATOR_SELECTORS = {
+	ROOT: getByDataCy(TEST_IDS.PULL_TO_REFRESH_INDICATOR.ROOT),
 }
 
 /////
@@ -187,6 +193,7 @@ export const TRAVELLER_REGISTRATION_FORM_SELECTORS = {
 /////
 export const TRAVELLERS_LIST_SELECTORS = {
 	TRAVELLERS_LIST: getByDataCy('travellers-list'),
+	CONTROLS: getByDataCy('controls'),
 	TRAVELLER_ITEM: getByDataCy('traveller-item'),
 	REGISTER_LINK: getByDataCy('register-link'),
 	REFRESH_BUTTON: getByDataCy('refresh-button'),
@@ -197,6 +204,8 @@ export const TRAVELLERS_LIST_SELECTORS = {
 	PAGE_STATUS: getByDataCy('travellers-page-status'),
 	LOAD_ERROR: getByDataCy('travellers-load-error'),
 	TRY_AGAIN: getByDataCy('travellers-try-again'),
+	PULL_AREA: getByDataCy('travellers-pull-area'),
+	REFRESH_STATUS: getByDataCy('travellers-refresh-status'),
 }
 
 /////

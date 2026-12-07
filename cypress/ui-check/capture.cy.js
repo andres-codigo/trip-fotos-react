@@ -45,6 +45,7 @@ import {
 	THREAD_NOTE_SELECTORS,
 	TOAST_SELECTORS,
 	TOP_NAVIGATION_SELECTORS,
+	PULL_TO_REFRESH_INDICATOR_SELECTORS,
 	TRAVELLERS_LIST_SELECTORS,
 	TRAVELLERS_PAGE_SKELETON_SELECTORS,
 	TRAVELLERS_WELCOME_SELECTORS,
@@ -2388,6 +2389,59 @@ describe(`UI check capture (${LABEL})`, () => {
 				cy.get(TRAVELLERS_LIST_SELECTORS.TRAVELLER_ITEM).should('exist')
 				freezeAnimation()
 				shot(`travellers-refresh-error-${width}`)
+			})
+		})
+
+		capture('travellers-pull-refresh', () => {
+			const PULL_AREA = TRAVELLERS_LIST_SELECTORS.PULL_AREA
+			const STRIP = PULL_TO_REFRESH_INDICATOR_SELECTORS.ROOT
+			// The gesture starts only with the page at the top, and Cypress would scroll the area under the header first
+			const touchAt = (type, clientY) =>
+				cy.get(PULL_AREA).trigger(type, {
+					touches: [{ clientX: 100, clientY }],
+					changedTouches: [{ clientX: 100, clientY }],
+					scrollBehavior: false,
+				})
+			const pullTo = (clientY) => {
+				cy.scrollTo(0, 0)
+				touchAt('touchstart', 0)
+				touchAt('touchmove', clientY)
+			}
+			eachWidth((width) => {
+				visit(PATHS.TRAVELLERS)
+				cy.get(TRAVELLERS_LIST_SELECTORS.TRAVELLER_ITEM).should('exist')
+				assertSettled()
+				freezeAnimation()
+				pullTo(80)
+				cy.get(STRIP)
+					.should('have.css', 'height', '40px')
+					.and('contain.text', 'Pull to refresh')
+				shot(`pulling-${width}`)
+				touchAt('touchcancel', 80)
+				pullTo(200)
+				cy.get(STRIP)
+					.should('have.css', 'height', '100px')
+					.and('contain.text', 'Release to refresh')
+				shot(`ready-${width}`)
+				cy.intercept(
+					{ method: 'GET', url: '**/travellers.json*', times: 1 },
+					(req) => {
+						req.on('response', (res) => res.setDelay(4000))
+					},
+				).as('slowRefresh')
+				touchAt('touchend', 200)
+				cy.get(STRIP)
+					.should('have.css', 'height', '48px')
+					.and('contain.text', 'Refreshing…')
+				cy.get(TRAVELLERS_LIST_SELECTORS.TRAVELLER_ITEM).should('exist')
+				shot(`refreshing-${width}`)
+				cy.wait('@slowRefresh')
+				cy.get(STRIP).should('have.css', 'height', '0px')
+				cy.get(TRAVELLERS_LIST_SELECTORS.REFRESH_STATUS).should(
+					'have.text',
+					'Travellers refreshed',
+				)
+				shot(`refreshed-${width}`)
 			})
 		})
 

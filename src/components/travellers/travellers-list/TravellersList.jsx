@@ -3,6 +3,8 @@ import { useSelector, useDispatch } from 'react-redux'
 import PropTypes from 'prop-types'
 
 import { handleApiError } from '@/utils/errorHandler'
+import usePullToRefresh from '@/utils/usePullToRefresh'
+import useViewport from '@/utils/useViewport'
 import { PATHS, TRAVELLERS_GRID } from '@/constants/ui'
 import {
 	TRAVELLER_FILTER_CONFIG,
@@ -22,6 +24,7 @@ import {
 } from '@/store/slices/travellersSlice'
 
 import BaseButton from '@/components/ui/button/BaseButton'
+import PullToRefreshIndicator from '@/components/ui/pull-to-refresh-indicator/PullToRefreshIndicator'
 
 import TravellerFilter from '@/components/travellers/traveller-filter/TravellerFilter'
 import PublicTravellerItem from '@/components/travellers/public-traveller-item/PublicTravellerItem'
@@ -65,9 +68,13 @@ const TravellersList = ({ initialError = false, isLoading = false }) => {
 	// Start in the loading state when a mount load is due, so the first paint never shows an enabled Register link that the load then disables
 	const [loading, setLoading] = useState(isLoading || shouldLoadOnMount)
 	const [refreshCount, setRefreshCount] = useState(0)
+	const [isPullRefreshing, setIsPullRefreshing] = useState(false)
+	const [refreshMessage, setRefreshMessage] = useState('')
 	const hasInitialisedRef = useRef(false)
 	const wasLoggedInRef = useRef(isLoggedIn)
 	const listRef = useRef(null)
+	const pullAreaRef = useRef(null)
+	const { isDesktop } = useViewport()
 
 	const dispatch = useDispatch()
 
@@ -106,17 +113,20 @@ const TravellersList = ({ initialError = false, isLoading = false }) => {
 				const load = isLoggedIn ? loadTravellers : loadPublicTrips
 				const result = await dispatch(load({ forceRefresh: refresh }))
 
-				if (load.rejected.match(result)) {
+				const isRejected = load.rejected.match(result)
+				if (isRejected) {
 					setError(handleApiError(result.payload))
 				}
 				if (!silent) {
 					setLoading(false)
 				}
+				return !isRejected
 			} catch (error) {
 				setError(handleApiError(error))
 				if (!silent) {
 					setLoading(false)
 				}
+				return false
 			}
 		},
 		[dispatch, isLoggedIn],
@@ -149,17 +159,57 @@ const TravellersList = ({ initialError = false, isLoading = false }) => {
 		firstNew.focus()
 	}, [firstNewIndex])
 
-	const refreshTravellers = () => {
-		setRefreshCount((count) => count + 1)
-		loadTravellersHandler(true)
+	// A pull keeps the cards in view under the strip and goes back to the first page once the new list is in; the button swaps them for the skeleton
+	const refreshTravellers = async ({ keepList = false } = {}) => {
+		setRefreshMessage(TRAVELLERS_LIST_CONFIG.REFRESHING_MESSAGE)
+		if (keepList) {
+			setIsPullRefreshing(true)
+			setError(null)
+		} else {
+			setRefreshCount((count) => count + 1)
+		}
+		const isLoaded = await loadTravellersHandler(true, keepList)
+		if (keepList) {
+			setRefreshCount((count) => count + 1)
+			setIsPullRefreshing(false)
+		}
+		setRefreshMessage(
+			isLoaded ? TRAVELLERS_LIST_CONFIG.REFRESHED_MESSAGE : '',
+		)
 	}
 
 	const isPaged = total > TRAVELLERS_LIST_CONFIG.PAGE_SIZE
 	const isPublicEmpty = !isLoggedIn && !loading && !error && !hasTravellers
+	const isRefreshing = loading || isPullRefreshing
+
+	const { pullDistance, isPulling, isReady } = usePullToRefresh({
+		targetRef: pullAreaRef,
+		onRefresh: () => refreshTravellers({ keepList: true }),
+		isEnabled: !isDesktop && !loading && !isPublicEmpty,
+		isRefreshing: isPullRefreshing,
+	})
 	const Item = isLoggedIn ? TravellerItem : PublicTravellerItem
 
 	return (
-		<>
+		// A new block formatting context, so the strip's negative top margin moves the strip, not this whole area
+		<div
+			ref={pullAreaRef}
+			className="flow-root"
+			data-cy="travellers-pull-area">
+			{/* Bleeds through the page's side padding and up to the header, so the strip spans the screen as drawn; the bottom margin gives back the top one, so the closed strip moves nothing */}
+			<PullToRefreshIndicator
+				distance={pullDistance}
+				isPulling={isPulling}
+				isReady={isReady}
+				isRefreshing={isPullRefreshing}
+				className="-mx-5 -mt-8 mb-8 mobile:-mt-6 mobile:mb-6"
+			/>
+			<div
+				aria-live="polite"
+				className="sr-only"
+				data-cy="travellers-refresh-status">
+				{refreshMessage}
+			</div>
 			{!isLoggedIn && <TravellersWelcome />}
 			{/* Refresh and Register wrap together below the heading when the row is too narrow, so neither overflows the page */}
 			<div
@@ -172,11 +222,11 @@ const TravellersList = ({ initialError = false, isLoading = false }) => {
 					{!isPublicEmpty && (
 						<BaseButton
 							modeType="flat"
-							ariaLabel="Refresh travellers"
+							ariaLabel={TRAVELLERS_LIST_CONFIG.REFRESH_LABEL}
 							className="size-11 p-0 disabled:cursor-default disabled:opacity-50"
-							disabled={loading}
+							disabled={isRefreshing}
 							data-cy="refresh-button"
-							onClick={refreshTravellers}>
+							onClick={() => refreshTravellers()}>
 							<RefreshIcon />
 						</BaseButton>
 					)}
@@ -204,7 +254,7 @@ const TravellersList = ({ initialError = false, isLoading = false }) => {
 					<BaseButton
 						type="button"
 						modeType="primary"
-						onClick={refreshTravellers}
+						onClick={() => refreshTravellers()}
 						data-cy="travellers-try-again">
 						{TRAVELLERS_LIST_CONFIG.TRY_AGAIN}
 					</BaseButton>
@@ -305,7 +355,7 @@ const TravellersList = ({ initialError = false, isLoading = false }) => {
 					</h2>
 				</div>
 			)}
-		</>
+		</div>
 	)
 }
 

@@ -152,6 +152,10 @@ export const CAPTURES = {
 		title: 'captures the inline load error when the list fails to load',
 		areas: ['travellers'],
 	},
+	'travellers-pull-refresh': {
+		title: 'captures pull to refresh on a touch screen: pulling, ready to release, refreshing with the cards kept, and refreshed',
+		areas: ['travellers'],
+	},
 	'travellers-refresh-error': {
 		title: 'captures a failed Refresh, which keeps the cards',
 		areas: ['travellers'],
