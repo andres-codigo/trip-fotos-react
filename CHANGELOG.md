@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.34.4](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.3...v0.34.4) (2026-12-07)
+
+
+### Enhancements
+
+* Sign up beside Log in in the header for logged-out visitors ([#886](https://github.com/andres-codigo/trip-fotos-react/issues/886)) ([9bb6712](https://github.com/andres-codigo/trip-fotos-react/commit/9bb6712f335bd0dcc7fc4ffeea863322fcb33f0a))
+
 ## [0.34.3](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.2...v0.34.3) (2026-12-06)
 
 
