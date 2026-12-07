@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.34.5](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.4...v0.34.5) (2026-12-07)
+
+
+### Enhancements
+
+* warn before leaving Register or Edit your trip with unsaved changes ([#892](https://github.com/andres-codigo/trip-fotos-react/issues/892)) ([f379675](https://github.com/andres-codigo/trip-fotos-react/commit/f379675794cb80bf00be228b3598fc6d230045f3))
+
 ## [0.34.4](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.3...v0.34.4) (2026-12-07)
 
 
