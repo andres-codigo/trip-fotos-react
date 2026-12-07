@@ -36,7 +36,7 @@ Decide this first, as a senior product designer would: drawn options are worth t
 - Reuse existing tokens and patterns, and flag anything new.
 - A new design-system section links `project/doc.css` and takes its text sizes and colours from its variables, never values of its own.
 - In the design system, every app frame is laid out at 375, 768 or 1280px, even one scaled down for display, and a section with a row of phone states is wide enough for three (1165px of content). Name a frame's width once, in its row's label, not on every frame.
-- A section's description sits under its drawings. Past a few sentences, split it into short paragraphs, each led by a bold topic.
+- A section's description sits above its drawings at the section's full width, and each state's note under its frame. Past a few sentences, split the description into short paragraphs, each led by a bold topic.
 - Sample people get invented names (e.g. Amara Okafor, Jonas Weber). Before publishing, grep the artifact for the repo owner's name and initials, since the design system's sample signed-in traveller is copied into new pages.
 - Update the design system for this change only, never all pending changes at once. A section whose final look this change settles carries an "Agreed #N" chip. One a later issue still changes carries "Due #N". When an issue lands, flip its Due tags to Agreed and mark its row Done.
 - Issue numbers belong only in the chips, the component guidelines and the Review Status artifact, never in the design system's README.
