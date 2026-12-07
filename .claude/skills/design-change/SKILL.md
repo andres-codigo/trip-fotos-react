@@ -35,6 +35,8 @@ Decide this first, as a senior product designer would: drawn options are worth t
 - Draw dark only (the app has one theme), at the design system's frames: 375, 768 and 1280px. The breakpoints (640, 768/769, 1024) are where layouts change, not draw widths: add a frame at one only where that page's layout changes there.
 - Reuse existing tokens and patterns, and flag anything new.
 - A new design-system section links `project/doc.css` and takes its text sizes and colours from its variables, never values of its own.
+- In the design system, every app frame is laid out at 375, 768 or 1280px, even one scaled down for display, and a section with a row of phone states is wide enough for three (1165px of content). Name a frame's width once, in its row's label, not on every frame.
+- A section's description sits under its drawings. Past a few sentences, split it into short paragraphs, each led by a bold topic.
 - Sample people get invented names (e.g. Amara Okafor, Jonas Weber). Before publishing, grep the artifact for the repo owner's name and initials, since the design system's sample signed-in traveller is copied into new pages.
 - Update the design system for this change only, never all pending changes at once. A section whose final look this change settles carries an "Agreed #N" chip. One a later issue still changes carries "Due #N". When an issue lands, flip its Due tags to Agreed and mark its row Done.
 - Issue numbers belong only in the chips, the component guidelines and the Review Status artifact, never in the design system's README.
@@ -46,6 +48,7 @@ Decide this first, as a senior product designer would: drawn options are worth t
     - The issue numbers on `Due #N` chips must match the rows marked Due exactly, and every `Agreed #N` chip needs a row marked Done.
     - Every choices artifact still awaiting a decision (`list_artifacts` with query "choices", then its Decision line) has a Choosing row, and every Choosing row's artifact is still undecided.
     - Every row has a Date, and the rows are in the order above.
+    - Every app frame's layout width is 375, 768 or 1280px, and every row of phone states fits three, as the drawing rules above say.
     - Every Due row's issue is still open: `gh issue view <N> --json state`. A closed one gets its chips flipped to Agreed and its row marked Done.
     - On any mismatch, fix whichever side is wrong before going on, and name the fix in your reply.
 
