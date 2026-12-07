@@ -29,8 +29,8 @@ Trip Fotos is a place to share and find popular travel destinations: travellers 
 **Live:** [trip-fotos-project-react.vercel.app](https://trip-fotos-project-react.vercel.app)
 
 <p>
-  <img src="docs/screenshots/travellers-desktop.png" alt="The Travellers page on desktop: a city filter above two trip cards, each with dates, a description, city tags and a grid of photos" width="560">
-  <img src="docs/screenshots/travellers-phone.png" alt="The Travellers page on a phone: one trip card per row, a Filter button and the tab bar at the bottom" width="275">
+  <img src="docs/screenshots/travellers-desktop.png" alt="The Travellers page on desktop: a city filter above two trip cards, each with the traveller and trip dates as a byline above the trip title, then a description, city tags and a grid of photos" width="560">
+  <img src="docs/screenshots/travellers-phone.png" alt="The Travellers page on a phone: one trip card per row headed by its trip title, a Filter button and the tab bar at the bottom" width="275">
 </p>
 
 Worth highlighting:
