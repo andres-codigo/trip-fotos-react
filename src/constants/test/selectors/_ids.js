@@ -6,6 +6,9 @@ export const TEST_IDS = {
 		LABEL: 'base-spinner-label',
 	},
 	BASE_CARD: 'base-card',
+	PULL_TO_REFRESH_INDICATOR: {
+		ROOT: 'pull-to-refresh-indicator',
+	},
 	USER_AUTH_FORM: {
 		FORM: 'user-authentication-form',
 		FORM_TITLE: 'user-authentication-form-title',
@@ -37,6 +40,8 @@ export const TEST_IDS = {
 		PAGE_STATUS: 'travellers-page-status',
 		LOAD_ERROR: 'travellers-load-error',
 		TRY_AGAIN: 'travellers-try-again',
+		PULL_AREA: 'travellers-pull-area',
+		REFRESH_STATUS: 'travellers-refresh-status',
 	},
 	PAGE_NOT_FOUND: {
 		ACTION: 'page-not-found-action',

@@ -12,6 +12,8 @@ import { BASE_URL_CYPRESS, PATHS } from '../../../src/constants/ui/paths'
 
 import { MOCK_TRAVELLERS } from '../../../src/constants/test/mock-data/mock-travellers'
 import { TEST_USERS } from '../../../src/constants/config/users'
+import { VIEWPORTS } from '../../../src/constants/config/viewports'
+import { TRAVELLERS_LIST_CONFIG } from '../../../src/constants/travellers'
 
 import { performLogin, sdkSessionOf } from '../../support/utils/authHelpers'
 
@@ -151,6 +153,44 @@ describe('Travellers page > logged out', () => {
 			.should('have.text', FIRST.tripDescription)
 		cy.contains(FIRST.lastName).should('not.exist')
 		cy.get(TRAVELLERS_LIST_SELECTORS.REGISTER_LINK).should('not.exist')
+	})
+
+	it('refreshes the list on a touch pull from the top of a phone screen, without reloading the page', () => {
+		cy.viewport(VIEWPORTS.MOBILE.WIDTH, VIEWPORTS.MOBILE.HEIGHT)
+		cy.intercept('GET', '**/publicTrips.json*').as('publicTrips')
+		// A full page reload would drop this marker
+		cy.window().then((win) => {
+			win.notReloaded = true
+		})
+
+		// The page holds off the browser's own pull reload once the gesture is on at this width
+		cy.document()
+			.its('documentElement.style.overscrollBehaviorY')
+			.should('equal', 'contain')
+
+		// The pull starts only with the page at the top, so the area is not scrolled under the header first
+		const touch = { scrollBehavior: false }
+		cy.get(TRAVELLERS_LIST_SELECTORS.PULL_AREA)
+			.trigger('touchstart', {
+				...touch,
+				touches: [{ clientX: 100, clientY: 0 }],
+			})
+			.trigger('touchmove', {
+				...touch,
+				touches: [{ clientX: 100, clientY: 200 }],
+			})
+			.trigger('touchend', {
+				...touch,
+				changedTouches: [{ clientX: 100, clientY: 200 }],
+			})
+
+		cy.wait('@publicTrips')
+		cy.get(TRAVELLERS_LIST_SELECTORS.REFRESH_STATUS).should(
+			'have.text',
+			TRAVELLERS_LIST_CONFIG.REFRESHED_MESSAGE,
+		)
+		cy.get(PUBLIC_TRAVELLER_ITEM_SELECTORS.ROOT).should('have.length', 2)
+		cy.window().its('notReloaded').should('equal', true)
 	})
 
 	it('sends View trip to Log in, which names the trip and returns to it', () => {

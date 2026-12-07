@@ -122,6 +122,20 @@ const renderTravellersList = (
 	return { ...result, mockDispatch }
 }
 
+// A touch pull from the top of the page, past the threshold unless a shorter one is asked for
+const pullDown = (
+	distance = GLOBAL.PULL_TO_REFRESH.THRESHOLD /
+		GLOBAL.PULL_TO_REFRESH.RESISTANCE +
+		10,
+) => {
+	const area = screen.getByTestId(TEST_IDS.TRAVELLERS_LIST.PULL_AREA)
+	fireEvent.touchStart(area, { touches: [{ clientX: 0, clientY: 0 }] })
+	fireEvent.touchMove(area, { touches: [{ clientX: 0, clientY: distance }] })
+	fireEvent.touchEnd(area, {
+		changedTouches: [{ clientX: 0, clientY: distance }],
+	})
+}
+
 describe('<TravellersList />', () => {
 	beforeEach(() => {
 		vi.clearAllMocks()
@@ -716,6 +730,18 @@ describe('<TravellersList />', () => {
 			expect(getItems()).toHaveLength(PAGE_SIZE)
 		})
 
+		it('should go back to the first page once a pulled refresh is in', async () => {
+			setupMocksForManyTravellers(makeTravellers(30))
+			await act(async () => {
+				renderTravellersList()
+			})
+
+			fireEvent.click(getShowMore())
+			await act(async () => pullDown())
+
+			expect(getItems()).toHaveLength(PAGE_SIZE)
+		})
+
 		it('should keep the cards shown when a Refresh fails', async () => {
 			setupMocksForManyTravellers(makeTravellers(30))
 			let mockDispatch
@@ -736,6 +762,124 @@ describe('<TravellersList />', () => {
 				MOCK_ERROR_MESSAGES.LOAD_FAILED,
 			)
 			expect(getItems()).toHaveLength(PAGE_SIZE)
+		})
+	})
+
+	describe('Pull to refresh', () => {
+		const { THRESHOLD, RESISTANCE } = GLOBAL.PULL_TO_REFRESH
+
+		const getRefreshStatus = () =>
+			screen.getByTestId(TEST_IDS.TRAVELLERS_LIST.REFRESH_STATUS)
+
+		afterEach(() => {
+			window.innerWidth = 1024
+		})
+
+		it('reloads with the cards kept in view, announcing the refresh and its end', async () => {
+			setupMocksForHasTravellers()
+			let resolveLoad
+			const mockDispatch = vi.fn().mockResolvedValue({})
+			await act(async () => {
+				renderTravellersList({}, mockDispatch)
+			})
+			mockDispatch.mockReturnValueOnce(
+				new Promise((resolve) => {
+					resolveLoad = resolve
+				}),
+			)
+
+			act(() => pullDown())
+
+			expect(travellersSlice.loadTravellers).toHaveBeenLastCalledWith(
+				expect.objectContaining({ forceRefresh: true }),
+			)
+			expect(getRefreshStatus()).toHaveTextContent(
+				TRAVELLERS_LIST_CONFIG.REFRESHING_MESSAGE,
+			)
+			expect(
+				screen.getByText(GLOBAL.PULL_TO_REFRESH.LABEL.REFRESHING),
+			).toBeInTheDocument()
+			expect(
+				screen.getByTestId(TEST_IDS.TRAVELLERS_LIST.LIST),
+			).toBeInTheDocument()
+			expect(
+				screen.getByTestId(TEST_IDS.TRAVELLERS_LIST.REFRESH_BUTTON),
+			).toBeDisabled()
+
+			await act(async () => resolveLoad({}))
+
+			expect(getRefreshStatus()).toHaveTextContent(
+				TRAVELLERS_LIST_CONFIG.REFRESHED_MESSAGE,
+			)
+			expect(
+				screen.queryByText(GLOBAL.PULL_TO_REFRESH.LABEL.REFRESHING),
+			).not.toBeInTheDocument()
+			expect(
+				screen.getByTestId(TEST_IDS.TRAVELLERS_LIST.REFRESH_BUTTON),
+			).not.toBeDisabled()
+		})
+
+		it('does not reload on a pull short of the threshold', async () => {
+			setupMocksForHasTravellers()
+			await act(async () => {
+				renderTravellersList()
+			})
+			vi.mocked(travellersSlice.loadTravellers).mockClear()
+
+			act(() => pullDown(THRESHOLD / RESISTANCE - 10))
+
+			expect(travellersSlice.loadTravellers).not.toHaveBeenCalled()
+		})
+
+		it('shows the error card over the kept cards when a pulled refresh fails, with nothing said as refreshed', async () => {
+			setupMocksForHasTravellers()
+			let mockDispatch
+			await act(async () => {
+				;({ mockDispatch } = renderTravellersList())
+			})
+			mockDispatch.mockRejectedValueOnce(
+				new Error(MOCK_ERROR_MESSAGES.LOAD_FAILED),
+			)
+
+			await act(async () => pullDown())
+
+			expect(screen.getByRole(ALERT_ROLE)).toHaveTextContent(
+				MOCK_ERROR_MESSAGES.LOAD_FAILED,
+			)
+			expect(
+				screen.getByTestId(TEST_IDS.TRAVELLERS_LIST.LIST),
+			).toBeInTheDocument()
+			expect(getRefreshStatus()).toBeEmptyDOMElement()
+		})
+
+		it('announces a refresh from the button too', async () => {
+			setupMocksForHasTravellers()
+			await act(async () => {
+				renderTravellersList()
+			})
+
+			await act(async () => {
+				fireEvent.click(
+					screen.getByTestId(TEST_IDS.TRAVELLERS_LIST.REFRESH_BUTTON),
+				)
+			})
+
+			expect(getRefreshStatus()).toHaveTextContent(
+				TRAVELLERS_LIST_CONFIG.REFRESHED_MESSAGE,
+			)
+		})
+
+		it('has no pull above tablet widths', async () => {
+			window.innerWidth = 1280
+			setupMocksForHasTravellers()
+			await act(async () => {
+				renderTravellersList()
+			})
+			vi.mocked(travellersSlice.loadTravellers).mockClear()
+
+			act(() => pullDown())
+
+			expect(travellersSlice.loadTravellers).not.toHaveBeenCalled()
 		})
 	})
 

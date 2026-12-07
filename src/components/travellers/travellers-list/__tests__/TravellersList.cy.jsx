@@ -2,6 +2,7 @@ import configureTestStore from '@/testUtils/configureTestStore'
 
 import {
 	COMMON_SELECTORS,
+	PULL_TO_REFRESH_INDICATOR_SELECTORS,
 	TRAVELLER_ITEM_SELECTORS,
 	TRAVELLERS_LIST_SELECTORS,
 } from '@/constants/test'
@@ -106,6 +107,43 @@ describe('<TravellersList />', () => {
 					expect(columnCount($items)).to.equal(columns)
 				},
 			)
+		})
+	})
+
+	// The page pads 1.25rem at the sides and 1.5rem (2rem above 768px) under the header
+	;[
+		[390, 24],
+		[768, 24],
+		[1024, 32],
+	].forEach(([width, gap]) => {
+		it(`opens the pull strip across the page padding up to the header at ${width}px, moving nothing while closed`, () => {
+			cy.viewport(width, 900)
+			mountList({ travellers: alreadyLoaded() })
+			const top = (selector) =>
+				cy
+					.get(selector)
+					.then(($el) => $el[0].getBoundingClientRect().top)
+
+			top(TRAVELLERS_LIST_SELECTORS.PULL_AREA).then((areaTop) => {
+				top(TRAVELLERS_LIST_SELECTORS.CONTROLS).should('equal', areaTop)
+				cy.get(TRAVELLERS_LIST_SELECTORS.PULL_AREA)
+					.trigger('touchstart', {
+						touches: [{ clientX: 50, clientY: 0 }],
+					})
+					.trigger('touchmove', {
+						touches: [{ clientX: 50, clientY: 200 }],
+					})
+				cy.get(PULL_TO_REFRESH_INDICATOR_SELECTORS.ROOT).should(
+					($strip) => {
+						const strip = $strip[0].getBoundingClientRect()
+						const area =
+							$strip[0].parentElement.getBoundingClientRect()
+						expect(strip.top).to.equal(areaTop - gap)
+						expect(strip.left).to.equal(area.left - 20)
+						expect(strip.width).to.equal(area.width + 40)
+					},
+				)
+			})
 		})
 	})
 

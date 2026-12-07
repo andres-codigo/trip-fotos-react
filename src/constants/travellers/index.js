@@ -63,6 +63,9 @@ export const TRAVELLERS_LIST_CONFIG = Object.freeze({
 		`All ${total} ${isFiltered ? 'matching ' : ''}travellers shown`,
 	LOAD_ERROR_TITLE: 'Travellers could not be loaded.',
 	TRY_AGAIN: 'Try again',
+	REFRESH_LABEL: 'Refresh travellers',
+	REFRESHING_MESSAGE: 'Refreshing travellers',
+	REFRESHED_MESSAGE: 'Travellers refreshed',
 	NO_PUBLIC_TRIPS_TITLE: 'No trips to show yet.',
 	NO_PUBLIC_TRIPS_TEXT: 'Sign up and add the first one.',
 })
