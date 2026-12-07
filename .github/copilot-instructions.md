@@ -28,7 +28,7 @@
 - **Read the instruction file before editing**: before the first edit to a component, page, hook, slice, style, test or CI file, read its whole instruction file (listed under Domain-Specific Guidance), not a search of it. Asked whether a check was done, report what was checked and its result; change code only when something is actually wrong.
 - **Read the whole message first**: before acting on a message, read all of it, every sentence and question, and list everything it asks; act only once that list is complete, and answer every part.
 - **Finish what you check**: before calling a check, review or test pass complete, list everything the change can touch (every consumer, prop, mode, state and width) and cover each one. Report a gap only when it is impossible to close (live writes, unseedable data, a missing tool), with the reason; do the reachable ones instead of listing them.
-- **Raise findings as they are found**: a finding (a bug, flake, gap or anything outside the asked scope met while working) is raised at once, as its own short message headed "Finding:", saying what it is and where, with the choice to fix it in this change or file it for later. Never fold it silently into the work, and never first report it after the merge; `/finish-pr` lists every finding again in the merge question.
+- **Raise findings as they are found**: a finding (a bug, flake, gap or anything outside the asked scope met while working) is raised at once, as its own short message headed "Finding:", with a Problem line (what it is and where) and a Fix line (what would change, in which file, and its visible effect), then the choice to fix it in this change or file it for later. Never fold it silently into the work, and never first report it after the merge; `/finish-pr` lists every finding again in the merge question.
 - **Linting and Formatting**: Ensure every edited or newly created file is ESLint-clean and Prettier-formatted before finishing work.
 
 ## Domain-Specific Guidance
@@ -40,6 +40,7 @@ For detailed guidance, refer to the following instruction files:
 - **Redux Store**: `.github/instructions/store.instructions.md` — Slices, thunks, error handling, persistence, testing.
 - **Styling**: `.github/instructions/styles.instructions.md` — Tailwind utilities, `cn()`, semantic tokens, layers and state variants.
 - **Testing**: `.github/instructions/testing.instructions.md` — Vitest/Cypress standards, shared test data paths, and anti-flakiness practices.
+- **UI check**: `.github/instructions/ui-check.instructions.md` — The screenshot check for UI-affecting changes.
 - **CI and scripts**: `.github/instructions/ci.instructions.md` — Workflows, trigger paths, `pull_request_target`, script tests and data-script safety.
 - **Constants**: `src/constants/README.md` — Barrel imports and where each kind of constant belongs.
 
