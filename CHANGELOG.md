@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.34.8](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.7...v0.34.8) (2026-12-07)
+
+
+### Enhancements
+
+* pull down to refresh the traveller list on mobile and tablet ([#909](https://github.com/andres-codigo/trip-fotos-react/issues/909)) ([c54274d](https://github.com/andres-codigo/trip-fotos-react/commit/c54274dbec61fa229fa778ee0debbb68ae944a7b))
+
 ## [0.34.7](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.6...v0.34.7) (2026-12-07)
 
 
