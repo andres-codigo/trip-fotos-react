@@ -607,9 +607,8 @@ const discardDialogShots = (name, width) => {
 			? TAB_BAR_SELECTORS.TRAVELLERS
 			: TOP_NAVIGATION_SELECTORS.NAV_MENU_ITEM_TRAVELLERS,
 	).click()
-	cy.get(ROOT).should('be.visible')
+	openDialog(ROOT)
 	cy.get(KEEP).should('have.focus')
-	freezeAnimation()
 	forcePseudo(KEEP, ['focus', 'focus-visible'], { scroll: false })
 	shot(`${name}-keep-focused-${width}`, { capture: 'viewport' })
 	forcePseudo(KEEP, [], { scroll: false })
