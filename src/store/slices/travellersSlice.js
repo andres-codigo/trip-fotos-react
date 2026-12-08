@@ -669,7 +669,7 @@ export const deleteTraveller = createAsyncThunk(
 			)
 
 			await dispatch(deleteTravellerMessages(travellerId)).unwrap()
-			// Deleting your profile leaves you signed in, but no longer a traveller
+			// Deleting your trip leaves you signed in, but no longer a traveller
 			dispatch(setIsTraveller(false))
 			dispatch(setTravellerName(''))
 			// The record is already gone, so a failed refresh must not report the delete as failed

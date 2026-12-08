@@ -39,8 +39,11 @@ function MessageThread({
 		if (lastKey === lastIdRef.current) return
 		lastIdRef.current = lastKey
 
+		// Only the thread scrolls: scrollIntoView would move the page too and leave the header over the thread's top
 		if (isFirst && dividerRef.current) {
-			dividerRef.current.scrollIntoView({ block: 'start' })
+			scroller.scrollTop +=
+				dividerRef.current.getBoundingClientRect().top -
+				scroller.getBoundingClientRect().top
 			return
 		}
 		scroller.scrollTop = scroller.scrollHeight

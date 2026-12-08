@@ -48,8 +48,7 @@ export const ERROR_MESSAGES = Object.freeze({
 		"We couldn't complete your registration. Please try again.",
 	FAILED_TO_SAVE_TRIP:
 		'Your changes were not saved. Your trip is as it was; please try again.',
-	FAILED_TO_DELETE_PROFILE:
-		'Your profile could not be deleted. Please try again.',
+	FAILED_TO_DELETE_TRIP: 'Your trip could not be deleted. Please try again.',
 
 	// Messages errors
 	INVALID_MESSAGE_PAYLOAD: 'Please write a message before sending it.',

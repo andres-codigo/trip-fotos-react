@@ -79,9 +79,12 @@ const TravellerRegistrationForm = ({
 	// "Add photos" lands here, so the uploader takes focus once the form is drawn
 	useEffect(() => {
 		if (!focusPhotos || !photosRef.current) return
-		if (!window.matchMedia?.(COLUMNS_MEDIA_QUERY).matches)
-			photosRef.current.scrollIntoView?.()
-		photosRef.current.querySelector('input[type="file"]')?.focus()
+		const isStacked = !window.matchMedia?.(COLUMNS_MEDIA_QUERY).matches
+		if (isStacked) photosRef.current.scrollIntoView?.()
+		// A phone's Photos card can be taller than the screen: scrolling down to the uploader would put the card's heading back under the header
+		photosRef.current
+			.querySelector('input[type="file"]')
+			?.focus({ preventScroll: isStacked })
 	}, [focusPhotos])
 
 	const {
@@ -509,10 +512,7 @@ const TravellerRegistrationForm = ({
 					<div
 						ref={photosRef}
 						id={TRAVELLER_ITEM_CONFIG.PHOTOS_ANCHOR}
-						className={cn(
-							PAGE_LAYOUT.SECTION_CARD,
-							PAGE_LAYOUT.ANCHOR_SCROLL_MARGIN,
-						)}
+						className={PAGE_LAYOUT.SECTION_CARD}
 						data-cy="traveller-photos-section">
 						<fieldset
 							data-cy="traveller-photos"

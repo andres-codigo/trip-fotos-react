@@ -61,12 +61,10 @@ describe('<MessageThread />', () => {
 	beforeEach(() => {
 		vi.useFakeTimers({ toFake: ['Date'] })
 		vi.setSystemTime(NOW)
-		Element.prototype.scrollIntoView = vi.fn()
 	})
 
 	afterEach(() => {
 		vi.useRealTimers()
-		delete Element.prototype.scrollIntoView
 	})
 
 	it('is a labelled region of bubbles', () => {
@@ -109,13 +107,13 @@ describe('<MessageThread />', () => {
 		expect(mine).toEqual([false, false, true, true, false])
 	})
 
-	it('puts the New divider before the first unread message and scrolls it into view', () => {
+	// Its scroll to the top of the view is measured in MessageThread.cy, where layout is real
+	it('puts the New divider before the first unread message', () => {
 		renderThread({ newFromId: 'm5' })
 
 		const divider = screen.getByTestId(MESSAGE_THREAD.NEW_DIVIDER)
 		expect(divider).toHaveTextContent(MESSAGES_CONFIG.NEW_DIVIDER)
 		expect(divider.nextElementSibling).toHaveTextContent('Hello again')
-		expect(divider.scrollIntoView).toHaveBeenCalledWith({ block: 'start' })
 	})
 
 	it('shows no divider without newFromId', () => {
@@ -124,33 +122,6 @@ describe('<MessageThread />', () => {
 		expect(
 			screen.queryByTestId(MESSAGE_THREAD.NEW_DIVIDER),
 		).not.toBeInTheDocument()
-		expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled()
-	})
-
-	// The scroll to the bottom itself is measured in MessageThread.cy, where layout is real
-	it('does not scroll back to the New divider when a message is appended', () => {
-		const { rerender } = renderThread({ newFromId: 'm5' })
-
-		rerender(
-			<MessageThread
-				messages={[
-					...messages,
-					{
-						id: 'm6',
-						senderId: 'me',
-						message: 'New one',
-						createdAt: NOW,
-						status: 'sending',
-					},
-				]}
-				userId="me"
-				otherName="Ana Lopes"
-				newFromId="m5"
-				label="Thread"
-			/>,
-		)
-
-		expect(Element.prototype.scrollIntoView).toHaveBeenCalledOnce()
 	})
 
 	it('shows the hello state when there are no messages', () => {

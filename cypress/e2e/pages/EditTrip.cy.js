@@ -250,7 +250,7 @@ describe('Edit Trip page', () => {
 		cy.waitForSuccess(atPath(detailPath))
 	})
 
-	it('deletes the profile and offers Register again', () => {
+	it('deletes the trip and offers Register again', () => {
 		openEditPage()
 
 		cy.get(EDIT_TRIP_SELECTORS.DELETE).click()

@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { Suspense } from 'react'
 import { useSelector } from 'react-redux'
 import { Link, useLocation } from 'react-router-dom'
 
@@ -13,8 +13,9 @@ import {
 } from '@/store/slices/authenticationSlice'
 
 import BaseButton from '@/components/ui/button/BaseButton'
+import lazyPage from '@/utils/lazyPage'
 
-const MainNav = lazy(() => import('@/components/layout/main-nav/MainNav'))
+const MainNav = lazyPage(() => import('@/components/layout/main-nav/MainNav'))
 
 // The Authentication page reads this param and opens on its sign-up form
 const SIGNUP_PATH = `${PATHS.AUTHENTICATION}?${AUTH_FORM_CONFIG.MODE_PARAM}=${API_DATABASE.AUTH_SIGNUP_MODE}`
@@ -35,7 +36,7 @@ function Header() {
 		pathname !== PATHS.AUTH_ACTION
 	return (
 		<header
-			className="fixed z-header flex h-20 w-full items-center justify-between bg-header pr-[env(safe-area-inset-right,0px)] pl-[env(safe-area-inset-left,0px)]"
+			className="fixed z-header flex h-header w-full items-center justify-between bg-header pr-[env(safe-area-inset-right,0px)] pl-[env(safe-area-inset-left,0px)]"
 			role="banner"
 			aria-label="Site header">
 			<p

@@ -8,6 +8,7 @@ import { affectedSpecs } from '../cypress/impact.js'
 export const SPEC_SECONDS = {
 	'cypress/e2e/app/AppRoutes.cy.js': 4,
 	'cypress/e2e/app/EmailVerification.cy.js': 12,
+	'cypress/e2e/app/StalePageReload.cy.js': 4,
 	'cypress/e2e/app/StalePersistedStore.cy.js': 3,
 	'cypress/e2e/components/Navigation.cy.js': 16,
 	'cypress/e2e/pages/Account.cy.js': 10,

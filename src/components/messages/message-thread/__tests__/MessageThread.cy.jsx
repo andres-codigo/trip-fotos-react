@@ -49,9 +49,10 @@ describe('<MessageThread />', () => {
 		cy.checkA11y()
 	})
 
+	// With a New divider too, so an appended message does not scroll back up to it
 	it('scrolls to the bottom when a message is appended', () => {
 		const messages = makeMessages(20, now - 60 * 60 * 1000)
-		mountThread({ messages }).then(({ rerender }) => {
+		mountThread({ messages, newFromId: 'm5' }).then(({ rerender }) => {
 			cy.get(MESSAGE_THREAD_SELECTORS.ROOT).then(($scroller) => {
 				$scroller[0].scrollTop = 0
 			})
@@ -71,6 +72,7 @@ describe('<MessageThread />', () => {
 							]}
 							userId="me"
 							otherName="Ana Lopes"
+							newFromId="m5"
 							label="Conversation with Ana Lopes"
 							className="min-h-0 flex-1"
 						/>
@@ -138,6 +140,30 @@ describe('<MessageThread />', () => {
 				).to.equal('1px')
 			})
 		cy.checkA11y()
+	})
+
+	// scrollIntoView would also scroll the page and leave the fixed header over the thread
+	it('scrolls only the thread, not the page, to the New divider', () => {
+		cy.mount(
+			<>
+				<div className="h-[2000px]" />
+				<main className="flex h-[480px] w-[390px] flex-col bg-bg">
+					<MessageThread
+						messages={makeMessages(20, todayStart - 10 * 60 * 1000)}
+						userId="me"
+						otherName="Ana Lopes"
+						newFromId="m5"
+						label="Conversation with Ana Lopes"
+						className="min-h-0 flex-1"
+					/>
+				</main>
+			</>,
+		)
+
+		cy.get(MESSAGE_THREAD_SELECTORS.ROOT).should(($scroller) => {
+			expect($scroller[0].scrollTop).to.be.greaterThan(0)
+		})
+		cy.window().its('scrollY').should('equal', 0)
 	})
 
 	it('pushes a short thread to the bottom and can scroll a long one to its top', () => {

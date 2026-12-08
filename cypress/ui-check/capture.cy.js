@@ -67,6 +67,7 @@ import {
 } from '../../src/constants/test/selectors/pages'
 import { PATHS } from '../../src/constants/ui/paths'
 import { GLOBAL } from '../../src/constants/ui/global'
+import { APP_ERROR_CONFIG } from '../../src/constants/ui/navigation'
 import { sdkSessionOf } from '../support/utils/authHelpers'
 import { TEST_USERS } from '../../src/constants/config/users'
 import {
@@ -697,6 +698,25 @@ describe(`UI check capture (${LABEL})`, () => {
 					freezeAnimation()
 					shot(`${name}-${width}`)
 				})
+			})
+		})
+
+		// A page file that will not load, after the one reload has not helped: the app's own error screen
+		capture('error-screen', () => {
+			cy.intercept(
+				{ method: 'GET', url: '/assets/Privacy-*.js' },
+				{ statusCode: 404 },
+			)
+			// React Router logs the error it caught; failOnConsole skips a window already marked as recorded
+			cy.on('window:before:load', (win) => {
+				win.__consoleRecorded = true
+				cy.stub(win.console, 'error')
+			})
+			eachWidth((width) => {
+				visit(PATHS.PRIVACY)
+				cy.contains('h1', APP_ERROR_CONFIG.TITLE).should('be.visible')
+				freezeAnimation()
+				shot(`error-screen-${width}`)
 			})
 		})
 

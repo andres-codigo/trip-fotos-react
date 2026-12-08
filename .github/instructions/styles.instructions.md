@@ -39,6 +39,7 @@ The look, layouts and per-page rules come from the design system (the "00: Trip 
 
 - Breakpoints are the `--breakpoint-*` tokens in `tailwind.css`: `sm` 640px, `md` 768px, `lg` 1024px, the same as the design system. Write mobile first and add `sm:`, `md:` and `lg:` upwards. The phone layout includes 768px itself: use the `mobile:` variant (`width <= 768px`, matching `useViewport` and `GLOBAL.BREAKPOINT.MOBILE`) for what changes there, such as the docked tab bar, which is never shown above 768px. `phone:` adds a phone held sideways.
 - Content widths: a single 640px card column; Travellers, and the two-column pages from `lg`, at 1160px.
+- The header is fixed, `h-header` (`--spacing-header`) tall. `html` sets `scroll-padding-top` to it plus the page-title gap, so every scroll into view, hash jump and focus move stops below it: add no `scroll-mt-*` to a target. Inside a scrolling container (a message thread), set the container's own `scrollTop`, as `scrollIntoView` scrolls the page too; and focus with `{ preventScroll: true }` after scrolling a section into view when the focused control may sit below the fold.
 - Every button, input, chip and icon-only control is at least 44px tall (`min-h-11`; `size-11` for an icon-only button). An icon-only control also carries an accessible name. Do not shrink a control below it to fit a row: let the row wrap.
 - Never rely on colour alone: a selected filter shows a tick, the current page a bar and `aria-current`, a status alert words.
 - Motion: 200ms for hover and press, 300ms for fades and toasts, `ease-out`.
