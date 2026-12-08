@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { MOCK_THREADS } from '@/constants/test/mock-data/mock-messages'
+import { FILE_UPLOAD } from '@/constants/validation'
 import { TONE_COUNT, getToneIndex } from '@/utils/getToneIndex'
 
 import { decodePng } from '../../.claude/skills/ui-check/compare.mjs'
@@ -62,6 +63,16 @@ describe('seed-emulators', () => {
 			withPhotos.fileDimensions.forEach(({ width, height }) => {
 				expect(width).toBeGreaterThan(0)
 				expect(height).toBeGreaterThan(0)
+			})
+		})
+
+		it('describes every photo, within the database rules limit', () => {
+			expect(withPhotos.fileAlts).toHaveLength(withPhotos.files.length)
+			withPhotos.fileAlts.forEach((alt) => {
+				expect(alt.trim()).not.toBe('')
+				expect(alt.length).toBeLessThanOrEqual(
+					FILE_UPLOAD.ALT_MAX_LENGTH,
+				)
 			})
 		})
 

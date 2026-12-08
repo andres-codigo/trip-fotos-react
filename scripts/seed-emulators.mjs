@@ -9,6 +9,7 @@ import { getStorage } from 'firebase-admin/storage'
 import {
 	MOCK_TRAVELLERS,
 	MOCK_TRIP_TAGS,
+	MOCK_TRIP_TAGS_SOLO,
 } from '../src/constants/test/mock-data/mock-travellers.js'
 import { MOCK_THREADS } from '../src/constants/test/mock-data/mock-messages.js'
 import { toPublicTrips } from '../src/utils/publicTrip/index.js'
@@ -54,6 +55,13 @@ const HEIGHT = 480
 // GLOBAL.IMAGE_THUMBNAIL_WIDTHS; the app never upscales, so a thumbnail wider than the photo keeps its size
 const THUMBNAIL_WIDTHS = [320, 640]
 const PHOTO_COLOURS = ['3b82f6', '10b981', 'f59e0b', 'ef4444']
+// One description per photo, in the trip's cities, so the Reorder list and the alt text read as real places
+const PHOTO_ALTS = [
+	'Charles Bridge at sunrise',
+	'Schönbrunn Palace gardens',
+	'Tram 28 climbing through Alfama',
+	'Trevi Fountain at night',
+]
 
 // A solid-colour PNG, so the seeded photos are real Storage objects that delete and edit like uploaded ones
 export const solidPng = (hex, width, height) => {
@@ -141,6 +149,7 @@ export const buildTravellers = () => {
 			fileThumbnails: photos.map(({ thumbnails }) =>
 				thumbnails.map(({ width, url }) => ({ width, url })),
 			),
+			fileAlts: PHOTO_ALTS,
 			registered: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.registered,
 		},
 		[SEED_USERS.TRAVELLER_TWO.uid]: {
@@ -151,6 +160,7 @@ export const buildTravellers = () => {
 				MOCK_TRAVELLERS.SAMPLE_TRAVELLER_TWO.tripDescription,
 			daysInCity: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_TWO.daysInCity,
 			cities: ['tokyo'],
+			...MOCK_TRIP_TAGS_SOLO,
 			registered: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_TWO.registered,
 		},
 	}

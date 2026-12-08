@@ -19,12 +19,19 @@ import {
 import TravellerFilter from '@/components/travellers/traveller-filter/TravellerFilter'
 
 const options = [
-	{ id: 'tokyo', label: 'Tokyo, Japan' },
-	{ id: 'prague', label: 'Prague, Czechia' },
+	{ id: 'tokyo', label: 'Tokyo, Japan', count: 2 },
+	{ id: 'prague', label: 'Prague, Czechia', count: 1 },
 ]
 
+// A chip's accessible name: its label, then the count's label
+const chipName = (label, count) =>
+	`${label}, ${TRAVELLER_FILTER_CONFIG.COUNT_LABEL(count)}`
+
+// Finds a city chip by its label, whatever its count
+const cityLabel = (label) => new RegExp(`^${label}\\b`)
+
 const manyOptions = ['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo'].map(
-	(name) => ({ id: name.toLowerCase(), label: `${name}, Land` }),
+	(name) => ({ id: name.toLowerCase(), label: `${name}, Land`, count: 1 }),
 )
 
 const renderFilter = (props = {}) => {
@@ -102,10 +109,9 @@ describe('<TravellerFilter />', () => {
 			)
 			expect(checkboxes).toHaveLength(2)
 			checkboxes.forEach((checkbox) => expect(checkbox).not.toBeChecked())
-			expect(inline().getByLabelText('Tokyo, Japan')).toHaveAttribute(
-				'id',
-				'filter-tokyo',
-			)
+			expect(
+				inline().getByLabelText(cityLabel('Tokyo, Japan')),
+			).toHaveAttribute('id', 'filter-tokyo')
 		})
 
 		it('ticks the selected options only and counts them on the City pill', () => {
@@ -118,19 +124,47 @@ describe('<TravellerFilter />', () => {
 			)
 			openPill()
 
-			expect(inline().getByLabelText('Prague, Czechia')).toBeChecked()
-			expect(inline().getByLabelText('Tokyo, Japan')).not.toBeChecked()
+			expect(
+				inline().getByLabelText(cityLabel('Prague, Czechia')),
+			).toBeChecked()
+			expect(
+				inline().getByLabelText(cityLabel('Tokyo, Japan')),
+			).not.toBeChecked()
 		})
 
 		it('calls onToggle with the new state', () => {
 			const { onToggle } = renderFilter({ selectedIds: ['prague'] })
 			openPill()
 
-			fireEvent.click(inline().getByLabelText('Tokyo, Japan'))
+			fireEvent.click(inline().getByLabelText(cityLabel('Tokyo, Japan')))
 			expect(onToggle).toHaveBeenCalledWith('tokyo', true)
 
-			fireEvent.click(inline().getByLabelText('Prague, Czechia'))
+			fireEvent.click(
+				inline().getByLabelText(cityLabel('Prague, Czechia')),
+			)
 			expect(onToggle).toHaveBeenCalledWith('prague', false)
+		})
+
+		it('names each city with its count and greys out one at 0 unless it is ticked', () => {
+			renderFilter({
+				options: [
+					{ ...options[0], count: 0 },
+					{ ...options[1], count: 0 },
+				],
+				selectedIds: ['prague'],
+			})
+			openPill()
+
+			expect(
+				inline().getByRole('checkbox', {
+					name: chipName('Tokyo, Japan', 0),
+				}),
+			).toBeDisabled()
+			expect(
+				inline().getByRole('checkbox', {
+					name: chipName('Prague, Czechia', 0),
+				}),
+			).toBeEnabled()
 		})
 
 		it('offers Show all trips as a button, disabled until a city is ticked', () => {
@@ -244,11 +278,15 @@ describe('<TravellerFilter />', () => {
 			openPill()
 
 			search('bra')
-			fireEvent.click(inline().getByLabelText('Bravo, Land'))
+			fireEvent.click(inline().getByLabelText(cityLabel('Bravo, Land')))
 			search('')
 
-			expect(inline().getByLabelText('Alpha, Land')).toBeChecked()
-			expect(inline().getByLabelText('Bravo, Land')).toBeChecked()
+			expect(
+				inline().getByLabelText(cityLabel('Alpha, Land')),
+			).toBeChecked()
+			expect(
+				inline().getByLabelText(cityLabel('Bravo, Land')),
+			).toBeChecked()
 		})
 	})
 
@@ -264,7 +302,9 @@ describe('<TravellerFilter />', () => {
 				`${TRAVELLER_FILTER_CONFIG.TRIGGER_LABEL}All trips`,
 			)
 
-			fireEvent.click(openPill().getByLabelText('Tokyo, Japan'))
+			fireEvent.click(
+				openPill().getByLabelText(cityLabel('Tokyo, Japan')),
+			)
 			expect(trigger).toHaveTextContent('1 city')
 		})
 
@@ -280,10 +320,9 @@ describe('<TravellerFilter />', () => {
 			expect(
 				screen.getByTestId(TRAVELLER_FILTER.TRIGGER),
 			).toHaveAttribute('aria-expanded', 'true')
-			expect(sheet.getByLabelText('Tokyo, Japan')).toHaveAttribute(
-				'id',
-				'sheet-filter-tokyo',
-			)
+			expect(
+				sheet.getByLabelText(cityLabel('Tokyo, Japan')),
+			).toHaveAttribute('id', 'sheet-filter-tokyo')
 		})
 
 		it('filters live and states the result on the main button', () => {
@@ -294,9 +333,11 @@ describe('<TravellerFilter />', () => {
 				sheet.getByTestId(TRAVELLER_FILTER.SHOW_MATCHES),
 			).toHaveTextContent(TRAVELLER_FILTER_CONFIG.SHOW_MATCHES(9))
 
-			fireEvent.click(sheet.getByLabelText('Prague, Czechia'))
+			fireEvent.click(sheet.getByLabelText(cityLabel('Prague, Czechia')))
 
-			expect(sheet.getByLabelText('Prague, Czechia')).toBeChecked()
+			expect(
+				sheet.getByLabelText(cityLabel('Prague, Czechia')),
+			).toBeChecked()
 			// The sheet hides the page from assistive technology, so the trigger shows the shared state
 			expect(
 				screen.getByTestId(TRAVELLER_FILTER.TRIGGER),
@@ -312,7 +353,9 @@ describe('<TravellerFilter />', () => {
 
 			fireEvent.click(sheet.getByTestId(TRAVELLER_FILTER.SHOW_ALL))
 
-			expect(sheet.getByLabelText('Tokyo, Japan')).not.toBeChecked()
+			expect(
+				sheet.getByLabelText(cityLabel('Tokyo, Japan')),
+			).not.toBeChecked()
 			expect(
 				sheet.getByTestId(TRAVELLER_FILTER.SHOW_ALL),
 			).toHaveAttribute('aria-disabled', 'true')
@@ -345,7 +388,7 @@ describe('<TravellerFilter />', () => {
 		])('closes on %s and keeps the ticks', (_, close) => {
 			render(<StatefulFilter />)
 			const sheet = openSheet()
-			fireEvent.click(sheet.getByLabelText('Tokyo, Japan'))
+			fireEvent.click(sheet.getByLabelText(cityLabel('Tokyo, Japan')))
 
 			close(sheet)
 
@@ -415,7 +458,7 @@ describe('<TravellerFilter />', () => {
 			).toBeInTheDocument()
 			expect(
 				inline().getByRole('checkbox', {
-					name: `${TRIP_TAGS.ROAD_TRIP.label} · 3`,
+					name: chipName(TRIP_TAGS.ROAD_TRIP.label, 3),
 				}),
 			).not.toBeChecked()
 		})
@@ -452,7 +495,7 @@ describe('<TravellerFilter />', () => {
 				openPill(TRIP_TAGS_CONFIG.LEGENDS.whoWith).getByRole(
 					'checkbox',
 					{
-						name: `${TRIP_TAGS.SOLO.label} · 2`,
+						name: chipName(TRIP_TAGS.SOLO.label, 2),
 					},
 				),
 			)
@@ -493,6 +536,31 @@ describe('<TravellerFilter />', () => {
 			},
 		)
 
+		it('greys out a tag at 0 in the sheet unless it is ticked', () => {
+			renderFilter({
+				tagOptions: {
+					...tagOptions,
+					whoWith: [
+						{ ...TRIP_TAGS.COUPLE, count: 0 },
+						{ ...TRIP_TAGS.SOLO, count: 0 },
+					],
+				},
+				selectedTags: { ...none, whoWith: [TRIP_TAGS.SOLO.id] },
+			})
+			const sheet = openSheet()
+
+			expect(
+				sheet.getByRole('checkbox', {
+					name: chipName(TRIP_TAGS.COUPLE.label, 0),
+				}),
+			).toBeDisabled()
+			expect(
+				sheet.getByRole('checkbox', {
+					name: chipName(TRIP_TAGS.SOLO.label, 0),
+				}),
+			).toBeEnabled()
+		})
+
 		it('heads the sheet Filter, with Cities and Trip tags sections', () => {
 			renderFilter({ tagOptions, selectedTags: none })
 			const sheet = openSheet()
@@ -504,7 +572,7 @@ describe('<TravellerFilter />', () => {
 			).toBeInTheDocument()
 			expect(
 				sheet.getByRole('checkbox', {
-					name: `${TRIP_TAGS.COUPLE.label} · 3`,
+					name: chipName(TRIP_TAGS.COUPLE.label, 3),
 				}),
 			).toHaveAttribute('id', 'sheet-filter-whoWith-couple')
 		})

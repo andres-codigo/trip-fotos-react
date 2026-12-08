@@ -299,9 +299,10 @@
 		}
 	}
 
+	/* Starts where a swipe let go (--sheet-drag, set by BaseSheet), so the sheet never jumps back before it slides away */
 	@keyframes sheet-out {
 		from {
-			transform: translateY(0);
+			transform: translateY(var(--sheet-drag, 0));
 		}
 		to {
 			transform: translateY(100%);

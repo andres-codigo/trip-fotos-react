@@ -96,6 +96,12 @@ export const GLOBAL = Object.freeze({
 		}),
 	}),
 
+	// SWIPE DOWN TO CLOSE (photo gallery, bottom sheets): closes past this share of the dragged area's height, or on a downward flick this fast
+	SWIPE_TO_CLOSE: Object.freeze({
+		CLOSE_SHARE: 0.25,
+		FLICK_PX_PER_MS: 0.5,
+	}),
+
 	// BREAKPOINTS
 	BREAKPOINT: {
 		MOBILE: 768,

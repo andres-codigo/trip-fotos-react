@@ -79,3 +79,8 @@ export const MOCK_TRIP_TAGS = Object.freeze({
 	tripKinds: [TRIP_TAGS.ROAD_TRIP.id, TRIP_TAGS.HIKING.id],
 	budget: TRIP_TAGS.MID_RANGE.id,
 })
+
+// The second seeded traveller went solo, so ticking Solo rules out the first traveller's other cities
+export const MOCK_TRIP_TAGS_SOLO = Object.freeze({
+	whoWith: TRIP_TAGS.SOLO.id,
+})

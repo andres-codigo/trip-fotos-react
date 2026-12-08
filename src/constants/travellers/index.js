@@ -166,6 +166,7 @@ export const TRAVELLER_FILTER_CONFIG = Object.freeze({
 		].filter(Boolean)
 		return parts.length ? `${parts.join(' and ')} selected` : 'All trips'
 	},
+	COUNT_LABEL: (count) => countOf(count, 'traveller', 'travellers'),
 	SHOW_MATCHES: (count) =>
 		`Show ${count} ${count === 1 ? 'traveller' : 'travellers'}`,
 	NO_RESULTS_TITLE: 'No travellers to show',

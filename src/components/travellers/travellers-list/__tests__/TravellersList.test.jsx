@@ -573,7 +573,7 @@ describe('<TravellersList />', () => {
 
 		const getCheckbox = (city) =>
 			screen.getByRole('checkbox', {
-				name: `${city.city}, ${city.country}`,
+				name: new RegExp(`^${city.city}, ${city.country},`),
 			})
 
 		const getItems = () =>
@@ -716,7 +716,9 @@ describe('<TravellersList />', () => {
 			openCityPill()
 			fireEvent.click(
 				screen.getByRole('checkbox', {
-					name: `${MOCK_CITIES.PRAGUE.city}, ${MOCK_CITIES.PRAGUE.country}`,
+					name: new RegExp(
+						`^${MOCK_CITIES.PRAGUE.city}, ${MOCK_CITIES.PRAGUE.country},`,
+					),
 				}),
 			)
 

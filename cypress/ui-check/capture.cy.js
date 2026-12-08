@@ -4085,6 +4085,82 @@ describe(`UI check capture (${LABEL})`, () => {
 				})
 			})
 		})
+
+		// The seed's two travellers: Solo is the second's alone, so the first traveller's other cities fall to 0. main's seed has no Solo trip, so it takes the resting shots only
+		capture('filter-counts', () => {
+			performLogin()
+			const solo = [TRAVELLER_FILTER_SELECTORS.TAG_OPTION, /^Solo/]
+
+			eachWidth((width) => {
+				visit(PATHS.TRAVELLERS)
+				cy.get(TRAVELLERS_LIST_SELECTORS.TRAVELLER_ITEM).should(
+					'have.length',
+					2,
+				)
+				assertSettled()
+				freezeAnimation()
+				cy.get('body').then(($body) => {
+					const hasSheet = $body.find(
+						`${TRAVELLER_FILTER_SELECTORS.TRIGGER}:visible`,
+					).length
+					if (hasSheet) {
+						cy.get(TRAVELLER_FILTER_SELECTORS.TRIGGER).click()
+						cy.get(TRAVELLER_FILTER_SELECTORS.SHEET).should(
+							'be.visible',
+						)
+					} else {
+						openPill(/^Who with/)
+					}
+					cy.get('body').then(($open) => {
+						if (!$open.find(`:contains("Solo")`).length) return
+						cy.contains(...solo).click()
+						if (!hasSheet) {
+							cy.focused().type('{esc}')
+							openPill(/^City/)
+						}
+						cy.contains(
+							TRAVELLER_FILTER_SELECTORS.OPTION,
+							/^Prague/,
+						)
+							.find('input')
+							.should('be.disabled')
+						shot(`filter-counts-solo-${width}`)
+						if (!hasSheet) return
+
+						// Mid-swipe: the sheet follows the finger down; let go past the threshold, it closes
+						const touch = (clientY) => {
+							const point = {
+								identifier: 0,
+								clientX: 100,
+								clientY,
+							}
+							return {
+								scrollBehavior: false,
+								touches: [point],
+								changedTouches: [point],
+							}
+						}
+						const handle = `${TRAVELLER_FILTER_SELECTORS.SHEET} ${COMPONENT_SELECTORS.SHEET_SELECTORS.DRAG_HANDLE}`
+						cy.get(handle)
+							.trigger('touchstart', touch(300))
+							.trigger('touchmove', touch(420))
+						cy.get(TRAVELLER_FILTER_SELECTORS.SHEET).should(
+							'have.attr',
+							'style',
+						)
+						shot(`filter-counts-swiping-${width}`)
+						cy.get(handle).trigger('touchend', {
+							...touch(420),
+							touches: [],
+						})
+						cy.get(TRAVELLER_FILTER_SELECTORS.SHEET).should(
+							'not.exist',
+						)
+						shot(`filter-counts-swiped-${width}`)
+					})
+				})
+			})
+		})
 	})
 })
 

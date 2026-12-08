@@ -11,18 +11,29 @@ import {
 import { TRAVELLER_FILTER_CONFIG, TRIP_TAGS } from '@/constants/travellers'
 
 const options = [
-	{ id: 'tokyo', label: 'Tokyo, Japan' },
-	{ id: 'prague', label: 'Prague, Czechia' },
+	{ id: 'tokyo', label: 'Tokyo, Japan', count: 2 },
+	{ id: 'prague', label: 'Prague, Czechia', count: 1 },
+]
+
+// Tokyo is ruled out by the other picks; Prague is ticked at 0, so it stays enabled
+const atZero = [
+	{ id: 'tokyo', label: 'Tokyo, Japan', count: 0 },
+	{ id: 'prague', label: 'Prague, Czechia', count: 0 },
 ]
 
 const many = Array.from({ length: 40 }, (_, i) => ({
 	id: `city-${i}`,
 	label: `City ${i}, Land`,
+	count: 1,
 }))
 
 // Holds the ticks like useCityFilter does
-const StatefulFilter = ({ filterOptions = options, filterTags }) => {
-	const [selectedIds, setSelectedIds] = useState([])
+const StatefulFilter = ({
+	filterOptions = options,
+	filterTags,
+	initialIds = [],
+}) => {
+	const [selectedIds, setSelectedIds] = useState(initialIds)
 	return (
 		<TravellerFilter
 			options={filterOptions}
@@ -44,6 +55,26 @@ const StatefulFilter = ({ filterOptions = options, filterTags }) => {
 StatefulFilter.propTypes = {
 	filterOptions: PropTypes.array,
 	filterTags: PropTypes.object,
+	initialIds: PropTypes.arrayOf(PropTypes.string),
+}
+
+// A chip at 0 is greyed out and cannot be ticked; a ticked one at 0 keeps its full look
+const assertGreyedChips = (within) => {
+	cy.get(within)
+		.contains('label', 'Tokyo, Japan')
+		.should('have.css', 'opacity', '0.6')
+		.click()
+	cy.get(within)
+		.contains('label', 'Tokyo, Japan')
+		.find('input')
+		.should('be.disabled')
+		.and('not.be.checked')
+	cy.get(within)
+		.contains('label', 'Prague, Czechia')
+		.should('have.css', 'opacity', '1')
+		.find('input')
+		.should('be.enabled')
+		.and('be.checked')
 }
 
 const checkbox = (label) => cy.contains('label', label).find('input')
@@ -143,6 +174,18 @@ describe('<TravellerFilter />', () => {
 				.and('have.css', 'border-top-color', 'rgb(169, 201, 138)')
 		})
 
+		it('greys out a city at 0 in the City panel, but not a ticked one', () => {
+			cy.mount(
+				<StatefulFilter
+					filterOptions={atZero}
+					initialIds={['prague']}
+				/>,
+			)
+			openCity()
+
+			assertGreyedChips(TRAVELLER_FILTER_SELECTORS.LIST)
+		})
+
 		it('gives chips a 44px target and keeps the hidden checkbox focusable', () => {
 			cy.mount(<StatefulFilter />)
 			openCity()
@@ -214,6 +257,20 @@ describe('<TravellerFilter />', () => {
 				'background-color',
 				'rgb(44, 53, 35)',
 			)
+		})
+
+		it('greys out a city at 0 in the sheet, but not a ticked one', () => {
+			cy.viewport(390, 844)
+			cy.mount(
+				<StatefulFilter
+					filterOptions={atZero}
+					initialIds={['prague']}
+				/>,
+			)
+			cy.get(TRAVELLER_FILTER_SELECTORS.TRIGGER).click()
+
+			assertGreyedChips(TRAVELLER_FILTER_SELECTORS.SHEET)
+			cy.checkA11y()
 		})
 
 		it('scrolls a long list inside the sheet, keeping the footer in view', () => {

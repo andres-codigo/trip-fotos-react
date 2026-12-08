@@ -288,6 +288,10 @@ export const CAPTURES = {
 		title: 'captures the city filter with three cities',
 		areas: ['travellers'],
 	},
+	'filter-counts': {
+		title: 'captures the filter counts with Solo ticked, in the City pill and the sheet, and the sheet mid-swipe and swiped closed',
+		areas: ['travellers'],
+	},
 }
 
 export const E2E_SPECS = {

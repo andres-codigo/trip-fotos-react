@@ -21,10 +21,9 @@ const PLACEHOLDER_DIMENSIONS = { width: 4, height: 3 }
 const SLOW_LOAD_MS = 400
 // Scroll events stop this long after a swipe or a smooth scroll settles
 const SCROLL_SETTLE_MS = 120
-// Swipe down to close: the gesture picks its axis after this much movement, closes past this share of the photo area's height or on a flick this fast, and the backdrop fades to this opacity at the threshold
+// Swipe down to close: the gesture picks its axis after this much movement, closes past GLOBAL.SWIPE_TO_CLOSE, and the backdrop fades to this opacity at the threshold
 const AXIS_LOCK_PX = 10
-const CLOSE_SHARE = 0.25
-const FLICK_PX_PER_MS = 0.5
+const { CLOSE_SHARE, FLICK_PX_PER_MS } = GLOBAL.SWIPE_TO_CLOSE
 const FADED_OPACITY = 0.4
 const RESTING = { y: 0, threshold: 1, isActive: false }
 

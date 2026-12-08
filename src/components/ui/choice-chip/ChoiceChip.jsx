@@ -27,6 +27,7 @@ const ChoiceChip = ({
 	checked = false,
 	onChange,
 	count,
+	countLabel,
 	disabled = false,
 	className,
 	'data-cy': dataCy,
@@ -79,10 +80,22 @@ const ChoiceChip = ({
 				{checked && <TickIcon />}
 			</span>
 			{label}
-			{count !== undefined && (
+			{/* With a countLabel, screen readers hear it ("Prague, 0 travellers") in place of the bare "· 0"; the space inside the hidden span keeps the text "Prague · 0" without adding to the name */}
+			{count !== undefined && !countLabel && (
 				<>
 					{' '}
 					<span className="text-text-muted">· {count}</span>
+				</>
+			)}
+			{count !== undefined && countLabel && (
+				<>
+					<span
+						className="text-text-muted"
+						aria-hidden="true">
+						{' '}
+						· {count}
+					</span>
+					<span className="sr-only">, {countLabel}</span>
 				</>
 			)}
 		</label>
@@ -97,6 +110,7 @@ ChoiceChip.propTypes = {
 	checked: PropTypes.bool,
 	onChange: PropTypes.func.isRequired,
 	count: PropTypes.number,
+	countLabel: PropTypes.string,
 	disabled: PropTypes.bool,
 	className: PropTypes.string,
 	'data-cy': PropTypes.string,
