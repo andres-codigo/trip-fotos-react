@@ -9,7 +9,7 @@ import { CARD_PHOTOS, GLOBAL, PATHS } from '@/constants/ui'
 
 import { formatCity, getCityId } from '@/utils/formatCity'
 import { conversationId } from '@/utils/conversationId'
-import { getTravelStyleTags } from '@/utils/travelStyle'
+import { getTripTags } from '@/utils/tripTags'
 
 import { selectUserId } from '@/store/slices/authenticationSlice'
 import { selectIsTraveller } from '@/store/slices/travellersSlice'
@@ -18,7 +18,7 @@ import BaseBadge from '@/components/ui/badge/BaseBadge'
 import BaseButton from '@/components/ui/button/BaseButton'
 import ImageGallery from '@/components/ui/image-gallery/ImageGallery'
 import TravellerCardHead from '@/components/travellers/traveller-card-head/TravellerCardHead'
-import TravelStyleTags from '@/components/travellers/travel-style-tags/TravelStyleTags'
+import TripTags from '@/components/travellers/trip-tags/TripTags'
 
 const shortenTripDescription = (tripDescription = '') =>
 	tripDescription.length >= TRAVELLER_ITEM_CONFIG.TRIP_DESCRIPTION_MAX_LENGTH
@@ -102,12 +102,12 @@ const TravellerItem = ({
 						/>
 					))}
 				</div>
-				<TravelStyleTags
-					tags={getTravelStyleTags(
+				<TripTags
+					tags={getTripTags(
 						{ whoWith, tripKinds },
 						{ forCard: true },
 					)}
-					data-cy={TRAVELLER_ITEM.STYLE_TAGS}
+					data-cy={TRAVELLER_ITEM.TRIP_TAGS}
 				/>
 			</div>
 			{/* The photo row is always there, empty without photos, so the actions stay in the card's last row */}

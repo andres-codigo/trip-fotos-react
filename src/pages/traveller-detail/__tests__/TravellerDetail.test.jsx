@@ -5,12 +5,16 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import configureTestStore from '@/testUtils/configureTestStore'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 
-import { TRAVELLER_DETAIL_CONFIG } from '@/constants/travellers'
+import {
+	TRAVELLER_DETAIL_CONFIG,
+	TRIP_TAGS,
+	TRIP_TAGS_CONFIG,
+} from '@/constants/travellers'
 import {
 	BADGE,
 	COMMON_SELECTORS,
 	IMAGE,
-	MOCK_TRAVEL_STYLE,
+	MOCK_TRIP_TAGS,
 	TRAVELLER_DETAIL,
 } from '@/constants/test'
 
@@ -272,25 +276,32 @@ describe('<TravellerDetail />', () => {
 		expect(badges[1]).toHaveTextContent('Paris, France')
 	})
 
-	it('shows every travel-style tag, Budget included', async () => {
-		stubFetch({ data: { ...traveller, ...MOCK_TRAVEL_STYLE } })
+	it('shows every trip tag, Budget included', async () => {
+		stubFetch({ data: { ...traveller, ...MOCK_TRIP_TAGS } })
 		renderPage()
 		await screen.findByTestId(TRAVELLER_DETAIL.PROFILE)
 
-		const tags = screen.getByRole('list', { name: 'Trip tags' })
+		const tags = screen.getByRole('list', {
+			name: TRIP_TAGS_CONFIG.TAGS_LABEL,
+		})
 		expect(
 			within(tags)
 				.getAllByRole('listitem')
 				.map((tag) => tag.textContent),
-		).toEqual(['Couple', 'Road trip', 'Hiking', 'Mid-range'])
+		).toEqual([
+			TRIP_TAGS.COUPLE.label,
+			TRIP_TAGS.ROAD_TRIP.label,
+			TRIP_TAGS.HIKING.label,
+			TRIP_TAGS.MID_RANGE.label,
+		])
 	})
 
-	it('shows no tag row without a travel style', async () => {
+	it('shows no tag row without trip tags', async () => {
 		renderPage()
 		await screen.findByTestId(TRAVELLER_DETAIL.PROFILE)
 
 		expect(
-			screen.queryByRole('list', { name: 'Trip tags' }),
+			screen.queryByRole('list', { name: TRIP_TAGS_CONFIG.TAGS_LABEL }),
 		).not.toBeInTheDocument()
 	})
 

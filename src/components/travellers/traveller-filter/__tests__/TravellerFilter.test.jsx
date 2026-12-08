@@ -10,7 +10,11 @@ import {
 import { describe, it, expect, vi } from 'vitest'
 
 import { TRAVELLER_FILTER } from '@/constants/test'
-import { TRAVELLER_FILTER_CONFIG } from '@/constants/travellers'
+import {
+	TRAVELLER_FILTER_CONFIG,
+	TRIP_TAGS,
+	TRIP_TAGS_CONFIG,
+} from '@/constants/travellers'
 
 import TravellerFilter from '@/components/travellers/traveller-filter/TravellerFilter'
 
@@ -334,72 +338,84 @@ describe('<TravellerFilter />', () => {
 	})
 
 	describe('trip tags', () => {
-		const styleOptions = {
+		const tagOptions = {
 			whoWith: [
-				{ id: 'couple', label: 'Couple', count: 3 },
-				{ id: 'solo', label: 'Solo', count: 2 },
+				{ ...TRIP_TAGS.COUPLE, count: 3 },
+				{ ...TRIP_TAGS.SOLO, count: 2 },
 			],
-			tripKinds: [{ id: 'road-trip', label: 'Road trip', count: 3 }],
+			tripKinds: [{ ...TRIP_TAGS.ROAD_TRIP, count: 3 }],
 			budget: [],
 		}
 		const none = { whoWith: [], tripKinds: [], budget: [] }
 
-		it('leaves the section out when no trip has a style', () => {
+		it('leaves the section out when no trip has a tag', () => {
 			renderFilter()
 
 			expect(
 				inline().queryByRole('heading', {
-					name: TRAVELLER_FILTER_CONFIG.STYLE_HEADING,
+					name: TRAVELLER_FILTER_CONFIG.TAGS_HEADING,
 				}),
 			).not.toBeInTheDocument()
 		})
 
 		it('lists only the sub-groups in use, each tag with its trip count', () => {
-			renderFilter({ styleOptions, selectedStyles: none })
+			renderFilter({ tagOptions, selectedTags: none })
 
 			expect(
 				inline().getByRole('heading', {
-					name: TRAVELLER_FILTER_CONFIG.STYLE_HEADING,
+					name: TRAVELLER_FILTER_CONFIG.TAGS_HEADING,
 				}),
 			).toBeInTheDocument()
 			expect(
-				inline().getByRole('group', { name: 'Who with' }),
+				inline().getByRole('group', {
+					name: TRIP_TAGS_CONFIG.LEGENDS.whoWith,
+				}),
 			).toBeInTheDocument()
 			expect(
-				inline().queryByRole('group', { name: 'Budget' }),
+				inline().queryByRole('group', {
+					name: TRIP_TAGS_CONFIG.LEGENDS.budget,
+				}),
 			).not.toBeInTheDocument()
 			expect(
-				inline().getByRole('checkbox', { name: 'Road trip · 3' }),
+				inline().getByRole('checkbox', {
+					name: `${TRIP_TAGS.ROAD_TRIP.label} · 3`,
+				}),
 			).not.toBeChecked()
 		})
 
-		it('ticks a tag through onToggleStyle', () => {
-			const onToggleStyle = vi.fn()
-			renderFilter({ styleOptions, selectedStyles: none, onToggleStyle })
+		it('ticks a tag through onToggleTag', () => {
+			const onToggleTag = vi.fn()
+			renderFilter({ tagOptions, selectedTags: none, onToggleTag })
 
 			fireEvent.click(
-				inline().getByRole('checkbox', { name: 'Solo · 2' }),
+				inline().getByRole('checkbox', {
+					name: `${TRIP_TAGS.SOLO.label} · 2`,
+				}),
 			)
 
-			expect(onToggleStyle).toHaveBeenCalledWith('whoWith', 'solo', true)
+			expect(onToggleTag).toHaveBeenCalledWith(
+				'whoWith',
+				TRIP_TAGS.SOLO.id,
+				true,
+			)
 		})
 
 		it.each([
-			[[], ['couple'], 'All trips', '1 tag selected', '1 tag'],
+			[[], [TRIP_TAGS.COUPLE.id], 'All trips', '1 tag selected', '1 tag'],
 			[
 				['tokyo'],
-				['couple'],
+				[TRIP_TAGS.COUPLE.id],
 				'',
 				'1 city and 1 tag selected',
 				'1 city · 1 tag',
 			],
 		])(
-			'names cities %j and styles %j in the status and on the trigger',
+			'names cities %j and tags %j in the status and on the trigger',
 			(selectedIds, whoWith, _, status, summary) => {
 				const { onShowAll } = renderFilter({
-					styleOptions,
+					tagOptions,
 					selectedIds,
-					selectedStyles: { ...none, whoWith },
+					selectedTags: { ...none, whoWith },
 				})
 
 				expect(
@@ -414,7 +430,7 @@ describe('<TravellerFilter />', () => {
 		)
 
 		it('heads the sheet Filter, with Cities and Trip tags sections', () => {
-			renderFilter({ styleOptions, selectedStyles: none })
+			renderFilter({ tagOptions, selectedTags: none })
 			const sheet = openSheet()
 
 			expect(
@@ -423,7 +439,9 @@ describe('<TravellerFilter />', () => {
 				}),
 			).toBeInTheDocument()
 			expect(
-				sheet.getByRole('checkbox', { name: 'Couple · 3' }),
+				sheet.getByRole('checkbox', {
+					name: `${TRIP_TAGS.COUPLE.label} · 3`,
+				}),
 			).toHaveAttribute('id', 'sheet-filter-whoWith-couple')
 		})
 	})

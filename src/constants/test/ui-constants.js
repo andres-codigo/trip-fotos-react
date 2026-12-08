@@ -14,8 +14,8 @@ export const CHOICE_CHIP = Object.freeze({
 	ROOT: 'choice-chip',
 })
 
-export const TRAVEL_STYLE_GROUP = Object.freeze({
-	ROOT: 'travel-style-fields',
+export const TRIP_TAGS_GROUP = Object.freeze({
+	ROOT: 'trip-tag-fields',
 })
 
 export const BUTTON = Object.freeze({
@@ -147,7 +147,7 @@ export const TRAVELLER_ITEM = Object.freeze({
 	TRIP_DESCRIPTION: 'traveller-item-trip-description',
 	TRIP: 'traveller-item-trip',
 	BADGES: 'traveller-item-badges',
-	STYLE_TAGS: 'traveller-item-style-tags',
+	TRIP_TAGS: 'traveller-item-trip-tags',
 	IMAGES_LIST: 'traveller-item-images',
 	SEE_ALL_LINK: 'traveller-item-see-all',
 	MESSAGE: 'traveller-item-message',
@@ -187,7 +187,7 @@ export const FILTER_SKELETON = Object.freeze({
 	ROOT: 'filter-skeleton',
 	INLINE: 'filter-skeleton-inline',
 	SEARCH: 'filter-skeleton-search',
-	STYLES: 'filter-skeleton-styles',
+	TAGS: 'filter-skeleton-tags',
 	TRIGGER: 'filter-skeleton-trigger',
 })
 
@@ -239,7 +239,7 @@ export const TRAVELLER_DETAIL = Object.freeze({
 	TRIP_DESCRIPTION: 'traveller-detail-trip-description',
 	TRIP: 'traveller-detail-trip',
 	BADGES: 'traveller-detail-badges',
-	STYLE_TAGS: 'traveller-detail-style-tags',
+	TRIP_TAGS: 'traveller-detail-trip-tags',
 	IMAGES_LIST: 'traveller-detail-images',
 	MESSAGE: 'traveller-detail-message',
 	EDIT: 'traveller-detail-edit',
@@ -305,7 +305,7 @@ export const TRAVELLER_FILTER = Object.freeze({
 	SHEET: 'traveller-filter-sheet',
 	SHOW_MATCHES: 'traveller-filter-show-matches',
 	STATUS: 'traveller-filter-status',
-	STYLE_OPTION: 'traveller-filter-style-option',
+	TAG_OPTION: 'traveller-filter-tag-option',
 })
 
 export const MESSAGES_PAGE = Object.freeze({

@@ -1,49 +1,46 @@
 import { useCallback, useMemo, useState } from 'react'
 
-import {
-	TRAVEL_STYLE_FIELDS,
-	TRAVEL_STYLE_OPTIONS,
-} from '@/constants/travellers'
+import { TRIP_TAG_FIELDS, TRIP_TAG_OPTIONS } from '@/constants/travellers'
 
 import { formatCity, getCityId } from '@/utils/formatCity'
-import { getTravelStyle } from '@/utils/travelStyle'
+import { getTripTagValues } from '@/utils/tripTags'
 
-const STYLE_FIELDS = Object.values(TRAVEL_STYLE_FIELDS)
-const NO_STYLES = Object.fromEntries(STYLE_FIELDS.map((field) => [field, []]))
+const TAG_FIELDS = Object.values(TRIP_TAG_FIELDS)
+const NO_TAGS = Object.fromEntries(TAG_FIELDS.map((field) => [field, []]))
 
-const idsOf = (style, field) => [style[field]].flat().filter(Boolean)
+const idsOf = (values, field) => [values[field]].flat().filter(Boolean)
 
 // Tick to narrow: nothing ticked shows every trip; a trip must match every group ticked in (cities count as one) and any tick within it
 const useCityFilter = (travellers = []) => {
 	const [tickedIds, setTickedIds] = useState([])
-	const [tickedStyles, setTickedStyles] = useState(NO_STYLES)
+	const [tickedTags, setTickedTags] = useState(NO_TAGS)
 	const list = useMemo(
 		() => (Array.isArray(travellers) ? travellers : []),
 		[travellers],
 	)
-	const styles = useMemo(
-		() => list.map((traveller) => getTravelStyle(traveller)),
+	const tagsByTrip = useMemo(
+		() => list.map((traveller) => getTripTagValues(traveller)),
 		[list],
 	)
 
 	// Only tags at least one trip uses, most used first, each with its trip count
-	const styleOptions = useMemo(
+	const tagOptions = useMemo(
 		() =>
 			Object.fromEntries(
-				STYLE_FIELDS.map((field) => [
+				TAG_FIELDS.map((field) => [
 					field,
-					TRAVEL_STYLE_OPTIONS[field]
+					TRIP_TAG_OPTIONS[field]
 						.map((option) => ({
 							...option,
-							count: styles.filter((style) =>
-								idsOf(style, field).includes(option.id),
+							count: tagsByTrip.filter((values) =>
+								idsOf(values, field).includes(option.id),
 							).length,
 						}))
 						.filter(({ count }) => count > 0)
 						.sort((a, b) => b.count - a.count),
 				]),
 			),
-		[styles],
+		[tagsByTrip],
 	)
 
 	const options = useMemo(() => {
@@ -72,20 +69,20 @@ const useCityFilter = (travellers = []) => {
 		[tickedIds, options],
 	)
 
-	const selectedStyles = useMemo(
+	const selectedTags = useMemo(
 		() =>
 			Object.fromEntries(
-				STYLE_FIELDS.map((field) => [
+				TAG_FIELDS.map((field) => [
 					field,
-					tickedStyles[field].filter((id) =>
-						styleOptions[field].some((option) => option.id === id),
+					tickedTags[field].filter((id) =>
+						tagOptions[field].some((option) => option.id === id),
 					),
 				]),
 			),
-		[tickedStyles, styleOptions],
+		[tickedTags, tagOptions],
 	)
-	const selectedStyleCount = STYLE_FIELDS.reduce(
-		(count, field) => count + selectedStyles[field].length,
+	const selectedTagCount = TAG_FIELDS.reduce(
+		(count, field) => count + selectedTags[field].length,
 		0,
 	)
 
@@ -98,8 +95,8 @@ const useCityFilter = (travellers = []) => {
 		setTickedIds((previous) => toggle(previous, id, isSelected))
 	}, [])
 
-	const toggleStyle = useCallback((field, id, isSelected) => {
-		setTickedStyles((previous) => ({
+	const toggleTag = useCallback((field, id, isSelected) => {
+		setTickedTags((previous) => ({
 			...previous,
 			[field]: toggle(previous[field], id, isSelected),
 		}))
@@ -107,11 +104,11 @@ const useCityFilter = (travellers = []) => {
 
 	const showAll = useCallback(() => {
 		setTickedIds([])
-		setTickedStyles(NO_STYLES)
+		setTickedTags(NO_TAGS)
 	}, [])
 
 	const filteredTravellers = useMemo(() => {
-		if (selectedIds.length === 0 && selectedStyleCount === 0) return list
+		if (selectedIds.length === 0 && selectedTagCount === 0) return list
 
 		return list.filter((traveller, index) => {
 			const matchesCity =
@@ -121,26 +118,26 @@ const useCityFilter = (travellers = []) => {
 				)
 			return (
 				matchesCity &&
-				STYLE_FIELDS.every(
+				TAG_FIELDS.every(
 					(field) =>
-						selectedStyles[field].length === 0 ||
-						idsOf(styles[index], field).some((id) =>
-							selectedStyles[field].includes(id),
+						selectedTags[field].length === 0 ||
+						idsOf(tagsByTrip[index], field).some((id) =>
+							selectedTags[field].includes(id),
 						),
 				)
 			)
 		})
-	}, [list, styles, selectedIds, selectedStyles, selectedStyleCount])
+	}, [list, tagsByTrip, selectedIds, selectedTags, selectedTagCount])
 
 	return {
 		options,
 		selectedIds,
-		styleOptions,
-		selectedStyles,
-		selectedStyleCount,
-		isFiltered: selectedIds.length > 0 || selectedStyleCount > 0,
+		tagOptions,
+		selectedTags,
+		selectedTagCount,
+		isFiltered: selectedIds.length > 0 || selectedTagCount > 0,
 		toggleCity,
-		toggleStyle,
+		toggleTag,
 		showAll,
 		filteredTravellers,
 	}

@@ -5,8 +5,8 @@ import PropTypes from 'prop-types'
 import { cn } from '@/utils/cn'
 import { TRAVELLER_FILTER } from '@/constants/test'
 import {
-	TRAVEL_STYLE_CONFIG,
-	TRAVEL_STYLE_FIELDS,
+	TRIP_TAGS_CONFIG,
+	TRIP_TAG_FIELDS,
 	TRAVELLER_FILTER_CONFIG,
 } from '@/constants/travellers'
 
@@ -16,8 +16,8 @@ import Input from '@/components/ui/form/input/Input'
 import BaseSheet from '@/components/ui/sheet/BaseSheet'
 
 const LEGEND_ID = 'traveller-filter-legend'
-const STYLE_FIELDS = Object.values(TRAVEL_STYLE_FIELDS)
-const NO_STYLES = Object.fromEntries(STYLE_FIELDS.map((field) => [field, []]))
+const TAG_FIELDS = Object.values(TRIP_TAG_FIELDS)
+const NO_TAGS = Object.fromEntries(TAG_FIELDS.map((field) => [field, []]))
 const SECTION_HEADING_CLASSES = 'm-0 text-[1.0625rem] leading-snug font-bold'
 
 // Link-styled, with a 44px target; aria-disabled rather than disabled, so focus stays on it after a reset
@@ -121,49 +121,47 @@ CityChoices.propTypes = {
 }
 
 // Only the sub-groups some trip uses; with none, no section at all
-const StyleChoices = ({
+const TagChoices = ({
 	idPrefix,
-	styleOptions,
-	selectedStyles,
-	onToggleStyle,
+	tagOptions,
+	selectedTags,
+	onToggleTag,
 	inSheet,
 }) => {
-	const fields = STYLE_FIELDS.filter(
-		(field) => styleOptions[field]?.length > 0,
-	)
+	const fields = TAG_FIELDS.filter((field) => tagOptions[field]?.length > 0)
 	if (fields.length === 0) return null
 
 	return (
 		<section
 			className="mt-3.5 flex flex-col gap-3 border-t border-border pt-3.5"
-			aria-labelledby={`${idPrefix}-style-heading`}>
+			aria-labelledby={`${idPrefix}-tags-heading`}>
 			<h3
-				id={`${idPrefix}-style-heading`}
+				id={`${idPrefix}-tags-heading`}
 				className={SECTION_HEADING_CLASSES}>
-				{TRAVELLER_FILTER_CONFIG.STYLE_HEADING}
+				{TRAVELLER_FILTER_CONFIG.TAGS_HEADING}
 			</h3>
 			{fields.map((field) => (
 				<fieldset
 					key={field}
 					className="m-0 flex min-w-0 flex-col gap-1.5 border-0 p-0">
 					<legend className="mb-1.5 p-0 font-medium">
-						{TRAVEL_STYLE_CONFIG.LEGENDS[field]}
+						{TRIP_TAGS_CONFIG.LEGENDS[field]}
 					</legend>
 					<div className="flex flex-wrap gap-2 px-1.5">
-						{styleOptions[field].map(({ id, label, count }) => (
+						{tagOptions[field].map(({ id, label, count }) => (
 							<ChoiceChip
 								key={id}
 								id={`${idPrefix}-${field}-${id}`}
 								label={label}
 								count={count}
-								checked={(selectedStyles[field] ?? []).includes(
+								checked={(selectedTags[field] ?? []).includes(
 									id,
 								)}
 								onChange={(isSelected) =>
-									onToggleStyle(field, id, isSelected)
+									onToggleTag(field, id, isSelected)
 								}
 								className={inSheet ? 'bg-bg' : undefined}
-								data-cy={TRAVELLER_FILTER.STYLE_OPTION}
+								data-cy={TRAVELLER_FILTER.TAG_OPTION}
 							/>
 						))}
 					</div>
@@ -173,7 +171,7 @@ const StyleChoices = ({
 	)
 }
 
-const styleShape = PropTypes.objectOf(
+const tagShape = PropTypes.objectOf(
 	PropTypes.arrayOf(
 		PropTypes.shape({
 			id: PropTypes.string.isRequired,
@@ -183,38 +181,35 @@ const styleShape = PropTypes.objectOf(
 	),
 )
 
-StyleChoices.propTypes = {
+TagChoices.propTypes = {
 	idPrefix: PropTypes.string.isRequired,
-	styleOptions: styleShape.isRequired,
-	selectedStyles: PropTypes.objectOf(PropTypes.arrayOf(PropTypes.string))
+	tagOptions: tagShape.isRequired,
+	selectedTags: PropTypes.objectOf(PropTypes.arrayOf(PropTypes.string))
 		.isRequired,
-	onToggleStyle: PropTypes.func.isRequired,
+	onToggleTag: PropTypes.func.isRequired,
 	inSheet: PropTypes.bool,
 }
 
 const TravellerFilter = ({
 	options,
 	selectedIds = [],
-	styleOptions = NO_STYLES,
-	selectedStyles = NO_STYLES,
+	tagOptions = NO_TAGS,
+	selectedTags = NO_TAGS,
 	matchCount,
 	onToggle,
-	onToggleStyle = () => {},
+	onToggleTag = () => {},
 	onShowAll,
 }) => {
 	const [isSheetOpen, setIsSheetOpen] = useState(false)
 
-	const styleCount = STYLE_FIELDS.reduce(
-		(count, field) => count + (selectedStyles[field]?.length ?? 0),
+	const tagCount = TAG_FIELDS.reduce(
+		(count, field) => count + (selectedTags[field]?.length ?? 0),
 		0,
 	)
-	const isFiltered = selectedIds.length > 0 || styleCount > 0
+	const isFiltered = selectedIds.length > 0 || tagCount > 0
 	const closeSheet = () => setIsSheetOpen(false)
-	const status = TRAVELLER_FILTER_CONFIG.STATUS(
-		selectedIds.length,
-		styleCount,
-	)
-	const styleProps = { styleOptions, selectedStyles, onToggleStyle }
+	const status = TRAVELLER_FILTER_CONFIG.STATUS(selectedIds.length, tagCount)
+	const tagProps = { tagOptions, selectedTags, onToggleTag }
 
 	return (
 		<>
@@ -241,9 +236,9 @@ const TravellerFilter = ({
 					selectedIds={selectedIds}
 					onToggle={onToggle}
 				/>
-				<StyleChoices
+				<TagChoices
 					idPrefix="filter"
-					{...styleProps}
+					{...tagProps}
 				/>
 				<p
 					className="mt-2 mb-0 text-sm text-text-muted"
@@ -273,7 +268,7 @@ const TravellerFilter = ({
 					)}>
 					{TRAVELLER_FILTER_CONFIG.SUMMARY(
 						selectedIds.length,
-						styleCount,
+						tagCount,
 					)}
 				</span>
 			</button>
@@ -315,9 +310,9 @@ const TravellerFilter = ({
 						inSheet
 					/>
 				</section>
-				<StyleChoices
+				<TagChoices
 					idPrefix="sheet-filter"
-					{...styleProps}
+					{...tagProps}
 					inSheet
 				/>
 				<p
@@ -338,11 +333,11 @@ TravellerFilter.propTypes = {
 		}),
 	).isRequired,
 	selectedIds: PropTypes.arrayOf(PropTypes.string),
-	styleOptions: styleShape,
-	selectedStyles: PropTypes.objectOf(PropTypes.arrayOf(PropTypes.string)),
+	tagOptions: tagShape,
+	selectedTags: PropTypes.objectOf(PropTypes.arrayOf(PropTypes.string)),
 	matchCount: PropTypes.number.isRequired,
 	onToggle: PropTypes.func.isRequired,
-	onToggleStyle: PropTypes.func,
+	onToggleTag: PropTypes.func,
 	onShowAll: PropTypes.func.isRequired,
 }
 

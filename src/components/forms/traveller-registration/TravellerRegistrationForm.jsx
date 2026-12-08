@@ -23,12 +23,12 @@ import ErrorMessage from '@/components/ui/error-message/ErrorMessage'
 import AddFile from '@/components/forms/file-uploader/AddFile'
 import TripPhotos from '@/components/forms/trip-photos/TripPhotos'
 import PhotoReorder from '@/components/forms/photo-reorder/PhotoReorder'
-import TravelStyleFields from '@/components/forms/travel-style-fields/TravelStyleFields'
+import TripTagFields from '@/components/forms/trip-tag-fields/TripTagFields'
 
 import { renderVisuallyHiddenError } from '@/utils/form/errorUtils'
 import { cn } from '@/utils/cn'
 import { formatCity, getCityId } from '@/utils/formatCity'
-import { getTravelStyle } from '@/utils/travelStyle'
+import { getTripTagValues } from '@/utils/tripTags'
 import { formatTripDays, getTripLength, toIsoDate } from '@/utils/tripDates'
 import {
 	applyOrder,
@@ -87,13 +87,13 @@ const TravellerRegistrationForm = ({
 	const {
 		formData,
 		files,
-		travelStyle,
+		tripTagValues,
 		handleInputChange,
 		handleInputBlur,
 		handleCityAdd,
 		handleCityRemove,
 		handleFilesUpdated: onFilesUpdated,
-		handleTravelStyleChange,
+		handleTripTagsChange,
 		submitHandler,
 	} = useTravellerRegistration(initialTraveller)
 
@@ -253,8 +253,8 @@ const TravellerRegistrationForm = ({
 		formData[TRIP_END].value !== (initialTraveller?.tripEnd ?? '') ||
 		formData[CITIES].value.map(getCityId).join() !==
 			initialCityIds.join() ||
-		JSON.stringify(travelStyle) !==
-			JSON.stringify(getTravelStyle(initialTraveller ?? {})) ||
+		JSON.stringify(tripTagValues) !==
+			JSON.stringify(getTripTagValues(initialTraveller ?? {})) ||
 		files.length > 0 ||
 		removedUrls.length > 0 ||
 		photos.some(({ url, alt }) => (alts[url] ?? '') !== (alt ?? '')) ||
@@ -496,9 +496,9 @@ const TravellerRegistrationForm = ({
 						)}
 					</div>
 
-					<TravelStyleFields
-						value={travelStyle}
-						onChange={handleTravelStyleChange}
+					<TripTagFields
+						value={tripTagValues}
+						onChange={handleTripTagsChange}
 						disabled={isLoading}
 						className="mt-4"
 					/>

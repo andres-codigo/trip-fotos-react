@@ -3,13 +3,12 @@ import { useSelector } from 'react-redux'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
-import { TRAVELLER_ITEM_CONFIG } from '@/constants/travellers'
 import {
-	BADGE,
-	IMAGE,
-	MOCK_TRAVEL_STYLE,
-	TRAVELLER_ITEM,
-} from '@/constants/test'
+	TRAVELLER_ITEM_CONFIG,
+	TRIP_TAGS,
+	TRIP_TAGS_CONFIG,
+} from '@/constants/travellers'
+import { BADGE, IMAGE, MOCK_TRIP_TAGS, TRAVELLER_ITEM } from '@/constants/test'
 
 vi.mock('react-redux', async () => {
 	const { createReactReduxMock } =
@@ -159,21 +158,25 @@ describe('<TravellerItem />', () => {
 
 	describe('Trip tags', () => {
 		it('shows Who with and the first Trip kind, never Budget', () => {
-			renderItem({ ...MOCK_TRAVEL_STYLE })
+			renderItem({ ...MOCK_TRIP_TAGS })
 
-			const tags = screen.getByRole('list', { name: 'Trip tags' })
+			const tags = screen.getByRole('list', {
+				name: TRIP_TAGS_CONFIG.TAGS_LABEL,
+			})
 			expect(
 				within(tags)
 					.getAllByRole('listitem')
 					.map((tag) => tag.textContent),
-			).toEqual(['Couple', 'Road trip'])
+			).toEqual([TRIP_TAGS.COUPLE.label, TRIP_TAGS.ROAD_TRIP.label])
 		})
 
-		it('shows no row for a trip without a style', () => {
+		it('shows no row for a trip without tags', () => {
 			renderItem()
 
 			expect(
-				screen.queryByRole('list', { name: 'Trip tags' }),
+				screen.queryByRole('list', {
+					name: TRIP_TAGS_CONFIG.TAGS_LABEL,
+				}),
 			).not.toBeInTheDocument()
 		})
 	})

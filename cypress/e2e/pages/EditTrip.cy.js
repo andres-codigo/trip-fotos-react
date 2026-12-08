@@ -9,7 +9,7 @@ import {
 	TRAVELLERS_LIST_SELECTORS,
 	TRIP_PHOTOS_SELECTORS,
 	PHOTO_REORDER_SELECTORS,
-	TRAVEL_STYLE_GROUP_SELECTORS,
+	TRIP_TAGS_GROUP_SELECTORS,
 } from '../../../src/constants/test/selectors/components'
 import { API_DATABASE } from '../../../src/constants/api'
 import {
@@ -17,6 +17,7 @@ import {
 	EDIT_TRIP_CONFIG,
 	TRAVELLER_ITEM_CONFIG,
 	TRIP_PHOTOS_CONFIG,
+	TRIP_TAGS,
 } from '../../../src/constants/travellers'
 import { TEST_USERS } from '../../../src/constants/config/users'
 import { PATHS } from '../../../src/constants/ui/paths'
@@ -129,29 +130,29 @@ describe('Edit Trip page', () => {
 	// The seed gives this trip Couple, Road trip, Hiking and Mid-range, so the fold starts open on Budget
 	it('saves changed trip tags and shows every tag on the trip', () => {
 		const chip = (label) =>
-			cy.get(TRAVEL_STYLE_GROUP_SELECTORS.ROOT).contains('label', label)
+			cy.get(TRIP_TAGS_GROUP_SELECTORS.ROOT).contains('label', label)
 		openEditPage()
 
-		chip('Solo').click()
-		chip('Hiking').click()
-		chip('Mid-range').click()
-		chip('Comfort').click()
+		chip(TRIP_TAGS.SOLO.label).click()
+		chip(TRIP_TAGS.HIKING.label).click()
+		chip(TRIP_TAGS.MID_RANGE.label).click()
+		chip(TRIP_TAGS.COMFORT.label).click()
 		save()
 
 		cy.wait('@saveTrip', { timeout: REQUEST_TIMEOUT })
 		cy.waitForSuccess(atPath(detailPath))
-		cy.get(TRAVELLER_DETAIL_SELECTORS.STYLE_TAGS)
+		cy.get(TRAVELLER_DETAIL_SELECTORS.TRIP_TAGS)
 			.find('li')
 			.should(($tags) =>
 				expect([...$tags].map((tag) => tag.textContent)).to.deep.equal([
-					'Solo',
-					'Road trip',
-					'Comfort',
+					TRIP_TAGS.SOLO.label,
+					TRIP_TAGS.ROAD_TRIP.label,
+					TRIP_TAGS.COMFORT.label,
 				]),
 			)
 		cy.assertTravellerPersisted(TRAVELLER_ID, {
-			whoWith: 'solo',
-			budget: 'comfort',
+			whoWith: TRIP_TAGS.SOLO.id,
+			budget: TRIP_TAGS.COMFORT.id,
 		})
 	})
 

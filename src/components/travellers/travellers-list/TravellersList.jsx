@@ -84,11 +84,11 @@ const TravellersList = ({ initialError = false, isLoading = false }) => {
 	const {
 		options,
 		selectedIds,
-		styleOptions,
-		selectedStyles,
+		tagOptions,
+		selectedTags,
 		isFiltered,
 		toggleCity,
-		toggleStyle,
+		toggleTag,
 		showAll,
 		filteredTravellers,
 	} = useCityFilter(travellers)
@@ -102,7 +102,7 @@ const TravellersList = ({ initialError = false, isLoading = false }) => {
 		firstNewIndex,
 	} = usePaging(filteredTravellers, {
 		pageSize: TRAVELLERS_LIST_CONFIG.PAGE_SIZE,
-		resetKey: `${refreshCount}|${selectedIds.join('|')}|${JSON.stringify(selectedStyles)}`,
+		resetKey: `${refreshCount}|${selectedIds.join('|')}|${JSON.stringify(selectedTags)}`,
 	})
 
 	const loadTravellersHandler = useCallback(
@@ -268,11 +268,11 @@ const TravellersList = ({ initialError = false, isLoading = false }) => {
 				<TravellerFilter
 					options={options}
 					selectedIds={selectedIds}
-					styleOptions={styleOptions}
-					selectedStyles={selectedStyles}
+					tagOptions={tagOptions}
+					selectedTags={selectedTags}
 					matchCount={filteredTravellers.length}
 					onToggle={toggleCity}
-					onToggleStyle={toggleStyle}
+					onToggleTag={toggleTag}
 					onShowAll={showAll}
 				/>
 			)}

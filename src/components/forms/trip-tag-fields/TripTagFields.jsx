@@ -3,18 +3,18 @@ import { useState } from 'react'
 import PropTypes from 'prop-types'
 
 import { cn } from '@/utils/cn'
-import { TRAVEL_STYLE_GROUP } from '@/constants/test'
+import { TRIP_TAGS_GROUP } from '@/constants/test'
 import {
-	TRAVEL_STYLE_CONFIG,
-	TRAVEL_STYLE_FIELDS,
-	TRAVEL_STYLE_OPTIONS,
+	TRIP_TAGS_CONFIG,
+	TRIP_TAG_FIELDS,
+	TRIP_TAG_OPTIONS,
 } from '@/constants/travellers'
 
 import BaseButton from '@/components/ui/button/BaseButton'
 import ChoiceChip from '@/components/ui/choice-chip/ChoiceChip'
 import { helpTextClasses } from '@/components/ui/form/fieldClasses'
 
-const { WHO_WITH, TRIP_KINDS, BUDGET } = TRAVEL_STYLE_FIELDS
+const { WHO_WITH, TRIP_KINDS, BUDGET } = TRIP_TAG_FIELDS
 
 const ChoiceGroup = ({ field, idPrefix, selectedIds, onPick, disabled }) => {
 	const isMulti = field === TRIP_KINDS
@@ -22,15 +22,15 @@ const ChoiceGroup = ({ field, idPrefix, selectedIds, onPick, disabled }) => {
 	return (
 		<fieldset className="m-0 flex min-w-0 flex-col gap-1.5 border-0 p-0">
 			<legend className="p-0 font-medium">
-				{TRAVEL_STYLE_CONFIG.LEGENDS[field]}{' '}
+				{TRIP_TAGS_CONFIG.LEGENDS[field]}{' '}
 				<small className="text-sm font-normal text-text-muted">
 					{isMulti
-						? TRAVEL_STYLE_CONFIG.PICK_ANY
-						: TRAVEL_STYLE_CONFIG.PICK_ONE}
+						? TRIP_TAGS_CONFIG.PICK_ANY
+						: TRIP_TAGS_CONFIG.PICK_ONE}
 				</small>
 			</legend>
 			<div className="flex flex-wrap gap-2">
-				{TRAVEL_STYLE_OPTIONS[field].map(({ id, label }) => (
+				{TRIP_TAG_OPTIONS[field].map(({ id, label }) => (
 					<ChoiceChip
 						key={id}
 						id={`${idPrefix}-${field}-${id}`}
@@ -48,18 +48,18 @@ const ChoiceGroup = ({ field, idPrefix, selectedIds, onPick, disabled }) => {
 }
 
 ChoiceGroup.propTypes = {
-	field: PropTypes.oneOf(Object.values(TRAVEL_STYLE_FIELDS)).isRequired,
+	field: PropTypes.oneOf(Object.values(TRIP_TAG_FIELDS)).isRequired,
 	idPrefix: PropTypes.string.isRequired,
 	selectedIds: PropTypes.arrayOf(PropTypes.string).isRequired,
 	onPick: PropTypes.func.isRequired,
 	disabled: PropTypes.bool,
 }
 
-const TravelStyleFields = ({
+const TripTagFields = ({
 	value,
 	onChange,
 	disabled = false,
-	idPrefix = 'travel-style',
+	idPrefix = 'trip-tags',
 	className,
 }) => {
 	// Open at first render for a trip saved with a budget, so its pick is in view
@@ -74,7 +74,7 @@ const TravelStyleFields = ({
 	const toggleKind = (id, checked) =>
 		onChange(
 			TRIP_KINDS,
-			TRAVEL_STYLE_OPTIONS[TRIP_KINDS].map((option) => option.id).filter(
+			TRIP_TAG_OPTIONS[TRIP_KINDS].map((option) => option.id).filter(
 				(kind) =>
 					kind === id ? checked : value[TRIP_KINDS].includes(kind),
 			),
@@ -89,16 +89,16 @@ const TravelStyleFields = ({
 				className,
 			)}
 			aria-describedby={helpId}
-			data-cy={TRAVEL_STYLE_GROUP.ROOT}>
+			data-cy={TRIP_TAGS_GROUP.ROOT}>
 			{/* "(optional)" leads the help, as beside the legend it wraps at phone widths and the border runs through it */}
 			<legend className="-ml-1.5 px-1.5 text-[1.0625rem] font-bold">
-				{TRAVEL_STYLE_CONFIG.GROUP_LEGEND}
+				{TRIP_TAGS_CONFIG.GROUP_LEGEND}
 			</legend>
 			<p
 				id={helpId}
 				className={cn(helpTextClasses, 'mb-0')}>
-				<span className="block">{TRAVEL_STYLE_CONFIG.OPTIONAL}</span>{' '}
-				{TRAVEL_STYLE_CONFIG.GROUP_HELP}
+				<span className="block">{TRIP_TAGS_CONFIG.OPTIONAL}</span>{' '}
+				{TRIP_TAGS_CONFIG.GROUP_HELP}
 			</p>
 			<ChoiceGroup
 				field={WHO_WITH}
@@ -121,8 +121,8 @@ const TravelStyleFields = ({
 				isDisabled={disabled}
 				onClick={() => setIsMoreOpen((open) => !open)}>
 				{isMoreOpen
-					? TRAVEL_STYLE_CONFIG.FEWER_DETAILS
-					: TRAVEL_STYLE_CONFIG.MORE_DETAILS}
+					? TRIP_TAGS_CONFIG.FEWER_DETAILS
+					: TRIP_TAGS_CONFIG.MORE_DETAILS}
 			</BaseButton>
 			<div
 				id={moreId}
@@ -138,7 +138,7 @@ const TravelStyleFields = ({
 	)
 }
 
-TravelStyleFields.propTypes = {
+TripTagFields.propTypes = {
 	value: PropTypes.shape({
 		[WHO_WITH]: PropTypes.string,
 		[TRIP_KINDS]: PropTypes.arrayOf(PropTypes.string).isRequired,
@@ -150,4 +150,4 @@ TravelStyleFields.propTypes = {
 	className: PropTypes.string,
 }
 
-export default TravelStyleFields
+export default TripTagFields

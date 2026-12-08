@@ -1,18 +1,19 @@
 import { useState } from 'react'
 
-import { TRAVEL_STYLE_GROUP_SELECTORS } from '@/constants/test'
+import { TRIP_TAGS_GROUP_SELECTORS } from '@/constants/test'
 
-import TravelStyleFields from '@/components/forms/travel-style-fields/TravelStyleFields'
+import TripTagFields from '@/components/forms/trip-tag-fields/TripTagFields'
+import { TRIP_TAGS } from '@/constants/travellers'
 
 // Holds the picks like TravellerRegistrationForm does
 const StatefulFields = () => {
 	const [value, setValue] = useState({
-		whoWith: 'couple',
-		tripKinds: ['hiking'],
-		budget: 'comfort',
+		whoWith: TRIP_TAGS.COUPLE.id,
+		tripKinds: [TRIP_TAGS.HIKING.id],
+		budget: TRIP_TAGS.COMFORT.id,
 	})
 	return (
-		<TravelStyleFields
+		<TripTagFields
 			value={value}
 			onChange={(field, next) =>
 				setValue((previous) => ({ ...previous, [field]: next }))
@@ -21,11 +22,11 @@ const StatefulFields = () => {
 	)
 }
 
-describe('<TravelStyleFields />', () => {
+describe('<TripTagFields />', () => {
 	it('has no axe violations, open with picks made', () => {
 		cy.mount(<StatefulFields />)
 
-		cy.get(TRAVEL_STYLE_GROUP_SELECTORS.ROOT).should('be.visible')
+		cy.get(TRIP_TAGS_GROUP_SELECTORS.ROOT).should('be.visible')
 		cy.checkA11y()
 	})
 
@@ -33,7 +34,7 @@ describe('<TravelStyleFields />', () => {
 		cy.viewport(375, 812)
 		cy.mount(<StatefulFields />)
 
-		cy.get(TRAVEL_STYLE_GROUP_SELECTORS.ROOT).should(($root) => {
+		cy.get(TRIP_TAGS_GROUP_SELECTORS.ROOT).should(($root) => {
 			const root = $root[0].getBoundingClientRect()
 			$root.find('label').each((_, label) => {
 				const chip = label.getBoundingClientRect()
@@ -52,7 +53,7 @@ describe('<TravelStyleFields />', () => {
 			</div>,
 		)
 
-		cy.get(TRAVEL_STYLE_GROUP_SELECTORS.ROOT)
+		cy.get(TRIP_TAGS_GROUP_SELECTORS.ROOT)
 			.find('legend')
 			.first()
 			.should(($legend) => {

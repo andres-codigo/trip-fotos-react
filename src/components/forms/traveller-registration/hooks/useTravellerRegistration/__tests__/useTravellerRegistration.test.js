@@ -1,14 +1,11 @@
 import { renderHook, act } from '@testing-library/react'
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
 
-import {
-	MOCK_CITIES,
-	MOCK_TRAVELLERS,
-	MOCK_TRAVEL_STYLE,
-} from '@/constants/test'
+import { MOCK_CITIES, MOCK_TRAVELLERS, MOCK_TRIP_TAGS } from '@/constants/test'
 import { TRIP_LIMITS, VALIDATION_MESSAGES } from '@/constants/validation'
 
 import useTravellerRegistration from '@/components/forms/traveller-registration/hooks/useTravellerRegistration'
+import { TRIP_TAGS } from '@/constants/travellers'
 
 describe('useTravellerRegistration', () => {
 	it('should initialise with default form state', () => {
@@ -382,14 +379,14 @@ describe('useTravellerRegistration', () => {
 	describe('trip tags', () => {
 		it('starts from the trip being edited, or empty', () => {
 			const { result: edited } = renderHook(() =>
-				useTravellerRegistration({ ...MOCK_TRAVEL_STYLE }),
+				useTravellerRegistration({ ...MOCK_TRIP_TAGS }),
 			)
 			const { result: blank } = renderHook(() =>
 				useTravellerRegistration(),
 			)
 
-			expect(edited.current.travelStyle).toEqual(MOCK_TRAVEL_STYLE)
-			expect(blank.current.travelStyle).toEqual({
+			expect(edited.current.tripTagValues).toEqual(MOCK_TRIP_TAGS)
+			expect(blank.current.tripTagValues).toEqual({
 				whoWith: null,
 				tripKinds: [],
 				budget: null,
@@ -406,8 +403,13 @@ describe('useTravellerRegistration', () => {
 			const onSuccess = vi.fn()
 
 			act(() => {
-				result.current.handleTravelStyleChange('whoWith', 'solo')
-				result.current.handleTravelStyleChange('tripKinds', ['hiking'])
+				result.current.handleTripTagsChange(
+					'whoWith',
+					TRIP_TAGS.SOLO.id,
+				)
+				result.current.handleTripTagsChange('tripKinds', [
+					TRIP_TAGS.HIKING.id,
+				])
 			})
 			act(() => {
 				result.current.submitHandler(onSuccess)({
@@ -417,8 +419,8 @@ describe('useTravellerRegistration', () => {
 
 			expect(onSuccess).toHaveBeenCalledWith(
 				expect.objectContaining({
-					whoWith: 'solo',
-					tripKinds: ['hiking'],
+					whoWith: TRIP_TAGS.SOLO.id,
+					tripKinds: [TRIP_TAGS.HIKING.id],
 					budget: null,
 				}),
 			)

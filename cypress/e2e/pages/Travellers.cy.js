@@ -14,7 +14,10 @@ import { BASE_URL_CYPRESS, PATHS } from '../../../src/constants/ui/paths'
 import { MOCK_TRAVELLERS } from '../../../src/constants/test/mock-data/mock-travellers'
 import { TEST_USERS } from '../../../src/constants/config/users'
 import { VIEWPORTS } from '../../../src/constants/config/viewports'
-import { TRAVELLERS_LIST_CONFIG } from '../../../src/constants/travellers'
+import {
+	TRAVELLERS_LIST_CONFIG,
+	TRIP_TAGS,
+} from '../../../src/constants/travellers'
 
 import { performLogin, sdkSessionOf } from '../../support/utils/authHelpers'
 
@@ -118,19 +121,19 @@ describe('Travellers page > city filter', () => {
 	// The seed gives only the first traveller trip tags: Couple, Road trip, Hiking and Mid-range
 	it('narrows to a trip tag, each with its trip count, and shows two tags on the card', () => {
 		cy.contains(
-			TRAVELLER_FILTER_SELECTORS.STYLE_OPTION,
-			'Couple · 1',
+			TRAVELLER_FILTER_SELECTORS.TAG_OPTION,
+			`${TRIP_TAGS.COUPLE.label} · 1`,
 		).click()
 
 		cy.get(TRAVELLERS_LIST_SELECTORS.TRAVELLER_ITEM)
 			.should('have.length', 1)
 			.and('contain.text', FIRST.firstName)
-		cy.get(TRAVELLER_ITEM_SELECTORS.STYLE_TAGS)
+		cy.get(TRAVELLER_ITEM_SELECTORS.TRIP_TAGS)
 			.find('li')
 			.should(($tags) =>
 				expect([...$tags].map((tag) => tag.textContent)).to.deep.equal([
-					'Couple',
-					'Road trip',
+					TRIP_TAGS.COUPLE.label,
+					TRIP_TAGS.ROAD_TRIP.label,
 				]),
 			)
 		cy.get(TRAVELLER_FILTER_SELECTORS.STATUS).should(

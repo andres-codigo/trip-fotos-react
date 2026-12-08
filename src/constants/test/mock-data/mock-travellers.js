@@ -1,3 +1,4 @@
+import { TRIP_TAGS } from '../../travellers/index.js'
 export const MOCK_TRAVELLERS = {
 	SAMPLE_TRAVELLER_ONE: {
 		id: 'user1',
@@ -73,8 +74,8 @@ export const MOCK_PHOTON_TOKYO_RESPONSE = Object.freeze({
 })
 
 // The seeded first traveller's trip tags, for the filter and display tests
-export const MOCK_TRAVEL_STYLE = Object.freeze({
-	whoWith: 'couple',
-	tripKinds: ['road-trip', 'hiking'],
-	budget: 'mid-range',
+export const MOCK_TRIP_TAGS = Object.freeze({
+	whoWith: TRIP_TAGS.COUPLE.id,
+	tripKinds: [TRIP_TAGS.ROAD_TRIP.id, TRIP_TAGS.HIKING.id],
+	budget: TRIP_TAGS.MID_RANGE.id,
 })

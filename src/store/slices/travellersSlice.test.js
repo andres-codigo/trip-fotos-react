@@ -13,7 +13,7 @@ import { okJson, failing } from '@/testUtils/fetchResponses'
 import {
 	MOCK_USER,
 	MOCK_TRAVELLERS,
-	MOCK_TRAVEL_STYLE,
+	MOCK_TRIP_TAGS,
 	MOCK_TIME,
 	MOCK_API_RESPONSES,
 } from '@/constants/test'
@@ -451,14 +451,14 @@ describe('travellersSlice', () => {
 				await store.dispatch(
 					registerTraveller({
 						...mockRegistrationData,
-						...MOCK_TRAVEL_STYLE,
+						...MOCK_TRIP_TAGS,
 					}),
 				)
 
-				expect(savedRecord()).toMatchObject(MOCK_TRAVEL_STYLE)
+				expect(savedRecord()).toMatchObject(MOCK_TRIP_TAGS)
 				const summary =
 					savedUpdate()[`publicTrips/${MOCK_USER.USER_ID}`]
-				Object.keys(MOCK_TRAVEL_STYLE).forEach((field) =>
+				Object.keys(MOCK_TRIP_TAGS).forEach((field) =>
 					expect(summary).not.toHaveProperty(field),
 				)
 			})
@@ -1170,11 +1170,11 @@ describe('travellersSlice', () => {
 				fetch.mockResolvedValueOnce(okJson())
 
 				const result = await testStore.dispatch(
-					updateTraveller({ ...edit, ...MOCK_TRAVEL_STYLE }),
+					updateTraveller({ ...edit, ...MOCK_TRIP_TAGS }),
 				)
 
-				expect(savedBody()).toMatchObject(MOCK_TRAVEL_STYLE)
-				expect(result.payload).toMatchObject(MOCK_TRAVEL_STYLE)
+				expect(savedBody()).toMatchObject(MOCK_TRIP_TAGS)
+				expect(result.payload).toMatchObject(MOCK_TRIP_TAGS)
 			})
 
 			it('should update the selected traveller, the list entry and the name', async () => {

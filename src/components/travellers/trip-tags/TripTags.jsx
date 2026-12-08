@@ -1,16 +1,16 @@
 import PropTypes from 'prop-types'
 
 import { cn } from '@/utils/cn'
-import { TRAVEL_STYLE_CONFIG } from '@/constants/travellers'
+import { TRIP_TAGS_CONFIG } from '@/constants/travellers'
 
-const TravelStyleTags = ({ tags, className, 'data-cy': dataCy }) => {
+const TripTags = ({ tags, className, 'data-cy': dataCy }) => {
 	if (tags.length === 0) {
 		return null
 	}
 
 	return (
 		<ul
-			aria-label={TRAVEL_STYLE_CONFIG.TAGS_LABEL}
+			aria-label={TRIP_TAGS_CONFIG.TAGS_LABEL}
 			className={cn('m-0 flex list-none flex-wrap gap-2 p-0', className)}
 			data-cy={dataCy}>
 			{tags.map(({ id, label }) => (
@@ -24,7 +24,7 @@ const TravelStyleTags = ({ tags, className, 'data-cy': dataCy }) => {
 	)
 }
 
-TravelStyleTags.propTypes = {
+TripTags.propTypes = {
 	tags: PropTypes.arrayOf(
 		PropTypes.shape({
 			id: PropTypes.string.isRequired,
@@ -35,4 +35,4 @@ TravelStyleTags.propTypes = {
 	'data-cy': PropTypes.string,
 }
 
-export default TravelStyleTags
+export default TripTags

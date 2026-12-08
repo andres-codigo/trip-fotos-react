@@ -24,6 +24,7 @@ import {
 	TRAVELLER_REGISTRATION_TEXT,
 	TRIP_DATES_CONFIG,
 	TRIP_PHOTOS_CONFIG,
+	TRIP_TAGS,
 } from '@/constants/travellers'
 import { TRIP_LIMITS, VALIDATION_MESSAGES } from '@/constants/validation'
 
@@ -84,13 +85,13 @@ describe('<TravellerRegistrationForm />', () => {
 			cities: { value: [], message: '', isValid: true },
 		},
 		files: [],
-		travelStyle: { whoWith: null, tripKinds: [], budget: null },
+		tripTagValues: { whoWith: null, tripKinds: [], budget: null },
 		handleInputChange: vi.fn(),
 		handleInputBlur: vi.fn(),
 		handleCityAdd: vi.fn(),
 		handleCityRemove: vi.fn(),
 		handleFilesUpdated: vi.fn(),
-		handleTravelStyleChange: vi.fn(),
+		handleTripTagsChange: vi.fn(),
 		submitHandler:
 			(onSuccess, { isExtraValid = true, onInvalid } = {}) =>
 			(e) => {
@@ -972,14 +973,18 @@ describe('<TravellerRegistrationForm />', () => {
 			render(<TravellerRegistrationForm onSubmit={mockOnSubmit} />)
 
 			const group = within(screen.getByTestId('trip-details')).getByRole(
-				'group',
+				TRIP_TAGS.GROUP.id,
 				{ name: /More about you and your trip/ },
 			)
-			fireEvent.click(within(group).getByRole('radio', { name: 'Solo' }))
+			fireEvent.click(
+				within(group).getByRole('radio', {
+					name: TRIP_TAGS.SOLO.label,
+				}),
+			)
 
 			expect(
-				mockHookReturnValue.handleTravelStyleChange,
-			).toHaveBeenCalledWith('whoWith', 'solo')
+				mockHookReturnValue.handleTripTagsChange,
+			).toHaveBeenCalledWith('whoWith', TRIP_TAGS.SOLO.id)
 		})
 	})
 
@@ -1042,7 +1047,11 @@ describe('<TravellerRegistrationForm />', () => {
 			const onDirtyChange = vi.fn()
 			useTravellerRegistration.mockReturnValue({
 				...mockHookReturnValue,
-				travelStyle: { whoWith: 'solo', tripKinds: [], budget: null },
+				tripTagValues: {
+					whoWith: TRIP_TAGS.SOLO.id,
+					tripKinds: [],
+					budget: null,
+				},
 			})
 			render(
 				<TravellerRegistrationForm
