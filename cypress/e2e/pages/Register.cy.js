@@ -260,6 +260,25 @@ describe('Traveller database rules', () => {
 			.should('be.oneOf', [401, 403])
 	})
 
+	it('accepts the travel-style keys the app offers and refuses any other', () => {
+		save(
+			traveller({
+				whoWith: 'family',
+				tripKinds: ['culture', 'nature'],
+				budget: 'shoestring',
+			}),
+		)
+			.its('status')
+			.should('eq', 200)
+		;[
+			{ whoWith: 'pets' },
+			{ tripKinds: ['skiing'] },
+			{ budget: '£££' },
+		].forEach((style) =>
+			save(traveller(style)).its('status').should('be.oneOf', [401, 403]),
+		)
+	})
+
 	it('refuses a field the app never writes', () => {
 		save(traveller({ featured: true }))
 			.its('status')

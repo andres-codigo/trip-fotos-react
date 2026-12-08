@@ -1,7 +1,11 @@
 import { renderHook, act } from '@testing-library/react'
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
 
-import { MOCK_CITIES, MOCK_TRAVELLERS } from '@/constants/test'
+import {
+	MOCK_CITIES,
+	MOCK_TRAVELLERS,
+	MOCK_TRAVEL_STYLE,
+} from '@/constants/test'
 import { TRIP_LIMITS, VALIDATION_MESSAGES } from '@/constants/validation'
 
 import useTravellerRegistration from '@/components/forms/traveller-registration/hooks/useTravellerRegistration'
@@ -290,6 +294,9 @@ describe('useTravellerRegistration', () => {
 			tripStart,
 			tripEnd,
 			cities: [MOCK_CITIES.TOKYO],
+			whoWith: null,
+			tripKinds: [],
+			budget: null,
 			files: [],
 		})
 
@@ -369,6 +376,52 @@ describe('useTravellerRegistration', () => {
 		expect(result.current.formData.firstName).toMatchObject({
 			isValid: true,
 			message: '',
+		})
+	})
+
+	describe('trip tags', () => {
+		it('starts from the trip being edited, or empty', () => {
+			const { result: edited } = renderHook(() =>
+				useTravellerRegistration({ ...MOCK_TRAVEL_STYLE }),
+			)
+			const { result: blank } = renderHook(() =>
+				useTravellerRegistration(),
+			)
+
+			expect(edited.current.travelStyle).toEqual(MOCK_TRAVEL_STYLE)
+			expect(blank.current.travelStyle).toEqual({
+				whoWith: null,
+				tripKinds: [],
+				budget: null,
+			})
+		})
+
+		it('submits what was picked, and never blocks a submit', () => {
+			const { result } = renderHook(() =>
+				useTravellerRegistration({
+					...MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE,
+					cities: [MOCK_CITIES.TOKYO],
+				}),
+			)
+			const onSuccess = vi.fn()
+
+			act(() => {
+				result.current.handleTravelStyleChange('whoWith', 'solo')
+				result.current.handleTravelStyleChange('tripKinds', ['hiking'])
+			})
+			act(() => {
+				result.current.submitHandler(onSuccess)({
+					preventDefault: vi.fn(),
+				})
+			})
+
+			expect(onSuccess).toHaveBeenCalledWith(
+				expect.objectContaining({
+					whoWith: 'solo',
+					tripKinds: ['hiking'],
+					budget: null,
+				}),
+			)
 		})
 	})
 

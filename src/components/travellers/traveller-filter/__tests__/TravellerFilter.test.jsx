@@ -108,7 +108,7 @@ describe('<TravellerFilter />', () => {
 			expect(onToggle).toHaveBeenCalledWith('prague', false)
 		})
 
-		it('offers Show all cities as a button, disabled until a city is ticked', () => {
+		it('offers Show all trips as a button, disabled until a city is ticked', () => {
 			const { onShowAll } = renderFilter()
 			const showAll = inline().getByTestId(TRAVELLER_FILTER.SHOW_ALL)
 
@@ -130,7 +130,7 @@ describe('<TravellerFilter />', () => {
 			expect(onShowAll).toHaveBeenCalledTimes(1)
 		})
 
-		it('keeps focus on Show all cities after a reset', () => {
+		it('keeps focus on Show all trips after a reset', () => {
 			render(<StatefulFilter initial={['tokyo']} />)
 			const showAll = inline().getByTestId(TRAVELLER_FILTER.SHOW_ALL)
 			showAll.focus()
@@ -154,7 +154,7 @@ describe('<TravellerFilter />', () => {
 			const status = screen.getByTestId(TRAVELLER_FILTER.STATUS)
 
 			expect(status).toHaveAttribute('aria-live', 'polite')
-			expect(status).toHaveTextContent('All 2 cities')
+			expect(status).toHaveTextContent('All trips')
 
 			rerender(
 				<TravellerFilter
@@ -165,7 +165,7 @@ describe('<TravellerFilter />', () => {
 					onShowAll={vi.fn()}
 				/>,
 			)
-			expect(status).toHaveTextContent('1 of 2 cities selected')
+			expect(status).toHaveTextContent('1 city selected')
 		})
 
 		it('hides the search at or below the threshold', () => {
@@ -219,11 +219,11 @@ describe('<TravellerFilter />', () => {
 			expect(trigger).toHaveAttribute('aria-haspopup', 'dialog')
 			expect(trigger).toHaveAttribute('aria-expanded', 'false')
 			expect(trigger).toHaveTextContent(
-				`${TRAVELLER_FILTER_CONFIG.TRIGGER_LABEL}All 2 cities`,
+				`${TRAVELLER_FILTER_CONFIG.TRIGGER_LABEL}All trips`,
 			)
 
 			fireEvent.click(inline().getByLabelText('Tokyo, Japan'))
-			expect(trigger).toHaveTextContent('1 of 2 cities')
+			expect(trigger).toHaveTextContent('1 city')
 		})
 
 		it('opens a named modal sheet with its own checkboxes', () => {
@@ -232,7 +232,7 @@ describe('<TravellerFilter />', () => {
 
 			expect(
 				screen.getByRole('dialog', {
-					name: TRAVELLER_FILTER_CONFIG.LEGEND,
+					name: TRAVELLER_FILTER_CONFIG.SHEET_TITLE,
 				}),
 			).toBeInTheDocument()
 			expect(
@@ -307,7 +307,7 @@ describe('<TravellerFilter />', () => {
 			expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 			expect(
 				screen.getByTestId(TRAVELLER_FILTER.TRIGGER),
-			).toHaveTextContent('1 of 2 cities')
+			).toHaveTextContent('1 city')
 		})
 
 		it('returns focus to the trigger when the sheet closes', async () => {
@@ -330,6 +330,101 @@ describe('<TravellerFilter />', () => {
 
 			sheet = openSheet()
 			expect(sheet.getByTestId(TRAVELLER_FILTER.SEARCH)).toHaveValue('')
+		})
+	})
+
+	describe('trip tags', () => {
+		const styleOptions = {
+			whoWith: [
+				{ id: 'couple', label: 'Couple', count: 3 },
+				{ id: 'solo', label: 'Solo', count: 2 },
+			],
+			tripKinds: [{ id: 'road-trip', label: 'Road trip', count: 3 }],
+			budget: [],
+		}
+		const none = { whoWith: [], tripKinds: [], budget: [] }
+
+		it('leaves the section out when no trip has a style', () => {
+			renderFilter()
+
+			expect(
+				inline().queryByRole('heading', {
+					name: TRAVELLER_FILTER_CONFIG.STYLE_HEADING,
+				}),
+			).not.toBeInTheDocument()
+		})
+
+		it('lists only the sub-groups in use, each tag with its trip count', () => {
+			renderFilter({ styleOptions, selectedStyles: none })
+
+			expect(
+				inline().getByRole('heading', {
+					name: TRAVELLER_FILTER_CONFIG.STYLE_HEADING,
+				}),
+			).toBeInTheDocument()
+			expect(
+				inline().getByRole('group', { name: 'Who with' }),
+			).toBeInTheDocument()
+			expect(
+				inline().queryByRole('group', { name: 'Budget' }),
+			).not.toBeInTheDocument()
+			expect(
+				inline().getByRole('checkbox', { name: 'Road trip · 3' }),
+			).not.toBeChecked()
+		})
+
+		it('ticks a tag through onToggleStyle', () => {
+			const onToggleStyle = vi.fn()
+			renderFilter({ styleOptions, selectedStyles: none, onToggleStyle })
+
+			fireEvent.click(
+				inline().getByRole('checkbox', { name: 'Solo · 2' }),
+			)
+
+			expect(onToggleStyle).toHaveBeenCalledWith('whoWith', 'solo', true)
+		})
+
+		it.each([
+			[[], ['couple'], 'All trips', '1 tag selected', '1 tag'],
+			[
+				['tokyo'],
+				['couple'],
+				'',
+				'1 city and 1 tag selected',
+				'1 city · 1 tag',
+			],
+		])(
+			'names cities %j and styles %j in the status and on the trigger',
+			(selectedIds, whoWith, _, status, summary) => {
+				const { onShowAll } = renderFilter({
+					styleOptions,
+					selectedIds,
+					selectedStyles: { ...none, whoWith },
+				})
+
+				expect(
+					screen.getByTestId(TRAVELLER_FILTER.STATUS),
+				).toHaveTextContent(status)
+				expect(
+					screen.getByTestId(TRAVELLER_FILTER.TRIGGER),
+				).toHaveTextContent(summary)
+				fireEvent.click(inline().getByTestId(TRAVELLER_FILTER.SHOW_ALL))
+				expect(onShowAll).toHaveBeenCalledTimes(1)
+			},
+		)
+
+		it('heads the sheet Filter, with Cities and Trip tags sections', () => {
+			renderFilter({ styleOptions, selectedStyles: none })
+			const sheet = openSheet()
+
+			expect(
+				sheet.getByRole('heading', {
+					name: TRAVELLER_FILTER_CONFIG.CITIES_HEADING,
+				}),
+			).toBeInTheDocument()
+			expect(
+				sheet.getByRole('checkbox', { name: 'Couple · 3' }),
+			).toHaveAttribute('id', 'sheet-filter-whoWith-couple')
 		})
 	})
 })

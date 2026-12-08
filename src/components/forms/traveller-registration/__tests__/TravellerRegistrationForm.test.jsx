@@ -84,11 +84,13 @@ describe('<TravellerRegistrationForm />', () => {
 			cities: { value: [], message: '', isValid: true },
 		},
 		files: [],
+		travelStyle: { whoWith: null, tripKinds: [], budget: null },
 		handleInputChange: vi.fn(),
 		handleInputBlur: vi.fn(),
 		handleCityAdd: vi.fn(),
 		handleCityRemove: vi.fn(),
 		handleFilesUpdated: vi.fn(),
+		handleTravelStyleChange: vi.fn(),
 		submitHandler:
 			(onSuccess, { isExtraValid = true, onInvalid } = {}) =>
 			(e) => {
@@ -965,6 +967,22 @@ describe('<TravellerRegistrationForm />', () => {
 		})
 	})
 
+	describe('Trip tags', () => {
+		it('puts the optional group in the Trip details card and passes picks to the hook', () => {
+			render(<TravellerRegistrationForm onSubmit={mockOnSubmit} />)
+
+			const group = within(screen.getByTestId('trip-details')).getByRole(
+				'group',
+				{ name: /More about you and your trip/ },
+			)
+			fireEvent.click(within(group).getByRole('radio', { name: 'Solo' }))
+
+			expect(
+				mockHookReturnValue.handleTravelStyleChange,
+			).toHaveBeenCalledWith('whoWith', 'solo')
+		})
+	})
+
 	describe('Unsaved changes', () => {
 		const withField = (id, value) => ({
 			...mockHookReturnValue,
@@ -1017,6 +1035,22 @@ describe('<TravellerRegistrationForm />', () => {
 					onDirtyChange={onDirtyChange}
 				/>,
 			)
+			expect(lastDirty(onDirtyChange)).toBe(true)
+		})
+
+		it('reports a picked trip tag as a change', () => {
+			const onDirtyChange = vi.fn()
+			useTravellerRegistration.mockReturnValue({
+				...mockHookReturnValue,
+				travelStyle: { whoWith: 'solo', tripKinds: [], budget: null },
+			})
+			render(
+				<TravellerRegistrationForm
+					onSubmit={mockOnSubmit}
+					onDirtyChange={onDirtyChange}
+				/>,
+			)
+
 			expect(lastDirty(onDirtyChange)).toBe(true)
 		})
 

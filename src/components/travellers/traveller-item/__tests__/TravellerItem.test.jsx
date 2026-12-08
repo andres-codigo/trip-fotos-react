@@ -1,10 +1,15 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { useSelector } from 'react-redux'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 import { TRAVELLER_ITEM_CONFIG } from '@/constants/travellers'
-import { BADGE, IMAGE, TRAVELLER_ITEM } from '@/constants/test'
+import {
+	BADGE,
+	IMAGE,
+	MOCK_TRAVEL_STYLE,
+	TRAVELLER_ITEM,
+} from '@/constants/test'
 
 vi.mock('react-redux', async () => {
 	const { createReactReduxMock } =
@@ -149,6 +154,27 @@ describe('<TravellerItem />', () => {
 			expect(badges).toHaveLength(2)
 			expect(badges[0]).toHaveTextContent('Tokyo, Japan')
 			expect(badges[1]).toHaveTextContent('Paris, France')
+		})
+	})
+
+	describe('Trip tags', () => {
+		it('shows Who with and the first Trip kind, never Budget', () => {
+			renderItem({ ...MOCK_TRAVEL_STYLE })
+
+			const tags = screen.getByRole('list', { name: 'Trip tags' })
+			expect(
+				within(tags)
+					.getAllByRole('listitem')
+					.map((tag) => tag.textContent),
+			).toEqual(['Couple', 'Road trip'])
+		})
+
+		it('shows no row for a trip without a style', () => {
+			renderItem()
+
+			expect(
+				screen.queryByRole('list', { name: 'Trip tags' }),
+			).not.toBeInTheDocument()
 		})
 	})
 

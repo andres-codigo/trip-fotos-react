@@ -43,4 +43,15 @@ describe('<FilterSkeleton />', () => {
 				)
 		})
 	})
+
+	it('adds the Trip tags section from 769px, with 44px chip stubs', () => {
+		cy.viewport(769, 800)
+		cy.mount(<FilterSkeleton />)
+		cy.get(FILTER_SKELETON_SELECTORS.STYLES)
+			.should('be.visible')
+			.children('div')
+			.children()
+			.should('have.length', 4)
+			.each(($chip) => expect(height($chip)).to.equal(44))
+	})
 })

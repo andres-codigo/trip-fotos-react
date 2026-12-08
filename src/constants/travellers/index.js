@@ -34,6 +34,53 @@ export const TRAVELLER_REGISTRATION_TEXT = Object.freeze({
 	TITLE_HELP: 'A few words that head your trip’s card, up to 60 characters.',
 })
 
+export const TRAVEL_STYLE_FIELDS = Object.freeze({
+	WHO_WITH: 'whoWith',
+	TRIP_KINDS: 'tripKinds',
+	BUDGET: 'budget',
+})
+
+// The ids must match the fixed keys in firebase/database.rules.json
+export const TRAVEL_STYLE_OPTIONS = Object.freeze({
+	[TRAVEL_STYLE_FIELDS.WHO_WITH]: [
+		{ id: 'solo', label: 'Solo' },
+		{ id: 'couple', label: 'Couple' },
+		{ id: 'family', label: 'Family' },
+		{ id: 'group', label: 'Group' },
+	],
+	[TRAVEL_STYLE_FIELDS.TRIP_KINDS]: [
+		{ id: 'backpacking', label: 'Backpacking' },
+		{ id: 'road-trip', label: 'Road trip' },
+		{ id: 'hiking', label: 'Hiking' },
+		{ id: 'culture', label: 'Culture' },
+		{ id: 'nature', label: 'Nature' },
+	],
+	[TRAVEL_STYLE_FIELDS.BUDGET]: [
+		{ id: 'shoestring', label: 'Shoestring' },
+		{ id: 'mid-range', label: 'Mid-range' },
+		{ id: 'comfort', label: 'Comfort' },
+	],
+})
+
+export const TRAVEL_STYLE_CONFIG = Object.freeze({
+	GROUP_LEGEND: 'More about you and your trip',
+	OPTIONAL: '(optional)',
+	GROUP_HELP:
+		'None of these is required. They help travellers find trips like yours.',
+	MORE_DETAILS: '+ Add more details',
+	FEWER_DETAILS: '− Fewer details',
+	LEGENDS: Object.freeze({
+		[TRAVEL_STYLE_FIELDS.WHO_WITH]: 'Who with',
+		[TRAVEL_STYLE_FIELDS.TRIP_KINDS]: 'Trip kind',
+		[TRAVEL_STYLE_FIELDS.BUDGET]: 'Budget',
+	}),
+	PICK_ONE: 'Pick one. Tap again to clear.',
+	PICK_ANY: 'Pick any.',
+	TAGS_LABEL: 'Trip tags',
+	// Who with and the first Trip kind; Budget never shows on a card
+	CARD_MAX_TAGS: 2,
+})
+
 export const TRAVELLER_REGISTRATION_SUCCESS_MESSAGE =
 	'You have been successfully registered as a traveller!'
 
@@ -74,26 +121,39 @@ export const TRAVELLERS_WELCOME_CONFIG = Object.freeze({
 	TEXT: 'Browse trips by city. Sign up to see every photo and message a traveller.',
 })
 
+const countOf = (count, one, many) => `${count} ${count === 1 ? one : many}`
+
 export const TRAVELLER_FILTER_CONFIG = Object.freeze({
 	LEGEND: 'Filter by city',
 	SEARCH_LABEL: 'Search cities',
 	SEARCH_THRESHOLD: 4,
 	NO_MATCH: (query) => `No cities match “${query}”`,
-	SHOW_ALL: 'Show all cities',
+	SHOW_ALL: 'Show all trips',
 	LIST_LABEL: 'Cities',
+	SHEET_TITLE: 'Filter',
+	CITIES_HEADING: 'Cities',
+	STYLE_HEADING: 'Trip tags',
 	TRIGGER_LABEL: 'Filter',
 	CLOSE_LABEL: 'Close filter',
-	SUMMARY: (selected, total) =>
-		selected ? `${selected} of ${total} cities` : `All ${total} cities`,
-	STATUS: (selected, total) =>
-		selected
-			? `${selected} of ${total} cities selected`
-			: `All ${total} cities`,
+	SUMMARY: (cities, styles) =>
+		[
+			cities && countOf(cities, 'city', 'cities'),
+			styles && countOf(styles, 'tag', 'tags'),
+		]
+			.filter(Boolean)
+			.join(' · ') || 'All trips',
+	STATUS: (cities, styles) => {
+		const parts = [
+			cities && countOf(cities, 'city', 'cities'),
+			styles && countOf(styles, 'tag', 'tags'),
+		].filter(Boolean)
+		return parts.length ? `${parts.join(' and ')} selected` : 'All trips'
+	},
 	SHOW_MATCHES: (count) =>
 		`Show ${count} ${count === 1 ? 'traveller' : 'travellers'}`,
 	NO_RESULTS_TITLE: 'No travellers to show',
 	NO_RESULTS_TEXT:
-		'None of the travellers left in the list visited these cities.',
+		'None of the travellers left in the list match this filter.',
 })
 
 export const TRAVELLER_DETAIL_CONFIG = Object.freeze({

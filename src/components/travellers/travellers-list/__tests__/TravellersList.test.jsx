@@ -582,7 +582,7 @@ describe('<TravellersList />', () => {
 			vi.mocked(useCityFilter).mockImplementation(actual.default)
 		})
 
-		it('should filter the cards by the ticked cities and show them all again on Show all cities', async () => {
+		it('should filter the cards by the ticked cities and show them all again on Show all trips', async () => {
 			setupMocksForTravellersWithCities()
 			await act(async () => {
 				renderTravellersList()
@@ -599,15 +599,15 @@ describe('<TravellersList />', () => {
 			expect(getCheckbox(MOCK_CITIES.PRAGUE)).not.toBeChecked()
 		})
 
-		it('should show the zero-results card with a Show all cities reset', async () => {
+		it('should show the zero-results card with a Show all trips reset', async () => {
 			setupMocksForTravellersWithCities()
-			const showAllCities = vi.fn()
+			const showAll = vi.fn()
 			vi.mocked(useCityFilter).mockImplementation(() => ({
 				options: [{ id: 'hobart', label: 'Hobart' }],
 				selectedIds: ['hobart'],
 				isFiltered: true,
 				toggleCity: vi.fn(),
-				showAllCities,
+				showAll,
 				filteredTravellers: [],
 			}))
 			await act(async () => {
@@ -624,9 +624,9 @@ describe('<TravellersList />', () => {
 			)
 
 			fireEvent.click(
-				screen.getByTestId(TEST_IDS.TRAVELLERS_LIST.SHOW_ALL_CITIES),
+				screen.getByTestId(TEST_IDS.TRAVELLERS_LIST.SHOW_ALL),
 			)
-			expect(showAllCities).toHaveBeenCalledTimes(1)
+			expect(showAll).toHaveBeenCalledTimes(1)
 		})
 
 		it('should not render the filter when no traveller has a city', async () => {

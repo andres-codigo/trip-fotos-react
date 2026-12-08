@@ -10,6 +10,7 @@ import {
 	BADGE,
 	COMMON_SELECTORS,
 	IMAGE,
+	MOCK_TRAVEL_STYLE,
 	TRAVELLER_DETAIL,
 } from '@/constants/test'
 
@@ -269,6 +270,28 @@ describe('<TravellerDetail />', () => {
 		expect(badges).toHaveLength(2)
 		expect(badges[0]).toHaveTextContent('Tokyo, Japan')
 		expect(badges[1]).toHaveTextContent('Paris, France')
+	})
+
+	it('shows every travel-style tag, Budget included', async () => {
+		stubFetch({ data: { ...traveller, ...MOCK_TRAVEL_STYLE } })
+		renderPage()
+		await screen.findByTestId(TRAVELLER_DETAIL.PROFILE)
+
+		const tags = screen.getByRole('list', { name: 'Trip tags' })
+		expect(
+			within(tags)
+				.getAllByRole('listitem')
+				.map((tag) => tag.textContent),
+		).toEqual(['Couple', 'Road trip', 'Hiking', 'Mid-range'])
+	})
+
+	it('shows no tag row without a travel style', async () => {
+		renderPage()
+		await screen.findByTestId(TRAVELLER_DETAIL.PROFILE)
+
+		expect(
+			screen.queryByRole('list', { name: 'Trip tags' }),
+		).not.toBeInTheDocument()
 	})
 
 	it('offers Message {first name} in the profile for a traveller viewing someone else', async () => {

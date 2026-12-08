@@ -6,7 +6,10 @@ import { getAuth } from 'firebase-admin/auth'
 import { getDatabase } from 'firebase-admin/database'
 import { getStorage } from 'firebase-admin/storage'
 
-import { MOCK_TRAVELLERS } from '../src/constants/test/mock-data/mock-travellers.js'
+import {
+	MOCK_TRAVELLERS,
+	MOCK_TRAVEL_STYLE,
+} from '../src/constants/test/mock-data/mock-travellers.js'
 import { MOCK_THREADS } from '../src/constants/test/mock-data/mock-messages.js'
 import { toPublicTrips } from '../src/utils/publicTrip/index.js'
 import { conversationId } from '../src/utils/conversationId/index.js'
@@ -129,6 +132,7 @@ export const buildTravellers = () => {
 			tripStart: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.tripStart,
 			tripEnd: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.tripEnd,
 			cities: CITIES_ALL_TONES,
+			...MOCK_TRAVEL_STYLE,
 			files: photos.map(({ file }) => file.url),
 			fileDimensions: photos.map(() => ({
 				width: WIDTH,

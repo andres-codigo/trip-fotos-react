@@ -6,6 +6,7 @@ import {
 	TRAVELLERS_LIST_SELECTORS,
 	TRAVELLERS_WELCOME_SELECTORS,
 	TRAVELLER_FILTER_SELECTORS,
+	TRAVELLER_ITEM_SELECTORS,
 } from '../../../src/constants/test/selectors/components'
 import { PAGE_SELECTORS } from '../../../src/constants/test/selectors/pages'
 import { BASE_URL_CYPRESS, PATHS } from '../../../src/constants/ui/paths'
@@ -90,7 +91,7 @@ describe('Travellers page > city filter', () => {
 	const tick = (city) =>
 		cy.contains(TRAVELLER_FILTER_SELECTORS.OPTION, city).click()
 
-	it('starts with nothing ticked, narrows to a ticked city and widens again on Show all cities', () => {
+	it('starts with nothing ticked, narrows to a ticked city and widens again on Show all trips', () => {
 		cy.get(TRAVELLER_FILTER_SELECTORS.CHECKBOX).should('not.be.checked')
 		cy.get(TRAVELLER_FILTER_SELECTORS.SHOW_ALL).should(
 			'have.attr',
@@ -112,6 +113,36 @@ describe('Travellers page > city filter', () => {
 			2,
 		)
 		cy.get(TRAVELLER_FILTER_SELECTORS.CHECKBOX).should('not.be.checked')
+	})
+
+	// The seed gives only the first traveller trip tags: Couple, Road trip, Hiking and Mid-range
+	it('narrows to a trip tag, each with its trip count, and shows two tags on the card', () => {
+		cy.contains(
+			TRAVELLER_FILTER_SELECTORS.STYLE_OPTION,
+			'Couple · 1',
+		).click()
+
+		cy.get(TRAVELLERS_LIST_SELECTORS.TRAVELLER_ITEM)
+			.should('have.length', 1)
+			.and('contain.text', FIRST.firstName)
+		cy.get(TRAVELLER_ITEM_SELECTORS.STYLE_TAGS)
+			.find('li')
+			.should(($tags) =>
+				expect([...$tags].map((tag) => tag.textContent)).to.deep.equal([
+					'Couple',
+					'Road trip',
+				]),
+			)
+		cy.get(TRAVELLER_FILTER_SELECTORS.STATUS).should(
+			'have.text',
+			'1 tag selected',
+		)
+
+		cy.get(TRAVELLER_FILTER_SELECTORS.SHOW_ALL).click()
+		cy.get(TRAVELLERS_LIST_SELECTORS.TRAVELLER_ITEM).should(
+			'have.length',
+			2,
+		)
 	})
 })
 

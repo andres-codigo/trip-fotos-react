@@ -71,3 +71,10 @@ export const MOCK_PHOTON_TOKYO_RESPONSE = Object.freeze({
 		},
 	],
 })
+
+// The seeded first traveller's trip tags, for the filter and display tests
+export const MOCK_TRAVEL_STYLE = Object.freeze({
+	whoWith: 'couple',
+	tripKinds: ['road-trip', 'hiking'],
+	budget: 'mid-range',
+})

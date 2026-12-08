@@ -47,6 +47,18 @@
 				"registered": {
 					".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{3})?Z$/)"
 				},
+				"whoWith": {
+					".validate": "newData.isString() && newData.val().matches(/^(solo|couple|family|group)$/)"
+				},
+				"tripKinds": {
+					".validate": "newData.hasChildren()",
+					"$index": {
+						".validate": "$index.matches(/^[0-4]$/) && newData.isString() && newData.val().matches(/^(backpacking|road-trip|hiking|culture|nature)$/)"
+					}
+				},
+				"budget": {
+					".validate": "newData.isString() && newData.val().matches(/^(shoestring|mid-range|comfort)$/)"
+				},
 				"tripStart": {
 					".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/) && newData.parent().child('tripEnd').isString()"
 				},
