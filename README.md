@@ -69,7 +69,7 @@ Feature parity with the original Vue app is complete (epic [#274](https://github
 - Trip titles: every trip has a title that heads its card and details page, with the traveller's name as a byline
 - Pull to refresh: on phones and tablets, pull down from the top of Travellers to reload the list without reloading the page
 - Trip tags: tag a trip with who you went with, the kind of trip and the budget, see them on the card and details page, and filter Travellers by them
-- Developer tooling: issue-to-PR automation, faster scoped CI and local checks, an unused-code check, a leaner repo and test suite, a dev container that works outside VS Code and keeps the service-account key across rebuilds, steadier visual checks, and AI guidance with drift checks for the code and the design system; the code is now MIT-licensed
+- Developer tooling: issue-to-PR automation, faster scoped CI and local checks, an unused-code check, a leaner repo and test suite, a dev container that works outside VS Code and keeps the service-account key across rebuilds, steadier visual checks, Firebase rules deployed before the merge that needs them, and AI guidance with drift checks for the code and the design system; the code is now MIT-licensed
 
 **Blocked**
 
