@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.34.10](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.9...v0.34.10) (2026-12-08)
+
+
+### Enhancements
+
+* redesign the travellers filter so trip tags no longer take over the page ([#916](https://github.com/andres-codigo/trip-fotos-react/issues/916)) ([ef667e8](https://github.com/andres-codigo/trip-fotos-react/commit/ef667e88b1d2212b5861f929726178e046855a80))
+
 ## [0.34.9](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.8...v0.34.9) (2026-12-08)
 
 
