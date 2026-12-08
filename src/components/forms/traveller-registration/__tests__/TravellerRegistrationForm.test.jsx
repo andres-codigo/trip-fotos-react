@@ -24,6 +24,7 @@ import {
 	TRAVELLER_REGISTRATION_TEXT,
 	TRIP_DATES_CONFIG,
 	TRIP_PHOTOS_CONFIG,
+	TRIP_TAGS,
 } from '@/constants/travellers'
 import { TRIP_LIMITS, VALIDATION_MESSAGES } from '@/constants/validation'
 
@@ -84,11 +85,13 @@ describe('<TravellerRegistrationForm />', () => {
 			cities: { value: [], message: '', isValid: true },
 		},
 		files: [],
+		tripTagValues: { whoWith: null, tripKinds: [], budget: null },
 		handleInputChange: vi.fn(),
 		handleInputBlur: vi.fn(),
 		handleCityAdd: vi.fn(),
 		handleCityRemove: vi.fn(),
 		handleFilesUpdated: vi.fn(),
+		handleTripTagsChange: vi.fn(),
 		submitHandler:
 			(onSuccess, { isExtraValid = true, onInvalid } = {}) =>
 			(e) => {
@@ -965,6 +968,26 @@ describe('<TravellerRegistrationForm />', () => {
 		})
 	})
 
+	describe('Trip tags', () => {
+		it('puts the optional group in the Trip details card and passes picks to the hook', () => {
+			render(<TravellerRegistrationForm onSubmit={mockOnSubmit} />)
+
+			const group = within(screen.getByTestId('trip-details')).getByRole(
+				TRIP_TAGS.GROUP.id,
+				{ name: /More about you and your trip/ },
+			)
+			fireEvent.click(
+				within(group).getByRole('radio', {
+					name: TRIP_TAGS.SOLO.label,
+				}),
+			)
+
+			expect(
+				mockHookReturnValue.handleTripTagsChange,
+			).toHaveBeenCalledWith('whoWith', TRIP_TAGS.SOLO.id)
+		})
+	})
+
 	describe('Unsaved changes', () => {
 		const withField = (id, value) => ({
 			...mockHookReturnValue,
@@ -1017,6 +1040,26 @@ describe('<TravellerRegistrationForm />', () => {
 					onDirtyChange={onDirtyChange}
 				/>,
 			)
+			expect(lastDirty(onDirtyChange)).toBe(true)
+		})
+
+		it('reports a picked trip tag as a change', () => {
+			const onDirtyChange = vi.fn()
+			useTravellerRegistration.mockReturnValue({
+				...mockHookReturnValue,
+				tripTagValues: {
+					whoWith: TRIP_TAGS.SOLO.id,
+					tripKinds: [],
+					budget: null,
+				},
+			})
+			render(
+				<TravellerRegistrationForm
+					onSubmit={mockOnSubmit}
+					onDirtyChange={onDirtyChange}
+				/>,
+			)
+
 			expect(lastDirty(onDirtyChange)).toBe(true)
 		})
 

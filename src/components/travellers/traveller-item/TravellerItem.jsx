@@ -9,6 +9,7 @@ import { CARD_PHOTOS, GLOBAL, PATHS } from '@/constants/ui'
 
 import { formatCity, getCityId } from '@/utils/formatCity'
 import { conversationId } from '@/utils/conversationId'
+import { getTripTags } from '@/utils/tripTags'
 
 import { selectUserId } from '@/store/slices/authenticationSlice'
 import { selectIsTraveller } from '@/store/slices/travellersSlice'
@@ -17,6 +18,7 @@ import BaseBadge from '@/components/ui/badge/BaseBadge'
 import BaseButton from '@/components/ui/button/BaseButton'
 import ImageGallery from '@/components/ui/image-gallery/ImageGallery'
 import TravellerCardHead from '@/components/travellers/traveller-card-head/TravellerCardHead'
+import TripTags from '@/components/travellers/trip-tags/TripTags'
 
 const shortenTripDescription = (tripDescription = '') =>
 	tripDescription.length >= TRAVELLER_ITEM_CONFIG.TRIP_DESCRIPTION_MAX_LENGTH
@@ -33,6 +35,8 @@ const TravellerItem = ({
 	tripEnd,
 	daysInCity,
 	cities = [],
+	whoWith,
+	tripKinds,
 	files = [],
 	fileDimensions,
 	fileThumbnails,
@@ -85,16 +89,26 @@ const TravellerItem = ({
 					{shortenTripDescription(tripDescription)}
 				</p>
 			</TravellerCardHead>
-			<div
-				className="flex flex-wrap gap-2 self-start"
-				data-cy={TRAVELLER_ITEM.BADGES}>
-				{cities.map((city) => (
-					<BaseBadge
-						key={getCityId(city)}
-						type={getCityId(city)}
-						title={formatCity(city)}
-					/>
-				))}
+			{/* One grid row for both tag rows, so the card keeps its subgrid rows */}
+			<div className="flex flex-col gap-2 self-start">
+				<div
+					className="flex flex-wrap gap-2"
+					data-cy={TRAVELLER_ITEM.BADGES}>
+					{cities.map((city) => (
+						<BaseBadge
+							key={getCityId(city)}
+							type={getCityId(city)}
+							title={formatCity(city)}
+						/>
+					))}
+				</div>
+				<TripTags
+					tags={getTripTags(
+						{ whoWith, tripKinds },
+						{ forCard: true },
+					)}
+					data-cy={TRAVELLER_ITEM.TRIP_TAGS}
+				/>
 			</div>
 			{/* The photo row is always there, empty without photos, so the actions stay in the card's last row */}
 			<div className="pt-3.5">
@@ -208,6 +222,11 @@ TravellerItem.propTypes = {
 	]),
 	fileThumbnails: PropTypes.oneOfType([
 		PropTypes.arrayOf(PropTypes.array),
+		PropTypes.object,
+	]),
+	whoWith: PropTypes.string,
+	tripKinds: PropTypes.oneOfType([
+		PropTypes.arrayOf(PropTypes.string),
 		PropTypes.object,
 	]),
 	fileAlts: PropTypes.oneOfType([PropTypes.array, PropTypes.object]),

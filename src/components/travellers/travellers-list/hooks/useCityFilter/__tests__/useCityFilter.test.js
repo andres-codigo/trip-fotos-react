@@ -4,6 +4,7 @@ import { renderHook, act } from '@testing-library/react'
 import { MOCK_CITIES } from '@/constants/test'
 
 import useCityFilter from '@/components/travellers/travellers-list/hooks/useCityFilter'
+import { TRIP_TAGS } from '@/constants/travellers'
 
 const { TOKYO, PRAGUE } = MOCK_CITIES
 
@@ -87,18 +88,18 @@ describe('useCityFilter', () => {
 			TRAVELLERS[3],
 		)
 
-		act(() => result.current.showAllCities())
+		act(() => result.current.showAll())
 		expect(result.current.filteredTravellers).toContainEqual(TRAVELLERS[3])
 	})
 
-	it('shows all cities again after Show all cities', () => {
+	it('shows all cities again after Show all trips', () => {
 		const { result } = renderHook(() => useCityFilter(TRAVELLERS))
 
 		act(() => {
 			result.current.toggleCity(PRAGUE.id, true)
 			result.current.toggleCity('tokyo', true)
 		})
-		act(() => result.current.showAllCities())
+		act(() => result.current.showAll())
 
 		expect(result.current.selectedIds).toEqual([])
 		expect(result.current.filteredTravellers).toEqual(TRAVELLERS)
@@ -119,6 +120,142 @@ describe('useCityFilter', () => {
 		expect(result.current.selectedIds).toEqual([])
 		expect(result.current.isFiltered).toBe(false)
 		expect(result.current.filteredTravellers).toEqual(withoutC)
+	})
+
+	describe('trip tags', () => {
+		const TAGGED = [
+			{
+				id: 'a',
+				cities: [PRAGUE],
+				whoWith: TRIP_TAGS.COUPLE.id,
+				tripKinds: [TRIP_TAGS.ROAD_TRIP.id, TRIP_TAGS.NATURE.id],
+				budget: TRIP_TAGS.MID_RANGE.id,
+			},
+			{
+				id: 'b',
+				cities: [TOKYO],
+				whoWith: TRIP_TAGS.COUPLE.id,
+				tripKinds: { 0: TRIP_TAGS.NATURE.id },
+			},
+			{
+				id: 'c',
+				cities: [PRAGUE],
+				whoWith: TRIP_TAGS.SOLO.id,
+				tripKinds: [TRIP_TAGS.HIKING.id],
+				budget: 'retired-key',
+			},
+			{ id: 'd', cities: [TOKYO] },
+		]
+
+		it('lists only tags a trip uses, most used first, each with its trip count', () => {
+			const { result } = renderHook(() => useCityFilter(TAGGED))
+
+			expect(result.current.tagOptions).toEqual({
+				whoWith: [
+					{ ...TRIP_TAGS.COUPLE, count: 2 },
+					{ ...TRIP_TAGS.SOLO, count: 1 },
+				],
+				tripKinds: [
+					{ ...TRIP_TAGS.NATURE, count: 2 },
+					{ ...TRIP_TAGS.ROAD_TRIP, count: 1 },
+					{ ...TRIP_TAGS.HIKING, count: 1 },
+				],
+				budget: [{ ...TRIP_TAGS.MID_RANGE, count: 1 }],
+			})
+		})
+
+		it('offers no tags when no trip has any', () => {
+			const { result } = renderHook(() => useCityFilter(TRAVELLERS))
+
+			expect(result.current.tagOptions).toEqual({
+				whoWith: [],
+				tripKinds: [],
+				budget: [],
+			})
+		})
+
+		it.each([
+			[
+				'any tick within a group',
+				[
+					['tripKinds', TRIP_TAGS.ROAD_TRIP.id],
+					['tripKinds', TRIP_TAGS.HIKING.id],
+				],
+				[],
+				['a', 'c'],
+			],
+			[
+				'every group ticked in',
+				[
+					['whoWith', TRIP_TAGS.COUPLE.id],
+					['tripKinds', TRIP_TAGS.NATURE.id],
+				],
+				[],
+				['a', 'b'],
+			],
+			[
+				'the cities as one more group',
+				[['whoWith', TRIP_TAGS.COUPLE.id]],
+				[PRAGUE.id],
+				['a'],
+			],
+			['a budget', [['budget', TRIP_TAGS.MID_RANGE.id]], [], ['a']],
+		])('narrows to trips matching %s', (_, tags, cities, expected) => {
+			const { result } = renderHook(() => useCityFilter(TAGGED))
+
+			act(() => {
+				tags.forEach(([field, id]) =>
+					result.current.toggleTag(field, id, true),
+				)
+				cities.forEach((id) => result.current.toggleCity(id, true))
+			})
+
+			expect(ids(result.current.filteredTravellers)).toEqual(expected)
+			expect(result.current.isFiltered).toBe(true)
+			expect(result.current.selectedTagCount).toBe(tags.length)
+		})
+
+		it('widens again on untick, and Show all trips clears cities and tags', () => {
+			const { result } = renderHook(() => useCityFilter(TAGGED))
+
+			act(() => {
+				result.current.toggleTag('whoWith', TRIP_TAGS.SOLO.id, true)
+				result.current.toggleCity(PRAGUE.id, true)
+			})
+			expect(ids(result.current.filteredTravellers)).toEqual(['c'])
+
+			act(() =>
+				result.current.toggleTag('whoWith', TRIP_TAGS.SOLO.id, false),
+			)
+			expect(ids(result.current.filteredTravellers)).toEqual(['a', 'c'])
+
+			act(() => {
+				result.current.toggleTag('budget', TRIP_TAGS.MID_RANGE.id, true)
+				result.current.showAll()
+			})
+			expect(result.current.selectedIds).toEqual([])
+			expect(result.current.selectedTags).toEqual({
+				whoWith: [],
+				tripKinds: [],
+				budget: [],
+			})
+			expect(result.current.filteredTravellers).toEqual(TAGGED)
+		})
+
+		it('drops the tick of a tag whose last trip has gone', () => {
+			const { result, rerender } = renderHook(
+				({ travellers }) => useCityFilter(travellers),
+				{ initialProps: { travellers: TAGGED } },
+			)
+
+			act(() =>
+				result.current.toggleTag('whoWith', TRIP_TAGS.SOLO.id, true),
+			)
+			rerender({ travellers: TAGGED.filter(({ id }) => id !== 'c') })
+
+			expect(result.current.selectedTagCount).toBe(0)
+			expect(result.current.isFiltered).toBe(false)
+		})
 	})
 
 	it.each([undefined, null])('handles %s travellers', (value) => {

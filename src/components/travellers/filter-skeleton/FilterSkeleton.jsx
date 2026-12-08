@@ -3,6 +3,7 @@ import { FILTER_SKELETON } from '@/constants/test'
 
 const BLOCK = 'block animate-skeleton rounded-lg bg-skeleton'
 const CHIP_WIDTHS = ['w-24', 'w-32', 'w-20', 'w-28', 'w-24']
+const TAG_CHIP_WIDTHS = ['w-30', 'w-30', 'w-30', 'w-30']
 
 // TravellerFilter's two forms at their own sizes: the inline fieldset from 769px, the sheet trigger bar at 768px and below. The inline one has the city search, which shows once there are more than a few cities, as there are on a live list
 const FilterSkeleton = () => (
@@ -37,6 +38,20 @@ const FilterSkeleton = () => (
 						className={cn(BLOCK, 'h-11 rounded-pill', width)}
 					/>
 				))}
+			</div>
+			{/* The Trip tags section: its heading, then a row of chips */}
+			<div
+				className="mt-3.5 flex flex-col gap-3 pt-3.5"
+				data-cy={FILTER_SKELETON.TAGS}>
+				<span className={cn(BLOCK, 'h-4 w-28')} />
+				<div className="flex flex-wrap gap-2 px-1.5">
+					{TAG_CHIP_WIDTHS.map((width, index) => (
+						<span
+							key={index}
+							className={cn(BLOCK, 'h-11 rounded-pill', width)}
+						/>
+					))}
+				</div>
 			</div>
 			<span className="mt-2 flex h-5 items-center">
 				<span className={cn(BLOCK, 'h-3 w-40')} />

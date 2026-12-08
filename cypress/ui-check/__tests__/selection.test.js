@@ -59,6 +59,14 @@ describe('UI_CHECK_WIDTHS', () => {
 		expect(widthsFor(spec, 'messages-states')).toEqual([390, 1280])
 	})
 
+	it("drops the widths above a touch-only capture's maxWidth", () => {
+		const spec = parseWidthSpec('390,768,1280')
+
+		expect(widthsFor(spec, 'travellers-pull-refresh', '', 768)).toEqual([
+			390, 768,
+		])
+	})
+
 	it('ignores a malformed override', () => {
 		expect(parseWidthSpec('390;=768;edit').overrides).toEqual([])
 	})

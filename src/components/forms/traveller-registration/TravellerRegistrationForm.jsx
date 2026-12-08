@@ -23,10 +23,12 @@ import ErrorMessage from '@/components/ui/error-message/ErrorMessage'
 import AddFile from '@/components/forms/file-uploader/AddFile'
 import TripPhotos from '@/components/forms/trip-photos/TripPhotos'
 import PhotoReorder from '@/components/forms/photo-reorder/PhotoReorder'
+import TripTagFields from '@/components/forms/trip-tag-fields/TripTagFields'
 
 import { renderVisuallyHiddenError } from '@/utils/form/errorUtils'
 import { cn } from '@/utils/cn'
 import { formatCity, getCityId } from '@/utils/formatCity'
+import { getTripTagValues } from '@/utils/tripTags'
 import { formatTripDays, getTripLength, toIsoDate } from '@/utils/tripDates'
 import {
 	applyOrder,
@@ -85,11 +87,13 @@ const TravellerRegistrationForm = ({
 	const {
 		formData,
 		files,
+		tripTagValues,
 		handleInputChange,
 		handleInputBlur,
 		handleCityAdd,
 		handleCityRemove,
 		handleFilesUpdated: onFilesUpdated,
+		handleTripTagsChange,
 		submitHandler,
 	} = useTravellerRegistration(initialTraveller)
 
@@ -249,6 +253,8 @@ const TravellerRegistrationForm = ({
 		formData[TRIP_END].value !== (initialTraveller?.tripEnd ?? '') ||
 		formData[CITIES].value.map(getCityId).join() !==
 			initialCityIds.join() ||
+		JSON.stringify(tripTagValues) !==
+			JSON.stringify(getTripTagValues(initialTraveller ?? {})) ||
 		files.length > 0 ||
 		removedUrls.length > 0 ||
 		photos.some(({ url, alt }) => (alts[url] ?? '') !== (alt ?? '')) ||
@@ -489,6 +495,13 @@ const TravellerRegistrationForm = ({
 							'sr-only',
 						)}
 					</div>
+
+					<TripTagFields
+						value={tripTagValues}
+						onChange={handleTripTagsChange}
+						disabled={isLoading}
+						className="mt-4"
+					/>
 				</div>
 
 				<div className="flex flex-col lg:gap-4">
@@ -630,6 +643,12 @@ TravellerRegistrationForm.propTypes = {
 			PropTypes.object,
 		]),
 		fileAlts: PropTypes.oneOfType([PropTypes.array, PropTypes.object]),
+		whoWith: PropTypes.string,
+		tripKinds: PropTypes.oneOfType([
+			PropTypes.arrayOf(PropTypes.string),
+			PropTypes.object,
+		]),
+		budget: PropTypes.string,
 	}),
 	title: PropTypes.string,
 	submitLabel: PropTypes.string,

@@ -84,9 +84,12 @@ const TravellersList = ({ initialError = false, isLoading = false }) => {
 	const {
 		options,
 		selectedIds,
+		tagOptions,
+		selectedTags,
 		isFiltered,
 		toggleCity,
-		showAllCities,
+		toggleTag,
+		showAll,
 		filteredTravellers,
 	} = useCityFilter(travellers)
 	const {
@@ -99,7 +102,7 @@ const TravellersList = ({ initialError = false, isLoading = false }) => {
 		firstNewIndex,
 	} = usePaging(filteredTravellers, {
 		pageSize: TRAVELLERS_LIST_CONFIG.PAGE_SIZE,
-		resetKey: `${refreshCount}|${selectedIds.join('|')}`,
+		resetKey: `${refreshCount}|${selectedIds.join('|')}|${JSON.stringify(selectedTags)}`,
 	})
 
 	const loadTravellersHandler = useCallback(
@@ -265,9 +268,12 @@ const TravellersList = ({ initialError = false, isLoading = false }) => {
 				<TravellerFilter
 					options={options}
 					selectedIds={selectedIds}
+					tagOptions={tagOptions}
+					selectedTags={selectedTags}
 					matchCount={filteredTravellers.length}
 					onToggle={toggleCity}
-					onShowAll={showAllCities}
+					onToggleTag={toggleTag}
+					onShowAll={showAll}
 				/>
 			)}
 			{!loading && hasTravellers && filteredTravellers.length > 0 && (
@@ -330,8 +336,8 @@ const TravellersList = ({ initialError = false, isLoading = false }) => {
 					<BaseButton
 						type="button"
 						modeType="outline"
-						onClick={showAllCities}
-						data-cy="travellers-show-all-cities">
+						onClick={showAll}
+						data-cy="travellers-show-all">
 						{TRAVELLER_FILTER_CONFIG.SHOW_ALL}
 					</BaseButton>
 				</div>

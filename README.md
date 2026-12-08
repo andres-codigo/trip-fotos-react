@@ -45,9 +45,9 @@ Worth highlighting:
 
 - **Authentication and account** — email/password sign-up and log-in with Firebase Authentication, a "Did you mean …?" hint for a mistyped common email provider, email verification and a session that lasts until you log out. Account settings shows whether your email is verified, changes the email or password, and deletes the account with its trip, photos and inbox (messages you sent stay with the other traveller).
 - **Verified email to post** — an unverified account can browse, but the database and Storage rules refuse a trip, photos or a message until its email is verified.
-- **Trip registration** — one form for the trip's title, dates, description, cities (a type-ahead search with [Photon](https://photon.komoot.io), OpenStreetMap data) and photos, added by drag-and-drop or file picker with previews and optional alt text, put in order (the first is the cover), then compressed and uploaded to Cloud Storage with a progress bar.
+- **Trip registration** — one form for the trip's title, dates, description, cities (a type-ahead search with [Photon](https://photon.komoot.io), OpenStreetMap data), optional trip tags (who with, trip kind, budget) and photos, added by drag-and-drop or file picker with previews and optional alt text, put in order (the first is the cover), then compressed and uploaded to Cloud Storage with a progress bar.
 - **Public preview** — logged-out visitors browse a summary of every trip; the full trip, every photo and messaging need sign-in.
-- **Travellers** — a card grid with a city filter and paging, refreshed by pulling down on phones and tablets, each card headed by its trip's title with the traveller as a byline, and a details page per traveller with a full-screen, swipeable photo viewer.
+- **Travellers** — a card grid with a filter by city and trip tag (each tag with its trip count) and paging, refreshed by pulling down on phones and tablets, each card headed by its trip's title with the traveller as a byline, and a details page per traveller with a full-screen, swipeable photo viewer.
 - **Editing your trip** — change any part of your trip, add, remove (with Undo) or reorder photos, or delete your profile. Leaving Register or Edit your trip with unsaved changes asks before discarding them.
 - **Messaging** — travellers message each other in conversation threads, like a phone text thread, with unread counts and delete with Undo; no email is shared.
 - **Navigation** — header links on desktop and a bottom tab bar on phones, with Log out in an account menu.
@@ -63,12 +63,12 @@ Feature parity with the original Vue app is complete (epic [#274](https://github
 
 **Recently shipped**
 
-- Delete account: remove your account with its trip, photos and inbox from Account settings, confirmed with your password; messages you sent stay with the other traveller
 - Messages: a deleted conversation stays cleared when you open that traveller again
 - Unsaved changes: leaving Register or Edit your trip with unsaved changes asks before discarding them
 - No admin role: no account can change or delete another traveller's trip or read their messages; deletion on request runs as a script
 - Trip titles: every trip has a title that heads its card and details page, with the traveller's name as a byline
 - Pull to refresh: on phones and tablets, pull down from the top of Travellers to reload the list without reloading the page
+- Trip tags: tag a trip with who you went with, the kind of trip and the budget, see them on the card and details page, and filter Travellers by them
 - Developer tooling: issue-to-PR automation, faster scoped CI and local checks, an unused-code check, a leaner repo and test suite, a dev container that works outside VS Code and keeps the service-account key across rebuilds, steadier visual checks, and AI guidance with drift checks for the code and the design system; the code is now MIT-licensed
 
 **Blocked**

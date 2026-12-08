@@ -10,6 +10,8 @@ import { BASE_URL_CYPRESS, PATHS } from '../../../src/constants/ui/paths'
 import {
 	DISCARD_CHANGES_CONFIG,
 	TRAVELLER_REGISTRATION_SUCCESS_MESSAGE,
+	TRIP_TAG_FIELDS,
+	TRIP_TAG_OPTIONS,
 } from '../../../src/constants/travellers'
 import { VIEWPORTS } from '../../../src/constants/config/viewports'
 import { API_DATABASE } from '../../../src/constants/api'
@@ -258,6 +260,26 @@ describe('Traveller database rules', () => {
 		save(traveller({ title: '' }))
 			.its('status')
 			.should('be.oneOf', [401, 403])
+	})
+
+	it('accepts every trip-tag key the app offers and refuses any other', () => {
+		const idsOf = (field) => TRIP_TAG_OPTIONS[field].map(({ id }) => id)
+		// Each pick-one key in turn, and every Trip kind at once
+		const { WHO_WITH, TRIP_KINDS, BUDGET } = TRIP_TAG_FIELDS
+		;[
+			...idsOf(WHO_WITH).map((id) => ({ [WHO_WITH]: id })),
+			...idsOf(BUDGET).map((id) => ({ [BUDGET]: id })),
+			{ [TRIP_KINDS]: idsOf(TRIP_KINDS) },
+		].forEach((tags) =>
+			save(traveller(tags)).its('status').should('eq', 200),
+		)
+		;[
+			{ [WHO_WITH]: 'pets' },
+			{ [TRIP_KINDS]: ['skiing'] },
+			{ [BUDGET]: '£££' },
+		].forEach((tags) =>
+			save(traveller(tags)).its('status').should('be.oneOf', [401, 403]),
+		)
 	})
 
 	it('refuses a field the app never writes', () => {

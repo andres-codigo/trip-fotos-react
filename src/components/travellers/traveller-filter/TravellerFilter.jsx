@@ -4,13 +4,21 @@ import PropTypes from 'prop-types'
 
 import { cn } from '@/utils/cn'
 import { TRAVELLER_FILTER } from '@/constants/test'
-import { TRAVELLER_FILTER_CONFIG } from '@/constants/travellers'
+import {
+	TRIP_TAGS_CONFIG,
+	TRIP_TAG_FIELDS,
+	TRAVELLER_FILTER_CONFIG,
+} from '@/constants/travellers'
 
 import BaseButton from '@/components/ui/button/BaseButton'
+import ChoiceChip from '@/components/ui/choice-chip/ChoiceChip'
 import Input from '@/components/ui/form/input/Input'
 import BaseSheet from '@/components/ui/sheet/BaseSheet'
 
 const LEGEND_ID = 'traveller-filter-legend'
+const TAG_FIELDS = Object.values(TRIP_TAG_FIELDS)
+const NO_TAGS = Object.fromEntries(TAG_FIELDS.map((field) => [field, []]))
+const SECTION_HEADING_CLASSES = 'm-0 text-[1.0625rem] leading-snug font-bold'
 
 // Link-styled, with a 44px target; aria-disabled rather than disabled, so focus stays on it after a reset
 const LINK_BUTTON_CLASSES =
@@ -27,23 +35,6 @@ const FilterIcon = () => (
 		strokeWidth="2"
 		strokeLinecap="round">
 		<path d="M4 6h16M7 12h10M10 18h4" />
-	</svg>
-)
-
-const TickIcon = () => (
-	<svg
-		aria-hidden="true"
-		width="11"
-		height="11"
-		viewBox="0 0 12 12">
-		<path
-			d="M2.5 6.2 5 8.6l4.5-5"
-			fill="none"
-			stroke="currentColor"
-			strokeWidth="2"
-			strokeLinecap="round"
-			strokeLinejoin="round"
-		/>
 	</svg>
 )
 
@@ -97,42 +88,18 @@ const CityChoices = ({ idPrefix, options, selectedIds, onToggle, inSheet }) => {
 				aria-label={TRAVELLER_FILTER_CONFIG.LIST_LABEL}
 				tabIndex={0}
 				data-cy={TRAVELLER_FILTER.LIST}>
-				{visible.map(({ id, label }) => {
-					const isSelected = selectedIds.includes(id)
-
-					return (
-						<label
-							key={id}
-							htmlFor={`${idPrefix}-${id}`}
-							className={cn(
-								'relative inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-pill border border-border-strong bg-surface pr-3.5 pl-3 select-none hover:bg-surface-accent has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus has-[:focus-visible]:outline-solid',
-								inSheet && 'bg-bg',
-								isSelected &&
-									'border-accent-text bg-surface-accent',
-							)}
-							data-cy={TRAVELLER_FILTER.OPTION}>
-							<input
-								type="checkbox"
-								id={`${idPrefix}-${id}`}
-								className="sr-only"
-								checked={isSelected}
-								onChange={(event) =>
-									onToggle(id, event.target.checked)
-								}
-								data-cy={TRAVELLER_FILTER.CHECKBOX}
-							/>
-							<span
-								aria-hidden="true"
-								className={cn(
-									'inline-grid size-4.5 shrink-0 place-items-center rounded-full border-[1.5px] border-border-strong text-on-accent',
-									isSelected && 'border-accent bg-accent',
-								)}>
-								{isSelected && <TickIcon />}
-							</span>
-							{label}
-						</label>
-					)
-				})}
+				{visible.map(({ id, label }) => (
+					<ChoiceChip
+						key={id}
+						id={`${idPrefix}-${id}`}
+						label={label}
+						checked={selectedIds.includes(id)}
+						onChange={(isSelected) => onToggle(id, isSelected)}
+						className={inSheet ? 'bg-bg' : undefined}
+						data-cy={TRAVELLER_FILTER.OPTION}
+						inputDataCy={TRAVELLER_FILTER.CHECKBOX}
+					/>
+				))}
 				{visible.length === 0 && (
 					<p
 						className="m-0 px-1 py-2.5 text-text-muted"
@@ -153,17 +120,96 @@ CityChoices.propTypes = {
 	inSheet: PropTypes.bool,
 }
 
+// Only the sub-groups some trip uses; with none, no section at all
+const TagChoices = ({
+	idPrefix,
+	tagOptions,
+	selectedTags,
+	onToggleTag,
+	inSheet,
+}) => {
+	const fields = TAG_FIELDS.filter((field) => tagOptions[field]?.length > 0)
+	if (fields.length === 0) return null
+
+	return (
+		<section
+			className="mt-3.5 flex flex-col gap-3 border-t border-border pt-3.5"
+			aria-labelledby={`${idPrefix}-tags-heading`}>
+			<h3
+				id={`${idPrefix}-tags-heading`}
+				className={SECTION_HEADING_CLASSES}>
+				{TRAVELLER_FILTER_CONFIG.TAGS_HEADING}
+			</h3>
+			{fields.map((field) => (
+				<fieldset
+					key={field}
+					className="m-0 flex min-w-0 flex-col gap-1.5 border-0 p-0">
+					<legend className="mb-1.5 p-0 font-medium">
+						{TRIP_TAGS_CONFIG.LEGENDS[field]}
+					</legend>
+					<div className="flex flex-wrap gap-2 px-1.5">
+						{tagOptions[field].map(({ id, label, count }) => (
+							<ChoiceChip
+								key={id}
+								id={`${idPrefix}-${field}-${id}`}
+								label={label}
+								count={count}
+								checked={(selectedTags[field] ?? []).includes(
+									id,
+								)}
+								onChange={(isSelected) =>
+									onToggleTag(field, id, isSelected)
+								}
+								className={inSheet ? 'bg-bg' : undefined}
+								data-cy={TRAVELLER_FILTER.TAG_OPTION}
+							/>
+						))}
+					</div>
+				</fieldset>
+			))}
+		</section>
+	)
+}
+
+const tagShape = PropTypes.objectOf(
+	PropTypes.arrayOf(
+		PropTypes.shape({
+			id: PropTypes.string.isRequired,
+			label: PropTypes.string.isRequired,
+			count: PropTypes.number.isRequired,
+		}),
+	),
+)
+
+TagChoices.propTypes = {
+	idPrefix: PropTypes.string.isRequired,
+	tagOptions: tagShape.isRequired,
+	selectedTags: PropTypes.objectOf(PropTypes.arrayOf(PropTypes.string))
+		.isRequired,
+	onToggleTag: PropTypes.func.isRequired,
+	inSheet: PropTypes.bool,
+}
+
 const TravellerFilter = ({
 	options,
 	selectedIds = [],
+	tagOptions = NO_TAGS,
+	selectedTags = NO_TAGS,
 	matchCount,
 	onToggle,
+	onToggleTag = () => {},
 	onShowAll,
 }) => {
 	const [isSheetOpen, setIsSheetOpen] = useState(false)
 
-	const isFiltered = selectedIds.length > 0
+	const tagCount = TAG_FIELDS.reduce(
+		(count, field) => count + (selectedTags[field]?.length ?? 0),
+		0,
+	)
+	const isFiltered = selectedIds.length > 0 || tagCount > 0
 	const closeSheet = () => setIsSheetOpen(false)
+	const status = TRAVELLER_FILTER_CONFIG.STATUS(selectedIds.length, tagCount)
+	const tagProps = { tagOptions, selectedTags, onToggleTag }
 
 	return (
 		<>
@@ -190,14 +236,15 @@ const TravellerFilter = ({
 					selectedIds={selectedIds}
 					onToggle={onToggle}
 				/>
+				<TagChoices
+					idPrefix="filter"
+					{...tagProps}
+				/>
 				<p
 					className="mt-2 mb-0 text-sm text-text-muted"
 					aria-live="polite"
 					data-cy={TRAVELLER_FILTER.STATUS}>
-					{TRAVELLER_FILTER_CONFIG.STATUS(
-						selectedIds.length,
-						options.length,
-					)}
+					{status}
 				</p>
 			</fieldset>
 			<button
@@ -221,13 +268,13 @@ const TravellerFilter = ({
 					)}>
 					{TRAVELLER_FILTER_CONFIG.SUMMARY(
 						selectedIds.length,
-						options.length,
+						tagCount,
 					)}
 				</span>
 			</button>
 			<BaseSheet
 				show={isSheetOpen}
-				title={TRAVELLER_FILTER_CONFIG.LEGEND}
+				title={TRAVELLER_FILTER_CONFIG.SHEET_TITLE}
 				closeLabel={TRAVELLER_FILTER_CONFIG.CLOSE_LABEL}
 				onClose={closeSheet}
 				data-cy={TRAVELLER_FILTER.SHEET}
@@ -247,20 +294,31 @@ const TravellerFilter = ({
 						</BaseButton>
 					</>
 				}>
-				<CityChoices
+				<section
+					className="flex flex-col gap-2"
+					aria-labelledby="sheet-filter-cities-heading">
+					<h3
+						id="sheet-filter-cities-heading"
+						className={SECTION_HEADING_CLASSES}>
+						{TRAVELLER_FILTER_CONFIG.CITIES_HEADING}
+					</h3>
+					<CityChoices
+						idPrefix="sheet-filter"
+						options={options}
+						selectedIds={selectedIds}
+						onToggle={onToggle}
+						inSheet
+					/>
+				</section>
+				<TagChoices
 					idPrefix="sheet-filter"
-					options={options}
-					selectedIds={selectedIds}
-					onToggle={onToggle}
+					{...tagProps}
 					inSheet
 				/>
 				<p
 					className="sr-only"
 					aria-live="polite">
-					{TRAVELLER_FILTER_CONFIG.STATUS(
-						selectedIds.length,
-						options.length,
-					)}
+					{status}
 				</p>
 			</BaseSheet>
 		</>
@@ -275,8 +333,11 @@ TravellerFilter.propTypes = {
 		}),
 	).isRequired,
 	selectedIds: PropTypes.arrayOf(PropTypes.string),
+	tagOptions: tagShape,
+	selectedTags: PropTypes.objectOf(PropTypes.arrayOf(PropTypes.string)),
 	matchCount: PropTypes.number.isRequired,
 	onToggle: PropTypes.func.isRequired,
+	onToggleTag: PropTypes.func,
 	onShowAll: PropTypes.func.isRequired,
 }
 

@@ -148,7 +148,10 @@ export const capturedWidths = (results, widths) => {
 			.filter(({ state }) => state === 'passed')
 			.map(({ title }) => idByTitle[title.at(-1)])
 			.filter(Boolean)
-			.map((id) => [id, widthsFor(spec, id, CAPTURES[id].title)]),
+			.map((id) => [
+				id,
+				widthsFor(spec, id, CAPTURES[id].title, CAPTURES[id].maxWidth),
+			]),
 	)
 }
 
@@ -183,7 +186,10 @@ export const neededWidths = (widths, only) => {
 	return Object.fromEntries(
 		Object.entries(CAPTURES)
 			.filter(([id, { title }]) => runsCapture(parts, id, title))
-			.map(([id, { title }]) => [id, widthsFor(spec, id, title)]),
+			.map(([id, { title, maxWidth }]) => [
+				id,
+				widthsFor(spec, id, title, maxWidth),
+			]),
 	)
 }
 

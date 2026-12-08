@@ -30,7 +30,7 @@ export const TEST_IDS = {
 		CONTROLS: 'controls',
 		NO_MATCHES: 'no-matching-travellers',
 		NO_PUBLIC_TRIPS: 'no-public-trips',
-		SHOW_ALL_CITIES: 'travellers-show-all-cities',
+		SHOW_ALL: 'travellers-show-all',
 		LIST: 'travellers-list',
 		ITEM: 'traveller-item',
 		REFRESH_BUTTON: 'refresh-button',

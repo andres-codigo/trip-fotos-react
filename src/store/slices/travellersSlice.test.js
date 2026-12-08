@@ -13,6 +13,7 @@ import { okJson, failing } from '@/testUtils/fetchResponses'
 import {
 	MOCK_USER,
 	MOCK_TRAVELLERS,
+	MOCK_TRIP_TAGS,
 	MOCK_TIME,
 	MOCK_API_RESPONSES,
 } from '@/constants/test'
@@ -441,6 +442,24 @@ describe('travellersSlice', () => {
 						firstName:
 							MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.firstName,
 					}),
+				)
+			})
+
+			it('should save the trip tags on the trip, never on the public summary', async () => {
+				fetch.mockResolvedValueOnce(okJson({ name: MOCK_USER.USER_ID }))
+
+				await store.dispatch(
+					registerTraveller({
+						...mockRegistrationData,
+						...MOCK_TRIP_TAGS,
+					}),
+				)
+
+				expect(savedRecord()).toMatchObject(MOCK_TRIP_TAGS)
+				const summary =
+					savedUpdate()[`publicTrips/${MOCK_USER.USER_ID}`]
+				Object.keys(MOCK_TRIP_TAGS).forEach((field) =>
+					expect(summary).not.toHaveProperty(field),
 				)
 			})
 
@@ -1040,6 +1059,10 @@ describe('travellersSlice', () => {
 					tripEnd: '2025-03-19',
 					daysInCity: null,
 					cities: ['tokyo'],
+					// No trip tags picked: null removes any the trip had
+					whoWith: null,
+					tripKinds: null,
+					budget: null,
 					files: [kept.url],
 					fileDimensions: [kept.dimensions],
 					fileThumbnails: [kept.thumbnails],
@@ -1140,6 +1163,18 @@ describe('travellersSlice', () => {
 					GLOBAL.IMAGE_THUMBNAIL_WIDTHS.length,
 				)
 				expect(body.fileThumbnails[1]).toEqual(kept.thumbnails)
+			})
+
+			it('should save changed trip tags', async () => {
+				const testStore = preloadStore()
+				fetch.mockResolvedValueOnce(okJson())
+
+				const result = await testStore.dispatch(
+					updateTraveller({ ...edit, ...MOCK_TRIP_TAGS }),
+				)
+
+				expect(savedBody()).toMatchObject(MOCK_TRIP_TAGS)
+				expect(result.payload).toMatchObject(MOCK_TRIP_TAGS)
 			})
 
 			it('should update the selected traveller, the list entry and the name', async () => {

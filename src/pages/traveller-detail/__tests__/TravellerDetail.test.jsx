@@ -5,11 +5,16 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import configureTestStore from '@/testUtils/configureTestStore'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 
-import { TRAVELLER_DETAIL_CONFIG } from '@/constants/travellers'
+import {
+	TRAVELLER_DETAIL_CONFIG,
+	TRIP_TAGS,
+	TRIP_TAGS_CONFIG,
+} from '@/constants/travellers'
 import {
 	BADGE,
 	COMMON_SELECTORS,
 	IMAGE,
+	MOCK_TRIP_TAGS,
 	TRAVELLER_DETAIL,
 } from '@/constants/test'
 
@@ -269,6 +274,35 @@ describe('<TravellerDetail />', () => {
 		expect(badges).toHaveLength(2)
 		expect(badges[0]).toHaveTextContent('Tokyo, Japan')
 		expect(badges[1]).toHaveTextContent('Paris, France')
+	})
+
+	it('shows every trip tag, Budget included', async () => {
+		stubFetch({ data: { ...traveller, ...MOCK_TRIP_TAGS } })
+		renderPage()
+		await screen.findByTestId(TRAVELLER_DETAIL.PROFILE)
+
+		const tags = screen.getByRole('list', {
+			name: TRIP_TAGS_CONFIG.TAGS_LABEL,
+		})
+		expect(
+			within(tags)
+				.getAllByRole('listitem')
+				.map((tag) => tag.textContent),
+		).toEqual([
+			TRIP_TAGS.COUPLE.label,
+			TRIP_TAGS.ROAD_TRIP.label,
+			TRIP_TAGS.HIKING.label,
+			TRIP_TAGS.MID_RANGE.label,
+		])
+	})
+
+	it('shows no tag row without trip tags', async () => {
+		renderPage()
+		await screen.findByTestId(TRAVELLER_DETAIL.PROFILE)
+
+		expect(
+			screen.queryByRole('list', { name: TRIP_TAGS_CONFIG.TAGS_LABEL }),
+		).not.toBeInTheDocument()
 	})
 
 	it('offers Message {first name} in the profile for a traveller viewing someone else', async () => {

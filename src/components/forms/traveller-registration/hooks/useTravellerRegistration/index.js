@@ -7,6 +7,7 @@ import {
 } from '@/constants/travellers'
 
 import { getCityId } from '@/utils/formatCity'
+import { getTripTagValues } from '@/utils/tripTags'
 import { getTripLength, parseIsoDate, toIsoDate } from '@/utils/tripDates'
 
 const VALID = { isValid: true, message: '' }
@@ -64,8 +65,16 @@ const useTravellerRegistration = (initialTraveller = null) => {
 		[CITIES]: field(initialTraveller?.cities ?? []),
 	}))
 	const [files, setFiles] = useState([])
+	// Optional and never an error, so it is kept apart from the validated fields
+	const [tripTagValues, setTripTagValues] = useState(() =>
+		getTripTagValues(initialTraveller ?? {}),
+	)
 	// The end date follows the start date until the traveller sets it, so typing a year digit by digit still lands
 	const [isEndSet, setIsEndSet] = useState(Boolean(initialTraveller?.tripEnd))
+
+	const handleTripTagsChange = useCallback((field, value) => {
+		setTripTagValues((current) => ({ ...current, [field]: value }))
+	}, [])
 
 	const handleFilesUpdated = useCallback((updatedFiles) => {
 		setFiles(updatedFiles)
@@ -256,6 +265,7 @@ const useTravellerRegistration = (initialTraveller = null) => {
 				[TRIP_START]: formData[TRIP_START].value,
 				[TRIP_END]: formData[TRIP_END].value,
 				[CITIES]: formData[CITIES].value,
+				...tripTagValues,
 				[FILES]: files,
 			}
 
@@ -267,11 +277,13 @@ const useTravellerRegistration = (initialTraveller = null) => {
 	return {
 		formData,
 		files,
+		tripTagValues,
 		handleInputChange,
 		handleInputBlur,
 		handleCityAdd,
 		handleCityRemove,
 		handleFilesUpdated,
+		handleTripTagsChange,
 		submitHandler,
 	}
 }

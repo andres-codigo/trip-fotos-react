@@ -18,6 +18,7 @@ import {
 
 import { formatCity, getCityId } from '@/utils/formatCity'
 import { conversationId } from '@/utils/conversationId'
+import { getTripTags } from '@/utils/tripTags'
 
 import { selectUserId } from '@/store/slices/authenticationSlice'
 import {
@@ -28,6 +29,7 @@ import {
 
 import Alerts from '@/components/ui/alerts/Alerts'
 import BaseBadge from '@/components/ui/badge/BaseBadge'
+import TripTags from '@/components/travellers/trip-tags/TripTags'
 import BaseButton from '@/components/ui/button/BaseButton'
 import BaseCard from '@/components/ui/card/BaseCard'
 import ImageGallery from '@/components/ui/image-gallery/ImageGallery'
@@ -216,16 +218,22 @@ const TravellerDetail = () => {
 									data-cy={TRAVELLER_DETAIL.TRIP_DESCRIPTION}>
 									{traveller.tripDescription}
 								</p>
-								<div
-									className="flex flex-wrap gap-2 pt-1 pb-4"
-									data-cy={TRAVELLER_DETAIL.BADGES}>
-									{cities.map((city) => (
-										<BaseBadge
-											key={getCityId(city)}
-											type={getCityId(city)}
-											title={formatCity(city)}
-										/>
-									))}
+								<div className="flex flex-col gap-2 pt-1 pb-4">
+									<div
+										className="flex flex-wrap gap-2"
+										data-cy={TRAVELLER_DETAIL.BADGES}>
+										{cities.map((city) => (
+											<BaseBadge
+												key={getCityId(city)}
+												type={getCityId(city)}
+												title={formatCity(city)}
+											/>
+										))}
+									</div>
+									<TripTags
+										tags={getTripTags(traveller)}
+										data-cy={TRAVELLER_DETAIL.TRIP_TAGS}
+									/>
 								</div>
 								{/* Ruled off from the tags and full width on phones, so it reads as the page's action */}
 								{canContact && (

@@ -545,6 +545,7 @@ const eachWidth = (callback) => {
 		WIDTH_SPEC,
 		currentCapture,
 		CAPTURES[currentCapture].title,
+		CAPTURES[currentCapture].maxWidth,
 	).forEach((width) => {
 		cy.viewport(width, HEIGHT)
 		callback(width)
@@ -1874,10 +1875,10 @@ describe(`UI check capture (${LABEL})`, () => {
 				cy.get(TRAVELLER_FILTER_SELECTORS.CHECKBOX).should('exist')
 				shot(`city-filter-searched-${width}`)
 				cy.contains(...chip('Oslo')).click()
-				cy.get(TRAVELLER_FILTER_SELECTORS.STATUS).should(
-					'contain',
-					' of ',
-				)
+				// main reads "1 of 8 cities selected", the branch "1 city selected"
+				cy.get(TRAVELLER_FILTER_SELECTORS.STATUS)
+					.invoke('text')
+					.should('match', /1 (of \d+ cities|city) selected/)
 				shot(`city-filter-ticked-${width}`)
 				cy.get(TRAVELLER_FILTER_SELECTORS.SEARCH)
 					.first()
@@ -1927,10 +1928,10 @@ describe(`UI check capture (${LABEL})`, () => {
 				)
 				cy.get(TRAVELLER_FILTER_SELECTORS.SHOW_MATCHES).click()
 				cy.get(TRAVELLER_FILTER_SELECTORS.SHEET).should('not.exist')
-				cy.get(TRAVELLER_FILTER_SELECTORS.TRIGGER).should(
-					'contain',
-					'2 of',
-				)
+				// main reads "2 of 16 cities", the branch "2 cities"
+				cy.get(TRAVELLER_FILTER_SELECTORS.TRIGGER)
+					.invoke('text')
+					.should('match', /2 (of \d+ )?cities/)
 				shot(`city-filter-narrowed-${width}`)
 			}
 

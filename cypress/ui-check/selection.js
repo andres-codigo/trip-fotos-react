@@ -32,8 +32,12 @@ export const parseWidthSpec = (spec) => {
 	}
 }
 
-export const widthsFor = (spec, id, title = '') =>
-	spec.overrides.find(([part]) => matches(part, id, title))?.[1] ?? spec.base
+// A capture of a touch-only gesture sets maxWidth, as a wider screen never shows it
+export const widthsFor = (spec, id, title = '', maxWidth = Infinity) =>
+	(
+		spec.overrides.find(([part]) => matches(part, id, title))?.[1] ??
+		spec.base
+	).filter((width) => width <= maxWidth)
 
 // cy.visit to a URL that differs only in its hash keeps the page, so the app never reloads
 export const onlyHashDiffers = (current, target) => {
