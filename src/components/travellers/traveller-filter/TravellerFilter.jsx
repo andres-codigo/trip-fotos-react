@@ -12,10 +12,10 @@ import {
 
 import BaseButton from '@/components/ui/button/BaseButton'
 import ChoiceChip from '@/components/ui/choice-chip/ChoiceChip'
+import FilterPill from '@/components/ui/filter-pill/FilterPill'
 import Input from '@/components/ui/form/input/Input'
 import BaseSheet from '@/components/ui/sheet/BaseSheet'
 
-const LEGEND_ID = 'traveller-filter-legend'
 const TAG_FIELDS = Object.values(TRIP_TAG_FIELDS)
 const NO_TAGS = Object.fromEntries(TAG_FIELDS.map((field) => [field, []]))
 const SECTION_HEADING_CLASSES = 'm-0 text-[1.0625rem] leading-snug font-bold'
@@ -38,11 +38,11 @@ const FilterIcon = () => (
 	</svg>
 )
 
-const ShowAllButton = ({ isFiltered, onShowAll }) => (
+const ShowAllButton = ({ isFiltered, onShowAll, className }) => (
 	<BaseButton
 		type="button"
 		modeType="text"
-		className={LINK_BUTTON_CLASSES}
+		className={cn(LINK_BUTTON_CLASSES, className)}
 		aria-disabled={!isFiltered}
 		onClick={() => isFiltered && onShowAll()}
 		data-cy={TRAVELLER_FILTER.SHOW_ALL}>
@@ -53,6 +53,7 @@ const ShowAllButton = ({ isFiltered, onShowAll }) => (
 ShowAllButton.propTypes = {
 	isFiltered: PropTypes.bool.isRequired,
 	onShowAll: PropTypes.func.isRequired,
+	className: PropTypes.string,
 }
 
 const CityChoices = ({ idPrefix, options, selectedIds, onToggle, inSheet }) => {
@@ -67,7 +68,7 @@ const CityChoices = ({ idPrefix, options, selectedIds, onToggle, inSheet }) => {
 	return (
 		<>
 			{hasSearch && (
-				<div className="mb-2 w-70 mobile:w-full">
+				<div className="mb-2 w-full">
 					<Input
 						id={`${idPrefix}-search`}
 						label={TRAVELLER_FILTER_CONFIG.SEARCH_LABEL}
@@ -95,7 +96,7 @@ const CityChoices = ({ idPrefix, options, selectedIds, onToggle, inSheet }) => {
 						label={label}
 						checked={selectedIds.includes(id)}
 						onChange={(isSelected) => onToggle(id, isSelected)}
-						className={inSheet ? 'bg-bg' : undefined}
+						className="bg-bg"
 						data-cy={TRAVELLER_FILTER.OPTION}
 						inputDataCy={TRAVELLER_FILTER.CHECKBOX}
 					/>
@@ -120,23 +121,43 @@ CityChoices.propTypes = {
 	inSheet: PropTypes.bool,
 }
 
-// Only the sub-groups some trip uses; with none, no section at all
-const TagChoices = ({
+const fieldsInUse = (tagOptions) =>
+	TAG_FIELDS.filter((field) => tagOptions[field]?.length > 0)
+
+const TagChips = ({
 	idPrefix,
+	field,
 	tagOptions,
 	selectedTags,
 	onToggleTag,
-	inSheet,
-}) => {
-	const fields = TAG_FIELDS.filter((field) => tagOptions[field]?.length > 0)
+}) => (
+	<div className="flex flex-wrap gap-2 px-1.5">
+		{tagOptions[field].map(({ id, label, count }) => (
+			<ChoiceChip
+				key={id}
+				id={`${idPrefix}-${field}-${id}`}
+				label={label}
+				count={count}
+				checked={(selectedTags[field] ?? []).includes(id)}
+				onChange={(isSelected) => onToggleTag(field, id, isSelected)}
+				className="bg-bg"
+				data-cy={TRAVELLER_FILTER.TAG_OPTION}
+			/>
+		))}
+	</div>
+)
+
+// In the sheet: only the sub-groups some trip uses; with none, no section at all
+const SheetTagChoices = ({ tagOptions, ...chipProps }) => {
+	const fields = fieldsInUse(tagOptions)
 	if (fields.length === 0) return null
 
 	return (
 		<section
 			className="mt-3.5 flex flex-col gap-3 border-t border-border pt-3.5"
-			aria-labelledby={`${idPrefix}-tags-heading`}>
+			aria-labelledby="sheet-filter-tags-heading">
 			<h3
-				id={`${idPrefix}-tags-heading`}
+				id="sheet-filter-tags-heading"
 				className={SECTION_HEADING_CLASSES}>
 				{TRAVELLER_FILTER_CONFIG.TAGS_HEADING}
 			</h3>
@@ -147,24 +168,12 @@ const TagChoices = ({
 					<legend className="mb-1.5 p-0 font-medium">
 						{TRIP_TAGS_CONFIG.LEGENDS[field]}
 					</legend>
-					<div className="flex flex-wrap gap-2 px-1.5">
-						{tagOptions[field].map(({ id, label, count }) => (
-							<ChoiceChip
-								key={id}
-								id={`${idPrefix}-${field}-${id}`}
-								label={label}
-								count={count}
-								checked={(selectedTags[field] ?? []).includes(
-									id,
-								)}
-								onChange={(isSelected) =>
-									onToggleTag(field, id, isSelected)
-								}
-								className={inSheet ? 'bg-bg' : undefined}
-								data-cy={TRAVELLER_FILTER.TAG_OPTION}
-							/>
-						))}
-					</div>
+					<TagChips
+						idPrefix="sheet-filter"
+						field={field}
+						tagOptions={tagOptions}
+						{...chipProps}
+					/>
 				</fieldset>
 			))}
 		</section>
@@ -181,13 +190,22 @@ const tagShape = PropTypes.objectOf(
 	),
 )
 
-TagChoices.propTypes = {
+const selectedTagsShape = PropTypes.objectOf(
+	PropTypes.arrayOf(PropTypes.string),
+)
+
+TagChips.propTypes = {
 	idPrefix: PropTypes.string.isRequired,
+	field: PropTypes.string.isRequired,
 	tagOptions: tagShape.isRequired,
-	selectedTags: PropTypes.objectOf(PropTypes.arrayOf(PropTypes.string))
-		.isRequired,
+	selectedTags: selectedTagsShape.isRequired,
 	onToggleTag: PropTypes.func.isRequired,
-	inSheet: PropTypes.bool,
+}
+
+SheetTagChoices.propTypes = {
+	tagOptions: tagShape.isRequired,
+	selectedTags: selectedTagsShape.isRequired,
+	onToggleTag: PropTypes.func.isRequired,
 }
 
 const TravellerFilter = ({
@@ -210,36 +228,64 @@ const TravellerFilter = ({
 	const closeSheet = () => setIsSheetOpen(false)
 	const status = TRAVELLER_FILTER_CONFIG.STATUS(selectedIds.length, tagCount)
 	const tagProps = { tagOptions, selectedTags, onToggleTag }
+	const tagFields = fieldsInUse(tagOptions)
 
 	return (
 		<>
-			{/* Inline from 769px; the sheet takes over at 768px and below */}
+			{/* One row of pills from 769px; the sheet takes over at 768px and below */}
 			<fieldset
-				className="m-0 my-4 border-0 p-0 mobile:hidden"
-				aria-labelledby={LEGEND_ID}
+				className="m-0 my-4 min-w-0 border-0 p-0 mobile:hidden"
 				data-cy={TRAVELLER_FILTER.ROOT}>
-				{/* A heading rather than a legend: a legend cannot share a flex row with the button, so the fieldset takes its name from aria-labelledby */}
-				<div className="flex flex-wrap items-center justify-between gap-x-3">
-					<h2
-						id={LEGEND_ID}
-						className="my-2 text-xl leading-normal font-bold">
-						{TRAVELLER_FILTER_CONFIG.LEGEND}
-					</h2>
+				<legend className="sr-only">
+					{TRAVELLER_FILTER_CONFIG.LEGEND}
+				</legend>
+				<div className="flex flex-wrap items-center gap-2">
+					<FilterPill
+						label={TRAVELLER_FILTER_CONFIG.CITY_LABEL}
+						count={selectedIds.length}
+						onClear={() =>
+							selectedIds.forEach((id) => onToggle(id, false))
+						}
+						panelClassName="w-95"
+						data-cy={TRAVELLER_FILTER.PILL}>
+						<CityChoices
+							idPrefix="filter"
+							options={options}
+							selectedIds={selectedIds}
+							onToggle={onToggle}
+						/>
+					</FilterPill>
+					{tagFields.length > 0 && (
+						<span
+							aria-hidden="true"
+							className="mx-1 h-7 w-px bg-border"
+						/>
+					)}
+					{tagFields.map((field) => (
+						<FilterPill
+							key={field}
+							label={TRIP_TAGS_CONFIG.LEGENDS[field]}
+							count={selectedTags[field]?.length ?? 0}
+							hint={TRAVELLER_FILTER_CONFIG.TAG_HINT}
+							onClear={() =>
+								selectedTags[field].forEach((id) =>
+									onToggleTag(field, id, false),
+								)
+							}
+							data-cy={TRAVELLER_FILTER.PILL}>
+							<TagChips
+								idPrefix="filter"
+								field={field}
+								{...tagProps}
+							/>
+						</FilterPill>
+					))}
 					<ShowAllButton
 						isFiltered={isFiltered}
 						onShowAll={onShowAll}
+						className="ml-auto"
 					/>
 				</div>
-				<CityChoices
-					idPrefix="filter"
-					options={options}
-					selectedIds={selectedIds}
-					onToggle={onToggle}
-				/>
-				<TagChoices
-					idPrefix="filter"
-					{...tagProps}
-				/>
 				<p
 					className="mt-2 mb-0 text-sm text-text-muted"
 					aria-live="polite"
@@ -310,11 +356,7 @@ const TravellerFilter = ({
 						inSheet
 					/>
 				</section>
-				<TagChoices
-					idPrefix="sheet-filter"
-					{...tagProps}
-					inSheet
-				/>
+				<SheetTagChoices {...tagProps} />
 				<p
 					className="sr-only"
 					aria-live="polite">

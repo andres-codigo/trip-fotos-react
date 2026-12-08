@@ -4,6 +4,7 @@ import {
 	HEADER_SELECTORS,
 	PUBLIC_TRAVELLER_ITEM_SELECTORS,
 	TRAVELLERS_LIST_SELECTORS,
+	FILTER_PILL_SELECTORS,
 	TRAVELLERS_WELCOME_SELECTORS,
 	TRAVELLER_FILTER_SELECTORS,
 	TRAVELLER_ITEM_SELECTORS,
@@ -15,8 +16,10 @@ import { MOCK_TRAVELLERS } from '../../../src/constants/test/mock-data/mock-trav
 import { TEST_USERS } from '../../../src/constants/config/users'
 import { VIEWPORTS } from '../../../src/constants/config/viewports'
 import {
+	TRAVELLER_FILTER_CONFIG,
 	TRAVELLERS_LIST_CONFIG,
 	TRIP_TAGS,
+	TRIP_TAGS_CONFIG,
 } from '../../../src/constants/travellers'
 
 import { performLogin, sdkSessionOf } from '../../support/utils/authHelpers'
@@ -90,11 +93,17 @@ describe('Travellers page > city filter', () => {
 	})
 
 	// The seed gives the first traveller eight cities, Prague and Tokyo among them, and the second only Tokyo
-	// The checkbox is visually hidden inside the chip, so tick it the way a person does, by the chip
+	// From 769px each group sits in a pill's panel; the checkbox is visually hidden inside the chip, so tick it the way a person does, by the chip
+	const openPill = (label) =>
+		cy
+			.contains(TRAVELLER_FILTER_SELECTORS.PILL, label)
+			.find(FILTER_PILL_SELECTORS.BUTTON)
+			.click()
 	const tick = (city) =>
 		cy.contains(TRAVELLER_FILTER_SELECTORS.OPTION, city).click()
 
 	it('starts with nothing ticked, narrows to a ticked city and widens again on Show all trips', () => {
+		openPill(TRAVELLER_FILTER_CONFIG.CITY_LABEL)
 		cy.get(TRAVELLER_FILTER_SELECTORS.CHECKBOX).should('not.be.checked')
 		cy.get(TRAVELLER_FILTER_SELECTORS.SHOW_ALL).should(
 			'have.attr',
@@ -115,11 +124,15 @@ describe('Travellers page > city filter', () => {
 			'have.length',
 			2,
 		)
-		cy.get(TRAVELLER_FILTER_SELECTORS.CHECKBOX).should('not.be.checked')
+		cy.get(TRAVELLER_FILTER_SELECTORS.STATUS).should(
+			'have.text',
+			'All trips',
+		)
 	})
 
 	// The seed gives only the first traveller trip tags: Couple, Road trip, Hiking and Mid-range
 	it('narrows to a trip tag, each with its trip count, and shows two tags on the card', () => {
+		openPill(TRIP_TAGS_CONFIG.LEGENDS.whoWith)
 		cy.contains(
 			TRAVELLER_FILTER_SELECTORS.TAG_OPTION,
 			`${TRIP_TAGS.COUPLE.label} · 1`,

@@ -13,10 +13,11 @@ describe('FilterSkeleton', () => {
 		)
 	})
 
-	it('gives the inline form a search field', () => {
-		render(<FilterSkeleton />)
-		expect(screen.getByTestId(FILTER_SKELETON.INLINE)).toContainElement(
-			screen.getByTestId(FILTER_SKELETON.SEARCH),
-		)
+	it.each([
+		[false, true],
+		[true, false],
+	])('isPublic %s: tag pill shapes shown %s', (isPublic, shown) => {
+		render(<FilterSkeleton isPublic={isPublic} />)
+		expect(screen.queryByTestId(FILTER_SKELETON.TAGS) !== null).toBe(shown)
 	})
 })

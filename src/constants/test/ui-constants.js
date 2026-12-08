@@ -14,6 +14,13 @@ export const CHOICE_CHIP = Object.freeze({
 	ROOT: 'choice-chip',
 })
 
+export const FILTER_PILL = Object.freeze({
+	ROOT: 'filter-pill',
+	BUTTON: 'filter-pill-button',
+	PANEL: 'filter-pill-panel',
+	CLEAR: 'filter-pill-clear',
+})
+
 export const TRIP_TAGS_GROUP = Object.freeze({
 	ROOT: 'trip-tag-fields',
 })
@@ -186,7 +193,7 @@ export const TRAVELLER_SKELETON = Object.freeze({
 export const FILTER_SKELETON = Object.freeze({
 	ROOT: 'filter-skeleton',
 	INLINE: 'filter-skeleton-inline',
-	SEARCH: 'filter-skeleton-search',
+	PILL: 'filter-skeleton-pill',
 	TAGS: 'filter-skeleton-tags',
 	TRIGGER: 'filter-skeleton-trigger',
 })
@@ -306,6 +313,7 @@ export const TRAVELLER_FILTER = Object.freeze({
 	SHOW_MATCHES: 'traveller-filter-show-matches',
 	STATUS: 'traveller-filter-status',
 	TAG_OPTION: 'traveller-filter-tag-option',
+	PILL: 'traveller-filter-pill',
 })
 
 export const MESSAGES_PAGE = Object.freeze({

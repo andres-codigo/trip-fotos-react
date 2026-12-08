@@ -9,7 +9,7 @@ import {
 } from '@testing-library/react'
 import { describe, it, expect, vi } from 'vitest'
 
-import { TRAVELLER_FILTER } from '@/constants/test'
+import { FILTER_PILL, TRAVELLER_FILTER } from '@/constants/test'
 import {
 	TRAVELLER_FILTER_CONFIG,
 	TRIP_TAGS,
@@ -64,6 +64,15 @@ const StatefulFilter = ({ initial = [], filterOptions = options }) => {
 
 const inline = () => within(screen.getByTestId(TRAVELLER_FILTER.ROOT))
 
+// A pill's name starts with its label, then ", N selected" once picked
+const pill = (label) =>
+	inline().getByRole('button', { name: new RegExp(`^${label}`) })
+
+const openPill = (label = TRAVELLER_FILTER_CONFIG.CITY_LABEL) => {
+	fireEvent.click(pill(label))
+	return inline()
+}
+
 const search = (value, scope = inline()) =>
 	fireEvent.change(scope.getByTestId(TRAVELLER_FILTER.SEARCH), {
 		target: { value },
@@ -75,8 +84,8 @@ const openSheet = () => {
 }
 
 describe('<TravellerFilter />', () => {
-	describe('inline filter', () => {
-		it('names the fieldset from its heading and renders one unticked checkbox per option', () => {
+	describe('row of pills from 769px', () => {
+		it('names the row from its hidden legend and lists the cities in the City pill', () => {
 			renderFilter()
 
 			expect(
@@ -84,6 +93,10 @@ describe('<TravellerFilter />', () => {
 					name: TRAVELLER_FILTER_CONFIG.LEGEND,
 				}),
 			).toHaveAttribute('data-cy', TRAVELLER_FILTER.ROOT)
+			expect(
+				inline().queryByTestId(TRAVELLER_FILTER.CHECKBOX),
+			).not.toBeInTheDocument()
+			openPill()
 			const checkboxes = inline().getAllByTestId(
 				TRAVELLER_FILTER.CHECKBOX,
 			)
@@ -95,8 +108,15 @@ describe('<TravellerFilter />', () => {
 			)
 		})
 
-		it('ticks the selected options only', () => {
+		it('ticks the selected options only and counts them on the City pill', () => {
 			renderFilter({ selectedIds: ['prague'] })
+
+			expect(
+				pill(TRAVELLER_FILTER_CONFIG.CITY_LABEL),
+			).toHaveAccessibleName(
+				`${TRAVELLER_FILTER_CONFIG.CITY_LABEL}, 1 selected`,
+			)
+			openPill()
 
 			expect(inline().getByLabelText('Prague, Czechia')).toBeChecked()
 			expect(inline().getByLabelText('Tokyo, Japan')).not.toBeChecked()
@@ -104,6 +124,7 @@ describe('<TravellerFilter />', () => {
 
 		it('calls onToggle with the new state', () => {
 			const { onToggle } = renderFilter({ selectedIds: ['prague'] })
+			openPill()
 
 			fireEvent.click(inline().getByLabelText('Tokyo, Japan'))
 			expect(onToggle).toHaveBeenCalledWith('tokyo', true)
@@ -172,8 +193,23 @@ describe('<TravellerFilter />', () => {
 			expect(status).toHaveTextContent('1 city selected')
 		})
 
+		it('clears only the cities from the City pill', () => {
+			const { onToggle } = renderFilter({
+				selectedIds: ['prague', 'tokyo'],
+			})
+			openPill()
+
+			fireEvent.click(inline().getByTestId(FILTER_PILL.CLEAR))
+
+			expect(onToggle.mock.calls).toEqual([
+				['prague', false],
+				['tokyo', false],
+			])
+		})
+
 		it('hides the search at or below the threshold', () => {
 			renderFilter({ options: manyOptions.slice(0, 4) })
+			openPill()
 
 			expect(
 				inline().queryByTestId(TRAVELLER_FILTER.SEARCH),
@@ -182,6 +218,7 @@ describe('<TravellerFilter />', () => {
 
 		it('narrows the chips by search and says when nothing matches', () => {
 			renderFilter({ options: manyOptions })
+			openPill()
 
 			search('cha')
 			expect(
@@ -204,6 +241,7 @@ describe('<TravellerFilter />', () => {
 					filterOptions={manyOptions}
 				/>,
 			)
+			openPill()
 
 			search('bra')
 			fireEvent.click(inline().getByLabelText('Bravo, Land'))
@@ -226,7 +264,7 @@ describe('<TravellerFilter />', () => {
 				`${TRAVELLER_FILTER_CONFIG.TRIGGER_LABEL}All trips`,
 			)
 
-			fireEvent.click(inline().getByLabelText('Tokyo, Japan'))
+			fireEvent.click(openPill().getByLabelText('Tokyo, Japan'))
 			expect(trigger).toHaveTextContent('1 city')
 		})
 
@@ -259,7 +297,10 @@ describe('<TravellerFilter />', () => {
 			fireEvent.click(sheet.getByLabelText('Prague, Czechia'))
 
 			expect(sheet.getByLabelText('Prague, Czechia')).toBeChecked()
-			expect(inline().getByLabelText('Prague, Czechia')).toBeChecked()
+			// The sheet hides the page from assistive technology, so the trigger shows the shared state
+			expect(
+				screen.getByTestId(TRAVELLER_FILTER.TRIGGER),
+			).toHaveTextContent('1 city')
 			expect(
 				sheet.getByTestId(TRAVELLER_FILTER.SHOW_MATCHES),
 			).toHaveTextContent('Show 1 traveller')
@@ -348,34 +389,30 @@ describe('<TravellerFilter />', () => {
 		}
 		const none = { whoWith: [], tripKinds: [], budget: [] }
 
-		it('leaves the section out when no trip has a tag', () => {
+		const pillLabels = () =>
+			inline()
+				.getAllByTestId(TRAVELLER_FILTER.PILL)
+				.map((root) => within(root).getByTestId(FILTER_PILL.BUTTON))
+				.map((button) => button.textContent)
+
+		it('shows only the City pill when no trip has a tag', () => {
 			renderFilter()
 
-			expect(
-				inline().queryByRole('heading', {
-					name: TRAVELLER_FILTER_CONFIG.TAGS_HEADING,
-				}),
-			).not.toBeInTheDocument()
+			expect(pillLabels()).toEqual([TRAVELLER_FILTER_CONFIG.CITY_LABEL])
 		})
 
-		it('lists only the sub-groups in use, each tag with its trip count', () => {
+		it('adds a pill per sub-group in use, each tag with its trip count', () => {
 			renderFilter({ tagOptions, selectedTags: none })
 
+			expect(pillLabels()).toEqual([
+				TRAVELLER_FILTER_CONFIG.CITY_LABEL,
+				TRIP_TAGS_CONFIG.LEGENDS.whoWith,
+				TRIP_TAGS_CONFIG.LEGENDS.tripKinds,
+			])
+			openPill(TRIP_TAGS_CONFIG.LEGENDS.tripKinds)
 			expect(
-				inline().getByRole('heading', {
-					name: TRAVELLER_FILTER_CONFIG.TAGS_HEADING,
-				}),
+				inline().getByText(TRAVELLER_FILTER_CONFIG.TAG_HINT),
 			).toBeInTheDocument()
-			expect(
-				inline().getByRole('group', {
-					name: TRIP_TAGS_CONFIG.LEGENDS.whoWith,
-				}),
-			).toBeInTheDocument()
-			expect(
-				inline().queryByRole('group', {
-					name: TRIP_TAGS_CONFIG.LEGENDS.budget,
-				}),
-			).not.toBeInTheDocument()
 			expect(
 				inline().getByRole('checkbox', {
 					name: `${TRIP_TAGS.ROAD_TRIP.label} · 3`,
@@ -383,14 +420,41 @@ describe('<TravellerFilter />', () => {
 			).not.toBeChecked()
 		})
 
+		it('clears only its own sub-group from a tag pill', () => {
+			const onToggleTag = vi.fn()
+			renderFilter({
+				tagOptions,
+				selectedTags: {
+					...none,
+					whoWith: [TRIP_TAGS.COUPLE.id, TRIP_TAGS.SOLO.id],
+					tripKinds: [TRIP_TAGS.ROAD_TRIP.id],
+				},
+				onToggleTag,
+			})
+			expect(pill(TRIP_TAGS_CONFIG.LEGENDS.whoWith)).toHaveAccessibleName(
+				`${TRIP_TAGS_CONFIG.LEGENDS.whoWith}, 2 selected`,
+			)
+			openPill(TRIP_TAGS_CONFIG.LEGENDS.whoWith)
+
+			fireEvent.click(inline().getByTestId(FILTER_PILL.CLEAR))
+
+			expect(onToggleTag.mock.calls).toEqual([
+				['whoWith', TRIP_TAGS.COUPLE.id, false],
+				['whoWith', TRIP_TAGS.SOLO.id, false],
+			])
+		})
+
 		it('ticks a tag through onToggleTag', () => {
 			const onToggleTag = vi.fn()
 			renderFilter({ tagOptions, selectedTags: none, onToggleTag })
 
 			fireEvent.click(
-				inline().getByRole('checkbox', {
-					name: `${TRIP_TAGS.SOLO.label} · 2`,
-				}),
+				openPill(TRIP_TAGS_CONFIG.LEGENDS.whoWith).getByRole(
+					'checkbox',
+					{
+						name: `${TRIP_TAGS.SOLO.label} · 2`,
+					},
+				),
 			)
 
 			expect(onToggleTag).toHaveBeenCalledWith(

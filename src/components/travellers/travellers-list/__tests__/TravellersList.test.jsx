@@ -136,6 +136,14 @@ const pullDown = (
 	})
 }
 
+// The cities sit in the City pill's panel from 769px; open it before ticking one
+const openCityPill = () =>
+	fireEvent.click(
+		screen.getByRole('button', {
+			name: new RegExp(`^${TRAVELLER_FILTER_CONFIG.CITY_LABEL}`),
+		}),
+	)
+
 describe('<TravellersList />', () => {
 	beforeEach(() => {
 		vi.clearAllMocks()
@@ -588,6 +596,7 @@ describe('<TravellersList />', () => {
 				renderTravellersList()
 			})
 
+			openCityPill()
 			expect(screen.getAllByRole('checkbox')).toHaveLength(2)
 			expect(getItems()).toHaveLength(2)
 
@@ -635,7 +644,11 @@ describe('<TravellersList />', () => {
 				renderTravellersList()
 			})
 
-			expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+			expect(
+				screen.queryByRole('button', {
+					name: new RegExp(`^${TRAVELLER_FILTER_CONFIG.CITY_LABEL}`),
+				}),
+			).not.toBeInTheDocument()
 		})
 	})
 
@@ -700,6 +713,7 @@ describe('<TravellersList />', () => {
 			fireEvent.click(getShowMore())
 			expect(getItems()).toHaveLength(PAGE_SIZE * 2)
 
+			openCityPill()
 			fireEvent.click(
 				screen.getByRole('checkbox', {
 					name: `${MOCK_CITIES.PRAGUE.city}, ${MOCK_CITIES.PRAGUE.country}`,
@@ -952,6 +966,7 @@ describe('<TravellersList />', () => {
 			)
 
 			await renderLoaded()
+			openCityPill()
 			fireEvent.click(screen.getByRole('checkbox', { name: /prague/i }))
 
 			expect(
