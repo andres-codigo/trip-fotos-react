@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.34.12](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.11...v0.34.12) (2026-12-08)
+
+
+### Enhancements
+
+* swipe to close bottom sheets, filter counts that follow the picks, a header edge and seeded photo names ([#922](https://github.com/andres-codigo/trip-fotos-react/issues/922)) ([5506f44](https://github.com/andres-codigo/trip-fotos-react/commit/5506f44f9a8d4015b19c21a773f851079d884268))
+
 ## [0.34.11](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.10...v0.34.11) (2026-12-08)
 
 
