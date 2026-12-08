@@ -18,14 +18,17 @@ const TRAVELLERS = [
 const ids = (travellers) => travellers.map(({ id }) => id)
 
 describe('useCityFilter', () => {
-	it('de-duplicates options and sorts them by label', () => {
+	it('de-duplicates options and sorts them by label, each with its traveller count', () => {
 		const { result } = renderHook(() =>
-			useCityFilter([{ cities: [TOKYO, PRAGUE] }, { cities: [PRAGUE] }]),
+			useCityFilter([
+				{ cities: [TOKYO, PRAGUE] },
+				{ cities: [PRAGUE, PRAGUE] },
+			]),
 		)
 
 		expect(result.current.options).toEqual([
-			{ id: PRAGUE.id, label: 'Prague, Czechia' },
-			{ id: TOKYO.id, label: 'Tokyo, Japan' },
+			{ id: PRAGUE.id, label: 'Prague, Czechia', count: 2 },
+			{ id: TOKYO.id, label: 'Tokyo, Japan', count: 1 },
 		])
 	})
 
@@ -35,8 +38,8 @@ describe('useCityFilter', () => {
 		)
 
 		expect(result.current.options).toEqual([
-			{ id: 'krakow', label: 'Krakow' },
-			{ id: 'tokyo', label: 'Tokyo, Japan' },
+			{ id: 'krakow', label: 'Krakow', count: 1 },
+			{ id: 'tokyo', label: 'Tokyo, Japan', count: 1 },
 		])
 	})
 
@@ -162,6 +165,82 @@ describe('useCityFilter', () => {
 				],
 				budget: [{ ...TRIP_TAGS.MID_RANGE, count: 1 }],
 			})
+		})
+
+		const countsOf = (options) =>
+			Object.fromEntries(options.map(({ id, count }) => [id, count]))
+
+		it('counts each option over the picks in the other groups only, keeping every chip in place', () => {
+			const { result } = renderHook(() => useCityFilter(TAGGED))
+
+			act(() =>
+				result.current.toggleTag('whoWith', TRIP_TAGS.SOLO.id, true),
+			)
+
+			// Cities follow Solo; Couple keeps its count, as a pick within a group widens it
+			expect(countsOf(result.current.options)).toEqual({
+				[PRAGUE.id]: 1,
+				[TOKYO.id]: 0,
+			})
+			expect(countsOf(result.current.tagOptions.whoWith)).toEqual({
+				[TRIP_TAGS.COUPLE.id]: 2,
+				[TRIP_TAGS.SOLO.id]: 1,
+			})
+			expect(
+				result.current.tagOptions.tripKinds.map(({ id }) => id),
+			).toEqual([
+				TRIP_TAGS.NATURE.id,
+				TRIP_TAGS.ROAD_TRIP.id,
+				TRIP_TAGS.HIKING.id,
+			])
+			expect(countsOf(result.current.tagOptions.tripKinds)).toEqual({
+				[TRIP_TAGS.NATURE.id]: 0,
+				[TRIP_TAGS.ROAD_TRIP.id]: 0,
+				[TRIP_TAGS.HIKING.id]: 1,
+			})
+
+			act(() => result.current.toggleCity(TOKYO.id, true))
+
+			expect(countsOf(result.current.tagOptions.whoWith)).toEqual({
+				[TRIP_TAGS.COUPLE.id]: 1,
+				[TRIP_TAGS.SOLO.id]: 0,
+			})
+		})
+
+		it('keeps a ticked option at 0 ticked, so it can be unticked', () => {
+			const { result } = renderHook(() => useCityFilter(TAGGED))
+
+			act(() => {
+				result.current.toggleCity(TOKYO.id, true)
+				result.current.toggleTag('whoWith', TRIP_TAGS.SOLO.id, true)
+			})
+
+			expect(result.current.selectedIds).toEqual([TOKYO.id])
+			expect(countsOf(result.current.options)[TOKYO.id]).toBe(0)
+			expect(result.current.selectedTags.whoWith).toEqual([
+				TRIP_TAGS.SOLO.id,
+			])
+			expect(countsOf(result.current.tagOptions.whoWith)).toEqual({
+				[TRIP_TAGS.COUPLE.id]: 1,
+				[TRIP_TAGS.SOLO.id]: 0,
+			})
+			expect(result.current.filteredTravellers).toEqual([])
+		})
+
+		it('drops a city from the counts when a refresh takes its last traveller', () => {
+			const { result, rerender } = renderHook(
+				({ travellers }) => useCityFilter(travellers),
+				{ initialProps: { travellers: TAGGED } },
+			)
+
+			act(() =>
+				result.current.toggleTag('whoWith', TRIP_TAGS.COUPLE.id, true),
+			)
+			rerender({
+				travellers: TAGGED.filter(({ id }) => !['b', 'd'].includes(id)),
+			})
+
+			expect(countsOf(result.current.options)).toEqual({ [PRAGUE.id]: 1 })
 		})
 
 		it('offers no tags when no trip has any', () => {

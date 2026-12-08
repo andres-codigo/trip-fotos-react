@@ -116,6 +116,7 @@ export const SHEET = Object.freeze({
 	ID: 'base-sheet',
 	BACKDROP: 'base-sheet-backdrop',
 	CLOSE: 'base-sheet-close',
+	DRAG_HANDLE: 'base-sheet-drag-handle',
 	BODY: 'base-sheet-body',
 	FOOTER: 'base-sheet-footer',
 })

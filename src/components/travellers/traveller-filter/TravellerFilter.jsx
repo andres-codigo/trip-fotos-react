@@ -56,6 +56,13 @@ ShowAllButton.propTypes = {
 	className: PropTypes.string,
 }
 
+// A chip the other groups' picks rule out shows 0 and is greyed out; a ticked one stays enabled so it can be unticked
+const countProps = (count, isChecked) => ({
+	count,
+	countLabel: TRAVELLER_FILTER_CONFIG.COUNT_LABEL(count),
+	disabled: count === 0 && !isChecked,
+})
+
 const CityChoices = ({ idPrefix, options, selectedIds, onToggle, inSheet }) => {
 	const [query, setQuery] = useState('')
 
@@ -89,11 +96,12 @@ const CityChoices = ({ idPrefix, options, selectedIds, onToggle, inSheet }) => {
 				aria-label={TRAVELLER_FILTER_CONFIG.LIST_LABEL}
 				tabIndex={0}
 				data-cy={TRAVELLER_FILTER.LIST}>
-				{visible.map(({ id, label }) => (
+				{visible.map(({ id, label, count }) => (
 					<ChoiceChip
 						key={id}
 						id={`${idPrefix}-${id}`}
 						label={label}
+						{...countProps(count, selectedIds.includes(id))}
 						checked={selectedIds.includes(id)}
 						onChange={(isSelected) => onToggle(id, isSelected)}
 						className="bg-bg"
@@ -115,7 +123,13 @@ const CityChoices = ({ idPrefix, options, selectedIds, onToggle, inSheet }) => {
 
 CityChoices.propTypes = {
 	idPrefix: PropTypes.string.isRequired,
-	options: PropTypes.array.isRequired,
+	options: PropTypes.arrayOf(
+		PropTypes.shape({
+			id: PropTypes.string.isRequired,
+			label: PropTypes.string.isRequired,
+			count: PropTypes.number.isRequired,
+		}),
+	).isRequired,
 	selectedIds: PropTypes.arrayOf(PropTypes.string).isRequired,
 	onToggle: PropTypes.func.isRequired,
 	inSheet: PropTypes.bool,
@@ -137,7 +151,7 @@ const TagChips = ({
 				key={id}
 				id={`${idPrefix}-${field}-${id}`}
 				label={label}
-				count={count}
+				{...countProps(count, (selectedTags[field] ?? []).includes(id))}
 				checked={(selectedTags[field] ?? []).includes(id)}
 				onChange={(isSelected) => onToggleTag(field, id, isSelected)}
 				className="bg-bg"
@@ -372,6 +386,7 @@ TravellerFilter.propTypes = {
 		PropTypes.shape({
 			id: PropTypes.string.isRequired,
 			label: PropTypes.string.isRequired,
+			count: PropTypes.number.isRequired,
 		}),
 	).isRequired,
 	selectedIds: PropTypes.arrayOf(PropTypes.string),

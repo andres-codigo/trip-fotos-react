@@ -84,6 +84,14 @@ describe('<ChoiceChip />', () => {
 		).toBeInTheDocument()
 	})
 
+	it('names the count with its countLabel in place of the bare number', () => {
+		renderChip({ count: 0, countLabel: '0 trips' })
+
+		expect(
+			screen.getByRole('checkbox', { name: 'Road trip, 0 trips' }),
+		).toBeInTheDocument()
+	})
+
 	it('shows no count when none is given', () => {
 		renderChip()
 

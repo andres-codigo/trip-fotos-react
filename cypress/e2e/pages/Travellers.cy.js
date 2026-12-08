@@ -8,6 +8,7 @@ import {
 	TRAVELLERS_WELCOME_SELECTORS,
 	TRAVELLER_FILTER_SELECTORS,
 	TRAVELLER_ITEM_SELECTORS,
+	SHEET_SELECTORS,
 } from '../../../src/constants/test/selectors/components'
 import { PAGE_SELECTORS } from '../../../src/constants/test/selectors/pages'
 import { BASE_URL_CYPRESS, PATHS } from '../../../src/constants/ui/paths'
@@ -130,7 +131,7 @@ describe('Travellers page > city filter', () => {
 		)
 	})
 
-	// The seed gives only the first traveller trip tags: Couple, Road trip, Hiking and Mid-range
+	// The seed tags the first traveller's trip Couple, Road trip, Hiking and Mid-range, and the second's Solo
 	it('narrows to a trip tag, each with its trip count, and shows two tags on the card', () => {
 		openPill(TRIP_TAGS_CONFIG.LEGENDS.whoWith)
 		cy.contains(
@@ -159,6 +160,67 @@ describe('Travellers page > city filter', () => {
 			'have.length',
 			2,
 		)
+	})
+
+	// Solo leaves only the second traveller, who went to Tokyo alone: the first traveller's other cities fall to 0
+	const cityChip = (scope, city) =>
+		cy.get(scope).contains(TRAVELLER_FILTER_SELECTORS.OPTION, city)
+	const assertSoloCounts = (scope) => {
+		cityChip(scope, 'Prague')
+			.should('contain.text', '· 0')
+			.find('input')
+			.should('be.disabled')
+		cityChip(scope, 'Tokyo')
+			.should('contain.text', '· 1')
+			.find('input')
+			.should('be.enabled')
+	}
+
+	it('greys out the cities a ticked tag rules out in the City pill', () => {
+		openPill(TRIP_TAGS_CONFIG.LEGENDS.whoWith)
+		cy.contains(
+			TRAVELLER_FILTER_SELECTORS.TAG_OPTION,
+			TRIP_TAGS.SOLO.label,
+		).click()
+		openPill(TRAVELLER_FILTER_CONFIG.CITY_LABEL)
+
+		assertSoloCounts(TRAVELLER_FILTER_SELECTORS.LIST)
+	})
+
+	it('on a phone, greys out the same cities in the sheet and closes it on a swipe down', () => {
+		cy.viewport(VIEWPORTS.MOBILE.WIDTH, VIEWPORTS.MOBILE.HEIGHT)
+		cy.get(TRAVELLER_FILTER_SELECTORS.TRIGGER).click()
+		cy.get(TRAVELLER_FILTER_SELECTORS.SHEET)
+			.contains(
+				TRAVELLER_FILTER_SELECTORS.TAG_OPTION,
+				TRIP_TAGS.SOLO.label,
+			)
+			.click()
+
+		assertSoloCounts(TRAVELLER_FILTER_SELECTORS.SHEET)
+		cy.get(TRAVELLER_FILTER_SELECTORS.SHOW_MATCHES).should(
+			'have.text',
+			TRAVELLER_FILTER_CONFIG.SHOW_MATCHES(1),
+		)
+
+		const touch = (clientY) => {
+			const point = { identifier: 0, clientX: 100, clientY }
+			return {
+				scrollBehavior: false,
+				touches: [point],
+				changedTouches: [point],
+			}
+		}
+		cy.get(TRAVELLER_FILTER_SELECTORS.SHEET)
+			.find(SHEET_SELECTORS.DRAG_HANDLE)
+			.trigger('touchstart', touch(300))
+			.trigger('touchmove', touch(500))
+			.trigger('touchend', { ...touch(500), touches: [] })
+
+		cy.get(TRAVELLER_FILTER_SELECTORS.SHEET).should('not.exist')
+		cy.get(TRAVELLERS_LIST_SELECTORS.TRAVELLER_ITEM)
+			.should('have.length', 1)
+			.and('contain.text', SECOND.firstName)
 	})
 })
 

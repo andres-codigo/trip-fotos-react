@@ -36,7 +36,7 @@ function Header() {
 		pathname !== PATHS.AUTH_ACTION
 	return (
 		<header
-			className="fixed z-header flex h-header w-full items-center justify-between bg-header pr-[env(safe-area-inset-right,0px)] pl-[env(safe-area-inset-left,0px)]"
+			className="fixed z-header flex h-header w-full items-center justify-between border-b border-border bg-header pr-[env(safe-area-inset-right,0px)] pl-[env(safe-area-inset-left,0px)]"
 			role="banner"
 			aria-label="Site header">
 			<p

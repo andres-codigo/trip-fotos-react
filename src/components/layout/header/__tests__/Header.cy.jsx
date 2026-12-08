@@ -73,6 +73,21 @@ describe('<Header />', () => {
 		})
 	})
 
+	// The header and the page share one background, so a 1px border edge shows where content slides under it
+	it('draws a 1px border edge under the header on mobile, tablet and desktop', () => {
+		cy.createMockStore(null).then((store) => {
+			cy.mountWithProviders(<Header />, store)
+
+			;['Mobile', 'Tablet', 'Desktop'].forEach((size) => {
+				cy[`setViewportTo${size}`]()
+				cy.get('header')
+					.should('have.css', 'border-bottom-width', '1px')
+					.and('have.css', 'border-bottom-style', 'solid')
+					.and('have.css', 'border-bottom-color', 'rgb(58, 55, 47)')
+			})
+		})
+	})
+
 	;[
 		['logged out', null],
 		['logged in', true],

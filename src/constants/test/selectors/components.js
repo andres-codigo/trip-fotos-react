@@ -238,6 +238,7 @@ export const REQUIRED_LEGEND_SELECTORS = {
 
 export const SHEET_SELECTORS = {
 	ROOT: getByDataCy(SHEET.ID),
+	DRAG_HANDLE: getByDataCy(SHEET.DRAG_HANDLE),
 }
 
 export const TOAST_SELECTORS = {
