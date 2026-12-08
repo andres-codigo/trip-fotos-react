@@ -331,7 +331,7 @@ describe('<EditTrip />', () => {
 		expect(mockDelete).not.toHaveBeenCalled()
 	})
 
-	it('deletes the profile and goes to Travellers with the deleted alert', async () => {
+	it('deletes the trip and goes to Travellers with the deleted alert', async () => {
 		let resolve
 		mockDelete.mockReturnValue(
 			new Promise((r) => {
@@ -361,7 +361,7 @@ describe('<EditTrip />', () => {
 	})
 
 	it('shows the error dialog on a failed delete and returns focus to the button', async () => {
-		// The thunk rejects with its request message, which says nothing about the profile
+		// The thunk rejects with its request message, which says nothing about the trip
 		mockDelete.mockRejectedValue(ERROR_MESSAGES.REQUEST_ERROR)
 		renderPage()
 		fireEvent.change(await screen.findByLabelText('First name'), {
@@ -371,7 +371,7 @@ describe('<EditTrip />', () => {
 		fireEvent.click(within(dialog).getByTestId(EDIT_TRIP.DELETE_CONFIRM))
 
 		const error = await screen.findByTestId(EDIT_TRIP.ERROR_DIALOG)
-		expect(error).toHaveTextContent(ERROR_MESSAGES.FAILED_TO_DELETE_PROFILE)
+		expect(error).toHaveTextContent(ERROR_MESSAGES.FAILED_TO_DELETE_TRIP)
 		expect(error).not.toHaveTextContent(ERROR_MESSAGES.REQUEST_ERROR)
 		expect(screen.queryByTestId(EDIT_TRIP.DELETING)).not.toBeInTheDocument()
 		expect(screen.getByLabelText('First name')).toHaveValue('Grace')

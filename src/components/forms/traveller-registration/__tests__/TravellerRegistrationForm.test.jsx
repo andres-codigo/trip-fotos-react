@@ -932,20 +932,25 @@ describe('<TravellerRegistrationForm />', () => {
 			expect(screen.getByTestId(FILE_DROP.INPUT)).toHaveFocus()
 		})
 
-		it('scrolls to the photos below 1024px but not from it, where they sit at the top', () => {
+		it('scrolls to the photos below 1024px, keeping them there as the uploader takes focus, but not from it, where they sit at the top', () => {
 			const scrollIntoView = vi.fn()
 			Element.prototype.scrollIntoView = scrollIntoView
+			const focus = vi.spyOn(HTMLElement.prototype, 'focus')
 			renderEdit({ focusPhotos: true })
 			expect(scrollIntoView).toHaveBeenCalledTimes(1)
+			expect(focus).toHaveBeenCalledWith({ preventScroll: true })
 
 			cleanup()
 			scrollIntoView.mockClear()
+			focus.mockClear()
 			vi.stubGlobal('matchMedia', (query) => ({
 				matches: query === COLUMNS_MEDIA_QUERY,
 			}))
 			renderEdit({ focusPhotos: true })
 			expect(scrollIntoView).not.toHaveBeenCalled()
+			expect(focus).toHaveBeenCalledWith({ preventScroll: false })
 			expect(screen.getByTestId(FILE_DROP.INPUT)).toHaveFocus()
+			focus.mockRestore()
 
 			vi.unstubAllGlobals()
 			delete Element.prototype.scrollIntoView

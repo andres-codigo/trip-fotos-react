@@ -154,6 +154,9 @@
 	--breakpoint-sm: 640px;
 	--breakpoint-md: 768px;
 	--breakpoint-lg: 1024px;
+
+	/* The fixed header's height (h-header), which every scroll and focus jump keeps clear of */
+	--spacing-header: 5rem;
 }
 
 /* Stacking layers, lowest first; equal values stack by DOM order */
@@ -345,6 +348,12 @@ html {
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
 	box-sizing: border-box;
+	/* Every scroll into view, hash jump and focus move stops the page-title gap under the fixed header, as .cardPage spaces the title */
+	scroll-padding-top: calc(var(--spacing-header) + 1.5rem);
+
+	@media (width > 768px) {
+		scroll-padding-top: calc(var(--spacing-header) + 2rem);
+	}
 }
 
 *,

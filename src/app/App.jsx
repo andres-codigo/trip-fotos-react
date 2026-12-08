@@ -1,4 +1,4 @@
-import { useEffect, useRef, lazy, Suspense } from 'react'
+import { useEffect, useRef, Suspense } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import {
 	Routes,
@@ -29,8 +29,10 @@ import { checkIsTraveller } from '@/store/slices/travellersSlice'
 
 import { conversationId } from '@/utils/conversationId'
 import useScrollToTopOnNavigate from '@/utils/useScrollToTopOnNavigate'
+import lazyPage from '@/utils/lazyPage'
 
 import LoadingFallback from '@/components/common/loading-fallback/LoadingFallback'
+import AppErrorScreen from '@/components/common/app-error-screen/AppErrorScreen'
 
 import SkipLink from '@/components/layout/skip-link/SkipLink'
 import Header from '@/components/layout/header/Header'
@@ -47,15 +49,15 @@ const loadTravellerDetail = () =>
 	import('@/pages/traveller-detail/TravellerDetail')
 const loadMessages = () => import('@/pages/messages/Messages')
 
-const Authentication = lazy(loadAuthentication)
-const Register = lazy(loadRegister)
-const Travellers = lazy(loadTravellers)
-const TravellerDetail = lazy(loadTravellerDetail)
-const EditTrip = lazy(() => import('@/pages/edit-trip/EditTrip'))
-const Messages = lazy(loadMessages)
-const Privacy = lazy(() => import('@/pages/privacy/Privacy'))
-const AuthAction = lazy(() => import('@/pages/auth-action/AuthAction'))
-const Account = lazy(() => import('@/pages/account/Account'))
+const Authentication = lazyPage(loadAuthentication)
+const Register = lazyPage(loadRegister)
+const Travellers = lazyPage(loadTravellers)
+const TravellerDetail = lazyPage(loadTravellerDetail)
+const EditTrip = lazyPage(() => import('@/pages/edit-trip/EditTrip'))
+const Messages = lazyPage(loadMessages)
+const Privacy = lazyPage(() => import('@/pages/privacy/Privacy'))
+const AuthAction = lazyPage(() => import('@/pages/auth-action/AuthAction'))
+const Account = lazyPage(() => import('@/pages/account/Account'))
 import PageNotFound from '@/pages/page-not-found/PageNotFound'
 
 // The pages the header and tab bar link to (My trip is the detail page), so a tap on one does not wait for its code
@@ -353,7 +355,7 @@ let browserRouter
 // A data router, so Register and Edit your trip can block a navigation with unsaved changes; the routes stay in AppRoutes as descendant routes
 const getBrowserRouter = () => {
 	browserRouter ??= createBrowserRouter([
-		{ path: '*', element: <AppRoutes /> },
+		{ path: '*', element: <AppRoutes />, errorElement: <AppErrorScreen /> },
 	])
 	return browserRouter
 }

@@ -113,3 +113,9 @@ export const FILTER_PILL_CONFIG = Object.freeze({
 	CLEAR: 'Clear',
 	SELECTED: (count) => `${count} selected`,
 })
+
+// A page file named by an older build is gone after a deploy: the app reloads once onto the new build, and a second failure within GUARD_MS shows the error screen instead of looping
+export const STALE_PAGE_RELOAD = Object.freeze({
+	STORAGE_KEY: 'tripFotos.stalePageReloadAt',
+	GUARD_MS: 10_000,
+})

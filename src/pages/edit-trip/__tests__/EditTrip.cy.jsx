@@ -57,7 +57,7 @@ describe('<EditTrip />', () => {
 	})
 
 	describe('Layout either side of 1024px', () => {
-		it('puts Delete my profile under the form in the 640px column at 1023px', () => {
+		it('puts Delete my trip under the form in the 640px column at 1023px', () => {
 			cy.viewport(1023, 900)
 			mountPage()
 			rect(TRAVELLER_REGISTRATION_FORM_SELECTORS.FORM).then((form) => {
@@ -68,7 +68,7 @@ describe('<EditTrip />', () => {
 			})
 		})
 
-		it('puts Delete my profile under Trip details in the left column from 1024px, after Save', () => {
+		it('puts Delete my trip under Trip details in the left column from 1024px, after Save', () => {
 			cy.viewport(1024, 900)
 			mountPage()
 			rect(TRAVELLER_REGISTRATION_FORM_SELECTORS.TRIP_DETAILS).then(

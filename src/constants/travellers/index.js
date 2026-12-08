@@ -197,15 +197,15 @@ export const EDIT_TRIP_CONFIG = Object.freeze({
 	CANCEL_LABEL: 'Cancel',
 	SAVING_TITLE: 'Saving',
 	SAVED_MESSAGE: 'Your trip has been saved.',
-	DELETE_HEADING: 'Delete my profile',
-	DELETE_LABEL: 'Delete my profile',
+	DELETE_HEADING: 'Delete my trip',
+	DELETE_LABEL: 'Delete my trip',
 	DELETE_SUMMARY: (photoCount) =>
 		`Removes your trip${photosPhrase(photoCount)} and your inbox for good. Messages you sent stay with the travellers you sent them to. Your account stays, so you can register a new trip later.`,
-	DELETE_DIALOG_TITLE: 'Delete your profile?',
+	DELETE_DIALOG_TITLE: 'Delete your trip?',
 	DELETE_DIALOG_MESSAGE: (photoCount) =>
-		`This permanently removes your trip${photosPhrase(photoCount)} and your inbox. Messages you sent stay with the travellers you sent them to. Your account stays, so you can log in and register a new trip.`,
-	DELETING_MESSAGE: 'Deleting your profile…',
-	DELETED_MESSAGE: 'Your profile has been deleted.',
+		`This permanently removes your trip${photosPhrase(photoCount)} and your inbox. Messages you sent stay with the travellers you sent them to. Your account stays, so you can log in and register a new trip. To delete your account too, use Account settings.`,
+	DELETING_MESSAGE: 'Deleting your trip…',
+	DELETED_MESSAGE: 'Your trip has been deleted.',
 })
 
 // Asked on Register and Edit your trip before an in-app route leaves unsaved changes behind

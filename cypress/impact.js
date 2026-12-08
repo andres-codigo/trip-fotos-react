@@ -21,6 +21,12 @@ const AREAS = {
 	],
 	privacy: ['src/pages/privacy/'],
 	notFound: ['src/pages/page-not-found/'],
+	// Shown in place of the whole app, so neither the header nor the page that failed is on screen
+	appError: [
+		'src/components/common/app-error-screen/',
+		'src/utils/reloadOnStalePage/',
+		'src/utils/lazyPage/',
+	],
 	travellers: ['src/pages/travellers/', 'src/components/travellers/'],
 	detail: ['src/pages/traveller-detail/'],
 	register: [
@@ -83,6 +89,10 @@ export const CAPTURES = {
 	'public-pages': {
 		title: 'captures the authentication, privacy and 404 pages',
 		areas: ['authentication', 'privacy', 'notFound', 'header'],
+	},
+	'error-screen': {
+		title: 'captures the error screen for a page that will not load',
+		areas: ['appError'],
 	},
 	'auth-form-states': {
 		title: 'captures the log in, sign up and password reset forms in their error, sent and email typo hint states',
@@ -293,6 +303,7 @@ export const E2E_SPECS = {
 		'edit',
 		'messages',
 	],
+	'cypress/e2e/app/StalePageReload.cy.js': ['appError', 'privacy'],
 	'cypress/e2e/app/StalePersistedStore.cy.js': [
 		'authentication',
 		'travellers',

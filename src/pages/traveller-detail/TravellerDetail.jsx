@@ -311,7 +311,6 @@ const TravellerDetail = () => {
 								ref={photosRef}
 								className={cn(
 									PAGE_LAYOUT.COLUMN_CARD,
-									PAGE_LAYOUT.ANCHOR_SCROLL_MARGIN,
 									isOwnRecord && OWN,
 								)}>
 								<div className="flex flex-wrap items-baseline justify-between gap-2">

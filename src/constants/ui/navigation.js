@@ -16,3 +16,11 @@ export const PAGE_NOT_FOUND_CONFIG = Object.freeze({
 	TEXT: 'The link may be old, or the trip may have been removed.',
 	TRAVELLERS_LABEL: 'Go to Travellers',
 })
+
+export const APP_ERROR_CONFIG = Object.freeze({
+	DOCUMENT_TITLE: 'Something went wrong',
+	TITLE: 'Something went wrong.',
+	TEXT: 'Reload to get the latest version of Trip Fotos.',
+	RELOAD_LABEL: 'Reload',
+	TRAVELLERS_LABEL: 'Go to Travellers',
+})

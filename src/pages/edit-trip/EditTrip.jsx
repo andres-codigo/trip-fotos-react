@@ -140,7 +140,7 @@ const EditTrip = () => {
 		if (deleteTraveller.rejected.match(result)) {
 			setIsDeleting(false)
 			// The thunk's message is about the request; the traveller needs to hear what did not happen
-			setDeleteError(ERROR_MESSAGES.FAILED_TO_DELETE_PROFILE)
+			setDeleteError(ERROR_MESSAGES.FAILED_TO_DELETE_TRIP)
 			return
 		}
 
