@@ -19,6 +19,8 @@ Finish the PR for the current branch (or `$ARGUMENTS`), yourself and without ask
 
 ## Merge
 
+Before the merge, when `git diff --name-only main...HEAD` lists `firebase/database.rules.json` or `firebase/storage.rules`, or the diff changes the data's shape (new or renamed database fields, a backfill or migration script): deploy the rules with `npm run firebase:rules` (when the Firebase CLI is not signed in, give the user the `!` login line and wait), confirm it printed "Deploy complete", run the PR's backfill or migration dry, check its counts, run it with `-- --write`, and only then merge. Order and reason: [Deploy order](../../../docs/ci-cd.md#finishing-an-issue).
+
 Follow [Finishing an issue](../../../docs/ci-cd.md#finishing-an-issue): after the last push, wait until `gh run list --commit $(git rev-parse HEAD)` lists the push's runs as completed, then mark ready, wait for the runs the ready event starts (the draft-time "skipping" rows are not a pass: run `node scripts/wait-for-ci.mjs <branch>` with `run_in_background` straight after marking ready and wait for its one-line result, never polling by hand), check every check is green, merge, delete the head and merged local branches, re-read the Status.
 
 - A rebase that needs a force-push: auto mode blocks it, so give the user `! git push --force-with-lease origin <branch>` straight away (or merge `main` in instead, which needs none), and check CI with one-off `gh pr checks <N>`, not `--watch`.
