@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.34.9](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.8...v0.34.9) (2026-12-08)
+
+
+### Enhancements
+
+* travel-style tags (who with, trip kind, budget) on trips and in the filter ([#911](https://github.com/andres-codigo/trip-fotos-react/issues/911)) ([bba9be1](https://github.com/andres-codigo/trip-fotos-react/commit/bba9be1790e558e86f0d5f0bc85034e47d104d64))
+
 ## [0.34.8](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.7...v0.34.8) (2026-12-07)
 
 
