@@ -4,7 +4,11 @@ import PropTypes from 'prop-types'
 
 import TravellerFilter from '@/components/travellers/traveller-filter/TravellerFilter'
 
-import { TRAVELLER_FILTER_SELECTORS } from '@/constants/test'
+import {
+	FILTER_PILL_SELECTORS,
+	TRAVELLER_FILTER_SELECTORS,
+} from '@/constants/test'
+import { TRAVELLER_FILTER_CONFIG, TRIP_TAGS } from '@/constants/travellers'
 
 const options = [
 	{ id: 'tokyo', label: 'Tokyo, Japan' },
@@ -17,11 +21,12 @@ const many = Array.from({ length: 40 }, (_, i) => ({
 }))
 
 // Holds the ticks like useCityFilter does
-const StatefulFilter = ({ filterOptions = options }) => {
+const StatefulFilter = ({ filterOptions = options, filterTags }) => {
 	const [selectedIds, setSelectedIds] = useState([])
 	return (
 		<TravellerFilter
 			options={filterOptions}
+			tagOptions={filterTags}
 			selectedIds={selectedIds}
 			matchCount={selectedIds.length || 9}
 			onToggle={(id, isSelected) =>
@@ -38,15 +43,36 @@ const StatefulFilter = ({ filterOptions = options }) => {
 
 StatefulFilter.propTypes = {
 	filterOptions: PropTypes.array,
+	filterTags: PropTypes.object,
 }
 
 const checkbox = (label) => cy.contains('label', label).find('input')
+
+const tagOptions = {
+	whoWith: [
+		{ ...TRIP_TAGS.COUPLE, count: 3 },
+		{ ...TRIP_TAGS.SOLO, count: 2 },
+	],
+	tripKinds: [{ ...TRIP_TAGS.ROAD_TRIP, count: 3 }],
+	budget: [{ ...TRIP_TAGS.MID_RANGE, count: 4 }],
+}
+
+const openCity = () =>
+	cy
+		.contains(
+			TRAVELLER_FILTER_SELECTORS.PILL,
+			TRAVELLER_FILTER_CONFIG.CITY_LABEL,
+		)
+		.find(FILTER_PILL_SELECTORS.BUTTON)
+		.click()
+
+const height = ($element) => $element[0].getBoundingClientRect().height
 
 describe('<TravellerFilter />', () => {
 	describe('desktop, from 769px', () => {
 		beforeEach(() => cy.viewport(1280, 800))
 
-		it('shows the inline filter and hides the trigger', () => {
+		it('shows the row of pills and hides the trigger', () => {
 			cy.mount(<StatefulFilter />)
 
 			cy.get(TRAVELLER_FILTER_SELECTORS.ROOT).should('be.visible')
@@ -54,8 +80,62 @@ describe('<TravellerFilter />', () => {
 			cy.checkA11y()
 		})
 
+		// FilterSkeleton draws the same 72px: a 44px row, an 8px gap and the 20px status line
+		;[769, 1280].forEach((width) => {
+			it(`keeps every pill and Show all trips on one 44px row, 72px with the status, at ${width}px`, () => {
+				cy.viewport(width, 800)
+				cy.mount(
+					<StatefulFilter
+						filterOptions={many}
+						filterTags={tagOptions}
+					/>,
+				)
+
+				cy.get(TRAVELLER_FILTER_SELECTORS.ROOT).should(($root) =>
+					expect(height($root)).to.equal(72),
+				)
+				cy.get(TRAVELLER_FILTER_SELECTORS.PILL)
+					.should('have.length', 4)
+					.then(($pills) => {
+						const top = $pills[0].getBoundingClientRect().top
+						;[...$pills].forEach((pill) =>
+							expect(pill.getBoundingClientRect().top).to.equal(
+								top,
+							),
+						)
+						cy.get(TRAVELLER_FILTER_SELECTORS.SHOW_ALL).should(
+							($showAll) =>
+								expect(
+									$showAll[0].getBoundingClientRect().top,
+								).to.equal(top),
+						)
+					})
+			})
+		})
+
+		it('opens the City panel over the cards, without pushing them down', () => {
+			cy.mount(
+				<div>
+					<StatefulFilter filterOptions={many} />
+					<p>Cards</p>
+				</div>,
+			)
+			cy.contains('p', 'Cards').then(($below) => {
+				const before = $below[0].getBoundingClientRect().top
+				openCity()
+				cy.get(TRAVELLER_FILTER_SELECTORS.SEARCH).should('have.focus')
+				cy.contains('p', 'Cards').should(($after) =>
+					expect($after[0].getBoundingClientRect().top).to.equal(
+						before,
+					),
+				)
+			})
+			cy.checkA11y()
+		})
+
 		it('styles a ticked chip', () => {
 			cy.mount(<StatefulFilter />)
+			openCity()
 
 			cy.contains('label', 'Tokyo, Japan').click()
 			cy.contains('label', 'Tokyo, Japan')
@@ -65,6 +145,7 @@ describe('<TravellerFilter />', () => {
 
 		it('gives chips a 44px target and keeps the hidden checkbox focusable', () => {
 			cy.mount(<StatefulFilter />)
+			openCity()
 
 			cy.get(TRAVELLER_FILTER_SELECTORS.OPTION)
 				.first()
@@ -75,6 +156,7 @@ describe('<TravellerFilter />', () => {
 
 		it("keeps a chip's 5px focus ring (3px ring, 2px offset) inside the scrolling list", () => {
 			cy.mount(<StatefulFilter filterOptions={many} />)
+			openCity()
 
 			cy.get(TRAVELLER_FILTER_SELECTORS.LIST).then(($list) => {
 				const list = $list[0].getBoundingClientRect()
@@ -88,6 +170,7 @@ describe('<TravellerFilter />', () => {
 
 		it('caps the list height and lets the keyboard scroll it', () => {
 			cy.mount(<StatefulFilter filterOptions={many} />)
+			openCity()
 
 			cy.get(TRAVELLER_FILTER_SELECTORS.LIST)
 				.invoke('outerHeight')
@@ -101,7 +184,7 @@ describe('<TravellerFilter />', () => {
 			[390, 844],
 			[768, 1024],
 		].forEach(([width, height]) => {
-			it(`shows a 44px trigger instead of the inline filter at ${width}px`, () => {
+			it(`shows a 44px trigger instead of the row of pills at ${width}px`, () => {
 				cy.viewport(width, height)
 				cy.mount(<StatefulFilter />)
 

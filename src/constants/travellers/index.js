@@ -139,7 +139,9 @@ export const TRAVELLERS_WELCOME_CONFIG = Object.freeze({
 const countOf = (count, one, many) => `${count} ${count === 1 ? one : many}`
 
 export const TRAVELLER_FILTER_CONFIG = Object.freeze({
-	LEGEND: 'Filter by city',
+	LEGEND: 'Filter trips',
+	CITY_LABEL: 'City',
+	TAG_HINT: 'Pick any. Trips with any of these show.',
 	SEARCH_LABEL: 'Search cities',
 	SEARCH_THRESHOLD: 4,
 	NO_MATCH: (query) => `No cities match “${query}”`,

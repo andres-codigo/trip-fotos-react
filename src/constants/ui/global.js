@@ -108,3 +108,8 @@ export const GLOBAL = Object.freeze({
 		MAIN_CONTAINER: 'mainContainer',
 	},
 })
+
+export const FILTER_PILL_CONFIG = Object.freeze({
+	CLEAR: 'Clear',
+	SELECTED: (count) => `${count} selected`,
+})

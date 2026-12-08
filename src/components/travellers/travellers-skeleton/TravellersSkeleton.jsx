@@ -22,7 +22,7 @@ const TravellersSkeleton = ({ isPublic = false }) => (
 			data-cy={TRAVELLERS_SKELETON.LOADING}>
 			{TRAVELLERS_LIST_CONFIG.LOADING_LABEL}
 		</p>
-		<FilterSkeleton />
+		<FilterSkeleton isPublic={isPublic} />
 		<ul
 			aria-busy="true"
 			className={TRAVELLERS_GRID}

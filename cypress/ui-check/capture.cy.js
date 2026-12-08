@@ -59,6 +59,8 @@ import {
 	VERIFY_EMAIL_NOTE_SELECTORS,
 	VERIFY_EMAIL_STRIP_SELECTORS,
 } from '../../src/constants/test/selectors/components'
+// A namespace import, so a main run, whose constants have no pill selectors yet, still loads the spec
+import * as COMPONENT_SELECTORS from '../../src/constants/test/selectors/components'
 import {
 	PAGE_NOT_FOUND_SELECTORS,
 	PAGE_SELECTORS,
@@ -539,6 +541,13 @@ const showAllTravellers = () => {
 		}
 	})
 }
+
+// Opens a filter pill by the start of its name ("City", "Who with"), on the branch only
+const openPill = (name) =>
+	cy
+		.contains(TRAVELLER_FILTER_SELECTORS.PILL, name)
+		.find(COMPONENT_SELECTORS.FILTER_PILL_SELECTORS.BUTTON)
+		.click()
 
 const eachWidth = (callback) => {
 	widthsFor(
@@ -1636,10 +1645,16 @@ describe(`UI check capture (${LABEL})`, () => {
 							'not.exist',
 						)
 					} else {
+						// The branch keeps the cities in the City pill's panel; main shows them inline
+						const hasPills = $body.find(
+							TRAVELLER_FILTER_SELECTORS.PILL,
+						).length
+						if (hasPills) openPill(/^City/)
 						cy.contains(
 							TRAVELLER_FILTER_SELECTORS.OPTION,
 							/prague/i,
 						).click()
+						if (hasPills) cy.focused().type('{esc}')
 					}
 				})
 				cy.get(card).should('have.length', 1)
@@ -1888,6 +1903,46 @@ describe(`UI check capture (${LABEL})`, () => {
 				shot(`city-filter-empty-${width}`)
 			}
 
+			// The branch from 769px: the cities in the City pill's panel, the seeded traveller's tags in theirs
+			const pillStates = (width) => {
+				openPill(/^City/)
+				cy.get(TRAVELLER_FILTER_SELECTORS.SEARCH).should('have.focus')
+				shot(`city-filter-pill-open-${width}`)
+				cy.get(TRAVELLER_FILTER_SELECTORS.SEARCH).type('o')
+				shot(`city-filter-pill-searched-${width}`)
+				cy.contains(...chip('Oslo')).click()
+				cy.get(TRAVELLER_FILTER_SELECTORS.STATUS).should(
+					'have.text',
+					'1 city selected',
+				)
+				shot(`city-filter-pill-ticked-${width}`)
+				cy.get(TRAVELLER_FILTER_SELECTORS.SEARCH).clear().type('zzz')
+				cy.get(TRAVELLER_FILTER_SELECTORS.EMPTY).should('be.visible')
+				shot(`city-filter-pill-empty-${width}`)
+				cy.get(TRAVELLER_FILTER_SELECTORS.SEARCH).clear()
+				forcePseudo(TRAVELLER_FILTER_SELECTORS.CHECKBOX, [
+					'focus',
+					'focus-visible',
+				])
+				shot(`city-filter-pill-chip-focus-${width}`)
+				forcePseudo(TRAVELLER_FILTER_SELECTORS.CHECKBOX, [])
+				cy.focused().type('{esc}')
+				cy.get(TRAVELLER_FILTER_SELECTORS.SEARCH).should('not.exist')
+				shot(`city-filter-pill-narrowed-${width}`)
+				openPill(/^Who with/)
+				cy.contains(
+					TRAVELLER_FILTER_SELECTORS.TAG_OPTION,
+					/couple/i,
+				).click()
+				cy.get(TRAVELLER_FILTER_SELECTORS.STATUS).should(
+					'have.text',
+					'1 city and 1 tag selected',
+				)
+				shot(`city-filter-pill-tag-ticked-${width}`)
+				cy.focused().type('{esc}')
+				shot(`city-filter-pill-tag-narrowed-${width}`)
+			}
+
 			const sheetStates = (width) => {
 				cy.get(TRAVELLER_FILTER_SELECTORS.TRIGGER).click()
 				cy.get(TRAVELLER_FILTER_SELECTORS.SHEET).should('be.visible')
@@ -1937,7 +1992,8 @@ describe(`UI check capture (${LABEL})`, () => {
 
 			eachWidth((width) => {
 				visit(PATHS.TRAVELLERS)
-				cy.get(TRAVELLER_FILTER_SELECTORS.CHECKBOX).should(
+				cy.get(TRAVELLER_FILTER_SELECTORS.ROOT).should('exist')
+				cy.get(TRAVELLERS_LIST_SELECTORS.TRAVELLER_ITEM).should(
 					'have.length.at.least',
 					8,
 				)
@@ -1953,6 +2009,10 @@ describe(`UI check capture (${LABEL})`, () => {
 						).length
 					) {
 						sheetStates(width)
+					} else if (
+						$body.find(TRAVELLER_FILTER_SELECTORS.PILL).length
+					) {
+						pillStates(width)
 					} else if (
 						$body.find(TRAVELLER_FILTER_SELECTORS.SEARCH).length
 					) {
@@ -2456,6 +2516,11 @@ describe(`UI check capture (${LABEL})`, () => {
 				['refresh', TRAVELLERS_LIST_SELECTORS.REFRESH_BUTTON],
 				['register', TRAVELLERS_LIST_SELECTORS.REGISTER_LINK],
 				['filter-show-all', TRAVELLER_FILTER_SELECTORS.SHOW_ALL],
+				// The branch's pills; main has none, so the entry is skipped there
+				[
+					'filter-pill',
+					COMPONENT_SELECTORS.FILTER_PILL_SELECTORS?.BUTTON,
+				],
 				// Hover lands on the chip, keyboard focus on its hidden checkbox
 				['filter-chip', TRAVELLER_FILTER_SELECTORS.OPTION],
 				[
@@ -3977,13 +4042,27 @@ describe(`UI check capture (${LABEL})`, () => {
 
 			eachWidth((width) => {
 				visit(PATHS.TRAVELLERS)
-				cy.get(TRAVELLER_FILTER_SELECTORS.CHECKBOX).should(
+				cy.get(TRAVELLERS_LIST_SELECTORS.TRAVELLER_ITEM).should(
 					'have.length',
 					3,
 				)
 				assertSettled()
 				freezeAnimation()
 				shot(`city-filter-few-${width}`)
+				// The branch from 769px: three cities in the City panel, with no search box
+				cy.get('body').then(($body) => {
+					if (
+						$body.find(`${TRAVELLER_FILTER_SELECTORS.PILL}:visible`)
+							.length
+					) {
+						openPill(/^City/)
+						cy.get(TRAVELLER_FILTER_SELECTORS.CHECKBOX).should(
+							'have.length',
+							3,
+						)
+						shot(`city-filter-few-open-${width}`)
+					}
+				})
 			})
 		})
 	})
