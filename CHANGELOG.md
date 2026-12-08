@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.34.11](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.10...v0.34.11) (2026-12-08)
+
+
+### Bug Fixes
+
+* reload after a deploy instead of crashing, content under the header and delete-trip wording ([#920](https://github.com/andres-codigo/trip-fotos-react/issues/920)) ([c52db82](https://github.com/andres-codigo/trip-fotos-react/commit/c52db82f64522dd9b2ecd5e0fbc2569de280f3f1))
+
 ## [0.34.10](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.9...v0.34.10) (2026-12-08)
 
 
