@@ -63,12 +63,12 @@ Feature parity with the original Vue app is complete (epic [#274](https://github
 
 **Recently shipped**
 
-- Trip titles: every trip has a title that heads its card and details page, with the traveller's name as a byline
 - Pull to refresh: on phones and tablets, pull down from the top of Travellers to reload the list without reloading the page
 - Trip tags: tag a trip with who you went with, the kind of trip and the budget, see them on the card and details page, and filter Travellers by them
 - Travellers filter: on wider screens the city and tag filters sit in one row of dropdown pills, so the trips start right below them
 - Smoother after updates: a page left open across a release reloads onto the new version instead of showing an error, content no longer lands under the header on phones, and Delete my trip says what it deletes
 - Filter counts and swipe to close: each filter option counts the travellers it would show with your other picks and greys out at none, bottom sheets close with a swipe down, and the header has a visible edge
+- Faster first load: the travellers list no longer waits on the App Check check, and photo upload code loads only when you upload or delete, so the first screen appears sooner
 - Developer tooling: issue-to-PR automation, faster scoped CI and local checks, an unused-code check, a leaner repo and test suite, a dev container that works outside VS Code and keeps the service-account key across rebuilds, steadier visual checks, Firebase rules deployed before the merge that needs them, and AI guidance with drift checks for the code and the design system; the code is now MIT-licensed
 
 **Blocked**
@@ -333,6 +333,7 @@ App Check makes the database and Storage accept requests only from the app itsel
 1. In the Firebase Console, open App Check, register the web app with **reCAPTCHA Enterprise** and create its site key for the production domain. Set the key as `VITE_APP_CHECK_SITE_KEY` in `.env`, in Vercel and as a repository secret.
 2. Under Manage debug tokens, add one for local development and one for CI. Set them as `VITE_APP_CHECK_DEBUG_TOKEN` in your `.env` and as the CI secret: only the dev server reads it, so never set it in Vercel.
 3. Deploy, then watch App Check's metrics for Realtime Database and Storage. Switch enforcement on for each only once nearly all requests show as verified: an enforced service refuses every request without a valid token. The key is set for Production only, so Vercel preview builds run without App Check and lose the database and Storage once enforcement is on; to keep them working, add the key to Preview and allow the `vercel.app` domain on the reCAPTCHA key.
+4. Under Apps, open the web app's reCAPTCHA Enterprise settings and set the token time to live to 1 day (the default is 1 hour). The browser keeps the token that long, so a visitor who comes back within a day skips the reCAPTCHA wait before the first database read; a shorter time limits how long a copied token can be replayed.
 
 The reCAPTCHA badge is hidden; the footer carries the attribution Google requires in its place.
 

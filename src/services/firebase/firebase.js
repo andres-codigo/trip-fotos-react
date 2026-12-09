@@ -9,7 +9,6 @@ import {
 	connectAuthEmulator,
 	initializeAuth,
 } from 'firebase/auth'
-import { connectStorageEmulator, getStorage } from 'firebase/storage'
 
 import { FIREBASE, FIREBASE_EMULATORS } from '@/constants/firebase'
 
@@ -76,19 +75,23 @@ export const getFirebaseAuth = () => {
 
 let firebaseStorage
 
-// Storage only attaches the user's token once Auth is initialised for the app and has restored the saved session
+// Storage only attaches the user's token once Auth is initialised for the app and has restored the saved session.
+// Loaded on first use, as only uploads and deletes need it, so the travellers list loads without it
 export const getFirebaseStorage = () => {
 	startAppCheck()
 	getFirebaseAuth()
-	if (!firebaseStorage) {
-		firebaseStorage = getStorage(firebaseApp)
-		if (FIREBASE_EMULATORS.ENABLED) {
-			connectStorageEmulator(
-				firebaseStorage,
-				FIREBASE_EMULATORS.STORAGE_HOST,
-				FIREBASE_EMULATORS.STORAGE_PORT,
-			)
-		}
-	}
+	firebaseStorage ??= import('firebase/storage').then(
+		({ connectStorageEmulator, getStorage }) => {
+			const storage = getStorage(firebaseApp)
+			if (FIREBASE_EMULATORS.ENABLED) {
+				connectStorageEmulator(
+					storage,
+					FIREBASE_EMULATORS.STORAGE_HOST,
+					FIREBASE_EMULATORS.STORAGE_PORT,
+				)
+			}
+			return storage
+		},
+	)
 	return firebaseStorage
 }

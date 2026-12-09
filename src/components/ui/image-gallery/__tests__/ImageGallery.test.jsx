@@ -400,6 +400,26 @@ describe('<ImageGallery />', () => {
 			}
 		})
 
+		it('keeps a stepped-to photo when a swipe check from the last scroll lands before the track moves', () => {
+			vi.useFakeTimers()
+			try {
+				renderGallery({ urlParam: 'photo' })
+				openAt(0)
+				const track = screen.getByTestId(IMAGE.TRACK)
+				Object.defineProperty(track, 'clientWidth', { value: 390 })
+				// A smooth scroll that has not started yet: the track stays on the last photo
+				track.scrollTo = vi.fn()
+				fireEvent.scroll(track)
+				fireEvent.click(screen.getByTestId(IMAGE.NEXT))
+				act(() => vi.advanceTimersByTime(120))
+				expect(screen.getByTestId('search')).toHaveTextContent(
+					'?photo=2',
+				)
+			} finally {
+				vi.useRealTimers()
+			}
+		})
+
 		it('writes the 1-based photo number to the URL as it opens and steps', () => {
 			renderGallery({ urlParam: 'photo' })
 			expect(screen.getByTestId('search')).toHaveTextContent('')

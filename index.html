@@ -62,6 +62,17 @@
 		<link
 			rel="manifest"
 			href="/site.webmanifest" />
+		<!-- App Check loads reCAPTCHA from google.com and gstatic and posts its token to googleapis before the first database read; the database origin is added at build time -->
+		<link
+			rel="preconnect"
+			href="https://www.google.com" />
+		<link
+			rel="preconnect"
+			href="https://www.gstatic.com" />
+		<link
+			rel="preconnect"
+			href="https://content-firebaseappcheck.googleapis.com"
+			crossorigin />
 		<link
 			rel="preload"
 			href="/fonts/Roboto-Regular.woff2"

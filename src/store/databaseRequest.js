@@ -22,9 +22,13 @@ const endRefusedSession = async (response) => {
 // Returns the response so each thunk keeps its own parsing: a Firebase DELETE has no body worth reading
 export const databaseRequest = async (
 	path,
-	{ method = API_DATABASE.GET, token, params, body } = {},
+	{ method = API_DATABASE.GET, token: sessionToken, params, body } = {},
 ) => {
-	const appCheckToken = await getAppCheckToken()
+	// The caller passes the session token unawaited, so a token refresh and the App Check exchange run side by side rather than one after the other
+	const [token, appCheckToken] = await Promise.all([
+		sessionToken,
+		getAppCheckToken(),
+	])
 	// `ac` is the parameter the database SDK's own REST requests carry the App Check token in
 	const query = new URLSearchParams({
 		...(API_DATABASE.NAMESPACE && { ns: API_DATABASE.NAMESPACE }),

@@ -5,6 +5,8 @@ import { ERROR_MESSAGES } from '@/constants/errors'
 
 import { signOut } from 'firebase/auth'
 
+import { getAppCheckToken } from '@/services/firebase/firebase'
+
 import { databaseRequest } from './databaseRequest'
 
 vi.mock('firebase/auth', () => ({ signOut: vi.fn(() => Promise.resolve()) }))
@@ -13,7 +15,7 @@ const appCheck = vi.hoisted(() => ({ token: null }))
 
 vi.mock('@/services/firebase/firebase', () => ({
 	getFirebaseAuth: () => 'mock-auth',
-	getAppCheckToken: () => Promise.resolve(appCheck.token),
+	getAppCheckToken: vi.fn(() => Promise.resolve(appCheck.token)),
 }))
 
 const BASE = API_DATABASE.BASE_URL
@@ -22,6 +24,7 @@ describe('databaseRequest', () => {
 	beforeEach(() => {
 		global.fetch = vi.fn().mockResolvedValue({ ok: true })
 		vi.mocked(signOut).mockClear()
+		vi.mocked(getAppCheckToken).mockClear()
 	})
 
 	it('GETs the path with a .json suffix and the JSON headers by default', async () => {
@@ -45,6 +48,55 @@ describe('databaseRequest', () => {
 			`${BASE}/travellers.json?auth=id-token&ac=app-check-token`,
 			expect.any(Object),
 		)
+	})
+
+	it('attaches both tokens when the session token comes as a promise', async () => {
+		appCheck.token = 'app-check-token'
+		try {
+			await databaseRequest('/travellers', {
+				token: Promise.resolve('id-token'),
+			})
+		} finally {
+			appCheck.token = null
+		}
+
+		expect(fetch.mock.calls[0][0]).toBe(
+			`${BASE}/travellers.json?auth=id-token&ac=app-check-token`,
+		)
+	})
+
+	it('asks for the App Check token before the session token has settled', async () => {
+		let settleSession
+		const sessionToken = new Promise((resolve) => {
+			settleSession = resolve
+		})
+
+		const request = databaseRequest('/travellers', { token: sessionToken })
+
+		expect(getAppCheckToken).toHaveBeenCalled()
+		expect(fetch).not.toHaveBeenCalled()
+
+		settleSession('id-token')
+		await request
+
+		expect(fetch.mock.calls[0][0]).toBe(
+			`${BASE}/travellers.json?auth=id-token`,
+		)
+	})
+
+	it('adds neither token when both are null', async () => {
+		await databaseRequest('/travellers', { token: Promise.resolve(null) })
+
+		expect(fetch.mock.calls[0][0]).toBe(`${BASE}/travellers.json`)
+	})
+
+	it('rejects with the session token failure and sends nothing', async () => {
+		const failure = new Error(ERROR_MESSAGES.REQUEST_ERROR)
+
+		await expect(
+			databaseRequest('/travellers', { token: Promise.reject(failure) }),
+		).rejects.toBe(failure)
+		expect(fetch).not.toHaveBeenCalled()
 	})
 
 	it('adds the auth token as a query parameter', async () => {
