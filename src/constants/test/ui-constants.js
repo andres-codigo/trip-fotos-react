@@ -93,6 +93,7 @@ export const IMAGE = Object.freeze({
 	STAGE: 'image-gallery-stage',
 	CAPTION: 'image-caption',
 	CITY: 'base-image-city',
+	LIGHTBOX_CITY: 'image-gallery-city',
 })
 
 export const INPUT = Object.freeze({

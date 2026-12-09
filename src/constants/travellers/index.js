@@ -222,7 +222,7 @@ export const DISCARD_CHANGES_CONFIG = Object.freeze({
 
 export const TRIP_PHOTOS_CONFIG = Object.freeze({
 	LEGEND: 'Photos',
-	HELP: 'JPEG, PNG, WebP or GIF, up to 5 MB each.',
+	HELP: 'JPEG, PNG, WebP or GIF, up to 5 MB each. Description and city are optional.',
 	LIST_LABEL: 'Photos on this trip',
 	COUNT: (count) => `${count} ${count === 1 ? 'photo' : 'photos'}`,
 	COUNT_AFTER_SAVE: (total, removing, adding) =>

@@ -247,7 +247,6 @@ const TripPhotos = ({
 												position,
 											)}
 										</span>
-										{GLOBAL.PHOTO_ALT.LABEL_FOR_OPTIONAL}
 									</>
 								}
 								value={alts[url] ?? ''}
@@ -273,10 +272,6 @@ const TripPhotos = ({
 													position,
 												)}
 											</span>
-											{
-												GLOBAL.PHOTO_CITY
-													.LABEL_FOR_OPTIONAL
-											}
 										</>
 									}
 									value={cityIds[url] ?? ''}

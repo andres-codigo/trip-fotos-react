@@ -53,6 +53,8 @@ Icon.propTypes = { path: PropTypes.string.isRequired, size: PropTypes.number }
 const CLOSE_PATH = 'M18 6 6 18M6 6l12 12'
 const PREVIOUS_PATH = 'm15 18-6-6 6-6'
 const NEXT_PATH = 'm9 18 6-6-6-6'
+const PIN_PATH =
+	'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0ZM12 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z'
 
 const smallestFirst = (thumbnails) =>
 	thumbnails?.length
@@ -520,20 +522,32 @@ const ImageGallery = ({
 									)}
 									style={barStyle}
 									aria-live="polite">
-									{description && (
-										<p
-											className="m-0 max-w-[60ch] text-[0.9375rem] text-pretty"
-											data-cy={IMAGE.CAPTION}>
-											{description}
-										</p>
-									)}
-									{urls.length === 1 && cities?.[index] && (
-										<span
-											className="text-sm text-text-muted"
-											data-cy={IMAGE.COUNTER}>
-											{cities[index]}
-										</span>
-									)}
+									{/* Each line keeps its height when empty, so the photo and the counter stay put from one photo to the next */}
+									<div className="flex min-h-[2lh] w-full max-w-[60ch] items-end justify-center text-[0.9375rem]">
+										{description && (
+											<p
+												className="m-0 line-clamp-2 text-pretty"
+												data-cy={IMAGE.CAPTION}>
+												{description}
+											</p>
+										)}
+									</div>
+									<p className="m-0 flex min-h-[1lh] items-center gap-1 text-sm text-text-muted">
+										{cities?.[index] && (
+											<>
+												<Icon
+													path={PIN_PATH}
+													size={14}
+												/>
+												<span
+													data-cy={
+														IMAGE.LIGHTBOX_CITY
+													}>
+													{cities[index]}
+												</span>
+											</>
+										)}
+									</p>
 									{urls.length > 1 && (
 										<div
 											// On phones, Previous lines up with the title and Next with Close
@@ -554,8 +568,6 @@ const ImageGallery = ({
 											<span
 												className="text-sm text-text-muted tabular-nums"
 												data-cy={IMAGE.COUNTER}>
-												{cities?.[index] &&
-													`${cities[index]} · `}
 												{index + 1} of {urls.length}
 											</span>
 											<button

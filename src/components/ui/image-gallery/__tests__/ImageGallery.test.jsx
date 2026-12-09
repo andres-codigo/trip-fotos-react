@@ -457,21 +457,27 @@ describe('<ImageGallery />', () => {
 		})
 	})
 
-	it("puts the photo's city before the counter in the lightbox", () => {
+	it("shows the photo's city on its own line, leaving the counter alone", () => {
 		renderGallery({ cities: ['Prague, Czechia', '', 'Rome, Italy'] })
 		openAt(0)
-		expect(screen.getByTestId(IMAGE.COUNTER)).toHaveTextContent(
-			'Prague, Czechia · 1 of 3',
+		expect(screen.getByTestId(IMAGE.LIGHTBOX_CITY)).toHaveTextContent(
+			'Prague, Czechia',
 		)
+		expect(screen.getByTestId(IMAGE.COUNTER)).toHaveTextContent(/^1 of 3$/)
+
 		fireEvent.click(screen.getByTestId(IMAGE.NEXT))
+		expect(
+			screen.queryByTestId(IMAGE.LIGHTBOX_CITY),
+		).not.toBeInTheDocument()
 		expect(screen.getByTestId(IMAGE.COUNTER)).toHaveTextContent(/^2 of 3$/)
 	})
 
-	it("shows a single photo's city where the counter would be", () => {
+	it("shows a single photo's city, with no counter", () => {
 		renderGallery({ galleryUrls: ['/a.jpg'], cities: ['Prague, Czechia'] })
 		openAt(0)
-		expect(screen.getByTestId(IMAGE.COUNTER)).toHaveTextContent(
+		expect(screen.getByTestId(IMAGE.LIGHTBOX_CITY)).toHaveTextContent(
 			'Prague, Czechia',
 		)
+		expect(screen.queryByTestId(IMAGE.COUNTER)).not.toBeInTheDocument()
 	})
 })
