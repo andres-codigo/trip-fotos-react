@@ -4,16 +4,7 @@ import {
 	createSelector,
 	isAnyOf,
 } from '@reduxjs/toolkit'
-import imageCompression from 'browser-image-compression'
 import { updateProfile } from 'firebase/auth'
-import {
-	deleteObject,
-	getDownloadURL,
-	listAll,
-	ref,
-	uploadBytes,
-	uploadBytesResumable,
-} from 'firebase/storage'
 
 import {
 	getFirebaseAuth,
@@ -63,6 +54,28 @@ const shouldUpdate = (state) => {
 	return (currentTimeStamp - lastFetch) / 1000 > 60
 }
 
+// Only Register, Edit your trip and the deletes need Storage and compression, so the travellers list loads without them
+const loadStorage = async () => {
+	const [sdk, storage] = await Promise.all([
+		import('firebase/storage'),
+		getFirebaseStorage(),
+	])
+	return { ...sdk, storage }
+}
+
+// Best effort: the caller's own error is the one the user needs
+const removeUploads = async (uploadedRefs) => {
+	if (uploadedRefs.length === 0) return
+	try {
+		const { deleteObject } = await loadStorage()
+		await Promise.allSettled(
+			uploadedRefs.map((uploadedRef) => deleteObject(uploadedRef)),
+		)
+	} catch {
+		// Nothing more to do: an upload left behind is never shown
+	}
+}
+
 // Every finished upload is pushed to uploadedRefs, so a failed save can remove the files it left behind
 // An empty description is left out, so the record holds only what the traveller wrote
 const altOf = (alt) => alt?.trim() || null
@@ -76,6 +89,19 @@ const uploadPhotos = async (files, { userId, dispatch, uploadedRefs }) => {
 	const fileDimensions = new Array(totalFiles).fill(null)
 	const fileThumbnails = new Array(totalFiles).fill(null)
 	let lastReported = ''
+
+	if (totalFiles === 0) return { urls: [], fileDimensions, fileThumbnails }
+	const [
+		{
+			deleteObject,
+			getDownloadURL,
+			ref,
+			storage,
+			uploadBytes,
+			uploadBytesResumable,
+		},
+		{ default: imageCompression },
+	] = await Promise.all([loadStorage(), import('browser-image-compression')])
 
 	// Snapshots arrive many times a second, so only a change the user can see reaches the store
 	const reportProgress = () => {
@@ -101,7 +127,6 @@ const uploadPhotos = async (files, { userId, dispatch, uploadedRefs }) => {
 
 	// Best effort: a missing thumbnail only means the tile loads the full photo
 	const uploadThumbnails = async (file, dimensions, pathFor, metadata) => {
-		const storage = getFirebaseStorage()
 		const aspect = dimensions
 			? Math.max(dimensions.width, dimensions.height) /
 				Math.min(dimensions.width, dimensions.height)
@@ -136,7 +161,6 @@ const uploadPhotos = async (files, { userId, dispatch, uploadedRefs }) => {
 	}
 
 	const uploadImage = async (image, index) => {
-		const storage = getFirebaseStorage()
 		// Distinct files can share a name, and the same path would overwrite the earlier upload
 		const id = crypto.randomUUID()
 		const pathFor = (variant = '') =>
@@ -313,9 +337,7 @@ export const registerTraveller = createAsyncThunk(
 			}
 		} catch (error) {
 			// Best effort: the registration error is the one the user needs, and a retry uploads fresh copies
-			await Promise.allSettled(
-				uploadedRefs.map((uploadedRef) => deleteObject(uploadedRef)),
-			)
+			await removeUploads(uploadedRefs)
 
 			return rejectWithValue(
 				handleApiError(
@@ -388,15 +410,17 @@ export const updateTraveller = createAsyncThunk(
 			}
 
 			// Removed only once the record no longer points at them; one that fails is left behind, never shown
-			const storage = getFirebaseStorage()
-			await Promise.allSettled(
-				removedPhotos
-					.flatMap(({ url, thumbnails }) => [
-						url,
-						...thumbnailUrlsOf(thumbnails),
-					])
-					.map((url) => deleteObject(ref(storage, url))),
-			)
+			if (removedPhotos.length > 0) {
+				const { deleteObject, ref, storage } = await loadStorage()
+				await Promise.allSettled(
+					removedPhotos
+						.flatMap(({ url, thumbnails }) => [
+							url,
+							...thumbnailUrlsOf(thumbnails),
+						])
+						.map((url) => deleteObject(ref(storage, url))),
+				)
+			}
 
 			// The record is already saved, so a failed name update must not report the save as failed
 			await dispatch(
@@ -412,9 +436,7 @@ export const updateTraveller = createAsyncThunk(
 			return saved
 		} catch (error) {
 			// Best effort: the record still points at the old photos, so only this attempt's uploads go
-			await Promise.allSettled(
-				uploadedRefs.map((uploadedRef) => deleteObject(uploadedRef)),
-			)
+			await removeUploads(uploadedRefs)
 
 			return rejectWithValue(
 				handleApiError(
@@ -649,7 +671,7 @@ export const deleteTraveller = createAsyncThunk(
 				[`publicTrips/${travellerId}`]: null,
 			})
 
-			const storage = getFirebaseStorage()
+			const { deleteObject, ref, storage } = await loadStorage()
 			await Promise.all(
 				[...files, ...thumbnailUrls(fileThumbnails)].map(
 					async (fileUrl) => {
@@ -698,9 +720,8 @@ export const deleteAccountTrip = createAsyncThunk(
 				[`publicTrips/${userId}`]: null,
 			})
 
-			const { items } = await listAll(
-				ref(getFirebaseStorage(), `images/${userId}`),
-			)
+			const { deleteObject, listAll, ref, storage } = await loadStorage()
+			const { items } = await listAll(ref(storage, `images/${userId}`))
 			await Promise.all(items.map((item) => deleteObject(item)))
 
 			return userId

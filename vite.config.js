@@ -93,6 +93,8 @@ export default defineConfig({
 				// function form of manualChunks, not the object-map shorthand.
 				manualChunks(id) {
 					if (!id.includes('node_modules')) return
+					// Imported on demand by the upload and delete thunks, so kept out of the first-load firebase chunk
+					if (/node_modules\/@?firebase\/storage\//.test(id)) return
 
 					for (const [chunk, packages] of Object.entries(
 						vendorChunks,

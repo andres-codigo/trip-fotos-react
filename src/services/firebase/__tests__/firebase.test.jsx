@@ -117,7 +117,9 @@ describe('Firebase Configuration', () => {
 			const { getFirebaseStorage } =
 				await import('@/services/firebase/firebase.js')
 
-			expect(getFirebaseStorage()).toEqual({ name: 'mock-storage' })
+			await expect(getFirebaseStorage()).resolves.toEqual({
+				name: 'mock-storage',
+			})
 			expect(initializeAuth).toHaveBeenCalled()
 			expect(getStorage).toHaveBeenCalledWith(mockApp)
 		})
@@ -146,7 +148,7 @@ describe('Firebase Configuration', () => {
 				await import('@/services/firebase/firebase.js')
 
 			getFirebaseAuth()
-			getFirebaseStorage()
+			await getFirebaseStorage()
 
 			expect(connectAuthEmulator).not.toHaveBeenCalled()
 			expect(connectStorageEmulator).not.toHaveBeenCalled()
@@ -173,8 +175,7 @@ describe('Firebase Configuration', () => {
 			const { getFirebaseStorage } =
 				await import('@/services/firebase/firebase.js')
 
-			getFirebaseStorage()
-			getFirebaseStorage()
+			await Promise.all([getFirebaseStorage(), getFirebaseStorage()])
 
 			expect(connectStorageEmulator).toHaveBeenCalledTimes(1)
 			expect(connectStorageEmulator).toHaveBeenCalledWith(

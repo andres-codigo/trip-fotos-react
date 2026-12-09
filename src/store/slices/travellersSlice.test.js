@@ -1071,6 +1071,20 @@ describe('travellersSlice', () => {
 			)
 
 		describe('success scenarios', () => {
+			// Storage and compression are loaded on first use, so an edit that touches no photo never downloads them
+			it('should not load Storage when no photo is added or removed', async () => {
+				const testStore = preloadStore()
+				fetch.mockResolvedValueOnce(okJson())
+
+				const result = await testStore.dispatch(
+					updateTraveller({ ...edit, removedPhotos: [] }),
+				)
+
+				expect(result.meta.requestStatus).toBe('fulfilled')
+				expect(getFirebaseStorage).not.toHaveBeenCalled()
+				expect(deleteObject).not.toHaveBeenCalled()
+			})
+
 			it('should patch the edited fields and the kept photos, dropping the old length', async () => {
 				const testStore = preloadStore()
 				fetch.mockResolvedValueOnce(okJson())
