@@ -256,6 +256,8 @@ const ImageGallery = ({
 		const behavior =
 			wasPlacedRef.current && !reduceMotion ? 'smooth' : 'auto'
 		wasPlacedRef.current = true
+		// A swipe check still pending from the last scroll would read the track before this scroll moves it, and step back
+		clearTimeout(settleTimerRef.current)
 		scrollToIndex(track, index, behavior)
 	}, [track, index])
 
