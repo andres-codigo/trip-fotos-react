@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.34.13](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.12...v0.34.13) (2026-12-09)
+
+
+### Enhancements
+
+* faster first load of the travellers list (App Check wait, upload code) ([#929](https://github.com/andres-codigo/trip-fotos-react/issues/929)) ([09a0ffd](https://github.com/andres-codigo/trip-fotos-react/commit/09a0ffdcb7d210b7e1534bd50ce9cf064ee67f4f))
+
 ## [0.34.12](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.11...v0.34.12) (2026-12-08)
 
 
