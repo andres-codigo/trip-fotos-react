@@ -333,6 +333,7 @@ App Check makes the database and Storage accept requests only from the app itsel
 1. In the Firebase Console, open App Check, register the web app with **reCAPTCHA Enterprise** and create its site key for the production domain. Set the key as `VITE_APP_CHECK_SITE_KEY` in `.env`, in Vercel and as a repository secret.
 2. Under Manage debug tokens, add one for local development and one for CI. Set them as `VITE_APP_CHECK_DEBUG_TOKEN` in your `.env` and as the CI secret: only the dev server reads it, so never set it in Vercel.
 3. Deploy, then watch App Check's metrics for Realtime Database and Storage. Switch enforcement on for each only once nearly all requests show as verified: an enforced service refuses every request without a valid token. The key is set for Production only, so Vercel preview builds run without App Check and lose the database and Storage once enforcement is on; to keep them working, add the key to Preview and allow the `vercel.app` domain on the reCAPTCHA key.
+4. Under Apps, open the web app's reCAPTCHA Enterprise settings and set the token time to live to 1 day (the default is 1 hour). The browser keeps the token that long, so a visitor who comes back within a day skips the reCAPTCHA wait before the first database read; a shorter time limits how long a copied token can be replayed.
 
 The reCAPTCHA badge is hidden; the footer carries the attribution Google requires in its place.
 
