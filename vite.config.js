@@ -39,6 +39,31 @@ const vendorChunks = {
 	speedInsights: ['@vercel/speed-insights'],
 }
 
+// The database origin differs per environment, so its preconnect comes from the env rather than index.html; crossorigin because fetch sends no credentials
+const preconnectDatabase = () => {
+	let databaseUrl
+	return {
+		name: 'preconnect-database',
+		configResolved: (config) => {
+			databaseUrl = config.env.VITE_BACKEND_BASE_URL
+		},
+		transformIndexHtml: () =>
+			URL.canParse(databaseUrl)
+				? [
+						{
+							tag: 'link',
+							attrs: {
+								rel: 'preconnect',
+								href: new URL(databaseUrl).origin,
+								crossorigin: true,
+							},
+							injectTo: 'head',
+						},
+					]
+				: [],
+	}
+}
+
 export default defineConfig({
 	server: {
 		host: true,
@@ -53,7 +78,7 @@ export default defineConfig({
 		open: !isCypress,
 		https: httpsConfig,
 	},
-	plugins: [react(), tailwindcss()],
+	plugins: [react(), tailwindcss(), preconnectDatabase()],
 	resolve: {
 		alias: {
 			'@': resolve(__dirname, 'src'),

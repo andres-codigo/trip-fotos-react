@@ -65,7 +65,7 @@ export const deleteTravellerMessages = createAsyncThunk(
 	MESSAGES_ACTION_TYPES.DELETE_TRAVELLER_MESSAGES,
 	async (travellerId, { rejectWithValue }) => {
 		try {
-			const token = await getSessionToken()
+			const token = getSessionToken()
 
 			await databaseRequest('/', {
 				method: API_DATABASE.PATCH,
@@ -112,7 +112,7 @@ export const loadConversations = createAsyncThunk(
 	async (_, { getState, rejectWithValue }) => {
 		try {
 			const userId = selectUserId(getState())
-			const token = await getSessionToken()
+			const token = getSessionToken()
 
 			const [entries, legacy] = await Promise.all(
 				[
@@ -175,7 +175,7 @@ export const loadThread = createAsyncThunk(
 	async (cid, { getState, rejectWithValue }) => {
 		try {
 			const userId = selectUserId(getState())
-			const token = await getSessionToken()
+			const token = getSessionToken()
 			const otherId = otherMemberId(cid, userId)
 			const known = findConversation(getState(), cid)
 
@@ -254,7 +254,7 @@ export const sendMessage = createAsyncThunk(
 
 		try {
 			const userId = selectUserId(getState())
-			const token = await getSessionToken()
+			const token = getSessionToken()
 			const cid = conversationId(userId, otherId)
 			const summary = {
 				lastId: requestId,
@@ -316,7 +316,7 @@ export const markConversationRead = createAsyncThunk(
 			await stampConversation(
 				cid,
 				{ readAt: API_DATABASE.SERVER_TIMESTAMP },
-				await getSessionToken(),
+				getSessionToken(),
 				selectUserId(getState()),
 			)
 
@@ -343,7 +343,7 @@ export const deleteConversation = createAsyncThunk(
 					readAt: API_DATABASE.SERVER_TIMESTAMP,
 					clearedAt: API_DATABASE.SERVER_TIMESTAMP,
 				},
-				await getSessionToken(),
+				getSessionToken(),
 				selectUserId(getState()),
 			)
 
@@ -364,7 +364,7 @@ export const deleteLegacyMessage = createAsyncThunk(
 	async (id, { getState, rejectWithValue }) => {
 		try {
 			const userId = selectUserId(getState())
-			const token = await getSessionToken()
+			const token = getSessionToken()
 
 			await databaseRequest(`/legacyMessages/${userId}/${id}`, {
 				method: API_DATABASE.DELETE,

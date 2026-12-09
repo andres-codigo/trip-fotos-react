@@ -24,7 +24,7 @@ Thunks (`createAsyncThunk`) are the single standard for server data. There is no
 
 ### Shared Request Helper
 
-`databaseRequest(path, { method, token, params, body })` builds the URL (`BASE_URL` + path + `.json` + `?auth=` and any `params`), sets `COMMON_HEADERS.JSON`, JSON-encodes `body`, and throws `REQUEST_ERROR` when `!response.ok`. It returns the response so the thunk parses it (`await response.json()`), or ignores it for a DELETE. Never write a raw `fetch` to the database in a thunk.
+`databaseRequest(path, { method, token, params, body })` awaits the session `token` (a promise or a value) and the App Check token together, builds the URL (`BASE_URL` + path + `.json` + `?auth=`, `ac=` and any `params`), sets `COMMON_HEADERS.JSON`, JSON-encodes `body`, and throws `REQUEST_ERROR` when `!response.ok`. It returns the response so the thunk parses it (`await response.json()`), or ignores it for a DELETE. Never write a raw `fetch` to the database in a thunk.
 
 ### Error Handling Pattern
 
@@ -36,7 +36,7 @@ export const loadConversations = createAsyncThunk(
 	async (_, { getState, rejectWithValue }) => {
 		try {
 			const userId = selectUserId(getState())
-			const token = await getSessionToken()
+			const token = getSessionToken()
 
 			const response = await databaseRequest(
 				`/userConversations/${userId}`,
@@ -80,7 +80,7 @@ Persisted state is configured in `src/store/store.js`. When modifying which slic
 - `src/store/storage.js` is a Vite CommonJS interop shim for `redux-persist`'s storage; import storage from it, not from `redux-persist/lib/storage`.
 - Non-serialisable action arguments (e.g. `meta.arg.files`) are listed in `ignoredActionPaths` in the serialisable check; add to it rather than disabling the check.
 - The Firebase Auth SDK is the only source of truth for the session; it keeps the user and refresh token in `localStorage` (`browserLocalPersistence`). The app keeps no copy of its own. `watchSession` (started once in `App.jsx`) listens with `onIdTokenChanged` and sets the user ID, name, email and `emailVerified` in Redux, or clears them; The slice starts from the user the SDK saved (`restoreSavedSession`, read from its `localStorage` key at once), so a signed-in traveller's pages render without waiting; `sessionChecked` stays `false` until the SDK confirms or clears that user, and only the protected-route redirect waits for it.
-- Read the session through the selectors in `authenticationSlice.js` (`selectUserId`, `selectIsAuthenticated`, …), never `localStorage`. A REST thunk gets its token per request with `await getSessionToken()`, which waits for the SDK to confirm a saved session and lets it renew the token when less than five minutes are left; never store a token.
+- Read the session through the selectors in `authenticationSlice.js` (`selectUserId`, `selectIsAuthenticated`, …), never `localStorage`. A REST thunk gets its token per request with `getSessionToken()` and passes the promise to `databaseRequest` unawaited, so the App Check token is fetched at the same time; it waits for the SDK to confirm a saved session and lets it renew the token when less than five minutes are left; never store a token.
 - The session ends only on logout, when the SDK reports no user (revoked, disabled, signed out in another tab), or when `databaseRequest` gets a 401 whose error is not `Permission denied` (a token the database refuses), which signs out. Each lands on the login page.
 
 - Keep private data (e.g. messages) out of redux-persist, and clear it on logout — including when logout is rejected.

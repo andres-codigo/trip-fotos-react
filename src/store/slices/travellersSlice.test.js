@@ -21,7 +21,12 @@ import {
 import { ERROR_MESSAGES } from '@/constants/errors'
 import { API_ERROR_MESSAGE } from '@/constants/api'
 
-import { authActions, logout, selectUserId } from './authenticationSlice'
+import {
+	authActions,
+	getSessionToken,
+	logout,
+	selectUserId,
+} from './authenticationSlice'
 import travellersReducer, {
 	registerTraveller,
 	updateTraveller,
@@ -58,7 +63,10 @@ import {
 	uploadBytesResumable,
 } from 'firebase/storage'
 import imageCompression from 'browser-image-compression'
-import { getFirebaseStorage } from '@/services/firebase/firebase'
+import {
+	getAppCheckToken,
+	getFirebaseStorage,
+} from '@/services/firebase/firebase'
 
 import { setupMocks } from '@/testUtils/vitest/testingLibrarySetup'
 
@@ -67,7 +75,7 @@ const MOCK_AUTH_USER = { uid: 'mock-auth-user' }
 vi.mock('@/services/firebase/firebase', () => ({
 	getFirebaseAuth: vi.fn(() => ({ currentUser: MOCK_AUTH_USER })),
 	getFirebaseStorage: vi.fn(),
-	getAppCheckToken: () => Promise.resolve(null),
+	getAppCheckToken: vi.fn(() => Promise.resolve(null)),
 }))
 
 vi.mock('firebase/auth', () => ({
@@ -270,6 +278,30 @@ describe('travellersSlice', () => {
 				expect(fetch.mock.calls[0][0]).toContain(
 					`/travellers.json?auth=${MOCK_USER.TOKEN}`,
 				)
+			})
+
+			it('asks for the App Check token while the session token is still settling', async () => {
+				let settleSession
+				getSessionToken.mockReturnValueOnce(
+					new Promise((resolve) => {
+						settleSession = resolve
+					}),
+				)
+				fetch.mockResolvedValueOnce(
+					okJson(MOCK_API_RESPONSES.TRAVELLERS_RESPONSE),
+				)
+
+				const request = store.dispatch(updateTravellers())
+				await Promise.resolve()
+
+				expect(getAppCheckToken).toHaveBeenCalled()
+
+				settleSession(MOCK_USER.TOKEN)
+				const result = await request
+
+				expect(result.payload).toEqual([
+					MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE,
+				])
 			})
 
 			it('should unshift logged-in traveller and dispatch setTravellerName', async () => {

@@ -47,10 +47,10 @@ const thumbnailUrls = (fileThumbnails) =>
 	Object.values(fileThumbnails ?? {}).flatMap(thumbnailUrlsOf)
 
 // One multi-path update, so the public summary can never disagree with the trip it comes from
-const saveTrip = async (updates) =>
+const saveTrip = (updates) =>
 	databaseRequest('/', {
 		method: API_DATABASE.PATCH,
-		token: await getSessionToken(),
+		token: getSessionToken(),
 		body: updates,
 	})
 
@@ -431,7 +431,7 @@ export const updateTravellers = createAsyncThunk(
 	async (_, { getState, rejectWithValue, dispatch }) => {
 		try {
 			const response = await databaseRequest('/travellers', {
-				token: await getSessionToken(),
+				token: getSessionToken(),
 			})
 
 			const responseData = await response.json()
@@ -517,7 +517,7 @@ export const loadTraveller = createAsyncThunk(
 			const response = await databaseRequest(
 				`/travellers/${travellerId}`,
 				{
-					token: await getSessionToken(),
+					token: getSessionToken(),
 				},
 			)
 
@@ -567,7 +567,7 @@ export const checkIsTraveller = createAsyncThunk(
 	TRAVELLERS_ACTION_TYPES.CHECK_IS_TRAVELLER,
 	async (userId, { dispatch, rejectWithValue }) => {
 		try {
-			const token = await getSessionToken()
+			const token = getSessionToken()
 			// shallow avoids downloading the whole record just to test it exists
 			const response = await databaseRequest(`/travellers/${userId}`, {
 				token,
