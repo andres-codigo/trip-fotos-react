@@ -258,6 +258,17 @@ describe('<TravellerDetail />', () => {
 		expect(tiles[0]).toHaveAttribute('alt', "Ada Lovelace's photo")
 	})
 
+	it('captions a photo with its city, and none without one or for a city the trip dropped', async () => {
+		stubFetch({
+			data: { ...traveller, fileCities: { 0: 'p1', 1: 'rome' } },
+		})
+		renderPage()
+		const captions = await screen.findAllByTestId(IMAGE.CITY)
+
+		expect(captions).toHaveLength(1)
+		expect(captions[0]).toHaveTextContent('Paris, France')
+	})
+
 	it('omits the photo list without files', async () => {
 		stubFetch({ data: { ...traveller, files: [] } })
 		renderPage()

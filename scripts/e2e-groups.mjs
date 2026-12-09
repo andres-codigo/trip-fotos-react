@@ -13,7 +13,7 @@ export const SPEC_SECONDS = {
 	'cypress/e2e/components/Navigation.cy.js': 16,
 	'cypress/e2e/pages/Account.cy.js': 10,
 	'cypress/e2e/pages/Authentication.cy.js': 5,
-	'cypress/e2e/pages/EditTrip.cy.js': 11,
+	'cypress/e2e/pages/EditTrip.cy.js': 13,
 	'cypress/e2e/pages/Messages.cy.js': 25,
 	'cypress/e2e/pages/PageNotFound.cy.js': 2,
 	'cypress/e2e/pages/Privacy.cy.js': 1,

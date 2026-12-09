@@ -184,6 +184,7 @@ const ImageGallery = ({
 	dimensions,
 	thumbnails,
 	alts,
+	cities,
 	sizes,
 	urlParam,
 }) => {
@@ -392,6 +393,7 @@ const ImageGallery = ({
 					dimensions={dimensions?.[position]}
 					thumbnails={thumbnails?.[position]}
 					description={alts?.[position] ?? ''}
+					city={cities?.[position] ?? ''}
 					sizes={sizes}
 					onOpen={() => goTo(position, { replace: false })}
 				/>
@@ -525,6 +527,13 @@ const ImageGallery = ({
 											{description}
 										</p>
 									)}
+									{urls.length === 1 && cities?.[index] && (
+										<span
+											className="text-sm text-text-muted"
+											data-cy={IMAGE.COUNTER}>
+											{cities[index]}
+										</span>
+									)}
 									{urls.length > 1 && (
 										<div
 											// On phones, Previous lines up with the title and Next with Close
@@ -545,6 +554,8 @@ const ImageGallery = ({
 											<span
 												className="text-sm text-text-muted tabular-nums"
 												data-cy={IMAGE.COUNTER}>
+												{cities?.[index] &&
+													`${cities[index]} · `}
 												{index + 1} of {urls.length}
 											</span>
 											<button
@@ -589,6 +600,11 @@ ImageGallery.propTypes = {
 	sizes: PropTypes.string,
 	// Aligned with urls, sparse like thumbnails
 	alts: PropTypes.oneOfType([
+		PropTypes.arrayOf(PropTypes.string),
+		PropTypes.object,
+	]),
+	// City names aligned with urls, sparse like alts
+	cities: PropTypes.oneOfType([
 		PropTypes.arrayOf(PropTypes.string),
 		PropTypes.object,
 	]),

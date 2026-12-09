@@ -39,6 +39,14 @@ export const GLOBAL = Object.freeze({
 		HELP: 'For people who can’t see it, e.g. Charles Bridge at sunrise.',
 	}),
 
+	PHOTO_CITY: Object.freeze({
+		LABEL: 'City (optional)',
+		LABEL_FOR_VISIBLE: 'City',
+		LABEL_FOR_HIDDEN: (position) => ` of photo ${position}`,
+		LABEL_FOR_OPTIONAL: ' (optional)',
+		PLACEHOLDER: 'Choose a city',
+	}),
+
 	// CITY SEARCH
 	CITY_SEARCH_TEXT: Object.freeze({
 		LABEL: 'Cities visited',

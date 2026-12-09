@@ -65,6 +65,44 @@ describe('<TripPhotos />', () => {
 		})
 	})
 
+	it('shows a whole city name in the select of a four-across tile at tablet width', () => {
+		cy.viewport(1280, 900)
+		cy.mount(
+			<div style={{ width: 606 }}>
+				<TripPhotos
+					photos={[...PHOTOS, ...PHOTOS].map((photo, index) => ({
+						...photo,
+						url: `${photo.url}#${index}`,
+					}))}
+					cityOptions={[
+						{ value: 'prague', label: 'Prague, Czechia' },
+					]}
+					cityIds={{}}
+					onCityChange={() => {}}
+					onAltChange={() => {}}
+					onRemove={() => {}}
+					onUndo={() => {}}
+				/>
+			</div>,
+		)
+		cy.get(TRIP_PHOTOS_SELECTORS.CITY_SELECT)
+			.first()
+			.select('Prague, Czechia')
+			.then(($select) => {
+				const style = getComputedStyle($select[0])
+				const context = document
+					.createElement('canvas')
+					.getContext('2d')
+				context.font = `${style.fontSize} ${style.fontFamily}`
+				const textWidth = context.measureText('Prague, Czechia').width
+				const room =
+					$select[0].clientWidth -
+					parseFloat(style.paddingLeft) -
+					parseFloat(style.paddingRight)
+				expect(textWidth).to.be.at.most(room)
+			})
+	})
+
 	it('has no axe violations at rest, with a removal, the last-photo hint and no photos', () => {
 		cy.mount(<StatefulTripPhotos photos={PHOTOS} />)
 		cy.get(TRIP_PHOTOS_SELECTORS.TILE).should('have.length', 3)

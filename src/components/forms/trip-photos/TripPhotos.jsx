@@ -8,6 +8,7 @@ import { GLOBAL } from '@/constants/ui'
 import { cn } from '@/utils/cn'
 
 import Input from '@/components/ui/form/input/Input'
+import Select from '@/components/ui/form/select/Select'
 import { FILE_UPLOAD } from '@/constants/validation'
 
 const resetButtonClasses =
@@ -98,6 +99,9 @@ const TripPhotos = ({
 	coverUrl,
 	statusText,
 	alts = {},
+	cityOptions = [],
+	cityIds = {},
+	onCityChange,
 	onRemove,
 	onUndo,
 	onAltChange,
@@ -255,6 +259,40 @@ const TripPhotos = ({
 								className="text-sm"
 								data-cy={TRIP_PHOTOS.ALT_INPUT}
 							/>
+							{cityOptions.length > 0 && (
+								<Select
+									id={`${hintId}-city-${position}`}
+									label={
+										<>
+											{
+												GLOBAL.PHOTO_CITY
+													.LABEL_FOR_VISIBLE
+											}
+											<span className="sr-only">
+												{GLOBAL.PHOTO_CITY.LABEL_FOR_HIDDEN(
+													position,
+												)}
+											</span>
+											{
+												GLOBAL.PHOTO_CITY
+													.LABEL_FOR_OPTIONAL
+											}
+										</>
+									}
+									value={cityIds[url] ?? ''}
+									onChange={(e) =>
+										onCityChange(
+											url,
+											e.target.value || null,
+										)
+									}
+									options={cityOptions}
+									placeholder={GLOBAL.PHOTO_CITY.PLACEHOLDER}
+									disabled={disabled || isRemoved}
+									className="pr-7 text-sm!"
+									data-cy={TRIP_PHOTOS.CITY_SELECT}
+								/>
+							)}
 						</li>
 					)
 				})}
@@ -292,6 +330,15 @@ TripPhotos.propTypes = {
 	coverUrl: PropTypes.string,
 	statusText: PropTypes.string,
 	alts: PropTypes.objectOf(PropTypes.string),
+	cityOptions: PropTypes.arrayOf(
+		PropTypes.shape({
+			value: PropTypes.string.isRequired,
+			label: PropTypes.string.isRequired,
+		}),
+	),
+	// A city id per photo url
+	cityIds: PropTypes.objectOf(PropTypes.string),
+	onCityChange: PropTypes.func,
 	onRemove: PropTypes.func.isRequired,
 	onUndo: PropTypes.func.isRequired,
 	onAltChange: PropTypes.func.isRequired,

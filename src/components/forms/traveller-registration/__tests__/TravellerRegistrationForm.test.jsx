@@ -691,6 +691,7 @@ describe('<TravellerRegistrationForm />', () => {
 			dimensions: { width: 4, height: 3 },
 			thumbnails: null,
 			alt,
+			cityId: null,
 		})
 		const traveller = (count) => ({
 			firstName: 'Amara',
@@ -785,6 +786,131 @@ describe('<TravellerRegistrationForm />', () => {
 			})
 		})
 
+		describe('City per photo', () => {
+			const PRAGUE = MOCK_CITIES.PRAGUE
+			const cityIdOf = (city) =>
+				typeof city === 'string' ? city : city.id
+			const withCities = (cities, files = []) =>
+				useTravellerRegistration.mockReturnValue({
+					...withFiles(files),
+					formData: {
+						...mockHookReturnValue.formData,
+						cities: { value: cities, message: '', isValid: true },
+					},
+				})
+			const selects = () =>
+				screen.queryAllByTestId(TRIP_PHOTOS.CITY_SELECT)
+
+			it('offers the trip cities in the order added, and saves the pick', () => {
+				withCities([PRAGUE, 'tokyo'])
+				renderEdit()
+
+				const options = within(selects()[1])
+					.getAllByRole('option')
+					.map((option) => option.textContent)
+				expect(options).toEqual([
+					GLOBAL.PHOTO_CITY.PLACEHOLDER,
+					'Prague, Czechia',
+					'Tokyo, Japan',
+				])
+
+				fireEvent.change(selects()[1], {
+					target: { value: cityIdOf(PRAGUE) },
+				})
+				submit()
+
+				expect(mockOnSubmit.mock.calls[0][0].photos).toEqual([
+					photo(0),
+					{ ...photo(1), cityId: cityIdOf(PRAGUE) },
+					photo(2),
+				])
+			})
+
+			it('shows no select for a trip with one city and gives every photo that city', () => {
+				withCities([PRAGUE])
+				renderEdit()
+				expect(selects()).toHaveLength(0)
+				submit()
+
+				expect(
+					mockOnSubmit.mock.calls[0][0].photos.map(
+						({ cityId }) => cityId,
+					),
+				).toEqual([
+					cityIdOf(PRAGUE),
+					cityIdOf(PRAGUE),
+					cityIdOf(PRAGUE),
+				])
+			})
+
+			it('clears the city on a photo when the trip loses it, for good', () => {
+				const handleCityRemove = vi.fn()
+				const initialTraveller = {
+					...traveller(1),
+					fileCities: [cityIdOf(PRAGUE)],
+				}
+				const tripWith = (cities) => ({
+					...withFiles([]),
+					handleCityRemove,
+					formData: {
+						...mockHookReturnValue.formData,
+						cities: { value: cities, message: '', isValid: true },
+					},
+				})
+				useTravellerRegistration.mockReturnValue(
+					tripWith([PRAGUE, 'tokyo']),
+				)
+				const { rerender } = renderEdit({ initialTraveller })
+				expect(selects()[0]).toHaveValue(cityIdOf(PRAGUE))
+
+				fireEvent.click(
+					screen.getByRole('button', {
+						name: GLOBAL.REMOVE_CITY_LABEL('Prague, Czechia'),
+					}),
+				)
+				expect(handleCityRemove).toHaveBeenCalledWith(cityIdOf(PRAGUE))
+
+				// Added back later, the photo does not take it up again
+				rerender(
+					<TravellerRegistrationForm
+						onSubmit={mockOnSubmit}
+						initialTraveller={initialTraveller}
+					/>,
+				)
+				expect(selects()[0]).toHaveValue('')
+			})
+
+			it("keeps each photo's city when the photos are reordered", () => {
+				withCities([PRAGUE, 'tokyo'])
+				renderEdit({
+					initialTraveller: {
+						...traveller(2),
+						fileCities: [cityIdOf(PRAGUE), 'tokyo'],
+					},
+				})
+				reorder([[PHOTO_REORDER.MOVE_LATER, 0]])
+				submit()
+
+				expect(
+					mockOnSubmit.mock.calls[0][0].photos.map(
+						({ url, cityId }) => [url, cityId],
+					),
+				).toEqual([
+					[photo(1).url, 'tokyo'],
+					[photo(0).url, cityIdOf(PRAGUE)],
+				])
+			})
+
+			it('counts a changed city as an unsaved change', () => {
+				const onDirtyChange = vi.fn()
+				withCities([PRAGUE, 'tokyo'])
+				renderEdit({ onDirtyChange })
+				fireEvent.change(selects()[0], { target: { value: 'tokyo' } })
+
+				expect(onDirtyChange).toHaveBeenLastCalledWith(true)
+			})
+		})
+
 		it('puts a removed photo back on Undo', () => {
 			renderEdit()
 			fireEvent.click(screen.getAllByTestId(TRIP_PHOTOS.REMOVE)[0])
@@ -855,6 +981,7 @@ describe('<TravellerRegistrationForm />', () => {
 			name: 'Tram 22.jpg',
 			alt: '',
 			url: 'blob:new',
+			cityId: null,
 		}
 		const reorder = (moves) => {
 			fireEvent.click(screen.getByTestId(PHOTO_REORDER.BUTTON))

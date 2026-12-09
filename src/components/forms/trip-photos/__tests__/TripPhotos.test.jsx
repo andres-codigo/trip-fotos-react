@@ -252,4 +252,33 @@ describe('<TripPhotos />', () => {
 
 		expect(screen.getAllByTestId(TRIP_PHOTOS.ALT_INPUT)[0]).toBeDisabled()
 	})
+
+	it('gives each photo a city select with the trip cities, and reports a pick', () => {
+		const onCityChange = vi.fn()
+		renderPhotos({
+			cityOptions: [
+				{ value: 'prague', label: 'Prague, Czechia' },
+				{ value: 'rome', label: 'Rome, Italy' },
+			],
+			cityIds: { [PHOTOS[1].url]: 'rome' },
+			onCityChange,
+		})
+
+		const selects = screen.getAllByTestId(TRIP_PHOTOS.CITY_SELECT)
+		expect(selects).toHaveLength(PHOTOS.length)
+		expect(selects[0]).toHaveValue('')
+		expect(selects[1]).toHaveValue('rome')
+
+		fireEvent.change(selects[0], { target: { value: 'prague' } })
+		expect(onCityChange).toHaveBeenCalledWith(PHOTOS[0].url, 'prague')
+		fireEvent.change(selects[1], { target: { value: '' } })
+		expect(onCityChange).toHaveBeenCalledWith(PHOTOS[1].url, null)
+	})
+
+	it('shows no city select without options', () => {
+		renderPhotos()
+		expect(
+			screen.queryByTestId(TRIP_PHOTOS.CITY_SELECT),
+		).not.toBeInTheDocument()
+	})
 })

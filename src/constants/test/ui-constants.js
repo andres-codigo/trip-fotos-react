@@ -77,6 +77,7 @@ export const FILE_PREVIEW = Object.freeze({
 	THUMBNAIL: 'file-preview-thumbnail',
 	NAME: 'file-preview-name',
 	ALT_INPUT: 'file-preview-alt',
+	CITY_SELECT: 'file-preview-city',
 })
 
 export const IMAGE = Object.freeze({
@@ -91,6 +92,7 @@ export const IMAGE = Object.freeze({
 	TRACK: 'image-gallery-track',
 	STAGE: 'image-gallery-stage',
 	CAPTION: 'image-caption',
+	CITY: 'base-image-city',
 })
 
 export const INPUT = Object.freeze({
@@ -110,6 +112,10 @@ export const PROGRESS = Object.freeze({
 
 export const REQUIRED_LEGEND = Object.freeze({
 	ROOT: 'required-legend',
+})
+
+export const SELECT = Object.freeze({
+	ID: 'test-select',
 })
 
 export const SHEET = Object.freeze({
@@ -278,6 +284,7 @@ export const TRIP_PHOTOS = Object.freeze({
 	UNDO: 'trip-photos-undo',
 	LAST_PHOTO_HINT: 'trip-photos-last-photo-hint',
 	ALT_INPUT: 'trip-photos-alt',
+	CITY_SELECT: 'trip-photos-city',
 	COVER: 'trip-photos-cover',
 })
 

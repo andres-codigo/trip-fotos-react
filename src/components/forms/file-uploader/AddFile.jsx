@@ -24,6 +24,9 @@ const AddFile = ({
 	describedBy,
 	order,
 	maxFiles,
+	cityOptions,
+	cityIds = {},
+	onCityChange,
 }) => {
 	const {
 		files: addedFiles,
@@ -159,6 +162,11 @@ const AddFile = ({
 										file={file}
 										onRemove={handleRemove}
 										onAltChange={handleAltChange}
+										cityOptions={cityOptions}
+										cityId={cityIds[file.id]}
+										onCityChange={(item, value) =>
+											onCityChange(item.id, value)
+										}
 										showAltHelp={index === 0}
 									/>
 								))}
@@ -178,6 +186,10 @@ AddFile.propTypes = {
 	describedBy: PropTypes.string,
 	order: PropTypes.arrayOf(PropTypes.string),
 	maxFiles: PropTypes.number,
+	cityOptions: PropTypes.array,
+	// A city id per file id
+	cityIds: PropTypes.objectOf(PropTypes.string),
+	onCityChange: PropTypes.func,
 }
 
 export default AddFile

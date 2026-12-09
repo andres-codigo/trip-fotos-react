@@ -62,6 +62,8 @@ const PHOTO_ALTS = [
 	'Tram 28 climbing through Alfama',
 	'Trevi Fountain at night',
 ]
+// The city each description is in, by position, so the detail captions and the Edit selects have something to show
+const PHOTO_CITIES = ['prague', 'vienna', 'lisbon', 'rome']
 
 // A solid-colour PNG, so the seeded photos are real Storage objects that delete and edit like uploaded ones
 export const solidPng = (hex, width, height) => {
@@ -150,6 +152,7 @@ export const buildTravellers = () => {
 				thumbnails.map(({ width, url }) => ({ width, url })),
 			),
 			fileAlts: PHOTO_ALTS,
+			fileCities: PHOTO_CITIES,
 			registered: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.registered,
 		},
 		[SEED_USERS.TRAVELLER_TWO.uid]: {

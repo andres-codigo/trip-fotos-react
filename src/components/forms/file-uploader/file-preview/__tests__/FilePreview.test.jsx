@@ -145,4 +145,41 @@ describe('<FilePreview />', () => {
 			'Charles Bridge',
 		)
 	})
+
+	it('shows a city select only when the trip has cities to pick from, and reports a pick', () => {
+		const onCityChange = vi.fn()
+		const { rerender } = render(
+			<ul>
+				<FilePreview
+					file={IMAGE_FILE}
+					onRemove={vi.fn()}
+					onAltChange={vi.fn()}
+				/>
+			</ul>,
+		)
+		expect(
+			screen.queryByTestId(FILE_PREVIEW.CITY_SELECT),
+		).not.toBeInTheDocument()
+
+		rerender(
+			<ul>
+				<FilePreview
+					file={IMAGE_FILE}
+					onRemove={vi.fn()}
+					onAltChange={vi.fn()}
+					cityOptions={[
+						{ value: 'prague', label: 'Prague, Czechia' },
+						{ value: 'rome', label: 'Rome, Italy' },
+					]}
+					cityId="rome"
+					onCityChange={onCityChange}
+				/>
+			</ul>,
+		)
+		const select = screen.getByTestId(FILE_PREVIEW.CITY_SELECT)
+		expect(select).toHaveValue('rome')
+
+		fireEvent.change(select, { target: { value: 'prague' } })
+		expect(onCityChange).toHaveBeenCalledWith(IMAGE_FILE, 'prague')
+	})
 })

@@ -157,4 +157,29 @@ describe('<BaseImage />', () => {
 		expect(img.closest('button')).toBeNull()
 		expect(screen.queryByRole('button')).not.toBeInTheDocument()
 	})
+
+	it('captions a photo that has a city, and shows nothing without one', () => {
+		const { rerender } = render(
+			<ul>
+				<BaseImage
+					title="Ada"
+					url={url}
+					city="Prague, Czechia"
+				/>
+			</ul>,
+		)
+		expect(screen.getByTestId(IMAGE.CITY)).toHaveTextContent(
+			'Prague, Czechia',
+		)
+
+		rerender(
+			<ul>
+				<BaseImage
+					title="Ada"
+					url={url}
+				/>
+			</ul>,
+		)
+		expect(screen.queryByTestId(IMAGE.CITY)).not.toBeInTheDocument()
+	})
 })

@@ -4,12 +4,14 @@ export const toTripPhotos = ({
 	fileDimensions,
 	fileThumbnails,
 	fileAlts,
+	fileCities,
 } = {}) =>
 	Object.values(files ?? {}).map((url, index) => ({
 		url,
 		dimensions: fileDimensions?.[index] ?? null,
 		thumbnails: fileThumbnails?.[index] ?? null,
 		alt: fileAlts?.[index] ?? '',
+		cityId: fileCities?.[index] ?? null,
 	}))
 
 export const thumbnailUrlsOf = (thumbnails) =>
@@ -53,3 +55,11 @@ export const photoNameOf = (url) => {
 	const fileName = path.split('/').at(-1) ?? ''
 	return withoutExtension(fileName.replace(UPLOAD_ID_PREFIX, ''))
 }
+
+// A trip with one city gives every photo that city; with none or several, a photo keeps its own pick while the trip still lists it
+export const resolveCityId = (cityId, tripCityIds) =>
+	tripCityIds.length === 1
+		? tripCityIds[0]
+		: tripCityIds.includes(cityId)
+			? cityId
+			: null

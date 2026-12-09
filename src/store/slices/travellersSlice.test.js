@@ -406,6 +406,7 @@ describe('travellersSlice', () => {
 					name: 'test.jpg',
 					file: new Blob(),
 					alt: 'Lake Burley Griffin',
+					cityId: 'canberra',
 				},
 			],
 		}
@@ -437,6 +438,7 @@ describe('travellersSlice', () => {
 				// Trip length is worked out from the dates, so the old field is no longer written
 				const savedBody = savedRecord()
 				expect(savedBody.fileAlts).toEqual(['Lake Burley Griffin'])
+				expect(savedBody.fileCities).toEqual(['canberra'])
 				expect(savedBody).toMatchObject({
 					tripStart: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.tripStart,
 					tripEnd: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.tripEnd,
@@ -1113,6 +1115,7 @@ describe('travellersSlice', () => {
 					fileDimensions: [kept.dimensions],
 					fileThumbnails: [kept.thumbnails],
 					fileAlts: [null],
+					fileCities: [null],
 				})
 				// registered is not part of an edit, so the stored date stays as it was
 				expect(savedBody()).not.toHaveProperty('registered')
@@ -1181,6 +1184,7 @@ describe('travellersSlice', () => {
 					name: 'new.jpg',
 					file: new Blob(),
 					alt: 'Ueno Park',
+					cityId: 'tokyo',
 				}
 
 				await testStore.dispatch(
@@ -1197,6 +1201,8 @@ describe('travellersSlice', () => {
 				const body = savedBody()
 				// Descriptions line up with the photos, trimmed
 				expect(body.fileAlts).toEqual(['Ueno Park', 'Shibuya crossing'])
+				// Cities line up the same way, a photo with none saved as null
+				expect(body.fileCities).toEqual(['tokyo', null])
 				expect(body.files).toEqual([
 					'https://mock-url.com/image.jpg',
 					kept.url,

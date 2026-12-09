@@ -33,6 +33,7 @@ import { formatTripDays, getTripLength, toIsoDate } from '@/utils/tripDates'
 import {
 	applyOrder,
 	photoNameOf,
+	resolveCityId,
 	toTripPhotos,
 	withoutExtension,
 } from '@/utils/tripPhotos'
@@ -69,6 +70,14 @@ const TravellerRegistrationForm = ({
 	const [alts, setAlts] = useState(() =>
 		Object.fromEntries(photos.map(({ url, alt }) => [url, alt])),
 	)
+	// A city pick per photo: saved ones by url, new ones by file id
+	const [photoCities, setPhotoCities] = useState(() =>
+		Object.fromEntries(
+			photos
+				.filter(({ cityId }) => cityId)
+				.map(({ url, cityId }) => [url, cityId]),
+		),
+	)
 	const [photosError, setPhotosError] = useState('')
 	// The keys of every photo in the chosen order, saved (by url) and new (by file id); unlisted ones follow in their own order
 	const [photoOrder, setPhotoOrder] = useState([])
@@ -94,11 +103,30 @@ const TravellerRegistrationForm = ({
 		handleInputChange,
 		handleInputBlur,
 		handleCityAdd,
-		handleCityRemove,
+		handleCityRemove: removeTripCity,
 		handleFilesUpdated: onFilesUpdated,
 		handleTripTagsChange,
 		submitHandler,
 	} = useTravellerRegistration(initialTraveller)
+
+	const tripCities = formData[TRAVELLER_REGISTRATION_FIELDS.CITIES].value
+	const tripCityIds = tripCities.map(getCityId)
+
+	// A city taken off the trip is cleared on its photos, and stays cleared if it is added again
+	const handleCityRemove = (cityId) => {
+		setPhotoCities((current) =>
+			Object.fromEntries(
+				Object.entries(current).filter(
+					([, picked]) => picked !== cityId,
+				),
+			),
+		)
+		removeTripCity(cityId)
+	}
+
+	const cityFor = (key) => resolveCityId(photoCities[key], tripCityIds)
+	const handleCityChange = (key, cityId) =>
+		setPhotoCities((current) => ({ ...current, [key]: cityId }))
 
 	// City search uses the Photon geocoder with OpenStreetMap data (ODbL); the required credit is on the privacy page
 	const [cityQuery, setCityQuery] = useState('')
@@ -120,6 +148,14 @@ const TravellerRegistrationForm = ({
 		label: formatCity(city, { withRegion: true }),
 		city,
 	}))
+
+	const photoCityOptions =
+		tripCityIds.length > 1
+			? tripCities.map((city) => ({
+					value: getCityId(city),
+					label: formatCity(city),
+				}))
+			: []
 
 	const {
 		FIRST_NAME,
@@ -261,6 +297,10 @@ const TravellerRegistrationForm = ({
 		files.length > 0 ||
 		removedUrls.length > 0 ||
 		photos.some(({ url, alt }) => (alts[url] ?? '') !== (alt ?? '')) ||
+		photos.some(
+			({ url, cityId }) =>
+				(photoCities[url] ?? null) !== (cityId ?? null),
+		) ||
 		orderedPhotos.map(keyOf).join() !==
 			[
 				...keptPhotos.map(({ url }) => url),
@@ -298,7 +338,10 @@ const TravellerRegistrationForm = ({
 	const handleValidSubmit = (data) => {
 		setPhotosError('')
 		setSummary((current) => ({ ...current, errors: [] }))
-		const ordered = orderedPhotos.map(({ photo }) => photo)
+		const ordered = orderedPhotos.map(({ key, photo }) => ({
+			...photo,
+			cityId: cityFor(key),
+		}))
 		onSubmit(
 			isEditing
 				? { ...data, photos: ordered, removedPhotos }
@@ -569,6 +612,9 @@ const TravellerRegistrationForm = ({
 									removedUrls={removedUrls}
 									newCount={files.length}
 									alts={alts}
+									cityOptions={photoCityOptions}
+									cityIds={photoCities}
+									onCityChange={handleCityChange}
 									onRemove={handleRemovePhoto}
 									onUndo={handleUndoPhoto}
 									onAltChange={(url, alt) =>
@@ -590,6 +636,9 @@ const TravellerRegistrationForm = ({
 										TRIP_LIMITS.MAX_PHOTOS -
 										keptPhotos.length
 									}
+									cityOptions={photoCityOptions}
+									cityIds={photoCities}
+									onCityChange={handleCityChange}
 									isInvalid={Boolean(photosError)}
 									describedBy={
 										photosError
@@ -643,6 +692,7 @@ TravellerRegistrationForm.propTypes = {
 			PropTypes.object,
 		]),
 		fileAlts: PropTypes.oneOfType([PropTypes.array, PropTypes.object]),
+		fileCities: PropTypes.oneOfType([PropTypes.array, PropTypes.object]),
 		whoWith: PropTypes.string,
 		tripKinds: PropTypes.oneOfType([
 			PropTypes.arrayOf(PropTypes.string),

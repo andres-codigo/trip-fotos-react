@@ -98,6 +98,12 @@ const TravellerDetail = () => {
 	const canContact = !isOwnRecord && isTraveller
 	const cities = traveller?.cities ?? []
 	const files = traveller?.files ?? []
+	// The list is sparse once stored, so each photo's city is read by position
+	const photoCities = files.map((_, index) => {
+		const cityId = traveller?.fileCities?.[index]
+		const city = cities.find((item) => getCityId(item) === cityId)
+		return cityId && city ? formatCity(city) : ''
+	})
 	const editLink = `${PATHS.TRAVELLERS}/${id}${TRAVELLER_ITEM_CONFIG.EDIT_PATH_SEGMENT}`
 	const addPhotosLink = `${editLink}#${TRAVELLER_ITEM_CONFIG.PHOTOS_ANCHOR}`
 
@@ -337,6 +343,7 @@ const TravellerDetail = () => {
 										dimensions={traveller?.fileDimensions}
 										thumbnails={traveller?.fileThumbnails}
 										alts={traveller?.fileAlts}
+										cities={photoCities}
 										urlParam={
 											TRAVELLER_DETAIL_CONFIG.PHOTO_PARAM
 										}
