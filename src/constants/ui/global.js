@@ -16,8 +16,15 @@ export const GLOBAL = Object.freeze({
 		APPLIED: (address) => `Email changed to ${address}`,
 	}),
 
+	// HEADER
+	SITE_HEADER_LABEL: 'Site header',
+	HOME_LINK_LABEL: 'Trip Fotos Home',
+
 	// DIALOG
 	ERROR_DIALOG_TITLE: 'An error occurred',
+	CLOSE_LABEL: 'Close',
+	CLOSE_MESSAGE_LABEL: 'Close message',
+	DISMISS_LABEL: 'Dismiss',
 
 	// IMAGE UPLOAD
 	REMOVE_FILE_LABEL: (name) => `Remove ${name}`,
@@ -60,6 +67,12 @@ export const GLOBAL = Object.freeze({
 
 	// IMAGE
 	IMAGE_UNAVAILABLE: 'Photo unavailable',
+	IMAGE_UNAVAILABLE_LABEL: (alt) => `${alt} is unavailable`,
+	IMAGE_GALLERY: Object.freeze({
+		THUMBNAILS_LABEL: 'Photos',
+		PREVIOUS_PHOTO: 'Previous photo',
+		NEXT_PHOTO: 'Next photo',
+	}),
 	// Shortest side of each thumbnail made on upload, so a square tile is filled at 1x and 2x+ screens
 	IMAGE_THUMBNAIL_WIDTHS: Object.freeze([320, 640]),
 	// Tiles are 48% of the list on phones and 32% above that, in a page card capped at 40rem

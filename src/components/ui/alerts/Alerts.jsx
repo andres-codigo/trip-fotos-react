@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { cva } from 'class-variance-authority'
 import PropTypes from 'prop-types'
 
-import { ACCESSIBILITY } from '@/constants/ui'
+import { ACCESSIBILITY, GLOBAL } from '@/constants/ui'
 
 import BaseButton from '@/components/ui/button/BaseButton'
 
@@ -77,7 +77,7 @@ const Alerts = ({ message, type = 'success', duration = 5000, onClose }) => {
 			<BaseButton
 				onClick={handleClose}
 				className="h-auto w-auto text-2xl leading-none opacity-80 hover:bg-transparent hover:font-bold hover:opacity-100 focus:font-bold focus:opacity-100 active:font-bold active:opacity-100"
-				aria-label="Close message"
+				aria-label={GLOBAL.CLOSE_MESSAGE_LABEL}
 				modeType="text">
 				&times;
 			</BaseButton>

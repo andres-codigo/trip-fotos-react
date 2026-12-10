@@ -2,6 +2,7 @@ import { MemoryRouter } from 'react-router-dom'
 
 import { VIEWPORTS } from '@/constants/config'
 import { COMMON_SELECTORS, DIALOG } from '@/constants/test'
+import { GLOBAL } from '@/constants/ui'
 
 import { getByDataCy } from '@/testUtils/cypress/selectors'
 
@@ -289,17 +290,14 @@ describe('<ImageGallery />', () => {
 										next.top,
 										'next below the photo',
 									).to.be.at.least(image.bottom)
-									cy.get('button[aria-label="Close"]').then(
-										($close) => {
-											expect(
-												next.right,
-												'next under Close',
-											).to.be.closeTo(
-												rect($close).right,
-												1,
-											)
-										},
-									)
+									cy.get(
+										`button[aria-label="${GLOBAL.CLOSE_LABEL}"]`,
+									).then(($close) => {
+										expect(
+											next.right,
+											'next under Close',
+										).to.be.closeTo(rect($close).right, 1)
+									})
 								} else {
 									expect(
 										next.left,

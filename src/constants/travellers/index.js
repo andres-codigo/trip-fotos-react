@@ -215,6 +215,8 @@ export const TRAVELLERS_LIST_CONFIG = Object.freeze({
 	REFRESHED_MESSAGE: 'Travellers refreshed',
 	NO_PUBLIC_TRIPS_TITLE: 'No trips to show yet.',
 	NO_PUBLIC_TRIPS_TEXT: 'Sign up and add the first one.',
+	NO_TRAVELLERS: 'No travellers listed.',
+	REGISTER: 'Register',
 })
 
 export const TRAVELLERS_WELCOME_CONFIG = Object.freeze({

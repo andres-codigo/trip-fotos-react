@@ -20,7 +20,6 @@ import {
 	TRAVELLER_PROFILE_GROUP,
 	TRAVELLER_REGISTRATION_FORM,
 	TRIP_PHOTOS,
-	UI_TEXT,
 	MOCK_CITY_LABELS,
 	MOCK_PEOPLE,
 	MOCK_PHOTO_ALTS,
@@ -154,7 +153,7 @@ describe('<TravellerRegistrationForm />', () => {
 			expect(form).toHaveAttribute('aria-busy', 'false')
 			expect(form).toHaveAttribute('aria-labelledby', IDS.TITLE)
 			expect(screen.getByTestId(FORM_SELECTORS.TITLE)).toHaveTextContent(
-				UI_TEXT.FORMS.REGISTER_AS_TRAVELLER,
+				TRAVELLER_REGISTRATION_TEXT.FORM_TITLE,
 			)
 			FIELDS.forEach((field) =>
 				expect(screen.getByTestId(field)).toHaveAttribute('required'),
@@ -173,7 +172,7 @@ describe('<TravellerRegistrationForm />', () => {
 			)
 			expect(
 				screen.getByRole('combobox', {
-					name: UI_TEXT.FORMS.CITIES_VISITED,
+					name: GLOBAL.CITY_SEARCH_TEXT.LABEL,
 				}),
 			).toHaveAttribute('aria-required', 'true')
 			expect(

@@ -4,6 +4,7 @@ import * as RadixDialog from '@radix-ui/react-dialog'
 import PropTypes from 'prop-types'
 
 import { SHEET } from '@/constants/test'
+import { GLOBAL } from '@/constants/ui'
 
 import { cn } from '@/utils/cn'
 import useSwipeToClose from '@/utils/useSwipeToClose'
@@ -29,7 +30,7 @@ const BaseSheet = ({
 	show,
 	title,
 	onClose,
-	closeLabel = 'Close',
+	closeLabel = GLOBAL.CLOSE_LABEL,
 	description,
 	footer,
 	className,

@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 
 import { SHEET } from '@/constants/test'
+import { GLOBAL } from '@/constants/ui'
 
 import {
 	render,
@@ -198,7 +199,7 @@ describe('<BaseSheet />', () => {
 		it('gives the close button the default accessible name', () => {
 			renderSheet()
 			expect(
-				screen.getByRole('button', { name: 'Close' }),
+				screen.getByRole('button', { name: GLOBAL.CLOSE_LABEL }),
 			).toBeInTheDocument()
 		})
 

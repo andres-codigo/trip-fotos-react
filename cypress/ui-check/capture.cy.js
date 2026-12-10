@@ -2187,7 +2187,7 @@ describe(`UI check capture (${LABEL})`, () => {
 
 			// The full-screen lightbox: focus, every kind of photo, loading, failed and one photo
 			const lightboxStates = (width) => {
-				const closeButton = '[role="dialog"] button[aria-label="Close"]'
+				const closeButton = `[role="dialog"] button[aria-label="${GLOBAL.CLOSE_LABEL}"]`
 				const settleOn = (position, count = 7) => {
 					cy.get(COMMON_SELECTORS.IMAGE_GALLERY_COUNTER).should(
 						'have.text',

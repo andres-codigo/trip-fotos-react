@@ -83,7 +83,9 @@ describe('<BaseImage />', () => {
 
 		fireEvent.error(img)
 		expect(
-			screen.getByRole('img', { name: "Ada's photo is unavailable" }),
+			screen.getByRole('img', {
+				name: GLOBAL.IMAGE_UNAVAILABLE_LABEL("Ada's photo"),
+			}),
 		).toBeInTheDocument()
 	})
 
@@ -134,7 +136,9 @@ describe('<BaseImage />', () => {
 		renderImage()
 		fireEvent.error(screen.getByAltText("Ada's photo"))
 		expect(
-			screen.getByRole('img', { name: "Ada's photo is unavailable" }),
+			screen.getByRole('img', {
+				name: GLOBAL.IMAGE_UNAVAILABLE_LABEL("Ada's photo"),
+			}),
 		).toHaveTextContent(GLOBAL.IMAGE_UNAVAILABLE)
 		expect(screen.queryByRole('button')).not.toBeInTheDocument()
 	})

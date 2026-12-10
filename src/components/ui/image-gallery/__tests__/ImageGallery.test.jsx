@@ -101,7 +101,11 @@ describe('<ImageGallery />', () => {
 			'Charles Bridge at sunrise',
 		)
 
-		fireEvent.click(screen.getByRole('button', { name: 'Next photo' }))
+		fireEvent.click(
+			screen.getByRole('button', {
+				name: GLOBAL.IMAGE_GALLERY.NEXT_PHOTO,
+			}),
+		)
 		expect(full()).toHaveAttribute('alt', "Ada's photo 3")
 		expect(screen.queryByTestId(IMAGE.CAPTION)).not.toBeInTheDocument()
 	})
@@ -276,7 +280,9 @@ describe('<ImageGallery />', () => {
 		const tile = screen.getAllByRole('button', { name: /View Ada/ })[1]
 		tile.focus()
 		fireEvent.click(tile)
-		fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+		fireEvent.click(
+			screen.getByRole('button', { name: GLOBAL.CLOSE_LABEL }),
+		)
 		await waitFor(() => expect(tile).toHaveFocus())
 	})
 

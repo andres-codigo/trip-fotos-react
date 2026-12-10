@@ -28,7 +28,6 @@ import {
 	TRAVELLER_ITEM,
 	TRAVELLER_SKELETON,
 	SPINNER,
-	UI_TEXT,
 	MOCK_LEGACY_CITIES,
 	MOCK_PEOPLE,
 } from '@/constants/test'
@@ -241,7 +240,7 @@ describe('<TravellersList />', () => {
 			})
 
 			expect(
-				screen.getByText(UI_TEXT.TRAVELLERS.NO_TRAVELLERS_MESSAGE),
+				screen.getByText(TRAVELLERS_LIST_CONFIG.NO_TRAVELLERS),
 			).toBeInTheDocument()
 		})
 
@@ -284,7 +283,7 @@ describe('<TravellersList />', () => {
 					screen.getByTestId(TEST_IDS.TRAVELLERS_LIST.REGISTER_LINK),
 				).toBeInTheDocument()
 				expect(
-					screen.getByText(UI_TEXT.TRAVELLERS.REGISTER_AS_TRAVELLER),
+					screen.getByText(TRAVELLERS_LIST_CONFIG.REGISTER),
 				).toBeInTheDocument()
 			})
 
@@ -362,9 +361,7 @@ describe('<TravellersList />', () => {
 					MOCK_ERROR_MESSAGES.INITIAL_ERROR,
 				)
 				expect(
-					screen.queryByText(
-						UI_TEXT.TRAVELLERS.NO_TRAVELLERS_MESSAGE,
-					),
+					screen.queryByText(TRAVELLERS_LIST_CONFIG.NO_TRAVELLERS),
 				).not.toBeInTheDocument()
 
 				fireEvent.click(
@@ -523,7 +520,7 @@ describe('<TravellersList />', () => {
 			})
 
 			const refreshButton = screen.getByRole('button', {
-				name: UI_TEXT.TRAVELLERS.REFRESH_BUTTON,
+				name: TRAVELLERS_LIST_CONFIG.REFRESH_LABEL,
 			})
 			expect(refreshButton.querySelector('svg')).toHaveAttribute(
 				'aria-hidden',
@@ -998,11 +995,11 @@ describe('<TravellersList />', () => {
 			).toHaveTextContent(TRAVELLERS_LIST_CONFIG.NO_PUBLIC_TRIPS_TITLE)
 			expect(
 				screen.queryByRole('button', {
-					name: UI_TEXT.TRAVELLERS.REFRESH_BUTTON,
+					name: TRAVELLERS_LIST_CONFIG.REFRESH_LABEL,
 				}),
 			).not.toBeInTheDocument()
 			expect(
-				screen.queryByText(UI_TEXT.TRAVELLERS.NO_TRAVELLERS_MESSAGE),
+				screen.queryByText(TRAVELLERS_LIST_CONFIG.NO_TRAVELLERS),
 			).not.toBeInTheDocument()
 			expect(
 				screen.getByText(TRAVELLERS_WELCOME_CONFIG.TEXT),

@@ -4,6 +4,7 @@ import * as RadixDialog from '@radix-ui/react-dialog'
 import PropTypes from 'prop-types'
 
 import { DIALOG } from '@/constants/test'
+import { GLOBAL } from '@/constants/ui'
 
 import BaseButton from '@/components/ui/button/BaseButton'
 import { cn } from '@/utils/cn'
@@ -36,7 +37,7 @@ const BaseDialog = ({
 	isError = false,
 	panel = false,
 	description,
-	closeLabel = 'Close',
+	closeLabel = GLOBAL.CLOSE_LABEL,
 	className,
 	bodyClassName,
 	'data-cy': dataCy,

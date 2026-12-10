@@ -74,7 +74,7 @@ const BaseImage = ({
 					<span
 						className="flex h-full items-center justify-center p-4 text-center text-text-muted"
 						role="img"
-						aria-label={`${alt} is unavailable`}
+						aria-label={GLOBAL.IMAGE_UNAVAILABLE_LABEL(alt)}
 						data-cy={IMAGE.FALLBACK}>
 						{GLOBAL.IMAGE_UNAVAILABLE}
 					</span>
