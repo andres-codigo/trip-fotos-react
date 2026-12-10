@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.34.16](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.15...v0.34.16) (2026-12-10)
+
+
+### Enhancements
+
+* home country and languages on the traveller's detail page ([#939](https://github.com/andres-codigo/trip-fotos-react/issues/939)) ([dd93797](https://github.com/andres-codigo/trip-fotos-react/commit/dd93797835bbcb7a31ad8cca6585bf84b98f7b35))
+
 ## [0.34.15](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.14...v0.34.15) (2026-12-10)
 
 
