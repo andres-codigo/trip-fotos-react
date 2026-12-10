@@ -89,7 +89,7 @@ describe('<TravellerRegistrationForm />', () => {
 
 		it('has no axe violations', () => {
 			render()
-			cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.FORM).should('exist')
+			cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.ROOT).should('exist')
 			cy.checkA11y()
 		})
 

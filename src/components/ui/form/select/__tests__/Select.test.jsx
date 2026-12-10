@@ -1,20 +1,20 @@
 import { render, fireEvent, screen } from '@testing-library/react'
 import { describe, it, expect, vi } from 'vitest'
 
-import { SELECT } from '@/constants/test'
+import { MOCK_CITY_OPTIONS, SELECT } from '@/constants/test'
+import { GLOBAL } from '@/constants/ui'
 
 import Select from '@/components/ui/form/select/Select'
 
-const OPTIONS = [
-	{ value: 'paris', label: 'Paris, France' },
-	{ value: 'rome', label: 'Rome, Italy' },
-]
+const OPTIONS = MOCK_CITY_OPTIONS
+const [FIRST, SECOND] = OPTIONS
+const { LABEL, PLACEHOLDER } = GLOBAL.PHOTO_CITY
 
 const renderSelect = (props = {}) =>
 	render(
 		<Select
 			id={SELECT.ID}
-			label="City"
+			label={LABEL}
 			value=""
 			onChange={() => {}}
 			options={OPTIONS}
@@ -24,24 +24,24 @@ const renderSelect = (props = {}) =>
 
 describe('<Select />', () => {
 	it('lists the placeholder first as an empty choice, then the options', () => {
-		renderSelect({ placeholder: 'Choose a city' })
+		renderSelect({ placeholder: PLACEHOLDER })
 
 		const options = screen.getAllByRole('option')
 		expect(options.map((option) => option.textContent)).toEqual([
-			'Choose a city',
-			'Paris, France',
-			'Rome, Italy',
+			PLACEHOLDER,
+			FIRST.label,
+			SECOND.label,
 		])
 		expect(options[0]).toHaveValue('')
-		expect(screen.getByRole('combobox', { name: 'City' })).toHaveValue('')
+		expect(screen.getByRole('combobox', { name: LABEL })).toHaveValue('')
 	})
 
 	it('has no empty choice without a placeholder', () => {
-		renderSelect({ value: 'rome' })
+		renderSelect({ value: SECOND.value })
 
 		expect(screen.getAllByRole('option')).toHaveLength(2)
-		expect(screen.getByRole('combobox', { name: 'City' })).toHaveValue(
-			'rome',
+		expect(screen.getByRole('combobox', { name: LABEL })).toHaveValue(
+			SECOND.value,
 		)
 	})
 
@@ -49,12 +49,12 @@ describe('<Select />', () => {
 		const handleChange = vi.fn()
 		renderSelect({ onChange: handleChange })
 
-		fireEvent.change(screen.getByRole('combobox', { name: 'City' }), {
-			target: { value: 'paris' },
+		fireEvent.change(screen.getByRole('combobox', { name: LABEL }), {
+			target: { value: FIRST.value },
 		})
 
 		expect(handleChange).toHaveBeenCalledTimes(1)
-		expect(handleChange.mock.calls[0][0].target.value).toBe('paris')
+		expect(handleChange.mock.calls[0][0].target.value).toBe(FIRST.value)
 	})
 
 	it('reads the helper text before the error and marks the field required and invalid', () => {
@@ -65,7 +65,9 @@ describe('<Select />', () => {
 			required: true,
 		})
 
-		const select = screen.getByRole('combobox', { name: /^City/ })
+		const select = screen.getByRole('combobox', {
+			name: new RegExp(`^${LABEL}`),
+		})
 		expect(select).toBeRequired()
 		expect(select).toHaveAttribute('aria-invalid', 'true')
 		expect(select).toHaveAttribute(
@@ -79,6 +81,6 @@ describe('<Select />', () => {
 	it('can be disabled', () => {
 		renderSelect({ disabled: true })
 
-		expect(screen.getByRole('combobox', { name: 'City' })).toBeDisabled()
+		expect(screen.getByRole('combobox', { name: LABEL })).toBeDisabled()
 	})
 })

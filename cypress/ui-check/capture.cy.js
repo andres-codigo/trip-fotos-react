@@ -2584,7 +2584,7 @@ describe(`UI check capture (${LABEL})`, () => {
 		capture('register-errors', () => {
 			eachWidth((width) => {
 				visit(PATHS.REGISTER)
-				cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.FORM).should(
+				cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.ROOT).should(
 					'be.visible',
 				)
 				cy.get(
@@ -2818,7 +2818,7 @@ describe(`UI check capture (${LABEL})`, () => {
 		capture('register-upload', () => {
 			eachWidth((width) => {
 				visit(PATHS.REGISTER)
-				cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.FORM).should(
+				cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.ROOT).should(
 					'be.visible',
 				)
 				freezeAnimation()
@@ -3664,7 +3664,7 @@ describe(`UI check capture (${LABEL})`, () => {
 					shot(`own-trip-no-photos-${width}`)
 
 					visit(editTripPath)
-					cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.FORM).should(
+					cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.ROOT).should(
 						'be.visible',
 					)
 					cy.get(TRIP_PHOTOS_SELECTORS.TILE).should('not.exist')

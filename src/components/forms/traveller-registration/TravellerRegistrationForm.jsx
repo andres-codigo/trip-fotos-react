@@ -5,10 +5,12 @@ import {
 	CITY_SEARCH_STATUS,
 	TRIP_PHOTOS_CONFIG,
 	TRAVELLER_REGISTRATION_FIELDS,
+	TRAVELLER_REGISTRATION_IDS,
 	TRAVELLER_REGISTRATION_TEXT,
 	TRIP_DATES_CONFIG,
 	TRAVELLER_ITEM_CONFIG,
 } from '@/constants/travellers'
+import { TRAVELLER_REGISTRATION_FORM } from '@/constants/test'
 import { COLUMNS_MEDIA_QUERY, GLOBAL, PAGE_LAYOUT } from '@/constants/ui'
 import { TRIP_LIMITS, VALIDATION_MESSAGES } from '@/constants/validation'
 
@@ -46,16 +48,19 @@ import {
 import useTravellerRegistration from './hooks/useTravellerRegistration'
 import useCitySearch from '@/components/forms/traveller-registration/hooks/useCitySearch'
 
-const TRIP_DATES_HINT_ID = 'trip-dates-hint'
-const PHOTOS_HELP_ID = 'photos-help'
-const PHOTOS_ERROR_ID = 'photos-error'
+const {
+	TRIP_DATES_HINT: TRIP_DATES_HINT_ID,
+	PHOTOS_HELP: PHOTOS_HELP_ID,
+	PHOTOS_ERROR: PHOTOS_ERROR_ID,
+} = TRAVELLER_REGISTRATION_IDS
+const DATA_CY = TRAVELLER_REGISTRATION_FORM
 
 const TravellerRegistrationForm = ({
 	isLoading = false,
 	onSubmit,
 	initialTraveller = null,
-	title = 'Register as a traveller',
-	submitLabel = 'Register',
+	title = TRAVELLER_REGISTRATION_TEXT.FORM_TITLE,
+	submitLabel = TRAVELLER_REGISTRATION_TEXT.SUBMIT_LABEL,
 	actions = null,
 	backLink = null,
 	focusPhotos = false,
@@ -170,35 +175,35 @@ const TravellerRegistrationForm = ({
 
 	const fieldConfig = {
 		[FIRST_NAME]: {
-			label: 'First name',
-			testId: 'first-name-input',
+			label: TRAVELLER_REGISTRATION_TEXT.FIRST_NAME_LABEL,
+			testId: DATA_CY.FIRST_NAME_INPUT,
 			autoComplete: 'given-name',
 			maxLength: TRIP_LIMITS.NAME_MAX_LENGTH,
 		},
 		[LAST_NAME]: {
-			label: 'Last name',
-			testId: 'last-name-input',
+			label: TRAVELLER_REGISTRATION_TEXT.LAST_NAME_LABEL,
+			testId: DATA_CY.LAST_NAME_INPUT,
 			autoComplete: 'family-name',
 			maxLength: TRIP_LIMITS.NAME_MAX_LENGTH,
 		},
 		[TITLE]: {
 			label: TRAVELLER_REGISTRATION_TEXT.TITLE_LABEL,
-			testId: 'title-input',
+			testId: DATA_CY.TITLE_INPUT,
 			helpText: TRAVELLER_REGISTRATION_TEXT.TITLE_HELP,
 			maxLength: TRIP_LIMITS.TITLE_MAX_LENGTH,
 		},
 		[TRIP_DESCRIPTION]: {
-			label: 'About your trip',
-			testId: 'trip-description-input',
+			label: TRAVELLER_REGISTRATION_TEXT.TRIP_DESCRIPTION_LABEL,
+			testId: DATA_CY.TRIP_DESCRIPTION_INPUT,
 			maxLength: TRIP_LIMITS.TRIP_DESCRIPTION_MAX_LENGTH,
 		},
 		[TRIP_START]: {
 			label: TRIP_DATES_CONFIG.START_LABEL,
-			testId: 'trip-start-input',
+			testId: DATA_CY.TRIP_START_INPUT,
 		},
 		[TRIP_END]: {
 			label: TRIP_DATES_CONFIG.END_LABEL,
-			testId: 'trip-end-input',
+			testId: DATA_CY.TRIP_END_INPUT,
 		},
 	}
 
@@ -385,14 +390,14 @@ const TravellerRegistrationForm = ({
 			})}
 			noValidate
 			className={PAGE_LAYOUT.PAGE_CARD}
-			data-cy="traveller-registration-form"
+			data-cy={DATA_CY.ROOT}
 			aria-busy={isLoading}
-			aria-labelledby="traveller-registration-title">
+			aria-labelledby={TRAVELLER_REGISTRATION_IDS.TITLE}>
 			{backLink}
 			<h1
-				id="traveller-registration-title"
+				id={TRAVELLER_REGISTRATION_IDS.TITLE}
 				className="mt-0 mb-2 text-title font-bold"
-				data-cy="traveller-registration-form-title">
+				data-cy={DATA_CY.TITLE}>
 				{title}
 			</h1>
 			<RequiredLegend className="mb-4" />
@@ -406,7 +411,7 @@ const TravellerRegistrationForm = ({
 			<div className={PAGE_LAYOUT.COLUMNS}>
 				<div
 					className={PAGE_LAYOUT.SECTION_CARD}
-					data-cy="trip-details">
+					data-cy={DATA_CY.TRIP_DETAILS}>
 					{/* Named at every width, so the outline is the same; one card below 1024px needs no visible heading */}
 					<h2 className="sr-only lg:not-sr-only lg:mt-0 lg:mb-2 lg:text-[1.25rem]">
 						{TRAVELLER_REGISTRATION_TEXT.TRIP_DETAILS_HEADING}
@@ -415,7 +420,7 @@ const TravellerRegistrationForm = ({
 						<Input {...getInputProps(FIRST_NAME)} />
 						{renderVisuallyHiddenError(
 							formData[FIRST_NAME],
-							'first-name-error',
+							TRAVELLER_REGISTRATION_IDS.FIRST_NAME_ERROR,
 							'sr-only',
 						)}
 					</div>
@@ -424,7 +429,7 @@ const TravellerRegistrationForm = ({
 						<Input {...getInputProps(LAST_NAME)} />
 						{renderVisuallyHiddenError(
 							formData[LAST_NAME],
-							'last-name-error',
+							TRAVELLER_REGISTRATION_IDS.LAST_NAME_ERROR,
 							'sr-only',
 						)}
 					</div>
@@ -433,7 +438,7 @@ const TravellerRegistrationForm = ({
 						<Input {...getInputProps(TITLE)} />
 						{renderVisuallyHiddenError(
 							formData[TITLE],
-							'title-error',
+							TRAVELLER_REGISTRATION_IDS.TITLE_ERROR,
 							'sr-only',
 						)}
 					</div>
@@ -445,7 +450,7 @@ const TravellerRegistrationForm = ({
 						/>
 						{renderVisuallyHiddenError(
 							formData[TRIP_DESCRIPTION],
-							'trip-description-error',
+							TRAVELLER_REGISTRATION_IDS.TRIP_DESCRIPTION_ERROR,
 							'sr-only',
 						)}
 					</div>
@@ -469,19 +474,19 @@ const TravellerRegistrationForm = ({
 									? 'text-accent-text'
 									: 'text-text-muted',
 							)}
-							data-cy="trip-length">
+							data-cy={DATA_CY.TRIP_LENGTH}>
 							{tripLength
 								? formatTripDays(tripLength)
 								: TRIP_DATES_CONFIG.HINT}
 						</p>
 						{renderVisuallyHiddenError(
 							formData[TRIP_START],
-							'trip-start-error-hidden',
+							TRAVELLER_REGISTRATION_IDS.TRIP_START_ERROR,
 							'sr-only',
 						)}
 						{renderVisuallyHiddenError(
 							formData[TRIP_END],
-							'trip-end-error-hidden',
+							TRAVELLER_REGISTRATION_IDS.TRIP_END_ERROR,
 							'sr-only',
 						)}
 					</fieldset>
@@ -511,7 +516,7 @@ const TravellerRegistrationForm = ({
 										<li
 											key={getCityId(city)}
 											className="inline-flex items-center gap-1 rounded-pill bg-surface-accent py-1! pr-1! pl-3! text-accent-text"
-											data-cy="selected-city">
+											data-cy={DATA_CY.SELECTED_CITY}>
 											<span>{name}</span>
 											<button
 												type="button"
@@ -525,7 +530,9 @@ const TravellerRegistrationForm = ({
 													)
 												}
 												disabled={isLoading}
-												data-cy="selected-city-remove">
+												data-cy={
+													DATA_CY.SELECTED_CITY_REMOVE
+												}>
 												<span aria-hidden="true">
 													&times;
 												</span>
@@ -537,7 +544,7 @@ const TravellerRegistrationForm = ({
 						)}
 						{renderVisuallyHiddenError(
 							formData[CITIES],
-							'cities-error-hidden',
+							TRAVELLER_REGISTRATION_IDS.CITIES_ERROR,
 							'sr-only',
 						)}
 					</div>
@@ -556,9 +563,9 @@ const TravellerRegistrationForm = ({
 						ref={photosRef}
 						id={TRAVELLER_ITEM_CONFIG.PHOTOS_ANCHOR}
 						className={PAGE_LAYOUT.SECTION_CARD}
-						data-cy="traveller-photos-section">
+						data-cy={DATA_CY.PHOTOS_SECTION}>
 						<fieldset
-							data-cy="traveller-photos"
+							data-cy={DATA_CY.PHOTOS}
 							className="mx-0 mt-2 mb-6 flex flex-wrap items-center justify-between gap-x-3 gap-y-4 border-0 p-0 lg:my-0 [&>:not(legend,button)]:w-full">
 							{/* Floated, so the legend is a flex item and shares its row with Reorder */}
 							<legend className="float-left font-bold">
@@ -592,7 +599,7 @@ const TravellerRegistrationForm = ({
 									id={PHOTOS_ERROR_ID}
 									className={cn(fieldErrorClasses, 'm-0')}
 									hasIcon
-									data-cy="photos-error">
+									data-cy={DATA_CY.PHOTOS_ERROR}>
 									{photosError}
 								</ErrorMessage>
 							)}
@@ -655,12 +662,12 @@ const TravellerRegistrationForm = ({
 							'flex flex-wrap gap-2 lg:justify-end',
 							isEditing && 'justify-end',
 						)}
-						data-cy="traveller-registration-actions">
+						data-cy={DATA_CY.ACTIONS}>
 						{actions}
 						<BaseButton
-							id="register-button"
+							id={TRAVELLER_REGISTRATION_IDS.REGISTER_BUTTON}
 							type="submit"
-							data-cy="register-button"
+							data-cy={DATA_CY.REGISTER_BUTTON}
 							isDisabled={isLoading}>
 							{submitLabel}
 						</BaseButton>

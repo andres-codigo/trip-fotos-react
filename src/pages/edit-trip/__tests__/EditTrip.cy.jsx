@@ -60,7 +60,7 @@ describe('<EditTrip />', () => {
 		it('puts Delete my trip under the form in the 640px column at 1023px', () => {
 			cy.viewport(1023, 900)
 			mountPage()
-			rect(TRAVELLER_REGISTRATION_FORM_SELECTORS.FORM).then((form) => {
+			rect(TRAVELLER_REGISTRATION_FORM_SELECTORS.ROOT).then((form) => {
 				expect(form.width).to.be.closeTo(640, 1)
 				rect(EDIT_TRIP_SELECTORS.DELETE_SECTION).then((section) => {
 					expect(section.top).to.be.greaterThan(form.bottom)

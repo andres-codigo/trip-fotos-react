@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
-import { TRIP_PHOTOS } from '@/constants/test'
+import { MOCK_CITY_OPTIONS, TRIP_PHOTOS } from '@/constants/test'
 import { TRIP_PHOTOS_CONFIG } from '@/constants/travellers'
 import { GLOBAL } from '@/constants/ui'
 import { FILE_UPLOAD } from '@/constants/validation'
@@ -254,23 +254,21 @@ describe('<TripPhotos />', () => {
 	})
 
 	it('gives each photo a city select with the trip cities, and reports a pick', () => {
+		const [FIRST, SECOND] = MOCK_CITY_OPTIONS
 		const onCityChange = vi.fn()
 		renderPhotos({
-			cityOptions: [
-				{ value: 'prague', label: 'Prague, Czechia' },
-				{ value: 'rome', label: 'Rome, Italy' },
-			],
-			cityIds: { [PHOTOS[1].url]: 'rome' },
+			cityOptions: MOCK_CITY_OPTIONS,
+			cityIds: { [PHOTOS[1].url]: SECOND.value },
 			onCityChange,
 		})
 
 		const selects = screen.getAllByTestId(TRIP_PHOTOS.CITY_SELECT)
 		expect(selects).toHaveLength(PHOTOS.length)
 		expect(selects[0]).toHaveValue('')
-		expect(selects[1]).toHaveValue('rome')
+		expect(selects[1]).toHaveValue(SECOND.value)
 
-		fireEvent.change(selects[0], { target: { value: 'prague' } })
-		expect(onCityChange).toHaveBeenCalledWith(PHOTOS[0].url, 'prague')
+		fireEvent.change(selects[0], { target: { value: FIRST.value } })
+		expect(onCityChange).toHaveBeenCalledWith(PHOTOS[0].url, FIRST.value)
 		fireEvent.change(selects[1], { target: { value: '' } })
 		expect(onCityChange).toHaveBeenCalledWith(PHOTOS[1].url, null)
 	})

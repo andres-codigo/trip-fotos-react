@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 
-import { FILE_PREVIEW } from '@/constants/test'
+import { FILE_PREVIEW, MOCK_CITY_OPTIONS } from '@/constants/test'
 import { GLOBAL } from '@/constants/ui'
 import { FILE_UPLOAD } from '@/constants/validation'
 
@@ -147,6 +147,7 @@ describe('<FilePreview />', () => {
 	})
 
 	it('shows a city select only when the trip has cities to pick from, and reports a pick', () => {
+		const [FIRST, SECOND] = MOCK_CITY_OPTIONS
 		const onCityChange = vi.fn()
 		const { rerender } = render(
 			<ul>
@@ -167,19 +168,16 @@ describe('<FilePreview />', () => {
 					file={IMAGE_FILE}
 					onRemove={vi.fn()}
 					onAltChange={vi.fn()}
-					cityOptions={[
-						{ value: 'prague', label: 'Prague, Czechia' },
-						{ value: 'rome', label: 'Rome, Italy' },
-					]}
-					cityId="rome"
+					cityOptions={MOCK_CITY_OPTIONS}
+					cityId={SECOND.value}
 					onCityChange={onCityChange}
 				/>
 			</ul>,
 		)
 		const select = screen.getByTestId(FILE_PREVIEW.CITY_SELECT)
-		expect(select).toHaveValue('rome')
+		expect(select).toHaveValue(SECOND.value)
 
-		fireEvent.change(select, { target: { value: 'prague' } })
-		expect(onCityChange).toHaveBeenCalledWith(IMAGE_FILE, 'prague')
+		fireEvent.change(select, { target: { value: FIRST.value } })
+		expect(onCityChange).toHaveBeenCalledWith(IMAGE_FILE, FIRST.value)
 	})
 })

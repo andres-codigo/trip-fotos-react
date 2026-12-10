@@ -1,22 +1,21 @@
-import { SELECT } from '@/constants/test'
+import { MOCK_CITY_OPTIONS, SELECT } from '@/constants/test'
+import { GLOBAL } from '@/constants/ui'
 
 import Select from '@/components/ui/form/select/Select'
 
-const OPTIONS = [
-	{ value: 'paris', label: 'Paris, France' },
-	{ value: 'rome', label: 'Rome, Italy' },
-]
+const OPTIONS = MOCK_CITY_OPTIONS
+const { LABEL, PLACEHOLDER } = GLOBAL.PHOTO_CITY
 
 describe('<Select />', () => {
 	it('is a 44px target and has no axe violations when valid and when showing an error', () => {
 		cy.mount(
 			<Select
 				id={SELECT.ID}
-				label="City"
+				label={LABEL}
 				value=""
 				onChange={() => {}}
 				options={OPTIONS}
-				placeholder="Choose a city"
+				placeholder={PLACEHOLDER}
 			/>,
 		)
 		cy.get(`#${SELECT.ID}`).invoke('outerHeight').should('be.gte', 44)
@@ -25,11 +24,11 @@ describe('<Select />', () => {
 		cy.mount(
 			<Select
 				id={SELECT.ID}
-				label="City"
+				label={LABEL}
 				value=""
 				onChange={() => {}}
 				options={OPTIONS}
-				placeholder="Choose a city"
+				placeholder={PLACEHOLDER}
 				isValid={false}
 				message="Choose a city."
 			/>,

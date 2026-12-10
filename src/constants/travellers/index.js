@@ -29,9 +29,30 @@ export const TRIP_DATES_CONFIG = Object.freeze({
 })
 
 export const TRAVELLER_REGISTRATION_TEXT = Object.freeze({
+	FORM_TITLE: 'Register as a traveller',
+	SUBMIT_LABEL: 'Register',
 	TRIP_DETAILS_HEADING: 'Trip details',
+	FIRST_NAME_LABEL: 'First name',
+	LAST_NAME_LABEL: 'Last name',
 	TITLE_LABEL: 'Trip title',
 	TITLE_HELP: 'Shown on your trip’s card.',
+	TRIP_DESCRIPTION_LABEL: 'About your trip',
+})
+
+// Element ids the form's labels, hints and errors point at
+export const TRAVELLER_REGISTRATION_IDS = Object.freeze({
+	TITLE: 'traveller-registration-title',
+	TRIP_DATES_HINT: 'trip-dates-hint',
+	PHOTOS_HELP: 'photos-help',
+	PHOTOS_ERROR: 'photos-error',
+	REGISTER_BUTTON: 'register-button',
+	FIRST_NAME_ERROR: 'first-name-error',
+	LAST_NAME_ERROR: 'last-name-error',
+	TITLE_ERROR: 'title-error',
+	TRIP_DESCRIPTION_ERROR: 'trip-description-error',
+	TRIP_START_ERROR: 'trip-start-error-hidden',
+	TRIP_END_ERROR: 'trip-end-error-hidden',
+	CITIES_ERROR: 'cities-error-hidden',
 })
 
 export const TRIP_TAG_FIELDS = Object.freeze({

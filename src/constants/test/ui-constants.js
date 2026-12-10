@@ -276,6 +276,26 @@ export const EDIT_TRIP = Object.freeze({
 	DELETING: 'edit-trip-deleting',
 })
 
+export const TRAVELLER_REGISTRATION_FORM = Object.freeze({
+	ROOT: 'traveller-registration-form',
+	TITLE: 'traveller-registration-form-title',
+	FIRST_NAME_INPUT: 'first-name-input',
+	LAST_NAME_INPUT: 'last-name-input',
+	TITLE_INPUT: 'title-input',
+	TRIP_DESCRIPTION_INPUT: 'trip-description-input',
+	TRIP_DETAILS: 'trip-details',
+	TRIP_START_INPUT: 'trip-start-input',
+	TRIP_END_INPUT: 'trip-end-input',
+	TRIP_LENGTH: 'trip-length',
+	SELECTED_CITY: 'selected-city',
+	SELECTED_CITY_REMOVE: 'selected-city-remove',
+	PHOTOS_SECTION: 'traveller-photos-section',
+	PHOTOS: 'traveller-photos',
+	PHOTOS_ERROR: 'photos-error',
+	ACTIONS: 'traveller-registration-actions',
+	REGISTER_BUTTON: 'register-button',
+})
+
 export const TRIP_PHOTOS = Object.freeze({
 	ROOT: 'trip-photos',
 	COUNT: 'trip-photos-count',

@@ -38,7 +38,7 @@ const openEditPage = () => {
 		TEST_USERS.TRAVELLER.PASSWORD,
 		editPath,
 	)
-	cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.FORM, {
+	cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.ROOT, {
 		timeout: REQUEST_TIMEOUT,
 	}).should('be.visible')
 }
