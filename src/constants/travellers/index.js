@@ -31,7 +31,7 @@ export const TRIP_DATES_CONFIG = Object.freeze({
 export const TRAVELLER_REGISTRATION_TEXT = Object.freeze({
 	TRIP_DETAILS_HEADING: 'Trip details',
 	TITLE_LABEL: 'Trip title',
-	TITLE_HELP: 'A few words that head your trip’s card, up to 60 characters.',
+	TITLE_HELP: 'Shown on your trip’s card.',
 })
 
 export const TRIP_TAG_FIELDS = Object.freeze({
@@ -79,9 +79,7 @@ export const TRIP_TAG_OPTIONS = Object.freeze({
 
 export const TRIP_TAGS_CONFIG = Object.freeze({
 	GROUP_LEGEND: 'More about you and your trip',
-	OPTIONAL: '(optional)',
-	GROUP_HELP:
-		'None of these is required. They help travellers find trips like yours.',
+	GROUP_HELP: 'Help fellow travellers find trips like yours.',
 	MORE_DETAILS: '+ Add more details',
 	FEWER_DETAILS: '− Fewer details',
 	LEGENDS: Object.freeze({
@@ -89,7 +87,7 @@ export const TRIP_TAGS_CONFIG = Object.freeze({
 		[TRIP_TAG_FIELDS.TRIP_KINDS]: 'Trip kind',
 		[TRIP_TAG_FIELDS.BUDGET]: 'Budget',
 	}),
-	PICK_ONE: 'Pick one. Tap again to clear.',
+	PICK_ONE: 'Pick one.',
 	PICK_ANY: 'Pick any.',
 	TAGS_LABEL: 'Trip tags',
 	// Who with and the first Trip kind; Budget never shows on a card

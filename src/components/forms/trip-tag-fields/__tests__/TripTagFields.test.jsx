@@ -42,9 +42,7 @@ describe('<TripTagFields />', () => {
 		const root = screen.getByRole('group', {
 			name: TRIP_TAGS_CONFIG.GROUP_LEGEND,
 		})
-		expect(root).toHaveAccessibleDescription(
-			`${TRIP_TAGS_CONFIG.OPTIONAL} ${TRIP_TAGS_CONFIG.GROUP_HELP}`,
-		)
+		expect(root).toHaveAccessibleDescription(TRIP_TAGS_CONFIG.GROUP_HELP)
 	})
 
 	it.each([

@@ -90,14 +90,12 @@ const TripTagFields = ({
 			)}
 			aria-describedby={helpId}
 			data-cy={TRIP_TAGS_GROUP.ROOT}>
-			{/* "(optional)" leads the help, as beside the legend it wraps at phone widths and the border runs through it */}
 			<legend className="-ml-1.5 px-1.5 text-[1.0625rem] font-bold">
 				{TRIP_TAGS_CONFIG.GROUP_LEGEND}
 			</legend>
 			<p
 				id={helpId}
 				className={cn(helpTextClasses, 'mb-0')}>
-				<span className="block">{TRIP_TAGS_CONFIG.OPTIONAL}</span>{' '}
 				{TRIP_TAGS_CONFIG.GROUP_HELP}
 			</p>
 			<ChoiceGroup

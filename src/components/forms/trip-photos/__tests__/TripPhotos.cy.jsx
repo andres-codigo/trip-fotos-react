@@ -90,6 +90,8 @@ describe('<TripPhotos />', () => {
 			.select('Prague, Czechia')
 			.then(($select) => {
 				const style = getComputedStyle($select[0])
+				// Under 16px, iPhone Safari zooms into the field on focus and stays zoomed
+				expect(parseFloat(style.fontSize)).to.be.at.least(16)
 				const context = document
 					.createElement('canvas')
 					.getContext('2d')
