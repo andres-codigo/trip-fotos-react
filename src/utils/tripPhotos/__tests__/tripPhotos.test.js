@@ -8,6 +8,7 @@ import {
 	thumbnailUrlsOf,
 	toTripPhotos,
 	resolveCityId,
+	toPhotoCityNames,
 	withoutExtension,
 } from '@/utils/tripPhotos'
 
@@ -172,5 +173,27 @@ describe('resolveCityId', () => {
 		['gives none for a trip with no cities', 'rome', [], null],
 	])('%s', (_, cityId, tripCityIds, expected) => {
 		expect(resolveCityId(cityId, tripCityIds)).toBe(expected)
+	})
+})
+
+describe('toPhotoCityNames', () => {
+	const cities = [
+		'tokyo',
+		{ id: 'p1', city: 'Paris', region: 'IDF', country: 'France' },
+	]
+
+	it('names each photo by its position, empty when it has no city or its city left the trip', () => {
+		expect(
+			toPhotoCityNames(
+				['/a.jpg', '/b.jpg', '/c.jpg'],
+				{ 0: 'p1', 2: 'rome' },
+				cities,
+			),
+		).toEqual(['Paris, France', '', ''])
+	})
+
+	it('gives an empty name for every photo of a trip with no stored cities', () => {
+		expect(toPhotoCityNames(['/a.jpg'], undefined, cities)).toEqual([''])
+		expect(toPhotoCityNames(undefined, undefined)).toEqual([])
 	})
 })

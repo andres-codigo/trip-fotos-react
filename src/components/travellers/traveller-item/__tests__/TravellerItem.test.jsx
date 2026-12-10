@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { useSelector } from 'react-redux'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
@@ -205,6 +205,18 @@ describe('<TravellerItem />', () => {
 			const tiles = screen.getAllByTestId(IMAGE.THUMBNAIL)
 			expect(tiles[0]).toHaveAttribute('srcset', '/0-320w.jpg 320w')
 			expect(tiles[1]).not.toHaveAttribute('srcset')
+		})
+
+		it("names a photo's city in the viewer, with no caption under the thumbnail", () => {
+			renderItem({ files: files(2), fileCities: { 1: 'p1' } })
+			expect(screen.queryByTestId(IMAGE.CITY)).not.toBeInTheDocument()
+
+			fireEvent.click(
+				screen.getAllByRole('button', { name: /View Ada/ })[1],
+			)
+			expect(screen.getByTestId(IMAGE.LIGHTBOX_CITY)).toHaveTextContent(
+				'Paris, France',
+			)
 		})
 
 		it('shows all six images and no link for 6 files', () => {

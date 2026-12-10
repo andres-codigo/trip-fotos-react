@@ -18,6 +18,7 @@ import {
 
 import { formatCity, getCityId } from '@/utils/formatCity'
 import { conversationId } from '@/utils/conversationId'
+import { toPhotoCityNames } from '@/utils/tripPhotos'
 import { getTripTags } from '@/utils/tripTags'
 
 import { selectUserId } from '@/store/slices/authenticationSlice'
@@ -98,12 +99,7 @@ const TravellerDetail = () => {
 	const canContact = !isOwnRecord && isTraveller
 	const cities = traveller?.cities ?? []
 	const files = traveller?.files ?? []
-	// The list is sparse once stored, so each photo's city is read by position
-	const photoCities = files.map((_, index) => {
-		const cityId = traveller?.fileCities?.[index]
-		const city = cities.find((item) => getCityId(item) === cityId)
-		return cityId && city ? formatCity(city) : ''
-	})
+	const photoCities = toPhotoCityNames(files, traveller?.fileCities, cities)
 	const editLink = `${PATHS.TRAVELLERS}/${id}${TRAVELLER_ITEM_CONFIG.EDIT_PATH_SEGMENT}`
 	const addPhotosLink = `${editLink}#${TRAVELLER_ITEM_CONFIG.PHOTOS_ANCHOR}`
 

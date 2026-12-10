@@ -187,6 +187,7 @@ const ImageGallery = ({
 	thumbnails,
 	alts,
 	cities,
+	showCaptions = true,
 	sizes,
 	urlParam,
 }) => {
@@ -395,7 +396,7 @@ const ImageGallery = ({
 					dimensions={dimensions?.[position]}
 					thumbnails={thumbnails?.[position]}
 					description={alts?.[position] ?? ''}
-					city={cities?.[position] ?? ''}
+					city={showCaptions ? (cities?.[position] ?? '') : ''}
 					sizes={sizes}
 					onOpen={() => goTo(position, { replace: false })}
 				/>
@@ -532,20 +533,22 @@ const ImageGallery = ({
 											</p>
 										)}
 									</div>
-									<p className="m-0 flex min-h-[1lh] items-center gap-1 text-sm text-text-muted">
+									<p className="m-0 min-h-[1lh] text-sm text-text-muted">
 										{cities?.[index] && (
-											<>
-												<Icon
-													path={PIN_PATH}
-													size={14}
-												/>
+											<span className="relative">
+												<span className="absolute top-1/2 right-full mr-1 flex -translate-y-1/2">
+													<Icon
+														path={PIN_PATH}
+														size={14}
+													/>
+												</span>
 												<span
 													data-cy={
 														IMAGE.LIGHTBOX_CITY
 													}>
 													{cities[index]}
 												</span>
-											</>
+											</span>
 										)}
 									</p>
 									{urls.length > 1 && (
@@ -620,6 +623,8 @@ ImageGallery.propTypes = {
 		PropTypes.arrayOf(PropTypes.string),
 		PropTypes.object,
 	]),
+	// Off where the thumbnails stay bare and only the viewer names the city
+	showCaptions: PropTypes.bool,
 	urlParam: PropTypes.string,
 }
 

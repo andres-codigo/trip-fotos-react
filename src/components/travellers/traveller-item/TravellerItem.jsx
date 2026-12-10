@@ -9,6 +9,7 @@ import { CARD_PHOTOS, GLOBAL, PATHS } from '@/constants/ui'
 
 import { formatCity, getCityId } from '@/utils/formatCity'
 import { conversationId } from '@/utils/conversationId'
+import { toPhotoCityNames } from '@/utils/tripPhotos'
 import { getTripTags } from '@/utils/tripTags'
 
 import { selectUserId } from '@/store/slices/authenticationSlice'
@@ -41,6 +42,7 @@ const TravellerItem = ({
 	fileDimensions,
 	fileThumbnails,
 	fileAlts,
+	fileCities,
 }) => {
 	const userId = useSelector(selectUserId)
 	const isTraveller = useSelector(selectIsTraveller)
@@ -122,6 +124,8 @@ const TravellerItem = ({
 							dimensions={fileDimensions}
 							thumbnails={fileThumbnails}
 							alts={fileAlts}
+							cities={toPhotoCityNames(files, fileCities, cities)}
+							showCaptions={false}
 							sizes={GLOBAL.IMAGE_CARD_THUMBNAIL_SIZES}
 							urls={files.slice(0, shownCount)}
 						/>
@@ -230,6 +234,7 @@ TravellerItem.propTypes = {
 		PropTypes.object,
 	]),
 	fileAlts: PropTypes.oneOfType([PropTypes.array, PropTypes.object]),
+	fileCities: PropTypes.oneOfType([PropTypes.array, PropTypes.object]),
 }
 
 export default TravellerItem

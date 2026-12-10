@@ -284,7 +284,7 @@ const TripPhotos = ({
 									options={cityOptions}
 									placeholder={GLOBAL.PHOTO_CITY.PLACEHOLDER}
 									disabled={disabled || isRemoved}
-									className="pr-6"
+									className="pr-6 pl-1.5"
 									data-cy={TRIP_PHOTOS.CITY_SELECT}
 								/>
 							)}

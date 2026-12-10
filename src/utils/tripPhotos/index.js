@@ -1,3 +1,5 @@
+import { formatCity, getCityId } from '@/utils/formatCity'
+
 // The database turns a sparse array into an object, so each list is read by index either way
 export const toTripPhotos = ({
 	files,
@@ -63,3 +65,11 @@ export const resolveCityId = (cityId, tripCityIds) =>
 		: tripCityIds.includes(cityId)
 			? cityId
 			: null
+
+// One name per photo, empty when it has none or its city has left the trip
+export const toPhotoCityNames = (files, fileCities, cities = []) =>
+	Object.values(files ?? {}).map((_, index) => {
+		const cityId = fileCities?.[index]
+		const city = cities.find((item) => getCityId(item) === cityId)
+		return cityId && city ? formatCity(city) : ''
+	})
