@@ -90,3 +90,9 @@ export const MOCK_TRIP_TAGS = Object.freeze({
 export const MOCK_TRIP_TAGS_SOLO = Object.freeze({
 	whoWith: TRIP_TAGS.SOLO.id,
 })
+
+// A traveller from Spain who speaks Spanish and English, in pick order
+export const MOCK_TRAVELLER_PROFILE = Object.freeze({
+	homeCountry: 'ES',
+	languages: ['es', 'en'],
+})

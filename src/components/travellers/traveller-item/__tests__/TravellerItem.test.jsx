@@ -219,6 +219,20 @@ describe('<TravellerItem />', () => {
 			)
 		})
 
+		it('names no city in the viewer for a one-city trip', () => {
+			renderItem({
+				cities: [baseProps.cities[1]],
+				files: files(2),
+				fileCities: { 0: 'p1', 1: 'p1' },
+			})
+			fireEvent.click(
+				screen.getAllByRole('button', { name: /View Ada/ })[1],
+			)
+			expect(
+				screen.queryByTestId(IMAGE.LIGHTBOX_CITY),
+			).not.toBeInTheDocument()
+		})
+
 		it('shows all six images and no link for 6 files', () => {
 			renderItem({ files: files(6) })
 			expect(screen.getAllByTestId(IMAGE.ID)).toHaveLength(6)

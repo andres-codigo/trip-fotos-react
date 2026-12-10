@@ -7,6 +7,7 @@ import { getDatabase } from 'firebase-admin/database'
 import { getStorage } from 'firebase-admin/storage'
 
 import {
+	MOCK_TRAVELLER_PROFILE,
 	MOCK_TRAVELLERS,
 	MOCK_TRIP_TAGS,
 	MOCK_TRIP_TAGS_SOLO,
@@ -143,6 +144,7 @@ export const buildTravellers = () => {
 			tripEnd: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.tripEnd,
 			cities: CITIES_ALL_TONES,
 			...MOCK_TRIP_TAGS,
+			...MOCK_TRAVELLER_PROFILE,
 			files: photos.map(({ file }) => file.url),
 			fileDimensions: photos.map(() => ({
 				width: WIDTH,

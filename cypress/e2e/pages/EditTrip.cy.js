@@ -10,15 +10,19 @@ import {
 	TRIP_PHOTOS_SELECTORS,
 	PHOTO_REORDER_SELECTORS,
 	TRIP_TAGS_GROUP_SELECTORS,
+	TRAVELLER_PROFILE_GROUP_SELECTORS,
+	COMBOBOX_SELECTORS,
 } from '../../../src/constants/test/selectors/components'
 import { API_DATABASE } from '../../../src/constants/api'
 import {
 	DISCARD_CHANGES_CONFIG,
 	EDIT_TRIP_CONFIG,
 	TRAVELLER_ITEM_CONFIG,
+	TRAVELLER_PROFILE_CONFIG,
 	TRIP_PHOTOS_CONFIG,
 	TRIP_TAGS,
 } from '../../../src/constants/travellers'
+import { MOCK_TRAVELLER_PROFILE } from '../../../src/constants/test/mock-data/mock-travellers'
 import { TEST_USERS } from '../../../src/constants/config/users'
 import { PATHS } from '../../../src/constants/ui/paths'
 import { VIEWPORTS } from '../../../src/constants/config/viewports'
@@ -154,6 +158,71 @@ describe('Edit Trip page', () => {
 			whoWith: TRIP_TAGS.SOLO.id,
 			budget: TRIP_TAGS.COMFORT.id,
 		})
+	})
+
+	// The seed gives this traveller Spain, Spanish and English, so the fold starts open on them
+	it('saves a changed home country and languages and shows them on the trip', () => {
+		openEditPage()
+
+		cy.get(TRAVELLER_PROFILE_GROUP_SELECTORS.COUNTRY_PILL)
+			.should('contain.text', 'Spain')
+			.find(TRAVELLER_PROFILE_GROUP_SELECTORS.PILL_REMOVE)
+			.click()
+		cy.focused().type('Fra')
+		cy.contains(COMBOBOX_SELECTORS.OPTION, 'France').click()
+		cy.get(TRAVELLER_PROFILE_GROUP_SELECTORS.COUNTRY_PILL).should(
+			'contain.text',
+			'France',
+		)
+		cy.contains('label', TRAVELLER_PROFILE_CONFIG.LANGUAGES_LABEL).click()
+		cy.focused().type('Port{downArrow}{enter}')
+		save()
+
+		cy.wait('@saveTrip', { timeout: REQUEST_TIMEOUT })
+		cy.waitForSuccess(atPath(detailPath))
+		cy.get(TRAVELLER_DETAIL_SELECTORS.PROFILE_LINE).should(
+			'have.text',
+			'From France · Speaks Spanish, English, Portuguese',
+		)
+		cy.assertTravellerPersisted(TRAVELLER_ID, {
+			homeCountry: 'FR',
+			languages: [...MOCK_TRAVELLER_PROFILE.languages, 'pt'],
+		})
+	})
+
+	it('names no photo city once the trip is down to one city, under the tiles or in the viewer', () => {
+		openEditPage()
+
+		// The seed puts the photos in four of the trip's cities; keep only the first, Vienna
+		cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.SELECTED_CITY_REMOVE).then(
+			($buttons) => {
+				Cypress._.range($buttons.length - 1).forEach(() =>
+					cy
+						.get(
+							TRAVELLER_REGISTRATION_FORM_SELECTORS.SELECTED_CITY_REMOVE,
+						)
+						.last()
+						.click(),
+				)
+			},
+		)
+		cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.SELECTED_CITY).should(
+			'have.length',
+			1,
+		)
+		cy.contains(TRIP_PHOTOS_CONFIG.HELP).should('be.visible')
+		save()
+
+		cy.wait('@saveTrip', { timeout: REQUEST_TIMEOUT })
+		cy.waitForSuccess(atPath(detailPath))
+		cy.get(COMMON_SELECTORS.BASE_IMAGE).should(
+			'have.length',
+			SEEDED_PHOTO_COUNT,
+		)
+		cy.get(COMMON_SELECTORS.BASE_IMAGE_CITY).should('not.exist')
+		cy.get(COMMON_SELECTORS.BASE_IMAGE_BUTTON).first().click()
+		cy.get(COMMON_SELECTORS.IMAGE_GALLERY_COUNTER).should('be.visible')
+		cy.get(COMMON_SELECTORS.IMAGE_GALLERY_CITY).should('not.exist')
 	})
 
 	it('adds a photo', () => {

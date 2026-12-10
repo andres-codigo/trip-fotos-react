@@ -31,6 +31,7 @@ import { handleApiError } from '@/utils/errorHandler'
 import { measureImage } from '@/utils/measureImage'
 import { byNewestTrip, toPublicTrip } from '@/utils/publicTrip'
 import { thumbnailUrlsOf } from '@/utils/tripPhotos'
+import { toStoredProfile } from '@/utils/travellerProfile'
 import { toStoredTripTags } from '@/utils/tripTags'
 
 // The database turns a sparse array into an object, so both shapes are read the same way
@@ -309,6 +310,7 @@ export const registerTraveller = createAsyncThunk(
 				tripEnd: data.tripEnd,
 				cities: data.cities,
 				...toStoredTripTags(data),
+				...toStoredProfile(data),
 				files: imageUrls,
 				fileDimensions,
 				fileThumbnails,
@@ -393,6 +395,7 @@ export const updateTraveller = createAsyncThunk(
 				daysInCity: null,
 				cities: data.cities,
 				...toStoredTripTags(data),
+				...toStoredProfile(data),
 				files: ordered.map(({ url }) => url),
 				fileDimensions: ordered.map(({ dimensions }) => dimensions),
 				fileThumbnails: ordered.map(({ thumbnails }) => thumbnails),

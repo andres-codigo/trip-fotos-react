@@ -22,9 +22,11 @@ const TravellerCardHead = ({
 	tripStart,
 	tripEnd,
 	daysInCity,
+	profileLine = '',
 	nameDataCy,
 	titleDataCy,
 	tripDataCy,
+	profileDataCy,
 	children,
 }) => (
 	<>
@@ -46,6 +48,13 @@ const TravellerCardHead = ({
 					className="text-[0.8125rem] leading-[1.35]"
 					data-cy={tripDataCy}
 				/>
+				{profileLine && (
+					<p
+						className="m-0 text-[0.8125rem] leading-[1.35] text-text-muted"
+						data-cy={profileDataCy}>
+						{profileLine}
+					</p>
+				)}
 			</div>
 		</div>
 		<div>
@@ -70,9 +79,12 @@ TravellerCardHead.propTypes = {
 	tripStart: PropTypes.string,
 	tripEnd: PropTypes.string,
 	daysInCity: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
+	// Home country and languages, on the detail page only
+	profileLine: PropTypes.string,
 	nameDataCy: PropTypes.string,
 	titleDataCy: PropTypes.string,
 	tripDataCy: PropTypes.string,
+	profileDataCy: PropTypes.string,
 	children: PropTypes.node,
 }
 

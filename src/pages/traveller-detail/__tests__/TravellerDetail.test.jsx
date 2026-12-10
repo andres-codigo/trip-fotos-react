@@ -1,4 +1,11 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import {
+	act,
+	fireEvent,
+	render,
+	screen,
+	waitFor,
+	within,
+} from '@testing-library/react'
 import { COLUMNS_MEDIA_QUERY, GLOBAL } from '@/constants/ui'
 import { Provider } from 'react-redux'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
@@ -14,6 +21,7 @@ import {
 	BADGE,
 	COMMON_SELECTORS,
 	IMAGE,
+	MOCK_TRAVELLER_PROFILE,
 	MOCK_TRIP_TAGS,
 	TRAVELLER_DETAIL,
 } from '@/constants/test'
@@ -269,6 +277,27 @@ describe('<TravellerDetail />', () => {
 		expect(captions[0]).toHaveTextContent('Paris, France')
 	})
 
+	it('names no photo city on a one-city trip, under the tiles or in the viewer', async () => {
+		stubFetch({
+			data: {
+				...traveller,
+				cities: [traveller.cities[1]],
+				fileCities: { 0: 'p1', 1: 'p1' },
+			},
+		})
+		renderPage()
+		const tiles = await screen.findAllByTestId(IMAGE.THUMBNAIL)
+		expect(screen.queryByTestId(IMAGE.CITY)).not.toBeInTheDocument()
+
+		expect(tiles).toHaveLength(traveller.files.length)
+
+		fireEvent.click(screen.getAllByTestId(IMAGE.BUTTON)[0])
+		expect(await screen.findByTestId(IMAGE.COUNTER)).toBeInTheDocument()
+		expect(
+			screen.queryByTestId(IMAGE.LIGHTBOX_CITY),
+		).not.toBeInTheDocument()
+	})
+
 	it('omits the photo list without files', async () => {
 		stubFetch({ data: { ...traveller, files: [] } })
 		renderPage()
@@ -305,6 +334,41 @@ describe('<TravellerDetail />', () => {
 			TRIP_TAGS.HIKING.label,
 			TRIP_TAGS.MID_RANGE.label,
 		])
+	})
+
+	it.each([
+		[
+			'both',
+			MOCK_TRAVELLER_PROFILE,
+			'From Spain · Speaks Spanish, English',
+		],
+		[
+			'a home country only',
+			{ homeCountry: MOCK_TRAVELLER_PROFILE.homeCountry },
+			'From Spain',
+		],
+		[
+			'languages only',
+			{ languages: MOCK_TRAVELLER_PROFILE.languages },
+			'Speaks Spanish, English',
+		],
+	])("shows %s as the byline's third line", async (_, profile, line) => {
+		stubFetch({ data: { ...traveller, ...profile } })
+		renderPage()
+		await screen.findByTestId(TRAVELLER_DETAIL.PROFILE)
+
+		expect(
+			screen.getByTestId(TRAVELLER_DETAIL.PROFILE_LINE),
+		).toHaveTextContent(new RegExp(`^${line}$`))
+	})
+
+	it('shows no third byline line without a home country or languages', async () => {
+		renderPage()
+		await screen.findByTestId(TRAVELLER_DETAIL.PROFILE)
+
+		expect(
+			screen.queryByTestId(TRAVELLER_DETAIL.PROFILE_LINE),
+		).not.toBeInTheDocument()
 	})
 
 	it('shows no tag row without trip tags', async () => {

@@ -124,7 +124,8 @@ describe('<TravellerRegistrationForm />', () => {
 			cy.contains('p', VALIDATION_MESSAGES.CITIES_REQUIRED).should(
 				'be.visible',
 			)
-			cy.get(COMBOBOX_SELECTORS.INPUT)
+			cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.CITY_SEARCH)
+				.find(COMBOBOX_SELECTORS.INPUT)
 				.should('have.attr', 'aria-invalid', 'true')
 				.and('have.css', 'background-color', 'rgb(58, 34, 32)')
 			cy.get('@onSubmit').should('not.have.been.called')

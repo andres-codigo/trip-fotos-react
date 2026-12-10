@@ -196,4 +196,10 @@ describe('toPhotoCityNames', () => {
 		expect(toPhotoCityNames(['/a.jpg'], undefined, cities)).toEqual([''])
 		expect(toPhotoCityNames(undefined, undefined)).toEqual([])
 	})
+
+	it('names no photo of a one-city trip', () => {
+		expect(
+			toPhotoCityNames(['/a.jpg', '/b.jpg'], ['p1', 'p1'], [cities[1]]),
+		).toEqual(['', ''])
+	})
 })
