@@ -107,8 +107,8 @@ describe('useVerifyEmail', () => {
 		})
 
 		it.each([
-			['sent', {}],
-			['not sent', { rejected: true }],
+			['the email was sent', {}],
+			['the email was not sent', { rejected: true }],
 		])(
 			'goes back to idle after the cooldown when %s',
 			async (_, outcome) => {
@@ -185,7 +185,7 @@ describe('useVerifyEmail', () => {
 
 	describe('while busy', () => {
 		it.each([
-			['sending', 'resend'],
+			['resending', 'resend'],
 			['checking', 'check'],
 		])('ignores both actions while %s', async (_, first) => {
 			const pending = deferred()

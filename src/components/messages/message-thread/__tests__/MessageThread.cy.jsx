@@ -1,3 +1,4 @@
+import { REQUEST_STATUS } from '@/constants/api'
 import {
 	MESSAGE_BUBBLE_SELECTORS,
 	MESSAGE_THREAD_SELECTORS,
@@ -15,7 +16,7 @@ const makeMessages = (count, start) =>
 		senderId: index % 3 === 0 ? 'me' : 'other',
 		message: `Message ${index} about the trip to Lisbon and the trams.`,
 		createdAt: start + index * 60 * 1000,
-		status: 'sent',
+		status: REQUEST_STATUS.SENT,
 	}))
 
 const mountThread = (props = {}) =>
@@ -68,7 +69,7 @@ describe('<MessageThread />', () => {
 									senderId: 'me',
 									message: 'Just sent',
 									createdAt: now,
-									status: 'sending',
+									status: REQUEST_STATUS.SENDING,
 								},
 							]}
 							userId="me"
@@ -110,9 +111,9 @@ describe('<MessageThread />', () => {
 				/>
 			</main>
 		)
-		cy.mount(thread('sending')).then(({ rerender }) => {
+		cy.mount(thread(REQUEST_STATUS.SENDING)).then(({ rerender }) => {
 			cy.get(MESSAGE_BUBBLE_SELECTORS.SENDING).should('exist')
-			cy.then(() => rerender(thread('failed')))
+			cy.then(() => rerender(thread(REQUEST_STATUS.FAILED)))
 		})
 
 		cy.get(MESSAGE_BUBBLE_SELECTORS.TRY_AGAIN).should('exist')

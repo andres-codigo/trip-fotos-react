@@ -18,6 +18,7 @@ import { MOCK_PHOTON_TOKYO_RESPONSE } from '../../src/constants/test/mock-data/m
 import { TEST_USERS } from '../../src/constants/config/users'
 import { VIEWPORTS } from '../../src/constants/config/viewports'
 import { EMULATOR_OWNER_AUTH } from '../../src/constants/test/mock-data/mock-api'
+import { REQUEST_STATUS } from '../../src/constants/api/status'
 
 ////
 // HELPERS
@@ -44,7 +45,7 @@ Cypress.Commands.add('createMockStore', (signedIn = null) => {
 				isTraveller: false,
 				travellers: [],
 				lastFetch: null,
-				status: 'idle',
+				status: REQUEST_STATUS.IDLE,
 				error: null,
 			},
 			messages: {

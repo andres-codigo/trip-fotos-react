@@ -10,7 +10,7 @@ const renderDrop = (props = {}) =>
 		<FileDrop
 			onFilesDropped={vi.fn()}
 			{...props}>
-			{({ isActive }) => <span>{isActive ? 'active' : 'idle'}</span>}
+			{({ isActive }) => <span>{isActive ? 'active' : 'inactive'}</span>}
 		</FileDrop>,
 	)
 
@@ -51,7 +51,7 @@ describe('<FileDrop />', () => {
 		expect(screen.getByText('active')).toBeInTheDocument()
 
 		act(() => vi.advanceTimersByTime(50))
-		expect(screen.getByText('idle')).toBeInTheDocument()
+		expect(screen.getByText('inactive')).toBeInTheDocument()
 	})
 
 	it('stays active when re-entered before the delay ends', () => {

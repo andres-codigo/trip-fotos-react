@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { matchPath, useNavigate, useLocation } from 'react-router-dom'
 
-import { API_DATABASE } from '@/constants/api'
+import { API_DATABASE, REQUEST_STATUS } from '@/constants/api'
 import {
 	AUTH_FORM_CONFIG,
 	PASSWORD_RESET_CONFIG,
@@ -42,7 +42,7 @@ import UserAuthenticationForm from '@/components/forms/user-authentication/UserA
 import { TEST_IDS } from '@/constants/test'
 
 const RESET_MODE = 'reset'
-const RESET_IDLE = { status: 'idle', error: '', sentTo: '' }
+const RESET_IDLE = { status: REQUEST_STATUS.IDLE, error: '', sentTo: '' }
 const VERIFY_MODE = 'verify'
 const VERIFY_IDLE = {
 	email: '',
@@ -303,12 +303,12 @@ const Authentication = () => {
 	const closeReset = () => switchView(API_DATABASE.AUTH_LOGIN_MODE)
 
 	const sendReset = async (address) => {
-		setReset({ status: 'sending', error: '', sentTo: '' })
+		setReset({ status: REQUEST_STATUS.SENDING, error: '', sentTo: '' })
 		const result = await dispatch(sendPasswordReset(address))
 
 		if (sendPasswordReset.rejected.match(result)) {
 			setReset({
-				status: 'idle',
+				status: REQUEST_STATUS.IDLE,
 				error: handleApiError(
 					result.payload,
 					ERROR_MESSAGES.PASSWORD_RESET_FAILED,
@@ -319,7 +319,7 @@ const Authentication = () => {
 		}
 
 		setEmail(address)
-		setReset({ status: 'sent', error: '', sentTo: address })
+		setReset({ status: REQUEST_STATUS.SENT, error: '', sentTo: address })
 	}
 
 	const handleError = () => setError(null)

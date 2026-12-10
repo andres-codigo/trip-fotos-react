@@ -1,3 +1,4 @@
+import { REQUEST_STATUS } from '@/constants/api'
 import { MESSAGE_BUBBLE_SELECTORS, MOCK_PEOPLE } from '@/constants/test'
 
 import MessageBubble from '@/components/messages/message-bubble/MessageBubble'
@@ -115,7 +116,7 @@ describe('<MessageBubble />', () => {
 	})
 
 	it('dims a sending bubble and puts "Sending…" on the right', () => {
-		mountBubbles({ status: 'sending' })
+		mountBubbles({ status: REQUEST_STATUS.SENDING })
 
 		cy.get(MESSAGE_BUBBLE_SELECTORS.TEXT)
 			.last()
@@ -127,7 +128,7 @@ describe('<MessageBubble />', () => {
 	})
 
 	it('draws a failed bubble with a dashed danger border and a 44px Try again', () => {
-		mountBubbles({ status: 'failed' })
+		mountBubbles({ status: REQUEST_STATUS.FAILED })
 
 		cy.get(MESSAGE_BUBBLE_SELECTORS.TEXT)
 			.last()

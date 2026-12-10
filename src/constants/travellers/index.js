@@ -1,3 +1,5 @@
+import { REQUEST_STATUS } from '../api/status.js'
+
 // Legacy fixed cities: older records store these ids instead of { id, city, region, country }
 export const TRAVELLER_REGISTRATION_CITIES = [
 	{ id: 'tokyo', label: 'Tokyo, Japan' },
@@ -417,8 +419,8 @@ export const MESSAGES_CONFIG = Object.freeze({
 })
 
 export const CITY_SEARCH_STATUS = Object.freeze({
-	IDLE: 'idle',
-	LOADING: 'loading',
+	IDLE: REQUEST_STATUS.IDLE,
+	LOADING: REQUEST_STATUS.LOADING,
 	SUCCESS: 'success',
 	ERROR: 'error',
 })

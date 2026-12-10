@@ -23,7 +23,7 @@ import {
 } from '@/constants/test'
 
 import { ERROR_MESSAGES } from '@/constants/errors'
-import { API_ERROR_MESSAGE } from '@/constants/api'
+import { API_ERROR_MESSAGE, REQUEST_STATUS } from '@/constants/api'
 
 import {
 	authActions,
@@ -168,7 +168,7 @@ describe('travellersSlice', () => {
 					publicTrips: [],
 					selectedTraveller: null,
 					lastFetch: null,
-					status: 'idle',
+					status: REQUEST_STATUS.IDLE,
 					error: null,
 					uploadProgress: null,
 				})
@@ -193,7 +193,7 @@ describe('travellersSlice', () => {
 					expect(fetch).not.toHaveBeenCalled()
 					const state = store.getState().travellers
 					expect(state.travellerName).toBe(MOCK_USER.FULL_NAME)
-					expect(state.status).toBe('succeeded')
+					expect(state.status).toBe(REQUEST_STATUS.SUCCEEDED)
 				})
 			})
 
@@ -212,7 +212,7 @@ describe('travellersSlice', () => {
 
 					const state = store.getState().travellers
 					expect(state.travellerName).toBe('')
-					expect(state.status).toBe('failed')
+					expect(state.status).toBe(REQUEST_STATUS.FAILED)
 				})
 
 				it('should pass the profile update error and traveller name to handleApiError', async () => {
@@ -882,7 +882,7 @@ describe('travellersSlice', () => {
 				)
 
 				const state = store.getState().travellers
-				expect(state.status).toBe('failed')
+				expect(state.status).toBe(REQUEST_STATUS.FAILED)
 				expect(state.isTraveller).toBe(false)
 				expect(state.travellers).toEqual([])
 			})
@@ -1019,7 +1019,7 @@ describe('travellersSlice', () => {
 				)
 
 				const state = store.getState().travellers
-				expect(state.status).toBe('failed')
+				expect(state.status).toBe(REQUEST_STATUS.FAILED)
 				expect(state.isTraveller).toBe(false)
 				expect(state.travellers).toEqual([])
 			})
@@ -1071,7 +1071,7 @@ describe('travellersSlice', () => {
 						travellers: [existing, { id: 'someone-else' }],
 						selectedTraveller: existing,
 						lastFetch: null,
-						status: 'idle',
+						status: REQUEST_STATUS.IDLE,
 						error: null,
 						uploadProgress: null,
 					},
@@ -1331,7 +1331,7 @@ describe('travellersSlice', () => {
 					...mockTravellerData,
 					id: mockId,
 				})
-				expect(state.status).toBe('succeeded')
+				expect(state.status).toBe(REQUEST_STATUS.SUCCEEDED)
 			})
 		})
 
@@ -1355,7 +1355,7 @@ describe('travellersSlice', () => {
 				expect(handleApiError).toHaveBeenCalled()
 
 				const state = store.getState().travellers
-				expect(state.status).toBe('failed')
+				expect(state.status).toBe(REQUEST_STATUS.FAILED)
 				expect(state.error).toContain(
 					`${API_ERROR_MESSAGE.LOAD_TRAVELLER_CATCH}${mockId}`,
 				)
@@ -1368,7 +1368,7 @@ describe('travellersSlice', () => {
 
 				expect(result.meta.requestStatus).toBe('rejected')
 				const state = store.getState().travellers
-				expect(state.status).toBe('failed')
+				expect(state.status).toBe(REQUEST_STATUS.FAILED)
 			})
 
 			it('should clear a persisted selected traveller that no longer exists', async () => {
@@ -1403,7 +1403,7 @@ describe('travellersSlice', () => {
 							isTraveller: false,
 							travellers: cachedTravellers,
 							lastFetch: recentTimestamp,
-							status: 'idle',
+							status: REQUEST_STATUS.IDLE,
 							error: null,
 						},
 					},
@@ -1436,7 +1436,7 @@ describe('travellersSlice', () => {
 							isTraveller: false,
 							travellers: cachedTravellers,
 							lastFetch: recentTimestamp,
-							status: 'idle',
+							status: REQUEST_STATUS.IDLE,
 							error: null,
 						},
 					},
@@ -1528,7 +1528,7 @@ describe('travellersSlice', () => {
 						],
 						selectedTraveller: { id: travellerId },
 						lastFetch: new Date().getTime(),
-						status: 'idle',
+						status: REQUEST_STATUS.IDLE,
 						error: null,
 					},
 				},
@@ -1598,7 +1598,7 @@ describe('travellersSlice', () => {
 				)
 
 				const state = testStore.getState().travellers
-				expect(state.status).toBe('succeeded')
+				expect(state.status).toBe(REQUEST_STATUS.SUCCEEDED)
 				expect(state.travellers.map(({ id }) => id)).toEqual([
 					remainingTraveller.id,
 				])
@@ -1615,7 +1615,7 @@ describe('travellersSlice', () => {
 							travellers: [{ id: MOCK_USER.USER_ID, files }],
 							selectedTraveller: null,
 							lastFetch: new Date().getTime(),
-							status: 'idle',
+							status: REQUEST_STATUS.IDLE,
 							error: null,
 						},
 					},
@@ -1731,7 +1731,7 @@ describe('travellersSlice', () => {
 				check()
 
 				const state = testStore.getState().travellers
-				expect(state.status).toBe('failed')
+				expect(state.status).toBe(REQUEST_STATUS.FAILED)
 				expect(state.error).toContain(
 					`${API_ERROR_MESSAGE.DELETE_TRAVELLER_CATCH}${travellerId}`,
 				)

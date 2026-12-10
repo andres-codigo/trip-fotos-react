@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { REQUEST_STATUS } from '@/constants/api'
 import {
 	CONVERSATION_SKELETON,
 	MESSAGE_BUBBLE,
@@ -151,7 +152,7 @@ describe('<MessageThread />', () => {
 	it('retries a failed message by id', () => {
 		const onRetry = vi.fn()
 		renderThread({
-			messages: [{ ...messages[2], status: 'failed' }],
+			messages: [{ ...messages[2], status: REQUEST_STATUS.FAILED }],
 			onRetry,
 		})
 

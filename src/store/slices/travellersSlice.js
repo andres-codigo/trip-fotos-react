@@ -12,7 +12,11 @@ import {
 } from '@/services/firebase/firebase'
 
 import { TRAVELLERS_ACTION_TYPES } from '@/constants/redux'
-import { API_DATABASE, API_ERROR_MESSAGE } from '@/constants/api'
+import {
+	API_DATABASE,
+	API_ERROR_MESSAGE,
+	REQUEST_STATUS,
+} from '@/constants/api'
 import { ERROR_MESSAGES } from '@/constants/errors'
 import { STORAGE_CACHE_CONTROL } from '@/constants/firebase'
 import { GLOBAL } from '@/constants/ui'
@@ -755,7 +759,7 @@ const travellersSlice = createSlice({
 		publicTrips: [],
 		selectedTraveller: null,
 		lastFetch: null,
-		status: 'idle',
+		status: REQUEST_STATUS.IDLE,
 		error: null,
 		uploadProgress: null,
 	},
@@ -780,54 +784,54 @@ const travellersSlice = createSlice({
 		builder
 			// TRAVELLER_NAME async thunk handlers
 			.addCase(travellerName.pending, (state) => {
-				state.status = 'loading'
+				state.status = REQUEST_STATUS.LOADING
 			})
 			.addCase(travellerName.fulfilled, (state, action) => {
-				state.status = 'succeeded'
+				state.status = REQUEST_STATUS.SUCCEEDED
 				state.travellerName = action.payload
 			})
 			.addCase(travellerName.rejected, (state, action) => {
-				state.status = 'failed'
+				state.status = REQUEST_STATUS.FAILED
 				state.error = action.payload
 			})
 
 			// UPDATE_TRAVELLERS async thunk handlers
 			.addCase(updateTravellers.pending, (state) => {
-				state.status = 'loading'
+				state.status = REQUEST_STATUS.LOADING
 			})
 			.addCase(updateTravellers.fulfilled, (state, action) => {
-				state.status = 'succeeded'
+				state.status = REQUEST_STATUS.SUCCEEDED
 				state.travellers = action.payload
 			})
 			.addCase(updateTravellers.rejected, (state, action) => {
-				state.status = 'failed'
+				state.status = REQUEST_STATUS.FAILED
 				state.error = action.payload
 			})
 
 			// LOAD_TRAVELLERS async thunk handlers
 			.addCase(loadTravellers.pending, (state) => {
-				state.status = 'loading'
+				state.status = REQUEST_STATUS.LOADING
 			})
 			.addCase(loadTravellers.fulfilled, (state, action) => {
-				state.status = 'succeeded'
+				state.status = REQUEST_STATUS.SUCCEEDED
 				state.travellers = action.payload
 			})
 			.addCase(loadTravellers.rejected, (state, action) => {
-				state.status = 'failed'
+				state.status = REQUEST_STATUS.FAILED
 				state.error = action.payload
 			})
 
 			// LOAD_TRAVELLER async thunk handlers
 			.addCase(loadTraveller.pending, (state) => {
-				state.status = 'loading'
+				state.status = REQUEST_STATUS.LOADING
 				state.error = null
 			})
 			.addCase(loadTraveller.fulfilled, (state, action) => {
-				state.status = 'succeeded'
+				state.status = REQUEST_STATUS.SUCCEEDED
 				state.selectedTraveller = action.payload
 			})
 			.addCase(loadTraveller.rejected, (state, action) => {
-				state.status = 'failed'
+				state.status = REQUEST_STATUS.FAILED
 				state.error = action.payload
 				// The persisted copy may be of a record that no longer exists
 				if (state.selectedTraveller?.id === action.meta.arg) {
@@ -837,29 +841,29 @@ const travellersSlice = createSlice({
 
 			// REGISTER_TRAVELLER async thunk handlers
 			.addCase(registerTraveller.pending, (state) => {
-				state.status = 'loading'
+				state.status = REQUEST_STATUS.LOADING
 				state.uploadProgress = null
 			})
 			.addCase(registerTraveller.fulfilled, (state, action) => {
-				state.status = 'succeeded'
+				state.status = REQUEST_STATUS.SUCCEEDED
 				state.uploadProgress = null
 				state.travellers.unshift(action.payload)
 				state.isTraveller = true
 				state.travellerName = `${action.payload.firstName} ${action.payload.lastName}`
 			})
 			.addCase(registerTraveller.rejected, (state, action) => {
-				state.status = 'failed'
+				state.status = REQUEST_STATUS.FAILED
 				state.uploadProgress = null
 				state.error = action.payload
 			})
 
 			// UPDATE_TRAVELLER async thunk handlers
 			.addCase(updateTraveller.pending, (state) => {
-				state.status = 'loading'
+				state.status = REQUEST_STATUS.LOADING
 				state.uploadProgress = null
 			})
 			.addCase(updateTraveller.fulfilled, (state, action) => {
-				state.status = 'succeeded'
+				state.status = REQUEST_STATUS.SUCCEEDED
 				state.uploadProgress = null
 				state.selectedTraveller = action.payload
 				state.travellers = state.travellers.map((traveller) =>
@@ -870,18 +874,18 @@ const travellersSlice = createSlice({
 				state.travellerName = `${action.payload.firstName} ${action.payload.lastName}`
 			})
 			.addCase(updateTraveller.rejected, (state, action) => {
-				state.status = 'failed'
+				state.status = REQUEST_STATUS.FAILED
 				state.uploadProgress = null
 				state.error = action.payload
 			})
 
 			// DELETE_TRAVELLER async thunk handlers
 			.addCase(deleteTraveller.pending, (state) => {
-				state.status = 'loading'
+				state.status = REQUEST_STATUS.LOADING
 				state.error = null
 			})
 			.addCase(deleteTraveller.fulfilled, (state, action) => {
-				state.status = 'succeeded'
+				state.status = REQUEST_STATUS.SUCCEEDED
 				state.travellers = state.travellers.filter(
 					(traveller) => traveller.id !== action.payload,
 				)
@@ -890,7 +894,7 @@ const travellersSlice = createSlice({
 				}
 			})
 			.addCase(deleteTraveller.rejected, (state, action) => {
-				state.status = 'failed'
+				state.status = REQUEST_STATUS.FAILED
 				state.error = action.payload
 			})
 

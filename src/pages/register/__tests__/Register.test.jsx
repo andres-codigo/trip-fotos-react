@@ -16,6 +16,7 @@ import {
 } from 'react-router-dom'
 
 import { registerTraveller } from '@/store/slices/travellersSlice'
+import { REQUEST_STATUS } from '@/constants/api'
 import {
 	DISCARD_CHANGES_DIALOG,
 	TEST_IDS,
@@ -84,7 +85,11 @@ const createMockStore = (initialState, emailVerified = true) => {
 				},
 			) => state,
 			travellers: (
-				state = { status: 'idle', error: null, uploadProgress: null },
+				state = {
+					status: REQUEST_STATUS.IDLE,
+					error: null,
+					uploadProgress: null,
+				},
 			) => state,
 		},
 		preloadedState: initialState,
@@ -98,7 +103,7 @@ describe('Register', () => {
 	beforeEach(() => {
 		store = createMockStore({
 			travellers: {
-				status: 'idle',
+				status: REQUEST_STATUS.IDLE,
 				error: null,
 			},
 		})
@@ -137,7 +142,7 @@ describe('Register', () => {
 
 	it('shows the verify note instead of the form for an unverified account', () => {
 		store = createMockStore(
-			{ travellers: { status: 'idle', error: null } },
+			{ travellers: { status: REQUEST_STATUS.IDLE, error: null } },
 			false,
 		)
 		renderRegister()
@@ -162,7 +167,11 @@ describe('Register', () => {
 			buttonName = 'Mock Submit',
 		) => {
 			store = createMockStore({
-				travellers: { status: 'loading', error: null, uploadProgress },
+				travellers: {
+					status: REQUEST_STATUS.LOADING,
+					error: null,
+					uploadProgress,
+				},
 			})
 			store.dispatch = vi
 				.fn()
@@ -270,7 +279,7 @@ describe('Register', () => {
 			let rejectUpload
 			store = createMockStore({
 				travellers: {
-					status: 'loading',
+					status: REQUEST_STATUS.LOADING,
 					error: null,
 					uploadProgress: {
 						uploadedFiles: 1,
