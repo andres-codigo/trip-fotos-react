@@ -156,7 +156,7 @@ describe('Logged in as a traveller > Navigation > Scroll position', () => {
 	const WIDTHS = [
 		{
 			name: 'phone tab bar',
-			setViewport: () => cy.viewport(VIEWPORTS.MOBILE.WIDTH, HEIGHT),
+			setViewport: () => cy.viewport(VIEWPORTS.PHONE.WIDTH, HEIGHT),
 			travellers: TAB_BAR_SELECTORS.TRAVELLERS,
 			myTrip: TAB_BAR_SELECTORS.MY_TRIP,
 		},

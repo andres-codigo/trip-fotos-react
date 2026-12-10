@@ -1,15 +1,12 @@
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 
 import * as RadixDialog from '@radix-ui/react-dialog'
 import PropTypes from 'prop-types'
 
 import { SHEET } from '@/constants/test'
-import { GLOBAL } from '@/constants/ui'
 
 import { cn } from '@/utils/cn'
-
-const { CLOSE_SHARE, FLICK_PX_PER_MS } = GLOBAL.SWIPE_TO_CLOSE
-const RESTING = { y: 0, isActive: false }
+import useSwipeToClose from '@/utils/useSwipeToClose'
 
 const CloseIcon = () => (
 	<svg
@@ -42,57 +39,12 @@ const BaseSheet = ({
 	// Radix only returns focus to its own Trigger, so the sheet remembers whatever opened it
 	const openerRef = useRef(null)
 	const contentRef = useRef(null)
-	const gestureRef = useRef(null)
-	const [drag, setDrag] = useState(RESTING)
-
 	// Swipe down on the handle and title row to close; the body keeps its own scrolling and drags
-	const handleTouchStart = (event) => {
-		gestureRef.current = null
-		if (event.touches.length !== 1 || event.target.closest('button')) return
-		gestureRef.current = {
-			y: event.touches[0].clientY,
-			dy: 0,
-			time: event.timeStamp,
-			speed: 0,
-			threshold: (contentRef.current?.offsetHeight ?? 0) * CLOSE_SHARE,
-			isStill: window.matchMedia?.('(prefers-reduced-motion: reduce)')
-				.matches,
-		}
-	}
-
-	const handleTouchMove = (event) => {
-		const gesture = gestureRef.current
-		if (!gesture || event.touches.length !== 1) return
-		const dy = event.touches[0].clientY - gesture.y
-		const elapsed = event.timeStamp - gesture.time
-		if (elapsed > 0) gesture.speed = (dy - gesture.dy) / elapsed
-		gesture.dy = dy
-		gesture.time = event.timeStamp
-		// Under reduced motion the sheet stays put, and a swipe past the threshold still closes it
-		if (!gesture.isStill) setDrag({ y: Math.max(dy, 0), isActive: true })
-	}
-
-	const handleTouchEnd = () => {
-		const gesture = gestureRef.current
-		gestureRef.current = null
-		if (!gesture) return
-		const isPastThreshold =
-			gesture.dy > 0 &&
-			(gesture.dy >= gesture.threshold ||
-				gesture.speed >= FLICK_PX_PER_MS)
-		if (!isPastThreshold) {
-			setDrag(RESTING)
-			return
-		}
-		// The sheet slides away from where it was let go
-		setDrag((previous) => ({ ...previous, isActive: false }))
-		onClose()
-	}
-
-	const handleTouchCancel = () => {
-		gestureRef.current = null
-		setDrag(RESTING)
-	}
+	const { drag, handlers, reset } = useSwipeToClose({
+		onClose,
+		getHeight: () => contentRef.current?.offsetHeight ?? 0,
+		shouldStart: (event) => !event.target.closest('button'),
+	})
 
 	const dragStyle =
 		drag.y > 0
@@ -130,7 +82,7 @@ const BaseSheet = ({
 					// Runs before focus moves into the sheet, so the opener is still focused
 					onOpenAutoFocus={() => {
 						openerRef.current = document.activeElement
-						setDrag(RESTING)
+						reset()
 					}}
 					onCloseAutoFocus={(e) => {
 						e.preventDefault()
@@ -142,10 +94,7 @@ const BaseSheet = ({
 					{/* touch-none: the browser leaves the swipe to the sheet rather than scrolling the page */}
 					<div
 						className="flex-none touch-none"
-						onTouchStart={handleTouchStart}
-						onTouchMove={handleTouchMove}
-						onTouchEnd={handleTouchEnd}
-						onTouchCancel={handleTouchCancel}
+						{...handlers}
 						data-cy={SHEET.DRAG_HANDLE}>
 						<div
 							aria-hidden="true"

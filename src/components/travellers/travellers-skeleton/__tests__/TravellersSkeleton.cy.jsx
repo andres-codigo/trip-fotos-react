@@ -3,19 +3,21 @@ import {
 	TRAVELLER_SKELETON_SELECTORS,
 	TRAVELLERS_SKELETON_SELECTORS,
 } from '@/constants/test'
+import { VIEWPORTS } from '@/constants/config'
+import { GLOBAL } from '@/constants/ui'
 
 // The grid's breakpoints: one column, two from 640px, three from 1024px
 const COLUMNS = [
-	[639, 1],
-	[640, 2],
-	[1023, 2],
-	[1024, 3],
+	[GLOBAL.BREAKPOINT.SMALL - 1, 1],
+	[GLOBAL.BREAKPOINT.SMALL, 2],
+	[GLOBAL.BREAKPOINT.TABLET - 1, 2],
+	[GLOBAL.BREAKPOINT.TABLET, 3],
 ]
 
 describe('<TravellersSkeleton />', () => {
 	COLUMNS.forEach(([width, columns]) => {
 		it(`lays the card skeletons out ${columns} across at ${width}px`, () => {
-			cy.viewport(width, 800)
+			cy.viewport(width, VIEWPORTS.DESKTOP.HEIGHT)
 			cy.mount(<TravellersSkeleton />)
 			cy.get(TRAVELLERS_SKELETON_SELECTORS.LIST).should('be.visible')
 			cy.get(TRAVELLER_SKELETON_SELECTORS.ROOT).should(($cards) => {

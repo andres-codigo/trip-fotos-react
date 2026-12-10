@@ -1,6 +1,7 @@
 import { MESSAGE_BUBBLE_SELECTORS } from '@/constants/test'
 
 import MessageBubble from '@/components/messages/message-bubble/MessageBubble'
+import { VIEWPORTS } from '@/constants/config'
 
 const LONG_MESSAGE = 'Lisbon trams and miradouros at sunset. '.repeat(6)
 const CREATED_AT = new Date(2026, 10, 10, 9, 5).getTime()
@@ -48,7 +49,7 @@ describe('<MessageBubble />', () => {
 	})
 
 	it('stops a long bubble at 34rem in a wide thread, about 70 characters a line', () => {
-		cy.viewport(1000, 600)
+		cy.viewport(VIEWPORTS.DESKTOP.WIDTH, VIEWPORTS.DESKTOP.HEIGHT)
 		// A div, as the global main rule would stretch a main to the viewport
 		cy.mount(
 			<div className="flex w-[760px] flex-col gap-1.5 bg-bg p-0">

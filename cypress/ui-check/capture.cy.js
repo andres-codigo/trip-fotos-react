@@ -68,6 +68,7 @@ import {
 } from '../../src/constants/test/selectors/pages'
 import { PATHS } from '../../src/constants/ui/paths'
 import { GLOBAL } from '../../src/constants/ui/global'
+import { VIEWPORTS } from '../../src/constants/config/viewports'
 import { APP_ERROR_CONFIG } from '../../src/constants/ui/navigation'
 import { sdkSessionOf } from '../support/utils/authHelpers'
 import { TEST_USERS } from '../../src/constants/config/users'
@@ -107,7 +108,9 @@ const ONLY = parseOnly(Cypress.expose('UI_CHECK_ONLY'))
 const SCREENSHOT = { overwrite: true }
 // The lightbox fills the screen; a full-page shot hides the scrollbar and widens its photo track without a re-snap, which a real resize never does. A fixed sheet or dialog repeats down a full-page shot, so an open one is shot as the screen shows it too
 const VIEWPORT_SHOT = { capture: 'viewport' }
-const HEIGHT = 900
+const HEIGHT = VIEWPORTS.DESKTOP.HEIGHT
+// Viewport shots are cut at the browser window's height
+const WINDOW_HEIGHT = 720
 const BROKEN_IMAGE_ID = 'ui-check-broken-image'
 const BROKEN_IMAGE_URL = 'http://localhost:1/unreachable.png'
 const TIMEOUT = 10000
@@ -429,7 +432,7 @@ const UNKNOWN_CID = conversationId(ME, UNKNOWN_ID)
 const threadPath = (cid) => `${PATHS.MESSAGES}/${cid}`
 const OTHER_NAME = 'Jane Smith'
 // Messages is a list beside the open thread from 1024px; below it, the list and the thread are separate screens
-const isSplit = (width) => width >= 1024
+const isSplit = (width) => width >= GLOBAL.BREAKPOINT.TABLET
 
 // Opening a thread marks it read, so each width puts the unread state back first
 const markUnread = () =>
@@ -616,9 +619,9 @@ const fallbackThenLoading = ({ path, chunk, data, loading, name }) => {
 // Leaves by the tab bar at and below 768px and by the header link above it, then shows the dialog with Keep editing focused, then Discard. Viewport shots, as the dialog is fixed to the window
 const discardDialogShots = (name, width) => {
 	const { ROOT, KEEP, DISCARD } = DISCARD_CHANGES_DIALOG_SELECTORS
-	cy.viewport(width, 720)
+	cy.viewport(width, WINDOW_HEIGHT)
 	cy.get(
-		width <= 768
+		width <= GLOBAL.BREAKPOINT.MOBILE
 			? TAB_BAR_SELECTORS.TRAVELLERS
 			: TOP_NAVIGATION_SELECTORS.NAV_MENU_ITEM_TRAVELLERS,
 	).click()
@@ -1010,7 +1013,7 @@ describe(`UI check capture (${LABEL})`, () => {
 					cy.get(STRIP).should('not.exist')
 					// The unread count arrives after the page settles, so the shot waits for it
 					cy.get(
-						width <= 768
+						width <= GLOBAL.BREAKPOINT.MOBILE
 							? TAB_BAR_SELECTORS.UNREAD
 							: TOP_NAVIGATION_SELECTORS.TOTAL_MESSAGES,
 					).should('be.visible')
@@ -2200,7 +2203,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				forcePseudo(closeButton, [], { scroll: false })
 
 				// Mid swipe down: the photo follows the finger and the backdrop fades; a last move that goes nowhere makes the release slow, so it springs back
-				if (width < 768) {
+				if (width < GLOBAL.BREAKPOINT.MOBILE) {
 					const touchAt = (type, clientY) =>
 						cy
 							.get(COMMON_SELECTORS.IMAGE_GALLERY_STAGE)
@@ -2250,19 +2253,24 @@ describe(`UI check capture (${LABEL})`, () => {
 					.and('be.visible')
 				shot(`photo-states-lightbox-panorama-${width}`, VIEWPORT_SHOT)
 				// Phones held sideways keep the arrows in the bottom row, lined up with the title and Close
-				if (width === 1280) {
+				if (width === VIEWPORTS.DESKTOP.WIDTH) {
 					;[
-						[667, 375],
-						[844, 390],
-						[932, 430],
-					].forEach(([landscapeWidth, landscapeHeight]) => {
-						cy.viewport(landscapeWidth, landscapeHeight)
-						settleOn(5)
-						shot(
-							`photo-states-lightbox-landscape-${landscapeWidth}x${landscapeHeight}`,
-							VIEWPORT_SHOT,
-						)
-					})
+						VIEWPORTS.SMALL_PHONE_LANDSCAPE,
+						VIEWPORTS.PHONE_LANDSCAPE,
+						VIEWPORTS.LARGE_PHONE_LANDSCAPE,
+					].forEach(
+						({
+							WIDTH: landscapeWidth,
+							HEIGHT: landscapeHeight,
+						}) => {
+							cy.viewport(landscapeWidth, landscapeHeight)
+							settleOn(5)
+							shot(
+								`photo-states-lightbox-landscape-${landscapeWidth}x${landscapeHeight}`,
+								VIEWPORT_SHOT,
+							)
+						},
+					)
 					cy.viewport(width, HEIGHT)
 					settleOn(5)
 				}
@@ -2317,7 +2325,7 @@ describe(`UI check capture (${LABEL})`, () => {
 			})
 
 			// A 2x screen picks the 640 thumbnails: same layout, so only the sources change
-			cy.viewport(390, HEIGHT)
+			cy.viewport(VIEWPORTS.PHONE.WIDTH, HEIGHT)
 			cdp('Emulation.setDeviceMetricsOverride', {
 				width: 0,
 				height: 0,
@@ -2425,7 +2433,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				shot(`paging-last-${width}`)
 			})
 
-			cy.viewport(1280, HEIGHT)
+			cy.viewport(VIEWPORTS.DESKTOP.WIDTH, HEIGHT)
 			visit(PATHS.TRAVELLERS)
 			assertSettled()
 			forcePseudo(TRAVELLERS_LIST_SELECTORS.SHOW_MORE, ['hover'])
@@ -2530,7 +2538,7 @@ describe(`UI check capture (${LABEL})`, () => {
 		})
 
 		capture('hover-focus', () => {
-			cy.viewport(1280, HEIGHT)
+			cy.viewport(VIEWPORTS.DESKTOP.WIDTH, HEIGHT)
 			visit(PATHS.TRAVELLERS)
 			cy.get(TRAVELLERS_LIST_SELECTORS.TRAVELLER_ITEM).should('exist')
 			assertSettled()
@@ -2867,7 +2875,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				shot(`register-validation-${width}`)
 			})
 
-			cy.viewport(1280, HEIGHT)
+			cy.viewport(VIEWPORTS.DESKTOP.WIDTH, HEIGHT)
 			visit(PATHS.REGISTER)
 			cy.selectCity()
 			// Ten photos, so the count and the percent can be seen to move together
@@ -3060,7 +3068,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				shot(`nav-unread-count-${width}`)
 				// Below the desktop nav the count sits on the tab bar's Messages
 				cy.get(
-					width <= 768
+					width <= GLOBAL.BREAKPOINT.MOBILE
 						? TAB_BAR_SELECTORS.UNREAD
 						: TOP_NAVIGATION_SELECTORS.TOTAL_MESSAGES,
 				).should('be.visible')
@@ -3229,7 +3237,7 @@ describe(`UI check capture (${LABEL})`, () => {
 			})
 
 			// A real send and a real delete
-			cy.viewport(1280, HEIGHT)
+			cy.viewport(VIEWPORTS.DESKTOP.WIDTH, HEIGHT)
 			openThread(OTHER_CID)
 			cy.get(REPLY_BOX_SELECTORS.INPUT).type(
 				'Sent by the capture script.',
@@ -3320,16 +3328,16 @@ describe(`UI check capture (${LABEL})`, () => {
 				assertSettled()
 				freezeAnimation()
 				// Hover and keyboard focus on the places, inline above 768px and in the tab bar at and below it. Viewport shots are cut at the browser window's 720px, so the viewport matches it
-				cy.viewport(width, 720)
+				cy.viewport(width, WINDOW_HEIGHT)
 				const place =
-					width <= 768
+					width <= GLOBAL.BREAKPOINT.MOBILE
 						? TAB_BAR_SELECTORS.MY_TRIP
 						: TOP_NAVIGATION_SELECTORS.NAV_MENU_ITEM_MY_TRIP
 				forcePseudo(place, ['hover'], { scroll: false })
 				shot(`nav-hover-${width}`, { capture: 'viewport' })
 				// The current place hovered: its bar stays and its label takes on-header-active on the header-active fill
 				const current =
-					width <= 768
+					width <= GLOBAL.BREAKPOINT.MOBILE
 						? TAB_BAR_SELECTORS.TRAVELLERS
 						: TOP_NAVIGATION_SELECTORS.NAV_MENU_ITEM_TRAVELLERS
 				forcePseudo(place, [], { scroll: false })
@@ -3359,7 +3367,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				cy.get(ACCOUNT_MENU_SELECTORS.BUTTON).click()
 
 				// The foot of the page on a phone: the footer must clear the docked tab bar
-				if (width <= 768) {
+				if (width <= GLOBAL.BREAKPOINT.MOBILE) {
 					cy.scrollTo('bottom')
 					cy.get(FOOTER_SELECTORS.PRIVACY_LINK).then(($privacy) => {
 						cy.get(TAB_BAR_SELECTORS.ROOT).then(($bar) => {
@@ -3494,7 +3502,7 @@ describe(`UI check capture (${LABEL})`, () => {
 
 		// Phones held sideways: the header gutter, the title gap and the Account forms, which must not raise the keyboard
 		capture('landscape-phones', () => {
-			cy.viewport(390, 844)
+			cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 			visit(`${ownTripPath}#photos`)
 			cy.get(TRAVELLER_DETAIL_SELECTORS.IMAGES_LIST).should('be.visible')
 			assertSettled()
@@ -3502,35 +3510,33 @@ describe(`UI check capture (${LABEL})`, () => {
 			shot('photos-anchor-390', { capture: 'viewport' })
 
 			// One column scrolls to the photos; from 1024px they sit at the top beside the profile, so the page stays put with the back link in view
-			;[
-				[768, 1024],
-				[1024, 768],
-				[1280, 800],
-			].forEach(([width, height]) => {
-				cy.viewport(width, height)
-				visit(`${ownTripPath}#photos`)
-				cy.get(TRAVELLER_DETAIL_SELECTORS.IMAGES_LIST).should(
-					'be.visible',
-				)
-				assertSettled()
-				freezeAnimation()
-				shot(`photos-anchor-${width}x${height}`, {
-					capture: 'viewport',
-				})
+			;[VIEWPORTS.TABLET, VIEWPORTS.LAPTOP, VIEWPORTS.DESKTOP].forEach(
+				({ WIDTH: width, HEIGHT: height }) => {
+					cy.viewport(width, height)
+					visit(`${ownTripPath}#photos`)
+					cy.get(TRAVELLER_DETAIL_SELECTORS.IMAGES_LIST).should(
+						'be.visible',
+					)
+					assertSettled()
+					freezeAnimation()
+					shot(`photos-anchor-${width}x${height}`, {
+						capture: 'viewport',
+					})
 
-				visit(`${editTripPath}#photos`)
-				cy.get(TRIP_PHOTOS_SELECTORS.TILE).should('have.length', 4)
-				assertSettled()
-				freezeAnimation()
-				shot(`edit-photos-anchor-${width}x${height}`, {
-					capture: 'viewport',
-				})
-			})
+					visit(`${editTripPath}#photos`)
+					cy.get(TRIP_PHOTOS_SELECTORS.TILE).should('have.length', 4)
+					assertSettled()
+					freezeAnimation()
+					shot(`edit-photos-anchor-${width}x${height}`, {
+						capture: 'viewport',
+					})
+				},
+			)
 			;[
-				[667, 375],
-				[844, 390],
-				[932, 430],
-			].forEach(([width, height]) => {
+				VIEWPORTS.SMALL_PHONE_LANDSCAPE,
+				VIEWPORTS.PHONE_LANDSCAPE,
+				VIEWPORTS.LARGE_PHONE_LANDSCAPE,
+			].forEach(({ WIDTH: width, HEIGHT: height }) => {
 				const size = `${width}x${height}`
 				const settledShot = (name) => {
 					assertSettled()
@@ -3824,7 +3830,7 @@ describe(`UI check capture (${LABEL})`, () => {
 
 				// See all from far down the list (no seeded card has six photos, so the same in-app navigation goes through history): the loading page starts at the top, not part-way down under the header
 				// A phone's visible height, so the loading page is taller than the screen and a kept scroll position would show
-				cy.viewport(width, 640)
+				cy.viewport(width, VIEWPORTS.NARROW_PHONE.HEIGHT)
 				visit(PATHS.TRAVELLERS)
 				assertSettled()
 				cy.scrollTo(0, 1500)
@@ -3891,7 +3897,7 @@ describe(`UI check capture (${LABEL})`, () => {
 		})
 
 		capture('edit-save', () => {
-			cy.viewport(390, HEIGHT)
+			cy.viewport(VIEWPORTS.PHONE.WIDTH, HEIGHT)
 			interceptOnce('PATCH', '**/.json*', {
 				statusCode: 500,
 				body: {},
@@ -3918,7 +3924,7 @@ describe(`UI check capture (${LABEL})`, () => {
 			cy.waitForSuccess(shows(TRAVELLER_DETAIL_SELECTORS.SAVED_ALERT))
 
 			// A real Storage emulator upload, slowed so the progress bar stays on screen
-			cy.viewport(1280, HEIGHT)
+			cy.viewport(VIEWPORTS.DESKTOP.WIDTH, HEIGHT)
 			visit(editTripPath)
 			cy.get(TRIP_PHOTOS_SELECTORS.TILE).should('have.length', 4)
 			cy.get(FILE_UPLOADER_SELECTORS.FILE_DROP_INPUT).selectFile(
@@ -3985,7 +3991,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				cy.get(EDIT_TRIP_SELECTORS.DELETE_CANCEL).click()
 			})
 
-			cy.viewport(390, HEIGHT)
+			cy.viewport(VIEWPORTS.PHONE.WIDTH, HEIGHT)
 			// The record and its public summary go in one root update
 			const recordDelete = '**/.json*'
 			interceptOnce('PATCH', recordDelete, {
@@ -4054,7 +4060,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				shot(`delete-account-dialog-${width}`, VIEWPORT_SHOT)
 			})
 
-			cy.viewport(390, HEIGHT)
+			cy.viewport(VIEWPORTS.PHONE.WIDTH, HEIGHT)
 			openDeleteDialog()
 			cy.get(DIALOG.CONFIRM).click()
 			cy.get(DIALOG.PASSWORD_INPUT).should('have.focus')

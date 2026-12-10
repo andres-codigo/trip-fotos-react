@@ -11,6 +11,7 @@ import authenticationReducer from '@/store/slices/authenticationSlice'
 import travellersReducer from '@/store/slices/travellersSlice'
 
 import AuthAction from '@/pages/auth-action/AuthAction'
+import { VIEWPORTS } from '@/constants/config'
 
 const CODE = 'one-time-code'
 const EMAIL = 'ada@example.com'
@@ -40,7 +41,7 @@ describe('<AuthAction />', () => {
 	// The one integration check: Vitest mocks the auth thunks, so this runs the real REST calls and their error mapping
 	describe('Integration through the real auth thunks', () => {
 		it('checks the reset code, saves the new password and shows the done card', () => {
-			cy.viewport(390, 800)
+			cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 			cy.intercept('POST', RESET_PASSWORD_URL, (req) => {
 				req.alias = req.body.newPassword ? 'save' : 'check'
 				req.reply({ email: EMAIL, requestType: 'PASSWORD_RESET' })
@@ -175,7 +176,7 @@ describe('<AuthAction />', () => {
 		},
 	].forEach(({ state, mode, stub, act, ready }) => {
 		it(`has no axe violations on ${state}`, () => {
-			cy.viewport(390, 800)
+			cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 			stub()
 			mountPage(mode)
 			act?.()

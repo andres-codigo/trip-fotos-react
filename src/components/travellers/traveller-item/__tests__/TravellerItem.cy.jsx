@@ -6,6 +6,7 @@ import travellersReducer from '@/store/slices/travellersSlice'
 
 import { COMMON_SELECTORS, TRAVELLER_ITEM_SELECTORS } from '@/constants/test'
 import { TRAVELLERS_GRID } from '@/constants/ui'
+import { VIEWPORTS } from '@/constants/config'
 
 const traveller = {
 	id: 'abc',
@@ -94,11 +95,11 @@ describe('<TravellerItem />', () => {
 
 	// The card is narrow in the grid, so a second row of tiles sits as close as the tiles beside each other
 	;[
-		[1280, 340],
-		[390, 330],
+		[VIEWPORTS.DESKTOP.WIDTH, 340],
+		[VIEWPORTS.PHONE.WIDTH, 330],
 	].forEach(([viewport, width]) => {
 		it(`spaces photo rows like the tiles across them at ${viewport}px`, () => {
-			cy.viewport(viewport, 900)
+			cy.viewport(viewport, VIEWPORTS.DESKTOP.HEIGHT)
 			render({ props: { files: photos(4) }, width })
 			cy.get(COMMON_SELECTORS.BASE_IMAGE).should(($tiles) => {
 				const [first, second] = [...$tiles].map((tile) =>
@@ -116,7 +117,7 @@ describe('<TravellerItem />', () => {
 
 	// Cards in a row share their rows: a one-line title must not leave a gap above its description, and the buttons stay under the photos
 	it('keeps each description under its own title and every row level across cards', () => {
-		cy.viewport(1280, 900)
+		cy.viewport(VIEWPORTS.DESKTOP.WIDTH, VIEWPORTS.DESKTOP.HEIGHT)
 		const titles = [
 			'Rain, river and rooftops in Prague',
 			'Neon Tokyo, then slow mornings in Kyoto and the hills',

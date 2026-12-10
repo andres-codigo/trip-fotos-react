@@ -13,8 +13,6 @@ import DeleteAccountDialog from '@/components/forms/delete-account/DeleteAccount
 const { ROOT, ITEMS, CANCEL, CONFIRM } = DELETE_ACCOUNT_DIALOG_SELECTORS
 const PASSWORD_ERROR = getByDataCyError(DELETE_ACCOUNT_DIALOG.PASSWORD_ERROR)
 
-const PHONE = { WIDTH: 390, HEIGHT: 844 }
-
 const rect = (selector) =>
 	cy.get(selector).then(($el) => $el[0].getBoundingClientRect())
 
@@ -36,7 +34,7 @@ describe('<DeleteAccountDialog />', () => {
 		)
 
 	it('at a phone width, stacks the buttons full width with Delete on top', () => {
-		cy.viewport(PHONE.WIDTH, PHONE.HEIGHT)
+		cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 		mount()
 		cy.get(CONFIRM).should('have.text', DELETE_ACCOUNT_CONFIG.DELETE)
 		rect(CONFIRM).then((confirm) => {

@@ -1,6 +1,7 @@
 import { NEW_PASSWORD_FORM_SELECTORS } from '@/constants/test'
 
 import NewPasswordForm from '@/components/forms/new-password/NewPasswordForm'
+import { VIEWPORTS } from '@/constants/config'
 
 describe('<NewPasswordForm />', () => {
 	const mount = (onSubmit = cy.stub().resolves('')) =>
@@ -29,7 +30,7 @@ describe('<NewPasswordForm />', () => {
 	})
 
 	it('fills the narrow card width with its Save button below 1024px', () => {
-		cy.viewport(390, 800)
+		cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 		mount()
 		cy.get(NEW_PASSWORD_FORM_SELECTORS.ROOT).then(($form) => {
 			const formWidth = $form[0].clientWidth

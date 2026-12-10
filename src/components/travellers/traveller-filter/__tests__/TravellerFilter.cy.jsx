@@ -9,6 +9,8 @@ import {
 	TRAVELLER_FILTER_SELECTORS,
 } from '@/constants/test'
 import { TRAVELLER_FILTER_CONFIG, TRIP_TAGS } from '@/constants/travellers'
+import { VIEWPORTS } from '@/constants/config'
+import { GLOBAL } from '@/constants/ui'
 
 const options = [
 	{ id: 'tokyo', label: 'Tokyo, Japan', count: 2 },
@@ -101,7 +103,9 @@ const height = ($element) => $element[0].getBoundingClientRect().height
 
 describe('<TravellerFilter />', () => {
 	describe('desktop, from 769px', () => {
-		beforeEach(() => cy.viewport(1280, 800))
+		beforeEach(() =>
+			cy.viewport(VIEWPORTS.DESKTOP.WIDTH, VIEWPORTS.DESKTOP.HEIGHT),
+		)
 
 		it('shows the row of pills and hides the trigger', () => {
 			cy.mount(<StatefulFilter />)
@@ -112,37 +116,39 @@ describe('<TravellerFilter />', () => {
 		})
 
 		// FilterSkeleton draws the same 72px: a 44px row, an 8px gap and the 20px status line
-		;[769, 1280].forEach((width) => {
-			it(`keeps every pill and Show all trips on one 44px row, 72px with the status, at ${width}px`, () => {
-				cy.viewport(width, 800)
-				cy.mount(
-					<StatefulFilter
-						filterOptions={many}
-						filterTags={tagOptions}
-					/>,
-				)
+		;[GLOBAL.BREAKPOINT.MOBILE + 1, VIEWPORTS.DESKTOP.WIDTH].forEach(
+			(width) => {
+				it(`keeps every pill and Show all trips on one 44px row, 72px with the status, at ${width}px`, () => {
+					cy.viewport(width, VIEWPORTS.DESKTOP.HEIGHT)
+					cy.mount(
+						<StatefulFilter
+							filterOptions={many}
+							filterTags={tagOptions}
+						/>,
+					)
 
-				cy.get(TRAVELLER_FILTER_SELECTORS.ROOT).should(($root) =>
-					expect(height($root)).to.equal(72),
-				)
-				cy.get(TRAVELLER_FILTER_SELECTORS.PILL)
-					.should('have.length', 4)
-					.then(($pills) => {
-						const top = $pills[0].getBoundingClientRect().top
-						;[...$pills].forEach((pill) =>
-							expect(pill.getBoundingClientRect().top).to.equal(
-								top,
-							),
-						)
-						cy.get(TRAVELLER_FILTER_SELECTORS.SHOW_ALL).should(
-							($showAll) =>
+					cy.get(TRAVELLER_FILTER_SELECTORS.ROOT).should(($root) =>
+						expect(height($root)).to.equal(72),
+					)
+					cy.get(TRAVELLER_FILTER_SELECTORS.PILL)
+						.should('have.length', 4)
+						.then(($pills) => {
+							const top = $pills[0].getBoundingClientRect().top
+							;[...$pills].forEach((pill) =>
 								expect(
-									$showAll[0].getBoundingClientRect().top,
+									pill.getBoundingClientRect().top,
 								).to.equal(top),
-						)
-					})
-			})
-		})
+							)
+							cy.get(TRAVELLER_FILTER_SELECTORS.SHOW_ALL).should(
+								($showAll) =>
+									expect(
+										$showAll[0].getBoundingClientRect().top,
+									).to.equal(top),
+							)
+						})
+				})
+			},
+		)
 
 		it('opens the City panel over the cards, without pushing them down', () => {
 			cy.mount(
@@ -223,24 +229,25 @@ describe('<TravellerFilter />', () => {
 	})
 
 	describe('mobile, 768px and below', () => {
-		;[
-			[390, 844],
-			[768, 1024],
-		].forEach(([width, height]) => {
-			it(`shows a 44px trigger instead of the row of pills at ${width}px`, () => {
-				cy.viewport(width, height)
-				cy.mount(<StatefulFilter />)
+		;[VIEWPORTS.PHONE, VIEWPORTS.TABLET].forEach(
+			({ WIDTH: width, HEIGHT: height }) => {
+				it(`shows a 44px trigger instead of the row of pills at ${width}px`, () => {
+					cy.viewport(width, height)
+					cy.mount(<StatefulFilter />)
 
-				cy.get(TRAVELLER_FILTER_SELECTORS.ROOT).should('not.be.visible')
-				cy.get(TRAVELLER_FILTER_SELECTORS.TRIGGER)
-					.should('be.visible')
-					.invoke('outerHeight')
-					.should('be.at.least', 44)
-			})
-		})
+					cy.get(TRAVELLER_FILTER_SELECTORS.ROOT).should(
+						'not.be.visible',
+					)
+					cy.get(TRAVELLER_FILTER_SELECTORS.TRIGGER)
+						.should('be.visible')
+						.invoke('outerHeight')
+						.should('be.at.least', 44)
+				})
+			},
+		)
 
 		it('has no axe violations in the open sheet, and styles the trigger of an active filter', () => {
-			cy.viewport(390, 844)
+			cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 			cy.mount(<StatefulFilter />)
 
 			cy.get(TRAVELLER_FILTER_SELECTORS.TRIGGER).click()
@@ -260,7 +267,7 @@ describe('<TravellerFilter />', () => {
 		})
 
 		it('greys out a city at 0 in the sheet, but not a ticked one', () => {
-			cy.viewport(390, 844)
+			cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 			cy.mount(
 				<StatefulFilter
 					filterOptions={atZero}
@@ -274,7 +281,7 @@ describe('<TravellerFilter />', () => {
 		})
 
 		it('scrolls a long list inside the sheet, keeping the footer in view', () => {
-			cy.viewport(390, 844)
+			cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 			cy.mount(<StatefulFilter filterOptions={many} />)
 
 			cy.get(TRAVELLER_FILTER_SELECTORS.TRIGGER).click()
@@ -282,7 +289,7 @@ describe('<TravellerFilter />', () => {
 			cy.get(TRAVELLER_FILTER_SELECTORS.SHOW_MATCHES).should('be.visible')
 			cy.get(TRAVELLER_FILTER_SELECTORS.SHEET)
 				.invoke('outerHeight')
-				.should('be.at.most', 844)
+				.should('be.at.most', VIEWPORTS.PHONE.HEIGHT)
 		})
 	})
 })

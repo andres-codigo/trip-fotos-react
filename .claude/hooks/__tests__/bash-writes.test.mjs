@@ -22,6 +22,9 @@ describe('writesInRepo', () => {
 		'echo x > "$FILE"',
 		'echo x > "spaced name.txt"',
 		'echo x > /repo/docs/a.md',
+		'echo x > "src/a.txt"',
+		"sed -i 's/a/b/' /tmp/s/a.md README.md",
+		"python3 - <<'EOF'\nopen('/tmp/s/a.md','w')\nopen('src/b.js','w')\nEOF",
 	])('flags %j', (command) => {
 		expect(writes(command)).toBe(true)
 	})
@@ -39,6 +42,10 @@ describe('writesInRepo', () => {
 		'gh issue create --title "t" --body "mentions git rm and sed -i"',
 		'gh pr create --body "$(cat <<\'EOF\'\nuses git rm and > redirects\nEOF\n)"',
 		"gh pr list --json n -q '.[]|select(.n>1)'",
+		'cat src/a.js > "/tmp/s/out.txt"',
+		"sed -i 's/a/b/' /tmp/s/notes.md",
+		"perl -pi -e 's/a/b/' /tmp/s/notes.md",
+		"python3 - <<'EOF'\nopen('/tmp/s/out.md','w').write('x')\nEOF",
 	])('allows %j', (command) => {
 		expect(writes(command, { cwd: '/repo' })).toBe(false)
 	})
@@ -75,6 +82,28 @@ describe('writesInRepo', () => {
 		])('flags %j', (command) => {
 			expect(writes(command)).toBe(true)
 		})
+	})
+
+	describe('passes gitignored targets', () => {
+		const ignored = {
+			isIgnored: (target) => target.startsWith('/repo/__tmp/'),
+		}
+
+		it.each([
+			'cp shot.png __tmp/shot.png',
+			'echo x > __tmp/notes.txt',
+			"sed -i 's/a/b/' __tmp/notes.md",
+			"python3 - <<'EOF'\nopen('__tmp/out.json','w')\nEOF",
+		])('allows %j', (command) => {
+			expect(writes(command, ignored)).toBe(false)
+		})
+
+		it.each(['cp shot.png src/shot.png', "sed -i 's/a/b/' src/a.js"])(
+			'flags %j',
+			(command) => {
+				expect(writes(command, ignored)).toBe(true)
+			},
+		)
 	})
 
 	it('resolves relative targets against the working directory', () => {

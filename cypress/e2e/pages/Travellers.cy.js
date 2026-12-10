@@ -206,7 +206,7 @@ describe('Travellers page > city filter', () => {
 	})
 
 	it('on a phone, greys out the same cities in the sheet and closes it on a swipe down', () => {
-		cy.viewport(VIEWPORTS.MOBILE.WIDTH, VIEWPORTS.MOBILE.HEIGHT)
+		cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 		cy.get(TRAVELLER_FILTER_SELECTORS.TRIGGER).click()
 		cy.get(TRAVELLER_FILTER_SELECTORS.SHEET)
 			.contains(
@@ -283,7 +283,7 @@ describe('Travellers page > logged out', () => {
 	})
 
 	it('refreshes the list on a touch pull from the top of a phone screen, without reloading the page', () => {
-		cy.viewport(VIEWPORTS.MOBILE.WIDTH, VIEWPORTS.MOBILE.HEIGHT)
+		cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 		cy.intercept('GET', '**/publicTrips.json*').as('publicTrips')
 		// A full page reload would drop this marker
 		cy.window().then((win) => {

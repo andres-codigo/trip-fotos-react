@@ -16,13 +16,13 @@ const landscapeAgain = svg(2400, 1201)
 
 // The phone layout runs to 768px inclusive and covers a phone held sideways (480px tall or less); wider, taller screens put the arrows beside the photo
 const viewports = [
-	['mobile', 390, 844, 'bottom'],
-	['tablet', 768, 1024, 'bottom'],
-	['small landscape phone', 667, 375, 'bottom'],
-	['landscape phone', 844, 390, 'bottom'],
-	['large landscape phone', 932, 430, 'bottom'],
-	['laptop', 1024, 768, 'sides'],
-	['desktop', 1280, 800, 'sides'],
+	['mobile', VIEWPORTS.PHONE, 'bottom'],
+	['tablet', VIEWPORTS.TABLET, 'bottom'],
+	['small landscape phone', VIEWPORTS.SMALL_PHONE_LANDSCAPE, 'bottom'],
+	['landscape phone', VIEWPORTS.PHONE_LANDSCAPE, 'bottom'],
+	['large landscape phone', VIEWPORTS.LARGE_PHONE_LANDSCAPE, 'bottom'],
+	['laptop', VIEWPORTS.LAPTOP, 'sides'],
+	['desktop', VIEWPORTS.DESKTOP, 'sides'],
 ]
 
 const mountGallery = (
@@ -54,45 +54,43 @@ const waitForOpen = () =>
 	cy.get('[role="dialog"]').should('have.css', 'opacity', '1')
 
 describe('<ImageGallery />', () => {
-	;[
-		[390, 844],
-		[768, 1024],
-		[1280, 800],
-	].forEach(([width, height]) => {
-		it(`lands every photo in place when stepping with Next at ${width}px`, () => {
-			cy.viewport(width, height)
-			cy.intercept('GET', '/held.jpg', { delay: 60000, body: '' })
-			const urls = [
-				svg(1600, 1200),
-				svg(900, 1600),
-				svg(640, 480),
-				'/held.jpg',
-				svg(1920, 480),
-				'/missing.jpg',
-			]
-			mountGallery(urls, '/?photo=1')
-			urls.forEach((_, position) => {
-				if (position > 0)
-					cy.get(COMMON_SELECTORS.IMAGE_GALLERY_NEXT).click()
-				cy.get(COMMON_SELECTORS.IMAGE_GALLERY_COUNTER).should(
-					'have.text',
-					`${position + 1} of ${urls.length}`,
-				)
-				cy.get(COMMON_SELECTORS.IMAGE_GALLERY_TRACK).should(
-					($track) => {
-						const slide = $track[0].children[position]
-						expect(
-							slide.getBoundingClientRect().left,
-							`photo ${position + 1} left edge`,
-						).to.be.closeTo(
-							$track[0].getBoundingClientRect().left,
-							1,
-						)
-					},
-				)
+	;[VIEWPORTS.PHONE, VIEWPORTS.TABLET, VIEWPORTS.DESKTOP].forEach(
+		({ WIDTH: width, HEIGHT: height }) => {
+			it(`lands every photo in place when stepping with Next at ${width}px`, () => {
+				cy.viewport(width, height)
+				cy.intercept('GET', '/held.jpg', { delay: 60000, body: '' })
+				const urls = [
+					svg(1600, 1200),
+					svg(900, 1600),
+					svg(640, 480),
+					'/held.jpg',
+					svg(1920, 480),
+					'/missing.jpg',
+				]
+				mountGallery(urls, '/?photo=1')
+				urls.forEach((_, position) => {
+					if (position > 0)
+						cy.get(COMMON_SELECTORS.IMAGE_GALLERY_NEXT).click()
+					cy.get(COMMON_SELECTORS.IMAGE_GALLERY_COUNTER).should(
+						'have.text',
+						`${position + 1} of ${urls.length}`,
+					)
+					cy.get(COMMON_SELECTORS.IMAGE_GALLERY_TRACK).should(
+						($track) => {
+							const slide = $track[0].children[position]
+							expect(
+								slide.getBoundingClientRect().left,
+								`photo ${position + 1} left edge`,
+							).to.be.closeTo(
+								$track[0].getBoundingClientRect().left,
+								1,
+							)
+						},
+					)
+				})
 			})
-		})
-	})
+		},
+	)
 
 	it("centres the city's name in the viewer, the pin hanging to its left", () => {
 		cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
@@ -161,7 +159,7 @@ describe('<ImageGallery />', () => {
 	})
 
 	it('keeps the open photo in place when the screen is resized or turned', () => {
-		cy.viewport(390, 844)
+		cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 		mountGallery(
 			[
 				landscape,
@@ -176,7 +174,10 @@ describe('<ImageGallery />', () => {
 			'have.text',
 			'5 of 5',
 		)
-		cy.viewport(844, 390)
+		cy.viewport(
+			VIEWPORTS.PHONE_LANDSCAPE.WIDTH,
+			VIEWPORTS.PHONE_LANDSCAPE.HEIGHT,
+		)
 		cy.get(COMMON_SELECTORS.IMAGE_GALLERY_TRACK).should(($track) => {
 			const slide = $track[0].children[4]
 			expect(slide.getBoundingClientRect().left).to.be.closeTo(
@@ -191,7 +192,7 @@ describe('<ImageGallery />', () => {
 	})
 
 	it('opens the photo a swipe settles on', () => {
-		cy.viewport(390, 844)
+		cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 		mountGallery()
 		openAt(0)
 		cy.get(COMMON_SELECTORS.IMAGE_GALLERY_TRACK).then(($track) =>
@@ -204,7 +205,7 @@ describe('<ImageGallery />', () => {
 		cy.get(COMMON_SELECTORS.IMAGE_GALLERY_NEXT).should('be.disabled')
 	})
 
-	viewports.forEach(([name, width, height, arrows]) => {
+	viewports.forEach(([name, { WIDTH: width, HEIGHT: height }, arrows]) => {
 		;[
 			['landscape', 0],
 			['portrait', 1],
@@ -316,7 +317,7 @@ describe('<ImageGallery />', () => {
 	})
 
 	it('locks the page scroll behind the open lightbox', () => {
-		cy.viewport(1280, 800)
+		cy.viewport(VIEWPORTS.DESKTOP.WIDTH, VIEWPORTS.DESKTOP.HEIGHT)
 		mountGallery()
 		cy.document().then((doc) => {
 			doc.body.style.minHeight = '3000px'

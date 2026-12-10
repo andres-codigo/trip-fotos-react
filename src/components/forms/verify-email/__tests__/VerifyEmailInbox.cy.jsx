@@ -2,6 +2,8 @@ import { VERIFY_EMAIL_CONFIG } from '@/constants/auth'
 import { VERIFY_EMAIL_INBOX_SELECTORS } from '@/constants/test'
 
 import VerifyEmailInbox from '@/components/forms/verify-email/VerifyEmailInbox'
+import { VIEWPORTS } from '@/constants/config'
+import { GLOBAL } from '@/constants/ui'
 
 const EMAIL = 'a.rather.long.address.that.must.wrap@example-domain.com'
 
@@ -35,7 +37,7 @@ describe('<VerifyEmailInbox />', () => {
 	})
 
 	it('wraps a long email inside the status box at a narrow width', () => {
-		cy.viewport(320, 640)
+		cy.viewport(VIEWPORTS.NARROW_PHONE.WIDTH, VIEWPORTS.NARROW_PHONE.HEIGHT)
 		mount()
 		cy.get(VERIFY_EMAIL_INBOX_SELECTORS.STATUS).then(($status) => {
 			const box = $status[0].getBoundingClientRect()
@@ -45,12 +47,12 @@ describe('<VerifyEmailInbox />', () => {
 	})
 
 	it('makes the check button full width below 1024px only', () => {
-		cy.viewport(1000, 800)
+		cy.viewport(GLOBAL.BREAKPOINT.TABLET - 1, VIEWPORTS.DESKTOP.HEIGHT)
 		mount()
 		cy.get(VERIFY_EMAIL_INBOX_SELECTORS.CHECK).then(($button) => {
 			expect($button.outerWidth()).to.equal($button.parent().width())
 		})
-		cy.viewport(1280, 800)
+		cy.viewport(VIEWPORTS.DESKTOP.WIDTH, VIEWPORTS.DESKTOP.HEIGHT)
 		cy.get(VERIFY_EMAIL_INBOX_SELECTORS.CHECK).then(($button) => {
 			expect($button.outerWidth()).to.be.lessThan(
 				$button.parent().width(),

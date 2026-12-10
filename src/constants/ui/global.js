@@ -110,9 +110,14 @@ export const GLOBAL = Object.freeze({
 
 	// BREAKPOINTS
 	BREAKPOINT: {
+		// Photo grids go two to a row at this width and below (the max-width:480px classes in LAYOUT_CLASSES and TravellerDetail)
+		PHOTOS_TWO_UP: 480,
+		// The sm token in tailwind.css
+		SMALL: 640,
+		// The md token, and the mobile variant: the mobile layout includes 768px itself
 		MOBILE: 768,
+		// The lg token, where the desktop layout starts
 		TABLET: 1024,
-		DESKTOP: 1200,
 	},
 
 	// CLASSES

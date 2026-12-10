@@ -78,7 +78,7 @@ describe('Edit Trip page', () => {
 
 	it('asks before the tab bar leaves an unsaved edit: Keep editing keeps it, Discard leaves', () => {
 		const { ROOT, KEEP, DISCARD } = DISCARD_CHANGES_DIALOG_SELECTORS
-		cy.viewport(VIEWPORTS.MOBILE.WIDTH, VIEWPORTS.MOBILE.HEIGHT)
+		cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 		openEditPage()
 		cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.FIRST_NAME_INPUT)
 			.clear()
