@@ -92,11 +92,10 @@ vi.mock('@/constants/api', async (importOriginal) => {
 	return {
 		...actual,
 		API_DATABASE: {
+			...actual.API_DATABASE,
 			URL: 'https://mock-api-url.com/',
 			KEY: 'mock-api-key',
 			POST: 'POST',
-			AUTH_LOGIN_MODE: 'login',
-			AUTH_SIGNUP_MODE: 'signup',
 		},
 		COMMON_HEADERS: {
 			'Content-Type': 'application/json',

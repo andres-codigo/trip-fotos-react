@@ -1,6 +1,6 @@
 import configureTestStore from '@/testUtils/configureTestStore'
 
-import { AUTH_ACTION_CONFIG } from '@/constants/auth'
+import { AUTH_ACTION_CONFIG, AUTH_ACTION_MODES } from '@/constants/auth'
 import {
 	AUTH_ACTION_PAGE_SELECTORS,
 	NEW_PASSWORD_FORM_SELECTORS,
@@ -48,7 +48,7 @@ describe('<AuthAction />', () => {
 				req.alias = req.body.newPassword ? 'save' : 'check'
 				req.reply({ email: EMAIL, requestType: 'PASSWORD_RESET' })
 			})
-			mountPage('resetPassword')
+			mountPage(AUTH_ACTION_MODES.RESET_PASSWORD)
 
 			cy.get(NEW_PASSWORD_FORM_SELECTORS.FOR).should(
 				'have.text',
@@ -94,7 +94,7 @@ describe('<AuthAction />', () => {
 				}
 				req.reply({ email: EMAIL, requestType: 'PASSWORD_RESET' })
 			})
-			mountPage('resetPassword')
+			mountPage(AUTH_ACTION_MODES.RESET_PASSWORD)
 
 			cy.get(NEW_PASSWORD_FORM_SELECTORS.PASSWORD_INPUT).type(
 				MOCK_KEYS.PASSWORD,
@@ -111,7 +111,7 @@ describe('<AuthAction />', () => {
 				RESET_PASSWORD_URL,
 				firebaseError('EXPIRED_OOB_CODE'),
 			)
-			mountPage('resetPassword')
+			mountPage(AUTH_ACTION_MODES.RESET_PASSWORD)
 
 			cy.get(AUTH_ACTION_PAGE_SELECTORS.TITLE).should(
 				'have.text',
@@ -137,13 +137,13 @@ describe('<AuthAction />', () => {
 	;[
 		{
 			state: 'the new password form',
-			mode: 'resetPassword',
+			mode: AUTH_ACTION_MODES.RESET_PASSWORD,
 			stub: () => cy.intercept('POST', RESET_PASSWORD_URL, resetCheck),
 			ready: NEW_PASSWORD_FORM_SELECTORS.PASSWORD_INPUT,
 		},
 		{
 			state: 'the password reset done card',
-			mode: 'resetPassword',
+			mode: AUTH_ACTION_MODES.RESET_PASSWORD,
 			stub: () => cy.intercept('POST', RESET_PASSWORD_URL, resetCheck),
 			act: () => {
 				cy.get(NEW_PASSWORD_FORM_SELECTORS.PASSWORD_INPUT).type(
@@ -155,7 +155,7 @@ describe('<AuthAction />', () => {
 		},
 		{
 			state: 'the expired reset link card',
-			mode: 'resetPassword',
+			mode: AUTH_ACTION_MODES.RESET_PASSWORD,
 			stub: () =>
 				cy.intercept(
 					'POST',
@@ -166,13 +166,13 @@ describe('<AuthAction />', () => {
 		},
 		{
 			state: 'the email changed card',
-			mode: 'verifyAndChangeEmail',
+			mode: AUTH_ACTION_MODES.VERIFY_AND_CHANGE_EMAIL,
 			stub: emailChange('VERIFY_AND_CHANGE_EMAIL', 'ada.new@example.org'),
 			ready: AUTH_ACTION_PAGE_SELECTORS.EMAIL,
 		},
 		{
 			state: 'the email recovered card',
-			mode: 'recoverEmail',
+			mode: AUTH_ACTION_MODES.RECOVER_EMAIL,
 			stub: emailChange('RECOVER_EMAIL', EMAIL),
 			ready: AUTH_ACTION_PAGE_SELECTORS.EMAIL,
 		},

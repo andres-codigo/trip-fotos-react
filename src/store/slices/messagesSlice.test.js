@@ -36,13 +36,17 @@ vi.mock('@/utils/errorHandler', () => ({
 
 vi.mock('./authenticationSlice', async () => {
 	const { createAction, createAsyncThunk } = await import('@reduxjs/toolkit')
+	const { AUTHENTICATION_ACTION_TYPES } = await import('@/constants/redux')
 	return {
 		authActions: {
 			clearUser: createAction('authentication/clearUser'),
 		},
 		getSessionToken: vi.fn(async () => MOCK_USER.TOKEN),
 		selectUserId: vi.fn(() => MOCK_USER.USER_ID),
-		logout: createAsyncThunk('authentication/logout', async () => {}),
+		logout: createAsyncThunk(
+			AUTHENTICATION_ACTION_TYPES.LOGOUT,
+			async () => {},
+		),
 	}
 })
 

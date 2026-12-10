@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { useDispatch } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 
+import { AUTHENTICATION_ACTION_TYPES } from '@/constants/redux'
 import { PATHS } from '@/constants/ui'
 
 import useLogout from '@/components/layout/main-nav/hooks/useLogout'
@@ -19,7 +20,7 @@ vi.mock('react-router-dom', () => ({
 }))
 
 vi.mock('@/store/slices/authenticationSlice', () => ({
-	logout: vi.fn(() => ({ type: 'authentication/logout' })),
+	logout: vi.fn(() => ({ type: AUTHENTICATION_ACTION_TYPES.LOGOUT })),
 }))
 
 describe('useLogout', () => {

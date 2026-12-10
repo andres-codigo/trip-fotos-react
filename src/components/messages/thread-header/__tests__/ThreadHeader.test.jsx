@@ -47,7 +47,7 @@ describe('<ThreadHeader />', () => {
 		expect(heading).toHaveAttribute('tabindex', '-1')
 		expect(headingRef.current).toBe(heading)
 		expect(screen.getByTestId(THREAD_HEADER.SUBTITLE)).toHaveTextContent(
-			'Traveller · Lisbon',
+			headerProps.subtitle,
 		)
 	})
 

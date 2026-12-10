@@ -33,12 +33,10 @@ describe('AppErrorScreen', () => {
 		expect(
 			screen.getByRole('heading', {
 				level: 1,
-				name: 'Something went wrong.',
+				name: APP_ERROR_CONFIG.TITLE,
 			}),
 		).toBeInTheDocument()
-		expect(
-			screen.getByText('Reload to get the latest version of Trip Fotos.'),
-		).toBeInTheDocument()
+		expect(screen.getByText(APP_ERROR_CONFIG.TEXT)).toBeInTheDocument()
 		expect(document.title).toBe(
 			`${APP_ERROR_CONFIG.DOCUMENT_TITLE} · ${GLOBAL.SITE_NAME}`,
 		)
@@ -52,7 +50,9 @@ describe('AppErrorScreen', () => {
 		})
 		renderScreen()
 
-		fireEvent.click(screen.getByRole('button', { name: 'Reload' }))
+		fireEvent.click(
+			screen.getByRole('button', { name: APP_ERROR_CONFIG.RELOAD_LABEL }),
+		)
 
 		expect(reload).toHaveBeenCalledTimes(1)
 	})
@@ -65,7 +65,10 @@ describe('AppErrorScreen', () => {
 		],
 		[
 			'Go to Travellers',
-			() => screen.getByRole('link', { name: 'Go to Travellers' }),
+			() =>
+				screen.getByRole('link', {
+					name: APP_ERROR_CONFIG.TRAVELLERS_LABEL,
+				}),
 		],
 	])('links %s to Travellers', (_name, getLink) => {
 		renderScreen()

@@ -33,7 +33,9 @@ describe('<AddFile />', () => {
 		const input = screen.getByTestId(FILE_DROP.INPUT)
 		expect(input).toHaveAttribute('type', 'file')
 		expect(input).toHaveAttribute('multiple')
-		expect(screen.getByLabelText(/Drag photos here/)).toBe(input)
+		expect(
+			screen.getByLabelText(new RegExp(GLOBAL.FILE_DROP_TEXT.IDLE)),
+		).toBe(input)
 	})
 
 	it('shows previews for selected files and no list when empty', () => {

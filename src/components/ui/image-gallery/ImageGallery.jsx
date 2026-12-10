@@ -329,7 +329,7 @@ const ImageGallery = ({
 	}, [currentUrl, isCurrentSettled])
 
 	const altFor = (position) =>
-		alts?.[position] || `${name}'s photo ${position + 1}`
+		alts?.[position] || GLOBAL.IMAGE_ALT_NUMBERED(name, position + 1)
 	const description = isOpen ? (alts?.[index] ?? '') : ''
 	const addTo = (setter, url) =>
 		setter((prev) => (prev.has(url) ? prev : new Set(prev).add(url)))

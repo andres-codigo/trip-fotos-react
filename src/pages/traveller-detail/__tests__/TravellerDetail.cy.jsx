@@ -15,8 +15,9 @@ import {
 	MOCK_SHORT_TRIP_DATES,
 	MOCK_TRIP_TEXT,
 } from '@/constants/test'
+import { TRAVELLER_DETAIL_CONFIG } from '@/constants/travellers'
 import { VIEWPORTS } from '@/constants/config'
-import { GLOBAL } from '@/constants/ui'
+import { GLOBAL, PATHS } from '@/constants/ui'
 
 const traveller = {
 	firstName: MOCK_PEOPLE.ADA.FIRST_NAME,
@@ -56,12 +57,12 @@ describe('<TravellerDetail />', () => {
 		cy.mountWithProviders(
 			<Routes>
 				<Route
-					path="/travellers/:id"
+					path={PATHS.TRAVELLER_DETAIL}
 					element={<TravellerDetail />}
 				/>
 			</Routes>,
 			store,
-			{ initialEntries: [`/travellers/${id}${hash}`] },
+			{ initialEntries: [`${PATHS.TRAVELLERS}/${id}${hash}`] },
 		)
 	}
 
@@ -79,7 +80,7 @@ describe('<TravellerDetail />', () => {
 		}).as('slowTraveller')
 		mountPage()
 		cy.get(TRAVELLER_DETAIL_SELECTORS.TITLE)
-			.should('have.text', 'Traveller')
+			.should('have.text', TRAVELLER_DETAIL_CONFIG.FALLBACK_TITLE)
 			.and('have.css', 'width', '1px')
 		cy.wait('@slowTraveller')
 		cy.get(TRAVELLER_DETAIL_SELECTORS.PROFILE)

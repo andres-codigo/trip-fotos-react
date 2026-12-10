@@ -15,7 +15,7 @@ import {
 	MOCK_TRIP_TEXT,
 } from '@/constants/test'
 import { VIEWPORTS } from '@/constants/config'
-import { GLOBAL } from '@/constants/ui'
+import { GLOBAL, PATHS } from '@/constants/ui'
 
 const traveller = {
 	firstName: MOCK_PEOPLE.ADA.FIRST_NAME,
@@ -46,12 +46,12 @@ describe('<EditTrip />', () => {
 		cy.mountWithProviders(
 			<Routes>
 				<Route
-					path="/travellers/:id/edit"
+					path={PATHS.EDIT_TRAVELLER}
 					element={<EditTrip />}
 				/>
 			</Routes>,
 			store,
-			{ initialEntries: ['/travellers/me/edit'] },
+			{ initialEntries: [`${PATHS.TRAVELLERS}/me/edit`] },
 		)
 	}
 

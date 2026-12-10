@@ -25,23 +25,10 @@ vi.mock('react-router-dom', async () => {
 	}
 })
 
-vi.mock('@/constants/ui', () => ({
-	PATHS: {
-		HOME: '/home',
-		AUTHENTICATION: '/authentication',
-		AUTH_ACTION: '/auth/action',
-		TRAVELLERS: '/travellers',
-		TRAVELLER_DETAIL: '/travellers/:id',
-		CONTACT_TRAVELLER: '/travellers/:id/contact',
-		EDIT_TRAVELLER: '/travellers/:id/edit',
-		REGISTER: '/register',
-		MESSAGES: '/messages',
-		MESSAGE_THREAD: '/messages/:conversationId',
-		PRIVACY: '/privacy',
-		ACCOUNT: '/account',
-		PAGE_NOT_FOUND: '/404',
-	},
-}))
+vi.mock('@/constants/ui', async (importOriginal) => {
+	const actual = await importOriginal()
+	return { ...actual, PATHS: { ...actual.PATHS, HOME: '/home' } }
+})
 
 vi.mock('@/store/slices/authenticationSlice', () => ({
 	watchSession: () => ({ type: 'authentication/watchSession' }),
@@ -255,7 +242,7 @@ describe('App', () => {
 	})
 
 	describe('Verify email strip', () => {
-		it.each([PATHS.TRAVELLERS, PATHS.MESSAGES, '/travellers/u1'])(
+		it.each([PATHS.TRAVELLERS, PATHS.MESSAGES, `${PATHS.TRAVELLERS}/u1`])(
 			'shows under the header for an unverified signed-in user on %s',
 			(path) => {
 				setAuthState({ userId: 'u1', emailVerified: false })
@@ -274,8 +261,8 @@ describe('App', () => {
 
 		it.each([
 			PATHS.REGISTER,
-			'/travellers/u1/edit',
-			'/messages/u1_u2',
+			`${PATHS.TRAVELLERS}/u1/edit`,
+			`${PATHS.MESSAGES}/u1_u2`,
 			PATHS.AUTH_ACTION,
 			PATHS.AUTHENTICATION,
 			PATHS.ACCOUNT,
@@ -440,9 +427,9 @@ describe('App', () => {
 
 		it.each([
 			PATHS.REGISTER,
-			'/travellers/abc123',
-			'/travellers/abc123/contact',
-			'/travellers/abc123/edit',
+			`${PATHS.TRAVELLERS}/abc123`,
+			`${PATHS.TRAVELLERS}/abc123/contact`,
+			`${PATHS.TRAVELLERS}/abc123/edit`,
 			PATHS.MESSAGES,
 		])(
 			'redirects a logged-out visitor on %s to log in, then back',
@@ -461,10 +448,10 @@ describe('App', () => {
 		)
 
 		it.each([
-			['/travellers/abc123', 'TravellerDetailPage', {}],
+			[`${PATHS.TRAVELLERS}/abc123`, 'TravellerDetailPage', {}],
 			// A contact link opens the conversation with that traveller
-			['/travellers/abc123/contact', 'MessagesPage', {}],
-			['/travellers/abc123/edit', 'EditTripPage', {}],
+			[`${PATHS.TRAVELLERS}/abc123/contact`, 'MessagesPage', {}],
+			[`${PATHS.TRAVELLERS}/abc123/edit`, 'EditTripPage', {}],
 			[PATHS.MESSAGES, 'MessagesPage', {}],
 			// The saved session opens the page at once, while the SDK confirms it
 			[PATHS.MESSAGES, 'MessagesPage', { sessionChecked: false }],
@@ -576,8 +563,8 @@ describe('App', () => {
 			['the travellers list', '', PATHS.TRAVELLERS],
 			[
 				'the redirect target when there is one',
-				'?redirect=/messages',
-				'/messages',
+				`?redirect=${PATHS.MESSAGES}`,
+				PATHS.MESSAGES,
 			],
 		])(
 			'sends a logged-in user on /authentication to %s',

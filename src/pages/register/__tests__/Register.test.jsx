@@ -27,6 +27,7 @@ import { GLOBAL, PATHS } from '@/constants/ui'
 import {
 	DISCARD_CHANGES_CONFIG,
 	TRAVELLER_REGISTRATION_SUCCESS_MESSAGE,
+	TRAVELLER_REGISTRATION_TEXT,
 } from '@/constants/travellers'
 
 import Register from '@/pages/register/Register'
@@ -124,7 +125,7 @@ describe('Register', () => {
 			<Provider store={store}>
 				<RouterProvider
 					router={createMemoryRouter([
-						{ path: '/', element: <Register /> },
+						{ path: PATHS.HOME, element: <Register /> },
 					])}
 				/>
 			</Provider>,
@@ -156,7 +157,7 @@ describe('Register', () => {
 		expect(
 			screen.getByRole('heading', {
 				level: 1,
-				name: 'Register as a traveller',
+				name: TRAVELLER_REGISTRATION_TEXT.FORM_TITLE,
 			}),
 		).toBeInTheDocument()
 	})
@@ -325,7 +326,7 @@ describe('Register', () => {
 
 		const renderWithRouter = () => {
 			const router = createMemoryRouter([
-				{ path: '/', element: <Register /> },
+				{ path: PATHS.HOME, element: <Register /> },
 				{ path: PATHS.TRAVELLERS, element: <p>{TRAVELLERS_PAGE}</p> },
 			])
 			render(

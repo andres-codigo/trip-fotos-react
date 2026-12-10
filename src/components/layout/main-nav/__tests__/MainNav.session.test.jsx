@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router-dom'
 import configureTestStore from '@/testUtils/configureTestStore'
 
 import { MOCK_PEOPLE, MOCK_USER } from '@/constants/test'
-import { PATHS } from '@/constants/ui'
+import { NAVIGATION, PATHS } from '@/constants/ui'
 
 import authenticationReducer, {
 	authActions,
@@ -24,6 +24,7 @@ const TRAVELLER = {
 	lastName: MOCK_PEOPLE.ADA.LAST_NAME,
 }
 const FULL_NAME = MOCK_PEOPLE.ADA.FULL_NAME
+const NEW_FIRST_NAME = 'Augusta'
 const SESSION = {
 	userId: TRAVELLER.id,
 	userEmail: MOCK_PEOPLE.ADA.EMAIL,
@@ -78,7 +79,10 @@ const renderNav = (store) =>
 		</Provider>,
 	)
 
-const accountButton = () => screen.getByRole('button', { name: /^Account/ })
+const accountButton = () =>
+	screen.getByRole('button', {
+		name: new RegExp(`^${NAVIGATION.ACCOUNT_FALLBACK}`),
+	})
 
 describe('<MainNav /> signed-in name', () => {
 	it('shows the traveller name straight after a load, without the travellers list or an Auth display name', async () => {
@@ -87,7 +91,9 @@ describe('<MainNav /> signed-in name', () => {
 
 		renderNav(store)
 
-		expect(accountButton()).toHaveAccessibleName(`Account, ${FULL_NAME}`)
+		expect(accountButton()).toHaveAccessibleName(
+			NAVIGATION.ACCOUNT_LABEL(FULL_NAME),
+		)
 	})
 
 	it('shows no name for a signed-in user who is not a traveller, even with a stale display name', async () => {
@@ -99,7 +105,9 @@ describe('<MainNav /> signed-in name', () => {
 
 		renderNav(store)
 
-		expect(accountButton()).toHaveAccessibleName('Account')
+		expect(accountButton()).toHaveAccessibleName(
+			NAVIGATION.ACCOUNT_FALLBACK,
+		)
 	})
 
 	it('updates the name after the traveller edits it', async () => {
@@ -110,14 +118,16 @@ describe('<MainNav /> signed-in name', () => {
 		act(() => {
 			store.dispatch(
 				updateTraveller.fulfilled(
-					{ ...TRAVELLER, firstName: 'Augusta' },
+					{ ...TRAVELLER, firstName: NEW_FIRST_NAME },
 					'req',
 				),
 			)
 		})
 
 		expect(accountButton()).toHaveAccessibleName(
-			'Account, Augusta Lovelace',
+			NAVIGATION.ACCOUNT_LABEL(
+				`${NEW_FIRST_NAME} ${MOCK_PEOPLE.ADA.LAST_NAME}`,
+			),
 		)
 	})
 
@@ -130,6 +140,8 @@ describe('<MainNav /> signed-in name', () => {
 			store.dispatch(authActions.clearUser())
 		})
 
-		expect(accountButton()).toHaveAccessibleName('Account')
+		expect(accountButton()).toHaveAccessibleName(
+			NAVIGATION.ACCOUNT_FALLBACK,
+		)
 	})
 })

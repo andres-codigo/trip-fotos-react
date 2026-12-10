@@ -24,7 +24,7 @@ import {
 	MOCK_PEOPLE,
 	MOCK_PHOTO_ALTS,
 } from '@/constants/test'
-import { COLUMNS_MEDIA_QUERY, GLOBAL } from '@/constants/ui'
+import { COLUMNS_MEDIA_QUERY, GLOBAL, PATHS } from '@/constants/ui'
 import {
 	CITY_SEARCH_STATUS,
 	EDIT_TRIP_CONFIG,
@@ -755,9 +755,13 @@ describe('<TravellerRegistrationForm />', () => {
 				<TravellerRegistrationForm
 					onSubmit={mockOnSubmit}
 					initialTraveller={traveller(3)}
-					title="Edit your trip"
-					submitLabel="Save changes"
-					actions={<a href="/travellers/me">Cancel</a>}
+					title={EDIT_TRIP_CONFIG.TITLE}
+					submitLabel={EDIT_TRIP_CONFIG.SAVE_LABEL}
+					actions={
+						<a href={`${PATHS.TRAVELLERS}/me`}>
+							{EDIT_TRIP_CONFIG.CANCEL_LABEL}
+						</a>
+					}
 					{...props}
 				/>,
 			)
@@ -1170,7 +1174,7 @@ describe('<TravellerRegistrationForm />', () => {
 			const group = within(
 				screen.getByTestId(FORM_SELECTORS.TRIP_DETAILS),
 			).getByRole(TRIP_TAGS.GROUP.id, {
-				name: /More about you and your trip/,
+				name: new RegExp(TRIP_TAGS_CONFIG.GROUP_LEGEND),
 			})
 			fireEvent.click(
 				within(group).getByRole('radio', {

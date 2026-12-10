@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { describe, it, expect } from 'vitest'
 
 import { RECAPTCHA } from '@/constants/api'
-import { PATHS } from '@/constants/ui'
+import { PATHS, PRIVACY_CONFIG } from '@/constants/ui'
 
 import Footer from '@/components/layout/footer/Footer'
 
@@ -19,7 +19,9 @@ describe('Footer', () => {
 		it('renders the privacy policy link', () => {
 			renderFooter()
 
-			const link = screen.getByRole('link', { name: 'Privacy policy' })
+			const link = screen.getByRole('link', {
+				name: PRIVACY_CONFIG.TITLE,
+			})
 
 			expect(link).toHaveAttribute('href', PATHS.PRIVACY)
 		})

@@ -181,7 +181,9 @@ describe('<TravellerProfileFields />', () => {
 		expect(countryInput()).toBeDisabled()
 		expect(languagesInput()).toBeDisabled()
 		screen
-			.getAllByRole('button', { name: /^Remove / })
+			.getAllByRole('button', {
+				name: new RegExp(`^${REMOVE_LABEL('')}`),
+			})
 			.forEach((button) => expect(button).toBeDisabled())
 	})
 

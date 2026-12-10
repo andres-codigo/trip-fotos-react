@@ -10,7 +10,10 @@ import {
 	TRAVELLER_REGISTRATION_FORM_SELECTORS,
 	MOCK_TRIP_DATES,
 } from '@/constants/test'
-import { TRIP_PHOTOS_CONFIG } from '@/constants/travellers'
+import {
+	TRAVELLER_REGISTRATION_TEXT,
+	TRIP_PHOTOS_CONFIG,
+} from '@/constants/travellers'
 import { VALIDATION_MESSAGES } from '@/constants/validation'
 import { VIEWPORTS } from '@/constants/config'
 import { GLOBAL } from '@/constants/ui'
@@ -215,7 +218,10 @@ describe('<TravellerRegistrationForm />', () => {
 			})
 			// One card below 1024px: the sections draw no edge of their own
 			cy.get(TRIP_DETAILS).should('have.css', 'border-top-width', '0px')
-			cy.contains('h2', 'Trip details').should('have.css', 'width', '1px')
+			cy.contains(
+				'h2',
+				TRAVELLER_REGISTRATION_TEXT.TRIP_DETAILS_HEADING,
+			).should('have.css', 'width', '1px')
 		})
 
 		it('puts Trip details in a 380px left column beside Photos from 1024px, with the actions under the photos', () => {
@@ -233,7 +239,10 @@ describe('<TravellerRegistrationForm />', () => {
 				})
 			})
 			cy.get(TRIP_DETAILS).should('have.css', 'border-top-width', '1px')
-			cy.contains('h2', 'Trip details').should('be.visible')
+			cy.contains(
+				'h2',
+				TRAVELLER_REGISTRATION_TEXT.TRIP_DETAILS_HEADING,
+			).should('be.visible')
 		})
 	})
 })

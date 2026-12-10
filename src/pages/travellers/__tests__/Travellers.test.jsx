@@ -5,7 +5,7 @@ import configureTestStore from '@/testUtils/configureTestStore'
 import { describe, it, expect, vi, afterEach } from 'vitest'
 
 import { TEST_IDS, MOCK_LEGACY_CITIES, MOCK_PEOPLE } from '@/constants/test'
-import { GLOBAL } from '@/constants/ui'
+import { GLOBAL, PATHS } from '@/constants/ui'
 
 import Travellers from '@/pages/travellers/Travellers'
 import authenticationReducer from '@/store/slices/authenticationSlice'
@@ -54,8 +54,8 @@ const renderTravellers = (props = {}, locationState = null) => {
 	})
 
 	const initialEntries = locationState
-		? [{ pathname: '/travellers', state: locationState }]
-		: ['/travellers']
+		? [{ pathname: PATHS.TRAVELLERS, state: locationState }]
+		: [PATHS.TRAVELLERS]
 
 	return render(
 		<Provider store={store}>

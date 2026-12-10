@@ -21,7 +21,7 @@ const BaseImage = ({
 	const [isThumbnailFailed, setIsThumbnailFailed] = useState(false)
 	const [isLoaded, setIsLoaded] = useState(false)
 
-	const alt = description || `${title}'s photo`
+	const alt = description || GLOBAL.IMAGE_ALT(title)
 	const { width, height } = dimensions ?? PLACEHOLDER_DIMENSIONS
 
 	// Photos uploaded before thumbnails existed, or whose thumbnail fails, load the original
@@ -82,11 +82,7 @@ const BaseImage = ({
 					<button
 						type="button"
 						className="block h-full w-full cursor-pointer border-0 bg-transparent p-0"
-						aria-label={
-							description
-								? `View ${title}'s photo: ${description}`
-								: `View ${title}'s photo`
-						}
+						aria-label={GLOBAL.IMAGE_VIEW_LABEL(title, description)}
 						onClick={onOpen}
 						data-cy={IMAGE.BUTTON}>
 						{image}

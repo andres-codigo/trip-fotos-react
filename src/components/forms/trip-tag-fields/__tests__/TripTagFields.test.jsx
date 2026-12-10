@@ -32,7 +32,11 @@ const group = (field) =>
 
 const toggle = () =>
 	screen.getByRole('button', {
-		name: /^(\+ Add more details|− Fewer details)$/,
+		name: (name) =>
+			[
+				TRIP_TAGS_CONFIG.MORE_DETAILS,
+				TRIP_TAGS_CONFIG.FEWER_DETAILS,
+			].includes(name),
 	})
 
 describe('<TripTagFields />', () => {
