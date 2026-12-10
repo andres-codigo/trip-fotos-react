@@ -114,7 +114,7 @@ npm run dev       # http://localhost:3000
 
 The app needs a Firebase project and a `.env` file first — see [Setup](#setup).
 
-A [VS Code Dev Container](.devcontainer/devcontainer.json) is included. It bind-mounts `~/.gitconfig`, `~/.config/gh` and `~/.claude` from the host, so set those up first: a missing one becomes an empty placeholder and that tool is unauthenticated inside the container (Claude Code keeps its config inside `~/.claude` through `CLAUDE_CONFIG_DIR`, as a single-file mount breaks when it saves). It also mounts `~/.config/trip-fotos/keys` read-only at `/home/vscode/keys` for the [service-account key](#service-account-key), creating the host folder if it is missing. It also works from a terminal outside VS Code (`devcontainer exec --workspace-folder . bash`): the ports are published and git authenticates through `gh`.
+A [VS Code Dev Container](.devcontainer/devcontainer.json) is included. It bind-mounts `~/.gitconfig`, `~/.config/gh` and `~/.claude` from the host, so set those up first: a missing one becomes an empty placeholder and that tool is unauthenticated inside the container (Claude Code keeps its config inside `~/.claude` through `CLAUDE_CONFIG_DIR`, as a single-file mount breaks when it saves). It also mounts `~/.config/trip-fotos/keys` read-only at `/home/vscode/keys` for the [service-account key](#service-account-key), creating the host folder if it is missing. It also works from a terminal outside VS Code (`devcontainer exec --workspace-folder . bash`): the ports are published and git authenticates through `gh`. It sets `BROWSER=none`, so `npm run dev` does not try to open a browser the container lacks; a rebuild applies a change to it.
 
 <a id="scripts"></a>
 
@@ -345,16 +345,16 @@ Copy [`.env.example`](.env.example) to `.env` and fill in the values from your F
 cp .env.example .env
 ```
 
-| Variable                                      | Used for                                                                 |
-| --------------------------------------------- | ------------------------------------------------------------------------ |
-| `VITE_FIREBASE_*`, `VITE_DATABASE_URL`        | Firebase SDK (Auth, Realtime Database, Storage)                          |
-| `VITE_BACKEND_BASE_URL`                       | Realtime Database REST calls                                             |
-| `VITE_APP_CHECK_SITE_KEY`                     | App Check with reCAPTCHA Enterprise; App Check is off when it is empty   |
-| `VITE_APP_CHECK_DEBUG_TOKEN` (development)    | Lets localhost and the live smoke test pass App Check; never in Vercel   |
-| `VITE_API_URL`, `VITE_API_KEY`                | Firebase Auth REST API — profile updates, and the E2E sign-in intercepts |
-| `VITE_ROOT_URL`                               | Cypress `baseUrl`                                                        |
-| `CYPRESS_USER_EMAIL`, `CYPRESS_USER_PASSWORD` | An existing test account the live smoke spec signs in with               |
-| `VITE_OPEN` (optional)                        | `true` opens the browser when the dev server starts                      |
+| Variable                                      | Used for                                                                                                  |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `VITE_FIREBASE_*`, `VITE_DATABASE_URL`        | Firebase SDK (Auth, Realtime Database, Storage)                                                           |
+| `VITE_BACKEND_BASE_URL`                       | Realtime Database REST calls                                                                              |
+| `VITE_APP_CHECK_SITE_KEY`                     | App Check with reCAPTCHA Enterprise; App Check is off when it is empty                                    |
+| `VITE_APP_CHECK_DEBUG_TOKEN` (development)    | Lets localhost and the live smoke test pass App Check; never in Vercel                                    |
+| `VITE_API_URL`, `VITE_API_KEY`                | Firebase Auth REST API — profile updates, and the E2E sign-in intercepts                                  |
+| `VITE_ROOT_URL`                               | Cypress `baseUrl`                                                                                         |
+| `CYPRESS_USER_EMAIL`, `CYPRESS_USER_PASSWORD` | An existing test account the live smoke spec signs in with                                                |
+| `VITE_OPEN` (optional)                        | `true` opens the browser when the dev server starts (not in the dev container, which sets `BROWSER=none`) |
 
 [`.env.emulators`](.env.emulators) is committed (no secrets) and holds the emulator values; see [Firebase Emulators](#firebase-emulators).
 

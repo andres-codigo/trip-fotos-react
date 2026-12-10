@@ -26,7 +26,8 @@
 	"containerEnv": {
 		"GIT_CONFIG_GLOBAL": "/home/vscode/.config/git/config",
 		"CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
-		"GOOGLE_APPLICATION_CREDENTIALS": "/home/vscode/keys/trip-fotos-admin.json"
+		"GOOGLE_APPLICATION_CREDENTIALS": "/home/vscode/keys/trip-fotos-admin.json",
+		"BROWSER": "none"
 	},
 	"customizations": {
 		"vscode": {
