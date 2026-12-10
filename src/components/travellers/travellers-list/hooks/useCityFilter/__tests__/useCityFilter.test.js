@@ -1,7 +1,11 @@
 import { describe, it, expect } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
 
-import { MOCK_CITIES } from '@/constants/test'
+import {
+	MOCK_CITIES,
+	MOCK_CITY_LABELS,
+	MOCK_LEGACY_CITIES,
+} from '@/constants/test'
 
 import useCityFilter from '@/components/travellers/travellers-list/hooks/useCityFilter'
 import { TRIP_TAGS } from '@/constants/travellers'
@@ -11,7 +15,7 @@ const { TOKYO, PRAGUE } = MOCK_CITIES
 const TRAVELLERS = [
 	{ id: 'a', cities: [TOKYO, PRAGUE] },
 	{ id: 'b', cities: [PRAGUE] },
-	{ id: 'c', cities: ['tokyo'] },
+	{ id: 'c', cities: [MOCK_LEGACY_CITIES.TOKYO.id] },
 	{ id: 'd', cities: [] },
 ]
 
@@ -27,19 +31,21 @@ describe('useCityFilter', () => {
 		)
 
 		expect(result.current.options).toEqual([
-			{ id: PRAGUE.id, label: 'Prague, Czechia', count: 2 },
-			{ id: TOKYO.id, label: 'Tokyo, Japan', count: 1 },
+			{ id: PRAGUE.id, label: MOCK_CITY_LABELS.PRAGUE, count: 2 },
+			{ id: TOKYO.id, label: MOCK_CITY_LABELS.TOKYO, count: 1 },
 		])
 	})
 
 	it('labels legacy string ids via formatCity', () => {
 		const { result } = renderHook(() =>
-			useCityFilter([{ cities: ['tokyo', 'krakow'] }]),
+			useCityFilter([
+				{ cities: [MOCK_LEGACY_CITIES.TOKYO.id, 'krakow'] },
+			]),
 		)
 
 		expect(result.current.options).toEqual([
 			{ id: 'krakow', label: 'Krakow', count: 1 },
-			{ id: 'tokyo', label: 'Tokyo, Japan', count: 1 },
+			{ ...MOCK_LEGACY_CITIES.TOKYO, count: 1 },
 		])
 	})
 
@@ -67,7 +73,7 @@ describe('useCityFilter', () => {
 		expect(result.current.isFiltered).toBe(true)
 		expect(ids(result.current.filteredTravellers)).toEqual(['a', 'b'])
 
-		act(() => result.current.toggleCity('tokyo', true))
+		act(() => result.current.toggleCity(MOCK_LEGACY_CITIES.TOKYO.id, true))
 		expect(ids(result.current.filteredTravellers)).toEqual(['a', 'b', 'c'])
 
 		act(() => result.current.toggleCity(PRAGUE.id, false))
@@ -86,7 +92,7 @@ describe('useCityFilter', () => {
 	it('hides travellers without cities only while narrowed', () => {
 		const { result } = renderHook(() => useCityFilter(TRAVELLERS))
 
-		act(() => result.current.toggleCity('tokyo', true))
+		act(() => result.current.toggleCity(MOCK_LEGACY_CITIES.TOKYO.id, true))
 		expect(result.current.filteredTravellers).not.toContainEqual(
 			TRAVELLERS[3],
 		)
@@ -100,7 +106,7 @@ describe('useCityFilter', () => {
 
 		act(() => {
 			result.current.toggleCity(PRAGUE.id, true)
-			result.current.toggleCity('tokyo', true)
+			result.current.toggleCity(MOCK_LEGACY_CITIES.TOKYO.id, true)
 		})
 		act(() => result.current.showAll())
 
@@ -114,7 +120,7 @@ describe('useCityFilter', () => {
 			{ initialProps: { travellers: TRAVELLERS } },
 		)
 
-		act(() => result.current.toggleCity('tokyo', true))
+		act(() => result.current.toggleCity(MOCK_LEGACY_CITIES.TOKYO.id, true))
 		expect(ids(result.current.filteredTravellers)).toEqual(['c'])
 
 		const withoutC = TRAVELLERS.filter(({ id }) => id !== 'c')

@@ -17,6 +17,7 @@ import {
 	MOCK_KEYS,
 	MOCK_LOGIN_PAYLOAD,
 	TEST_IDS,
+	MOCK_PEOPLE,
 } from '@/constants/test'
 
 import { PATHS } from '@/constants/ui'
@@ -560,7 +561,12 @@ describe('<Authentication />', () => {
 		it('names the trip the visitor wanted when it is in the public list', () => {
 			mockState = {
 				travellers: {
-					publicTrips: [{ id: 'amara', firstName: 'Amara' }],
+					publicTrips: [
+						{
+							id: 'amara',
+							firstName: MOCK_PEOPLE.AMARA.FIRST_NAME,
+						},
+					],
 				},
 			}
 			visit(`?redirect=${encodeURIComponent('/travellers/amara')}`)

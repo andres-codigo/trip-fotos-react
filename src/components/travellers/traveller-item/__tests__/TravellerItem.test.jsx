@@ -8,7 +8,18 @@ import {
 	TRIP_TAGS,
 	TRIP_TAGS_CONFIG,
 } from '@/constants/travellers'
-import { BADGE, IMAGE, MOCK_TRIP_TAGS, TRAVELLER_ITEM } from '@/constants/test'
+import {
+	BADGE,
+	IMAGE,
+	MOCK_TRIP_TAGS,
+	TRAVELLER_ITEM,
+	MOCK_CITIES,
+	MOCK_CITY_LABELS,
+	MOCK_LEGACY_CITIES,
+	MOCK_PEOPLE,
+	MOCK_SHORT_TRIP_DATES,
+	MOCK_TRIP_TEXT,
+} from '@/constants/test'
 
 vi.mock('react-redux', async () => {
 	const { createReactReduxMock } =
@@ -28,16 +39,13 @@ import TravellerItem from '@/components/travellers/traveller-item/TravellerItem'
 
 const baseProps = {
 	id: 'abc',
-	firstName: 'Ada',
-	lastName: 'Lovelace',
-	title: 'Engines of Turin',
-	tripDescription: 'Loves analytical engines',
-	tripStart: '2024-03-05',
-	tripEnd: '2024-03-11',
-	cities: [
-		'tokyo',
-		{ id: 'p1', city: 'Paris', region: 'IDF', country: 'France' },
-	],
+	firstName: MOCK_PEOPLE.ADA.FIRST_NAME,
+	lastName: MOCK_PEOPLE.ADA.LAST_NAME,
+	title: MOCK_TRIP_TEXT.TITLE,
+	tripDescription: MOCK_TRIP_TEXT.DESCRIPTION,
+	tripStart: MOCK_SHORT_TRIP_DATES.START,
+	tripEnd: MOCK_SHORT_TRIP_DATES.END,
+	cities: [MOCK_LEGACY_CITIES.TOKYO.id, MOCK_CITIES.PARIS],
 	files: [],
 	registered: '2024-03-05T10:00:00.000Z',
 }
@@ -76,11 +84,11 @@ describe('<TravellerItem />', () => {
 			expect(
 				screen.getByRole('heading', {
 					level: 3,
-					name: 'Engines of Turin',
+					name: MOCK_TRIP_TEXT.TITLE,
 				}),
 			).toHaveAttribute('data-cy', TRAVELLER_ITEM.TITLE)
 			expect(screen.getByTestId(TRAVELLER_ITEM.NAME)).toHaveTextContent(
-				'Ada Lovelace',
+				MOCK_PEOPLE.ADA.FULL_NAME,
 			)
 			expect(screen.getByTestId(TRAVELLER_ITEM.TRIP)).toHaveTextContent(
 				'5–11 Mar 2024',
@@ -90,7 +98,7 @@ describe('<TravellerItem />', () => {
 			)
 			expect(
 				screen.getByTestId(TRAVELLER_ITEM.TRIP_DESCRIPTION),
-			).toHaveTextContent('Loves analytical engines')
+			).toHaveTextContent(MOCK_TRIP_TEXT.DESCRIPTION)
 		})
 
 		it('does not show the registration date', () => {
@@ -151,8 +159,8 @@ describe('<TravellerItem />', () => {
 			renderItem()
 			const badges = screen.getAllByTestId(BADGE.ID)
 			expect(badges).toHaveLength(2)
-			expect(badges[0]).toHaveTextContent('Tokyo, Japan')
-			expect(badges[1]).toHaveTextContent('Paris, France')
+			expect(badges[0]).toHaveTextContent(MOCK_LEGACY_CITIES.TOKYO.label)
+			expect(badges[1]).toHaveTextContent(MOCK_CITY_LABELS.PARIS)
 		})
 	})
 
@@ -208,14 +216,17 @@ describe('<TravellerItem />', () => {
 		})
 
 		it("names a photo's city in the viewer, with no caption under the thumbnail", () => {
-			renderItem({ files: files(2), fileCities: { 1: 'p1' } })
+			renderItem({
+				files: files(2),
+				fileCities: { 1: MOCK_CITIES.PARIS.id },
+			})
 			expect(screen.queryByTestId(IMAGE.CITY)).not.toBeInTheDocument()
 
 			fireEvent.click(
 				screen.getAllByRole('button', { name: /View Ada/ })[1],
 			)
 			expect(screen.getByTestId(IMAGE.LIGHTBOX_CITY)).toHaveTextContent(
-				'Paris, France',
+				MOCK_CITY_LABELS.PARIS,
 			)
 		})
 
@@ -223,7 +234,10 @@ describe('<TravellerItem />', () => {
 			renderItem({
 				cities: [baseProps.cities[1]],
 				files: files(2),
-				fileCities: { 0: 'p1', 1: 'p1' },
+				fileCities: {
+					0: MOCK_CITIES.PARIS.id,
+					1: MOCK_CITIES.PARIS.id,
+				},
 			})
 			fireEvent.click(
 				screen.getAllByRole('button', { name: /View Ada/ })[1],

@@ -29,6 +29,8 @@ import {
 	TRAVELLER_SKELETON,
 	SPINNER,
 	UI_TEXT,
+	MOCK_LEGACY_CITIES,
+	MOCK_PEOPLE,
 } from '@/constants/test'
 
 vi.mock('react-redux', async () => {
@@ -901,8 +903,16 @@ describe('<TravellersList />', () => {
 
 	describe('Logged out', () => {
 		const PUBLIC_TRIPS = [
-			{ id: 'amara', firstName: 'Amara', cities: ['prague'] },
-			{ id: 'kofi', firstName: 'Kofi', cities: ['tokyo'] },
+			{
+				id: 'amara',
+				firstName: MOCK_PEOPLE.AMARA.FIRST_NAME,
+				cities: [MOCK_LEGACY_CITIES.PRAGUE.id],
+			},
+			{
+				id: 'kofi',
+				firstName: MOCK_PEOPLE.KOFI.FIRST_NAME,
+				cities: [MOCK_LEGACY_CITIES.TOKYO.id],
+			},
 		]
 
 		beforeEach(() => {
@@ -969,7 +979,11 @@ describe('<TravellersList />', () => {
 
 			await renderLoaded()
 			openCityPill()
-			fireEvent.click(screen.getByRole('checkbox', { name: /prague/i }))
+			fireEvent.click(
+				screen.getByRole('checkbox', {
+					name: new RegExp(MOCK_LEGACY_CITIES.PRAGUE.label),
+				}),
+			)
 
 			expect(
 				screen.getAllByTestId(PUBLIC_TRAVELLER_ITEM.ROOT),

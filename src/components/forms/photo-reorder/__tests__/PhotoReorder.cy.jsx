@@ -1,6 +1,6 @@
 import PhotoReorder from '@/components/forms/photo-reorder/PhotoReorder'
 
-import { PHOTO_REORDER_SELECTORS } from '@/constants/test'
+import { PHOTO_REORDER_SELECTORS, MOCK_PHOTO_ALTS } from '@/constants/test'
 import { VIEWPORTS } from '@/constants/config'
 import { GLOBAL } from '@/constants/ui'
 
@@ -11,8 +11,8 @@ const photoUrl = (colour) =>
 	)}`
 
 const PHOTOS = [
-	['Charles Bridge at sunrise', '#7a8f5c', false],
-	['Old Town Square', '#c9a46b', false],
+	[MOCK_PHOTO_ALTS.CHARLES_BRIDGE_AT_SUNRISE, '#7a8f5c', false],
+	[MOCK_PHOTO_ALTS.OLD_TOWN_SQUARE, '#c9a46b', false],
 	['A long description that runs past the width of the row', '#5c7a8f', true],
 ].map(([name, colour, isNew], index) => ({
 	key: `photo-${index}`,
@@ -98,7 +98,7 @@ describe('<PhotoReorder />', () => {
 		cy.dragReorderGrip(2, -140)
 		rowNames().then((names) => {
 			expect(names[0]).to.contain('A long description')
-			expect(names[1]).to.contain('Charles Bridge')
+			expect(names[1]).to.contain(MOCK_PHOTO_ALTS.CHARLES_BRIDGE)
 		})
 		cy.get(PHOTO_REORDER_SELECTORS.GRIP).eq(0).should('have.focus')
 		cy.get(PHOTO_REORDER_SELECTORS.STATUS).should(
@@ -122,7 +122,7 @@ describe('<PhotoReorder />', () => {
 			.eq(0)
 			.trigger('pointerup', { pointerId: 1 })
 		rowNames().then((names) => {
-			expect(names[0]).to.contain('Charles Bridge')
+			expect(names[0]).to.contain(MOCK_PHOTO_ALTS.CHARLES_BRIDGE)
 		})
 		cy.get(PHOTO_REORDER_SELECTORS.SHEET).should('be.visible')
 	})

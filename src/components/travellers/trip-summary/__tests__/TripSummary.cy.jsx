@@ -1,3 +1,4 @@
+import { MOCK_TRIP_DATES } from '@/constants/test'
 import { getByDataCy } from '@/testUtils/cypress/selectors'
 
 import TripSummary from '@/components/travellers/trip-summary/TripSummary'
@@ -15,7 +16,10 @@ const mountSummary = (props = {}) =>
 
 describe('<TripSummary />', () => {
 	;[
-		['a date range', { tripStart: '2025-03-12', tripEnd: '2025-03-19' }],
+		[
+			'a date range',
+			{ tripStart: MOCK_TRIP_DATES.START, tripEnd: MOCK_TRIP_DATES.END },
+		],
 		['an older traveller', { daysInCity: 8 }],
 	].forEach(([name, props]) => {
 		it(`has no axe violations for ${name}`, () => {
@@ -26,7 +30,10 @@ describe('<TripSummary />', () => {
 	})
 
 	it('sets the summary at 14px', () => {
-		mountSummary({ tripStart: '2025-03-12', tripEnd: '2025-03-19' })
+		mountSummary({
+			tripStart: MOCK_TRIP_DATES.START,
+			tripEnd: MOCK_TRIP_DATES.END,
+		})
 		cy.get(SUMMARY).should('have.css', 'font-size', '14px')
 	})
 })

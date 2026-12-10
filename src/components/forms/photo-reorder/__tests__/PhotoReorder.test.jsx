@@ -8,14 +8,14 @@ import {
 } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
-import { PHOTO_REORDER } from '@/constants/test'
+import { PHOTO_REORDER, MOCK_PHOTO_ALTS } from '@/constants/test'
 import { TRIP_PHOTOS_CONFIG } from '@/constants/travellers'
 
 import PhotoReorder from '@/components/forms/photo-reorder/PhotoReorder'
 
 const PHOTOS = [
-	{ key: 'a', name: 'Charles Bridge', isNew: false },
-	{ key: 'b', name: 'Old Town Square', isNew: false },
+	{ key: 'a', name: MOCK_PHOTO_ALTS.CHARLES_BRIDGE, isNew: false },
+	{ key: 'b', name: MOCK_PHOTO_ALTS.OLD_TOWN_SQUARE, isNew: false },
 	{ key: 'c', name: 'Tram 22', isNew: true },
 ].map((photo) => ({ ...photo, url: `https://example.com/${photo.key}.jpg` }))
 
@@ -69,7 +69,9 @@ describe('<PhotoReorder />', () => {
 		])
 		expect(
 			within(rows()[1]).getByRole('button', {
-				name: TRIP_PHOTOS_CONFIG.REORDER_GRIP('Old Town Square'),
+				name: TRIP_PHOTOS_CONFIG.REORDER_GRIP(
+					MOCK_PHOTO_ALTS.OLD_TOWN_SQUARE,
+				),
 			}),
 		).toHaveAttribute('aria-haspopup', 'menu')
 	})
@@ -104,10 +106,42 @@ describe('<PhotoReorder />', () => {
 	})
 
 	it.each([
-		['MAKE_COVER', 2, ['Tram 22', 'Charles Bridge', 'Old Town Square']],
-		['MOVE_EARLIER', 2, ['Charles Bridge', 'Tram 22', 'Old Town Square']],
-		['MOVE_LATER', 0, ['Old Town Square', 'Charles Bridge', 'Tram 22']],
-		['MOVE_TO_END', 0, ['Old Town Square', 'Tram 22', 'Charles Bridge']],
+		[
+			'MAKE_COVER',
+			2,
+			[
+				'Tram 22',
+				MOCK_PHOTO_ALTS.CHARLES_BRIDGE,
+				MOCK_PHOTO_ALTS.OLD_TOWN_SQUARE,
+			],
+		],
+		[
+			'MOVE_EARLIER',
+			2,
+			[
+				MOCK_PHOTO_ALTS.CHARLES_BRIDGE,
+				'Tram 22',
+				MOCK_PHOTO_ALTS.OLD_TOWN_SQUARE,
+			],
+		],
+		[
+			'MOVE_LATER',
+			0,
+			[
+				MOCK_PHOTO_ALTS.OLD_TOWN_SQUARE,
+				MOCK_PHOTO_ALTS.CHARLES_BRIDGE,
+				'Tram 22',
+			],
+		],
+		[
+			'MOVE_TO_END',
+			0,
+			[
+				MOCK_PHOTO_ALTS.OLD_TOWN_SQUARE,
+				'Tram 22',
+				MOCK_PHOTO_ALTS.CHARLES_BRIDGE,
+			],
+		],
 	])('%s moves the photo and closes the menu', (item, index, order) => {
 		renderReorder()
 		open()
@@ -182,7 +216,7 @@ describe('<PhotoReorder />', () => {
 
 		expect(onApply).not.toHaveBeenCalled()
 		open()
-		expect(names()[0]).toContain('Charles Bridge')
+		expect(names()[0]).toContain(MOCK_PHOTO_ALTS.CHARLES_BRIDGE)
 	})
 
 	it('applies nothing when Done leaves the order as it was', () => {
@@ -229,7 +263,7 @@ describe('<PhotoReorder />', () => {
 		moveLater(0)
 		const isTinted = () =>
 			within(rows()[1])
-				.getByText('Charles Bridge')
+				.getByText(MOCK_PHOTO_ALTS.CHARLES_BRIDGE)
 				.closest('li')
 				.className.includes('bg-surface-accent')
 

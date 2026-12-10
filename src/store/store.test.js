@@ -23,6 +23,8 @@ vi.mock('redux-persist/lib/storage', () => ({
 // Import after mocking to ensure mocks are applied
 import store from './store'
 
+import { MOCK_PEOPLE } from '@/constants/test'
+
 describe('Store Configuration', () => {
 	afterEach(() => {
 		vi.resetModules()
@@ -69,14 +71,14 @@ describe('Store Configuration', () => {
 	it('drops a session saved before it was left out, keeping the rest', async () => {
 		const saved = {
 			authentication: { token: 'old-token', userId: 'u1' },
-			travellers: { travellerName: 'Ada' },
+			travellers: { travellerName: MOCK_PEOPLE.ADA.FIRST_NAME },
 			_persist: { version: -1, rehydrated: false },
 		}
 
 		const migrated = await persistConfigs[0].migrate(saved, -1)
 
 		expect(migrated).toEqual({
-			travellers: { travellerName: 'Ada' },
+			travellers: { travellerName: MOCK_PEOPLE.ADA.FIRST_NAME },
 			_persist: { version: -1, rehydrated: false },
 		})
 		expect(saved).toHaveProperty('authentication')

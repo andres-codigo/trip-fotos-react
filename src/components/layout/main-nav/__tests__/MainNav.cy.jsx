@@ -4,6 +4,7 @@ import {
 	ACCOUNT_MENU_SELECTORS,
 	TOP_NAVIGATION_SELECTORS,
 	mockConversationSummary,
+	MOCK_PEOPLE,
 } from '@/constants/test'
 import { PATHS } from '@/constants/ui'
 
@@ -30,7 +31,7 @@ const createStore = () =>
 			},
 			travellers: {
 				...travellersReducer(undefined, { type: '@@init' }),
-				travellerName: 'Ada Lovelace',
+				travellerName: MOCK_PEOPLE.ADA.FULL_NAME,
 			},
 			messages: {
 				...messagesReducer(undefined, { type: '@@init' }),

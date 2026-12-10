@@ -7,20 +7,21 @@ import TravellerFilter from '@/components/travellers/traveller-filter/TravellerF
 import {
 	FILTER_PILL_SELECTORS,
 	TRAVELLER_FILTER_SELECTORS,
+	MOCK_LEGACY_CITIES,
 } from '@/constants/test'
 import { TRAVELLER_FILTER_CONFIG, TRIP_TAGS } from '@/constants/travellers'
 import { VIEWPORTS } from '@/constants/config'
 import { GLOBAL } from '@/constants/ui'
 
 const options = [
-	{ id: 'tokyo', label: 'Tokyo, Japan', count: 2 },
-	{ id: 'prague', label: 'Prague, Czechia', count: 1 },
+	{ ...MOCK_LEGACY_CITIES.TOKYO, count: 2 },
+	{ ...MOCK_LEGACY_CITIES.PRAGUE, count: 1 },
 ]
 
 // Tokyo is ruled out by the other picks; Prague is ticked at 0, so it stays enabled
 const atZero = [
-	{ id: 'tokyo', label: 'Tokyo, Japan', count: 0 },
-	{ id: 'prague', label: 'Prague, Czechia', count: 0 },
+	{ ...MOCK_LEGACY_CITIES.TOKYO, count: 0 },
+	{ ...MOCK_LEGACY_CITIES.PRAGUE, count: 0 },
 ]
 
 const many = Array.from({ length: 40 }, (_, i) => ({
@@ -63,16 +64,16 @@ StatefulFilter.propTypes = {
 // A chip at 0 is greyed out and cannot be ticked; a ticked one at 0 keeps its full look
 const assertGreyedChips = (within) => {
 	cy.get(within)
-		.contains('label', 'Tokyo, Japan')
+		.contains('label', MOCK_LEGACY_CITIES.TOKYO.label)
 		.should('have.css', 'opacity', '0.6')
 		.click()
 	cy.get(within)
-		.contains('label', 'Tokyo, Japan')
+		.contains('label', MOCK_LEGACY_CITIES.TOKYO.label)
 		.find('input')
 		.should('be.disabled')
 		.and('not.be.checked')
 	cy.get(within)
-		.contains('label', 'Prague, Czechia')
+		.contains('label', MOCK_LEGACY_CITIES.PRAGUE.label)
 		.should('have.css', 'opacity', '1')
 		.find('input')
 		.should('be.enabled')
@@ -174,8 +175,8 @@ describe('<TravellerFilter />', () => {
 			cy.mount(<StatefulFilter />)
 			openCity()
 
-			cy.contains('label', 'Tokyo, Japan').click()
-			cy.contains('label', 'Tokyo, Japan')
+			cy.contains('label', MOCK_LEGACY_CITIES.TOKYO.label).click()
+			cy.contains('label', MOCK_LEGACY_CITIES.TOKYO.label)
 				.should('have.css', 'background-color', 'rgb(44, 53, 35)')
 				.and('have.css', 'border-top-color', 'rgb(169, 201, 138)')
 		})
@@ -184,7 +185,7 @@ describe('<TravellerFilter />', () => {
 			cy.mount(
 				<StatefulFilter
 					filterOptions={atZero}
-					initialIds={['prague']}
+					initialIds={[MOCK_LEGACY_CITIES.PRAGUE.id]}
 				/>,
 			)
 			openCity()
@@ -200,7 +201,9 @@ describe('<TravellerFilter />', () => {
 				.first()
 				.invoke('outerHeight')
 				.should('be.at.least', 44)
-			checkbox('Prague, Czechia').focus().should('have.focus')
+			checkbox(MOCK_LEGACY_CITIES.PRAGUE.label)
+				.focus()
+				.should('have.focus')
 		})
 
 		it("keeps a chip's 5px focus ring (3px ring, 2px offset) inside the scrolling list", () => {
@@ -255,7 +258,7 @@ describe('<TravellerFilter />', () => {
 			cy.checkA11y()
 
 			cy.get(TRAVELLER_FILTER_SELECTORS.SHEET)
-				.contains('label', 'Prague, Czechia')
+				.contains('label', MOCK_LEGACY_CITIES.PRAGUE.label)
 				.click()
 			cy.get(TRAVELLER_FILTER_SELECTORS.SHOW_MATCHES).click()
 			cy.get(TRAVELLER_FILTER_SELECTORS.SHEET).should('not.exist')
@@ -271,7 +274,7 @@ describe('<TravellerFilter />', () => {
 			cy.mount(
 				<StatefulFilter
 					filterOptions={atZero}
-					initialIds={['prague']}
+					initialIds={[MOCK_LEGACY_CITIES.PRAGUE.id]}
 				/>,
 			)
 			cy.get(TRAVELLER_FILTER_SELECTORS.TRIGGER).click()

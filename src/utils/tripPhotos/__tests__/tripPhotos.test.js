@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+	MOCK_CITIES,
+	MOCK_LEGACY_CITIES,
+	MOCK_PHOTO_ALTS,
+} from '@/constants/test'
+import {
 	applyOrder,
 	dropIndexOf,
 	moveItemTo,
@@ -21,8 +26,8 @@ describe('toTripPhotos', () => {
 				files: ['a', 'b'],
 				fileDimensions: [{ width: 4, height: 3 }],
 				fileThumbnails: [thumbnails],
-				fileAlts: [null, 'Prague at dusk'],
-				fileCities: [null, 'prague'],
+				fileAlts: [null, MOCK_PHOTO_ALTS.PRAGUE_AT_DUSK],
+				fileCities: [null, MOCK_LEGACY_CITIES.PRAGUE.id],
 			}),
 		).toEqual([
 			{
@@ -36,8 +41,8 @@ describe('toTripPhotos', () => {
 				url: 'b',
 				dimensions: null,
 				thumbnails: null,
-				alt: 'Prague at dusk',
-				cityId: 'prague',
+				alt: MOCK_PHOTO_ALTS.PRAGUE_AT_DUSK,
+				cityId: MOCK_LEGACY_CITIES.PRAGUE.id,
 			},
 		])
 	})
@@ -131,7 +136,7 @@ describe('photoNameOf', () => {
 		[
 			'a storage URL, without its upload id and extension',
 			'https://firebasestorage.googleapis.com/v0/b/app/o/images%2Fuser-1%2F0f8fad5b-d9cb-469f-a165-70867728950e-Charles%20Bridge.jpg?alt=media&token=t',
-			'Charles Bridge',
+			MOCK_PHOTO_ALTS.CHARLES_BRIDGE,
 		],
 		[
 			'an older upload with no id',
@@ -155,21 +160,36 @@ describe('withoutExtension', () => {
 
 describe('resolveCityId', () => {
 	it.each([
-		['fills in the only city', null, ['prague'], 'prague'],
+		[
+			'fills in the only city',
+			null,
+			[MOCK_LEGACY_CITIES.PRAGUE.id],
+			MOCK_LEGACY_CITIES.PRAGUE.id,
+		],
 		[
 			'overrides a stale pick when there is one city',
 			'rome',
-			['prague'],
-			'prague',
+			[MOCK_LEGACY_CITIES.PRAGUE.id],
+			MOCK_LEGACY_CITIES.PRAGUE.id,
 		],
 		[
 			'keeps a pick the trip still lists',
 			'rome',
-			['prague', 'rome'],
+			[MOCK_LEGACY_CITIES.PRAGUE.id, 'rome'],
 			'rome',
 		],
-		['clears a pick the trip dropped', 'rome', ['prague', 'vienna'], null],
-		['leaves no pick empty', undefined, ['prague', 'rome'], null],
+		[
+			'clears a pick the trip dropped',
+			'rome',
+			[MOCK_LEGACY_CITIES.PRAGUE.id, 'vienna'],
+			null,
+		],
+		[
+			'leaves no pick empty',
+			undefined,
+			[MOCK_LEGACY_CITIES.PRAGUE.id, 'rome'],
+			null,
+		],
 		['gives none for a trip with no cities', 'rome', [], null],
 	])('%s', (_, cityId, tripCityIds, expected) => {
 		expect(resolveCityId(cityId, tripCityIds)).toBe(expected)
@@ -177,10 +197,7 @@ describe('resolveCityId', () => {
 })
 
 describe('toPhotoCityNames', () => {
-	const cities = [
-		'tokyo',
-		{ id: 'p1', city: 'Paris', region: 'IDF', country: 'France' },
-	]
+	const cities = [MOCK_LEGACY_CITIES.TOKYO.id, MOCK_CITIES.PARIS]
 
 	it('names each photo by its position, empty when it has no city or its city left the trip', () => {
 		expect(

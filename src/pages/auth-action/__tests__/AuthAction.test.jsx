@@ -5,6 +5,7 @@ import { Provider } from 'react-redux'
 import { MemoryRouter } from 'react-router-dom'
 import configureTestStore from '@/testUtils/configureTestStore'
 
+import { MOCK_PEOPLE } from '@/constants/test'
 import { ACTION_CODE_ERRORS, AUTH_ACTION_CONFIG } from '@/constants/auth'
 import { ERROR_MESSAGES } from '@/constants/errors'
 import { ACCESSIBILITY, GLOBAL, PATHS } from '@/constants/ui'
@@ -79,7 +80,7 @@ const createStore = ({ signedIn = false, isTraveller = null } = {}) => {
 				...(signedIn && {
 					token: 'token',
 					userId: USER_ID,
-					userName: 'Ada Lovelace',
+					userName: MOCK_PEOPLE.ADA.FULL_NAME,
 					userEmail: EMAIL,
 				}),
 			},
@@ -249,7 +250,11 @@ describe('<AuthAction />', () => {
 				)
 				await waitFor(() => expect(heading).toHaveFocus())
 				expect(
-					screen.getByText(AUTH_ACTION_CONFIG.VERIFIED_TEXT('Ada')),
+					screen.getByText(
+						AUTH_ACTION_CONFIG.VERIFIED_TEXT(
+							MOCK_PEOPLE.ADA.FIRST_NAME,
+						),
+					),
 				).toBeInTheDocument()
 				expect(getLink(AUTH_ACTION_CONFIG.REGISTER)).toHaveAttribute(
 					'href',
@@ -272,7 +277,9 @@ describe('<AuthAction />', () => {
 			await findHeading(AUTH_ACTION_CONFIG.VERIFIED_TITLE)
 			expect(
 				screen.getByText(
-					AUTH_ACTION_CONFIG.VERIFIED_TRAVELLER_TEXT('Ada'),
+					AUTH_ACTION_CONFIG.VERIFIED_TRAVELLER_TEXT(
+						MOCK_PEOPLE.ADA.FIRST_NAME,
+					),
 				),
 			).toBeInTheDocument()
 			expect(

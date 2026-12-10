@@ -9,17 +9,21 @@ import {
 	COMMON_SELECTORS,
 	EDIT_TRIP_SELECTORS,
 	TRAVELLER_REGISTRATION_FORM_SELECTORS,
+	MOCK_LEGACY_CITIES,
+	MOCK_PEOPLE,
+	MOCK_SHORT_TRIP_DATES,
+	MOCK_TRIP_TEXT,
 } from '@/constants/test'
 import { VIEWPORTS } from '@/constants/config'
 import { GLOBAL } from '@/constants/ui'
 
 const traveller = {
-	firstName: 'Ada',
-	lastName: 'Lovelace',
-	tripDescription: 'Loves analytical engines',
-	tripStart: '2024-03-05',
-	tripEnd: '2024-03-11',
-	cities: ['tokyo'],
+	firstName: MOCK_PEOPLE.ADA.FIRST_NAME,
+	lastName: MOCK_PEOPLE.ADA.LAST_NAME,
+	tripDescription: MOCK_TRIP_TEXT.DESCRIPTION,
+	tripStart: MOCK_SHORT_TRIP_DATES.START,
+	tripEnd: MOCK_SHORT_TRIP_DATES.END,
+	cities: [MOCK_LEGACY_CITIES.TOKYO.id],
 	files: ['https://example.com/0.jpg', 'https://example.com/1.jpg'],
 }
 

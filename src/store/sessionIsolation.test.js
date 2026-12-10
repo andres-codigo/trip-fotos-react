@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { MOCK_PEOPLE } from '@/constants/test'
 import configureTestStore from '@/testUtils/configureTestStore'
 
 import authenticationReducer, {
@@ -22,7 +23,10 @@ const STANDARD_SESSION = {
 	userName: 'Standard',
 	userEmail: 'standard@example.com',
 }
-const VIEWED_TRAVELLER = { id: 'viewed-uid', firstName: 'Ada' }
+const VIEWED_TRAVELLER = {
+	id: 'viewed-uid',
+	firstName: MOCK_PEOPLE.ADA.FIRST_NAME,
+}
 
 const createStore = () =>
 	configureTestStore({

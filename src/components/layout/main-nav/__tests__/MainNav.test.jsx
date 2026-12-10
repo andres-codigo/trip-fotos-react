@@ -1,4 +1,4 @@
-import { mockConversationSummary } from '@/constants/test'
+import { mockConversationSummary, MOCK_PEOPLE } from '@/constants/test'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { Provider } from 'react-redux'
@@ -15,7 +15,10 @@ import MainNav from '@/components/layout/main-nav/MainNav'
 
 const USER_ID = 'ada-uid'
 
-const createStore = ({ travellerName = 'Ada Lovelace', messages = [] } = {}) =>
+const createStore = ({
+	travellerName = MOCK_PEOPLE.ADA.FULL_NAME,
+	messages = [],
+} = {}) =>
 	configureTestStore({
 		reducer: {
 			authentication: authenticationReducer,

@@ -24,6 +24,12 @@ import {
 	MOCK_TRAVELLER_PROFILE,
 	MOCK_TRIP_TAGS,
 	TRAVELLER_DETAIL,
+	MOCK_CITIES,
+	MOCK_CITY_LABELS,
+	MOCK_LEGACY_CITIES,
+	MOCK_NEW_YEAR_TRIP_DATES,
+	MOCK_PEOPLE,
+	MOCK_TRIP_TEXT,
 } from '@/constants/test'
 
 import TravellerDetail from '@/pages/traveller-detail/TravellerDetail'
@@ -31,17 +37,14 @@ import authenticationReducer from '@/store/slices/authenticationSlice'
 import travellersReducer from '@/store/slices/travellersSlice'
 
 const traveller = {
-	firstName: 'Ada',
-	lastName: 'Lovelace',
-	title: 'Engines of Turin',
+	firstName: MOCK_PEOPLE.ADA.FIRST_NAME,
+	lastName: MOCK_PEOPLE.ADA.LAST_NAME,
+	title: MOCK_TRIP_TEXT.TITLE,
 	tripDescription: 'a'.repeat(300),
-	tripStart: '2024-12-28',
-	tripEnd: '2025-01-03',
+	tripStart: MOCK_NEW_YEAR_TRIP_DATES.START,
+	tripEnd: MOCK_NEW_YEAR_TRIP_DATES.END,
 	registered: '2025-01-10T09:00:00.000Z',
-	cities: [
-		'tokyo',
-		{ id: 'p1', city: 'Paris', region: 'IDF', country: 'France' },
-	],
+	cities: [MOCK_LEGACY_CITIES.TOKYO.id, MOCK_CITIES.PARIS],
 	files: Array.from({ length: 7 }, (_, i) => `https://img/${i}.jpg`),
 }
 
@@ -133,7 +136,7 @@ describe('<TravellerDetail />', () => {
 		const { unmount } = renderPage({ userId: 'abc' })
 		await screen.findByTestId(TRAVELLER_DETAIL.PROFILE)
 		expect(screen.getByTestId(TRAVELLER_DETAIL.NAME)).toHaveTextContent(
-			/^Ada LovelaceYou$/,
+			new RegExp(`^${MOCK_PEOPLE.ADA.FULL_NAME}You$`),
 		)
 		unmount()
 
@@ -147,12 +150,14 @@ describe('<TravellerDetail />', () => {
 		expect(
 			await screen.findByRole('heading', {
 				level: 1,
-				name: 'Engines of Turin',
+				name: MOCK_TRIP_TEXT.TITLE,
 			}),
 		).toBeInTheDocument()
-		expect(document.title).toBe(`Engines of Turin · ${GLOBAL.SITE_NAME}`)
+		expect(document.title).toBe(
+			`${MOCK_TRIP_TEXT.TITLE} · ${GLOBAL.SITE_NAME}`,
+		)
 		expect(screen.getByTestId(TRAVELLER_DETAIL.NAME)).toHaveTextContent(
-			/^Ada Lovelace$/,
+			new RegExp(`^${MOCK_PEOPLE.ADA.FULL_NAME}$`),
 		)
 		expect(
 			screen.getByTestId(TRAVELLER_DETAIL.TRIP_DESCRIPTION).textContent,
@@ -268,13 +273,16 @@ describe('<TravellerDetail />', () => {
 
 	it('captions a photo with its city, and none without one or for a city the trip dropped', async () => {
 		stubFetch({
-			data: { ...traveller, fileCities: { 0: 'p1', 1: 'rome' } },
+			data: {
+				...traveller,
+				fileCities: { 0: MOCK_CITIES.PARIS.id, 1: 'rome' },
+			},
 		})
 		renderPage()
 		const captions = await screen.findAllByTestId(IMAGE.CITY)
 
 		expect(captions).toHaveLength(1)
-		expect(captions[0]).toHaveTextContent('Paris, France')
+		expect(captions[0]).toHaveTextContent(MOCK_CITY_LABELS.PARIS)
 	})
 
 	it('names no photo city on a one-city trip, under the tiles or in the viewer', async () => {
@@ -282,7 +290,10 @@ describe('<TravellerDetail />', () => {
 			data: {
 				...traveller,
 				cities: [traveller.cities[1]],
-				fileCities: { 0: 'p1', 1: 'p1' },
+				fileCities: {
+					0: MOCK_CITIES.PARIS.id,
+					1: MOCK_CITIES.PARIS.id,
+				},
 			},
 		})
 		renderPage()
@@ -312,8 +323,8 @@ describe('<TravellerDetail />', () => {
 		await screen.findByTestId(TRAVELLER_DETAIL.PROFILE)
 		const badges = screen.getAllByTestId(BADGE.ID)
 		expect(badges).toHaveLength(2)
-		expect(badges[0]).toHaveTextContent('Tokyo, Japan')
-		expect(badges[1]).toHaveTextContent('Paris, France')
+		expect(badges[0]).toHaveTextContent(MOCK_LEGACY_CITIES.TOKYO.label)
+		expect(badges[1]).toHaveTextContent(MOCK_CITY_LABELS.PARIS)
 	})
 
 	it('shows every trip tag, Budget included', async () => {

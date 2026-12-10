@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, within } from '@testing-library/react'
 
-import { FILE_DROP, FILE_PREVIEW } from '@/constants/test'
+import { FILE_DROP, FILE_PREVIEW, MOCK_PHOTO_ALTS } from '@/constants/test'
 import { GLOBAL } from '@/constants/ui'
 import { VALIDATION_MESSAGES } from '@/constants/validation'
 
@@ -145,10 +145,15 @@ describe('<AddFile />', () => {
 		expect(fields[0]).toHaveAccessibleDescription(GLOBAL.PHOTO_ALT.HELP)
 		expect(fields[1]).not.toHaveAttribute('aria-describedby')
 
-		fireEvent.change(fields[1], { target: { value: 'Prague at dusk' } })
+		fireEvent.change(fields[1], {
+			target: { value: MOCK_PHOTO_ALTS.PRAGUE_AT_DUSK },
+		})
 		expect(onFilesUpdated).toHaveBeenLastCalledWith([
 			expect.objectContaining({ name: 'a.png', alt: '' }),
-			expect.objectContaining({ name: 'b.png', alt: 'Prague at dusk' }),
+			expect.objectContaining({
+				name: 'b.png',
+				alt: MOCK_PHOTO_ALTS.PRAGUE_AT_DUSK,
+			}),
 		])
 	})
 

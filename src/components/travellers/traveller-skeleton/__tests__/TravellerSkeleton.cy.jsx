@@ -5,6 +5,8 @@ import TravellerCardHead from '@/components/travellers/traveller-card-head/Trave
 import {
 	TRAVELLER_CARD_HEAD_SELECTORS,
 	TRAVELLER_SKELETON_SELECTORS,
+	MOCK_PEOPLE,
+	MOCK_TRIP_DATES,
 } from '@/constants/test'
 import { VIEWPORTS } from '@/constants/config'
 import { GLOBAL } from '@/constants/ui'
@@ -47,10 +49,10 @@ describe('<TravellerSkeleton />', () => {
 				</ul>
 				<div className="grid">
 					<TravellerCardHead
-						name="Amara Okafor"
+						name={MOCK_PEOPLE.AMARA.FULL_NAME}
 						title="Old Prague"
-						tripStart="2025-03-12"
-						tripEnd="2025-03-19"
+						tripStart={MOCK_TRIP_DATES.START}
+						tripEnd={MOCK_TRIP_DATES.END}
 					/>
 				</div>
 			</div>,

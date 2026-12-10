@@ -1,7 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
-import { MOCK_CITY_OPTIONS, TRIP_PHOTOS } from '@/constants/test'
+import {
+	MOCK_CITY_OPTIONS,
+	TRIP_PHOTOS,
+	MOCK_PHOTO_ALTS,
+} from '@/constants/test'
 import { TRIP_PHOTOS_CONFIG } from '@/constants/travellers'
 import { GLOBAL } from '@/constants/ui'
 import { FILE_UPLOAD } from '@/constants/validation'
@@ -230,20 +234,22 @@ describe('<TripPhotos />', () => {
 
 	it('gives each photo a numbered, optional description, filled from what was saved', () => {
 		const { onAltChange } = renderPhotos({
-			alts: { [PHOTOS[1].url]: 'Old Town Square' },
+			alts: { [PHOTOS[1].url]: MOCK_PHOTO_ALTS.OLD_TOWN_SQUARE },
 		})
 
 		const fields = screen.getAllByTestId(TRIP_PHOTOS.ALT_INPUT)
 		expect(fields).toHaveLength(PHOTOS.length)
-		expect(fields[1]).toHaveValue('Old Town Square')
+		expect(fields[1]).toHaveValue(MOCK_PHOTO_ALTS.OLD_TOWN_SQUARE)
 		expect(
 			screen.getByLabelText(GLOBAL.PHOTO_ALT.LABEL_FOR(1)),
 		).toHaveAttribute('maxlength', String(FILE_UPLOAD.ALT_MAX_LENGTH))
 
-		fireEvent.change(fields[0], { target: { value: 'Charles Bridge' } })
+		fireEvent.change(fields[0], {
+			target: { value: MOCK_PHOTO_ALTS.CHARLES_BRIDGE },
+		})
 		expect(onAltChange).toHaveBeenCalledWith(
 			PHOTOS[0].url,
-			'Charles Bridge',
+			MOCK_PHOTO_ALTS.CHARLES_BRIDGE,
 		)
 	})
 
