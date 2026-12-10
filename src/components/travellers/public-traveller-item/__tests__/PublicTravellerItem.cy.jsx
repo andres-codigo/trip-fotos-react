@@ -6,6 +6,7 @@ import {
 	COMMON_SELECTORS,
 	PUBLIC_TRAVELLER_ITEM_SELECTORS,
 } from '@/constants/test'
+import { VIEWPORTS } from '@/constants/config'
 
 const photo =
 	'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"></svg>'
@@ -53,12 +54,12 @@ describe('<PublicTravellerItem />', () => {
 
 	// Signed-in tiles go two per row on phones; public photos stay one row of fixed-size tiles, so none sits alone
 	;[
-		['three photos', 1280, 600, 3],
-		['three photos at phone width', 390, 358, 3],
-		['a single photo', 1280, 600, 1],
+		['three photos', VIEWPORTS.DESKTOP.WIDTH, 600, 3],
+		['three photos at phone width', VIEWPORTS.PHONE.WIDTH, 358, 3],
+		['a single photo', VIEWPORTS.DESKTOP.WIDTH, 600, 1],
 	].forEach(([name, viewport, width, count]) => {
 		it(`shows ${name} as square gallery-sized tiles on one row`, () => {
-			cy.viewport(viewport, 800)
+			cy.viewport(viewport, VIEWPORTS.DESKTOP.HEIGHT)
 			mountItem(photos.slice(0, count), width)
 			cy.get(PUBLIC_TRAVELLER_ITEM_SELECTORS.PHOTOS).then(($list) => {
 				const list = $list[0].getBoundingClientRect()

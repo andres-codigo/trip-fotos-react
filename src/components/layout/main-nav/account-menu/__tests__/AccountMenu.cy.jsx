@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { ACCOUNT_MENU_SELECTORS } from '@/constants/test'
 
 import AccountMenu from '@/components/layout/main-nav/account-menu/AccountMenu'
+import { VIEWPORTS } from '@/constants/config'
 
 const NAME = 'Ada Lovelace'
 
@@ -42,7 +43,7 @@ describe('<AccountMenu />', () => {
 	describe('Rendering tests', () => {
 		describe('Mobile (390px)', () => {
 			beforeEach(() => {
-				cy.viewport(390, 844)
+				cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 			})
 
 			it('shows a 44px borderless icon button with the initials only', () => {
@@ -75,7 +76,7 @@ describe('<AccountMenu />', () => {
 
 		describe('Desktop (1280px)', () => {
 			beforeEach(() => {
-				cy.viewport(1280, 800)
+				cy.viewport(VIEWPORTS.DESKTOP.WIDTH, VIEWPORTS.DESKTOP.HEIGHT)
 			})
 
 			it('shows a bordered pill with the initials, first name and chevron', () => {
@@ -122,7 +123,7 @@ describe('<AccountMenu />', () => {
 
 	describe('Behaviour tests', () => {
 		beforeEach(() => {
-			cy.viewport(1280, 800)
+			cy.viewport(VIEWPORTS.DESKTOP.WIDTH, VIEWPORTS.DESKTOP.HEIGHT)
 		})
 
 		it('draws the focus ring inside the button', () => {

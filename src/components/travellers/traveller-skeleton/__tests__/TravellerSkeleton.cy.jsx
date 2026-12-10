@@ -6,6 +6,8 @@ import {
 	TRAVELLER_CARD_HEAD_SELECTORS,
 	TRAVELLER_SKELETON_SELECTORS,
 } from '@/constants/test'
+import { VIEWPORTS } from '@/constants/config'
+import { GLOBAL } from '@/constants/ui'
 
 const mountCard = () =>
 	cy.mount(
@@ -115,12 +117,15 @@ describe('<TravellerSkeleton />', () => {
 	})
 
 	it('puts the signed-in photos two to a row at 480px and three above', () => {
-		cy.viewport(480, 800)
+		cy.viewport(GLOBAL.BREAKPOINT.PHOTOS_TWO_UP, VIEWPORTS.DESKTOP.HEIGHT)
 		mountCard()
 		tileWidths().should((widths) =>
 			widths.forEach((width) => expect(width).to.be.closeTo(0.48, 0.01)),
 		)
-		cy.viewport(481, 800)
+		cy.viewport(
+			GLOBAL.BREAKPOINT.PHOTOS_TWO_UP + 1,
+			VIEWPORTS.DESKTOP.HEIGHT,
+		)
 		tileWidths().should((widths) =>
 			widths.forEach((width) => expect(width).to.be.closeTo(0.32, 0.01)),
 		)

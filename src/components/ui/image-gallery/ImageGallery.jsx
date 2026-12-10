@@ -15,17 +15,16 @@ import { GLOBAL } from '@/constants/ui'
 import BaseImage from '@/components/ui/image/BaseImage'
 import BaseSpinner from '@/components/ui/spinner/BaseSpinner'
 import { cn } from '@/utils/cn'
+import useSwipeToClose from '@/utils/useSwipeToClose'
 
 const PLACEHOLDER_DIMENSIONS = { width: 4, height: 3 }
 // A photo that loads within this time never shows the spinner
 const SLOW_LOAD_MS = 400
 // Scroll events stop this long after a swipe or a smooth scroll settles
 const SCROLL_SETTLE_MS = 120
-// Swipe down to close: the gesture picks its axis after this much movement, closes past GLOBAL.SWIPE_TO_CLOSE, and the backdrop fades to this opacity at the threshold
+// Swipe down to close: the gesture picks its axis after this much movement, and the backdrop fades to this opacity at the threshold
 const AXIS_LOCK_PX = 10
-const { CLOSE_SHARE, FLICK_PX_PER_MS } = GLOBAL.SWIPE_TO_CLOSE
 const FADED_OPACITY = 0.4
-const RESTING = { y: 0, threshold: 1, isActive: false }
 
 // On phones, either way up, the arrows share the counter's row at the screen's edges; from 769px on a taller screen they sit in the side margins
 const iconButtonClasses =
@@ -197,9 +196,6 @@ const ImageGallery = ({
 	const [loaded, setLoaded] = useState(() => new Set())
 	const [slowUrl, setSlowUrl] = useState(null)
 	const [track, setTrack] = useState(null)
-	// How far below its place the photo sits while it is swiped down, and whether the finger is still on it
-	const [drag, setDrag] = useState(RESTING)
-	const gestureRef = useRef(null)
 	const indexRef = useRef(null)
 	const settleTimerRef = useRef(null)
 	// Radix only returns focus to its own Trigger, so the lightbox remembers the tile that opened it
@@ -238,6 +234,16 @@ const ImageGallery = ({
 	const hasPrevious = isOpen && index > 0
 	const hasNext = isOpen && index < urls.length - 1
 	const close = useCallback(() => goTo(null), [goTo])
+	// How far below its place the photo sits while it is swiped down, and whether the finger is still on it
+	const {
+		drag,
+		handlers: swipeHandlers,
+		reset: resetSwipe,
+	} = useSwipeToClose({
+		onClose: close,
+		getHeight: (event) => event.currentTarget.clientHeight,
+		axisLockPx: AXIS_LOCK_PX,
+	})
 
 	const scrollToIndex = (track, position, behavior) => {
 		const left = position * track.clientWidth
@@ -297,64 +303,6 @@ const ImageGallery = ({
 		window.addEventListener('keydown', handleKeyDown)
 		return () => window.removeEventListener('keydown', handleKeyDown)
 	}, [isOpen, index, hasPrevious, hasNext, goTo])
-
-	const handleTouchStart = (event) => {
-		if (event.touches.length !== 1) {
-			gestureRef.current = null
-			return
-		}
-		const { clientX, clientY } = event.touches[0]
-		gestureRef.current = {
-			x: clientX,
-			y: clientY,
-			axis: null,
-			dy: 0,
-			time: event.timeStamp,
-			speed: 0,
-			threshold: event.currentTarget.clientHeight * CLOSE_SHARE,
-			isStill: window.matchMedia?.('(prefers-reduced-motion: reduce)')
-				.matches,
-		}
-	}
-
-	const handleTouchMove = (event) => {
-		const gesture = gestureRef.current
-		if (!gesture || event.touches.length !== 1) return
-		const { clientX, clientY } = event.touches[0]
-		const dx = clientX - gesture.x
-		const dy = clientY - gesture.y
-		if (!gesture.axis) {
-			if (Math.max(Math.abs(dx), Math.abs(dy)) < AXIS_LOCK_PX) return
-			gesture.axis = Math.abs(dy) > Math.abs(dx) ? 'y' : 'x'
-		}
-		if (gesture.axis !== 'y') return
-		const elapsed = event.timeStamp - gesture.time
-		if (elapsed > 0) gesture.speed = (dy - gesture.dy) / elapsed
-		gesture.dy = dy
-		gesture.time = event.timeStamp
-		if (!gesture.isStill)
-			setDrag({
-				y: Math.max(dy, 0),
-				threshold: gesture.threshold,
-				isActive: true,
-			})
-	}
-
-	const handleTouchEnd = () => {
-		const gesture = gestureRef.current
-		gestureRef.current = null
-		if (gesture?.axis !== 'y') return
-		const isPastThreshold =
-			gesture.dy >= gesture.threshold ||
-			(gesture.dy > 0 && gesture.speed >= FLICK_PX_PER_MS)
-		if (!isPastThreshold) {
-			setDrag(RESTING)
-			return
-		}
-		// The photo stays where it was let go while the lightbox fades out
-		setDrag((prev) => ({ ...prev, isActive: false }))
-		close()
-	}
 
 	const fadeOpacity =
 		1 - (1 - FADED_OPACITY) * Math.min(drag.y / drag.threshold, 1)
@@ -429,7 +377,7 @@ const ImageGallery = ({
 						onCloseAutoFocus={(e) => {
 							e.preventDefault()
 							openerRef.current?.focus()
-							setDrag(RESTING)
+							resetSwipe()
 						}}>
 						{isOpen && (
 							<>
@@ -463,10 +411,7 @@ const ImageGallery = ({
 												}
 											: undefined
 									}
-									onTouchStart={handleTouchStart}
-									onTouchMove={handleTouchMove}
-									onTouchEnd={handleTouchEnd}
-									onTouchCancel={handleTouchEnd}
+									{...swipeHandlers}
 									data-cy={IMAGE.STAGE}>
 									<div
 										ref={setTrack}

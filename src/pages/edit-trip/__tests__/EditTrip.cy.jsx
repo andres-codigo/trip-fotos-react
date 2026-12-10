@@ -10,6 +10,8 @@ import {
 	EDIT_TRIP_SELECTORS,
 	TRAVELLER_REGISTRATION_FORM_SELECTORS,
 } from '@/constants/test'
+import { VIEWPORTS } from '@/constants/config'
+import { GLOBAL } from '@/constants/ui'
 
 const traveller = {
 	firstName: 'Ada',
@@ -58,7 +60,7 @@ describe('<EditTrip />', () => {
 
 	describe('Layout either side of 1024px', () => {
 		it('puts Delete my trip under the form in the 640px column at 1023px', () => {
-			cy.viewport(1023, 900)
+			cy.viewport(GLOBAL.BREAKPOINT.TABLET - 1, VIEWPORTS.DESKTOP.HEIGHT)
 			mountPage()
 			rect(TRAVELLER_REGISTRATION_FORM_SELECTORS.ROOT).then((form) => {
 				expect(form.width).to.be.closeTo(640, 1)
@@ -69,7 +71,7 @@ describe('<EditTrip />', () => {
 		})
 
 		it('puts Delete my trip under Trip details in the left column from 1024px, after Save', () => {
-			cy.viewport(1024, 900)
+			cy.viewport(GLOBAL.BREAKPOINT.TABLET, VIEWPORTS.DESKTOP.HEIGHT)
 			mountPage()
 			rect(TRAVELLER_REGISTRATION_FORM_SELECTORS.TRIP_DETAILS).then(
 				(details) => {

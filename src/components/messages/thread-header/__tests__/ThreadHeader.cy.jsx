@@ -5,6 +5,7 @@ import { MESSAGES_CONFIG, SENDER_STATUS } from '@/constants/travellers'
 import { PATHS } from '@/constants/ui'
 
 import ThreadHeader from '@/components/messages/thread-header/ThreadHeader'
+import { VIEWPORTS } from '@/constants/config'
 
 const mountHeader = (props = {}) => {
 	const onDelete = cy.stub().as('onDelete')
@@ -39,7 +40,7 @@ describe('<ThreadHeader />', () => {
 	})
 
 	it('lays out a 60px bar with 44px round back and options buttons', () => {
-		cy.viewport(390, 700)
+		cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 		mountHeader()
 
 		cy.get(THREAD_HEADER_SELECTORS.ROOT).then(($root) => {
@@ -64,14 +65,14 @@ describe('<ThreadHeader />', () => {
 	})
 
 	it('hides the back link from 1024px', () => {
-		cy.viewport(1280, 800)
+		cy.viewport(VIEWPORTS.DESKTOP.WIDTH, VIEWPORTS.DESKTOP.HEIGHT)
 		mountHeader()
 
 		cy.get(THREAD_HEADER_SELECTORS.BACK).should('not.be.visible')
 	})
 
 	it('keeps a long name to one line', () => {
-		cy.viewport(390, 700)
+		cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 		mountHeader({ name: 'Anastasia Maria Fernandes de Oliveira Lopes' })
 
 		cy.get(THREAD_HEADER_SELECTORS.NAME).then(($name) => {

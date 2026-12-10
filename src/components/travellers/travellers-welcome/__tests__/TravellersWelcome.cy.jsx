@@ -1,6 +1,7 @@
 import { TRAVELLERS_WELCOME_SELECTORS } from '@/constants/test'
 
 import TravellersWelcome from '@/components/travellers/travellers-welcome/TravellersWelcome'
+import { VIEWPORTS } from '@/constants/config'
 
 describe('<TravellersWelcome />', () => {
 	it('has no axe violations', () => {
@@ -11,7 +12,7 @@ describe('<TravellersWelcome />', () => {
 
 	// A muted line on the page ground, not a band
 	it('is a muted line with no box', () => {
-		cy.viewport(375, 667)
+		cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 		cy.mount(<TravellersWelcome />)
 
 		cy.get(TRAVELLERS_WELCOME_SELECTORS.ROOT)

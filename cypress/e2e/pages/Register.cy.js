@@ -55,7 +55,7 @@ describe('Register Page', () => {
 
 	it('asks before the tab bar leaves what was entered: Keep editing keeps it, Discard leaves', () => {
 		const { ROOT, KEEP, DISCARD } = DISCARD_CHANGES_DIALOG_SELECTORS
-		cy.viewport(VIEWPORTS.MOBILE.WIDTH, VIEWPORTS.MOBILE.HEIGHT)
+		cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 		cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.FIRST_NAME_INPUT).type(
 			'Amara',
 		)

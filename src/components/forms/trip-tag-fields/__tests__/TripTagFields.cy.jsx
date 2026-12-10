@@ -4,6 +4,7 @@ import { TRIP_TAGS_GROUP_SELECTORS } from '@/constants/test'
 
 import TripTagFields from '@/components/forms/trip-tag-fields/TripTagFields'
 import { TRIP_TAGS } from '@/constants/travellers'
+import { VIEWPORTS } from '@/constants/config'
 
 // Holds the picks like TravellerRegistrationForm does
 const StatefulFields = () => {
@@ -30,8 +31,8 @@ describe('<TripTagFields />', () => {
 		cy.checkA11y()
 	})
 
-	it('wraps every chip inside the group at 375px', () => {
-		cy.viewport(375, 812)
+	it('wraps every chip inside the group on the narrowest phone', () => {
+		cy.viewport(VIEWPORTS.NARROW_PHONE.WIDTH, VIEWPORTS.NARROW_PHONE.HEIGHT)
 		cy.mount(<StatefulFields />)
 
 		cy.get(TRIP_TAGS_GROUP_SELECTORS.ROOT).should(($root) => {

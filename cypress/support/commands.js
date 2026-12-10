@@ -190,13 +190,13 @@ Cypress.Commands.add('assertTravellerPersisted', (uid, expected) => {
 ////
 Cypress.Commands.add('setViewportToMobile', () => {
 	cy.window().then((win) => {
-		cy.viewport(VIEWPORTS.MOBILE.WIDTH, win.innerHeight)
+		cy.viewport(VIEWPORTS.PHONE.WIDTH, win.innerHeight)
 	})
 })
 
-Cypress.Commands.add('setViewportToTablet', () => {
+Cypress.Commands.add('setViewportToLaptop', () => {
 	cy.window().then((win) => {
-		cy.viewport(VIEWPORTS.TABLET.WIDTH, win.innerHeight)
+		cy.viewport(VIEWPORTS.LAPTOP.WIDTH, win.innerHeight)
 	})
 })
 

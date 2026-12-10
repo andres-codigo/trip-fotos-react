@@ -11,6 +11,8 @@ import {
 } from '@/constants/test'
 import { TRIP_PHOTOS_CONFIG } from '@/constants/travellers'
 import { VALIDATION_MESSAGES } from '@/constants/validation'
+import { VIEWPORTS } from '@/constants/config'
+import { GLOBAL } from '@/constants/ui'
 
 describe('<TravellerRegistrationForm />', () => {
 	let onSubmit
@@ -31,9 +33,9 @@ describe('<TravellerRegistrationForm />', () => {
 	}
 
 	describe('Rendering tests', () => {
-		// The uploader centres itself with auto margins, which a flex column would shrink to its text; 700px keeps it under its own 800px cap
+		// The uploader centres itself with auto margins, which a flex column would shrink to its text; a tablet keeps it under its own 800px cap
 		it('stretches the drop zone across the photos group, on Register and when editing', () => {
-			cy.viewport(700, 900)
+			cy.viewport(VIEWPORTS.TABLET.WIDTH, VIEWPORTS.TABLET.HEIGHT)
 			;[
 				{},
 				{ initialTraveller: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE },
@@ -170,23 +172,24 @@ describe('<TravellerRegistrationForm />', () => {
 		it('keeps From and To on one line when only one has an error, at mobile and desktop widths', () => {
 			const { TRIP_START_INPUT, TRIP_END_INPUT } =
 				TRAVELLER_REGISTRATION_FORM_SELECTORS
-			;[390, 1280].forEach((width) => {
-				cy.viewport(width, 900)
-				render()
-				cy.get(TRIP_START_INPUT).type('2025-03-19')
-				cy.get(TRIP_END_INPUT).type('2025-03-12').blur()
-				cy.contains(VALIDATION_MESSAGES.TRIP_END_BEFORE_START).should(
-					'be.visible',
-				)
-				cy.get(TRIP_START_INPUT).then(([from]) => {
-					cy.get(TRIP_END_INPUT).then(([to]) => {
-						expect(to.getBoundingClientRect().top).to.be.closeTo(
-							from.getBoundingClientRect().top,
-							1,
-						)
+			;[VIEWPORTS.PHONE.WIDTH, VIEWPORTS.DESKTOP.WIDTH].forEach(
+				(width) => {
+					cy.viewport(width, VIEWPORTS.DESKTOP.HEIGHT)
+					render()
+					cy.get(TRIP_START_INPUT).type('2025-03-19')
+					cy.get(TRIP_END_INPUT).type('2025-03-12').blur()
+					cy.contains(
+						VALIDATION_MESSAGES.TRIP_END_BEFORE_START,
+					).should('be.visible')
+					cy.get(TRIP_START_INPUT).then(([from]) => {
+						cy.get(TRIP_END_INPUT).then(([to]) => {
+							expect(
+								to.getBoundingClientRect().top,
+							).to.be.closeTo(from.getBoundingClientRect().top, 1)
+						})
 					})
-				})
-			})
+				},
+			)
 		})
 	})
 
@@ -197,7 +200,7 @@ describe('<TravellerRegistrationForm />', () => {
 			TRAVELLER_REGISTRATION_FORM_SELECTORS
 
 		it('stacks Trip details, Photos and the actions at 1023px', () => {
-			cy.viewport(1023, 900)
+			cy.viewport(GLOBAL.BREAKPOINT.TABLET - 1, VIEWPORTS.DESKTOP.HEIGHT)
 			render({ initialTraveller: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE })
 			rect(TRIP_DETAILS).then((details) => {
 				rect(PHOTOS_SECTION).then((photos) => {
@@ -215,7 +218,7 @@ describe('<TravellerRegistrationForm />', () => {
 		})
 
 		it('puts Trip details in a 380px left column beside Photos from 1024px, with the actions under the photos', () => {
-			cy.viewport(1024, 900)
+			cy.viewport(GLOBAL.BREAKPOINT.TABLET, VIEWPORTS.DESKTOP.HEIGHT)
 			render({ initialTraveller: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE })
 			rect(TRIP_DETAILS).then((details) => {
 				expect(details.width).to.be.closeTo(380, 1)

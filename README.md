@@ -69,7 +69,7 @@ Feature parity with the original Vue app is complete (epic [#274](https://github
 - Faster first load: the travellers list no longer waits on the App Check check, and photo upload code loads only when you upload or delete, so the first screen appears sooner
 - City for each photo: pick which of your trip's cities each photo was taken in, and see it as a caption under the photo on the trip and in the full-screen viewer
 - Home country and languages: say where you are from and which languages you speak, shown on your trip's details page; a one-city trip no longer repeats its city under every photo
-- Developer tooling: issue-to-PR automation, faster scoped CI and local checks, an unused-code check, a leaner repo and test suite, a dev container that works outside VS Code, keeps the service-account key across rebuilds and starts the dev server without a browser error, steadier visual checks, Firebase rules deployed before the merge that needs them, and AI guidance with drift checks for the code and the design system; the code is now MIT-licensed
+- Developer tooling: issue-to-PR automation, faster scoped CI and local checks, an unused-code check, a leaner repo and test suite with one set of test screen sizes, a dev container that works outside VS Code, keeps the service-account key across rebuilds and starts the dev server without a browser error, steadier visual checks, Firebase rules deployed before the merge that needs them, and AI guidance with drift checks for the code and the design system; the code is now MIT-licensed
 
 **Blocked**
 
@@ -244,7 +244,7 @@ npx firebase-tools login      # once
 npm run firebase:rules        # firebase-tools deploy --only database,storage
 ```
 
-The script deploys as the account `firebase login` signed in, never the admin key the dev container sets in `GOOGLE_APPLICATION_CREDENTIALS`, which lacks the permission the Storage rules deploy checks for.
+The script deploys as the account `firebase login` signed in, never the [service-account key](#service-account-key) the dev container sets in `GOOGLE_APPLICATION_CREDENTIALS`, which lacks the permission the Storage rules deploy checks for.
 
 Use the Console's Rules Playground to try a rule before deploying it.
 

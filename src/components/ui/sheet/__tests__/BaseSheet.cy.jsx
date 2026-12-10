@@ -1,6 +1,7 @@
 import { SHEET_SELECTORS } from '@/constants/test'
 
 import BaseSheet from '@/components/ui/sheet/BaseSheet'
+import { VIEWPORTS } from '@/constants/config'
 
 const mountSheet = (props = {}) =>
 	cy.mount(
@@ -16,7 +17,7 @@ const mountSheet = (props = {}) =>
 
 describe('<BaseSheet />', () => {
 	beforeEach(() => {
-		cy.viewport(390, 844)
+		cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 	})
 
 	describe('Rendering tests', () => {
@@ -30,7 +31,7 @@ describe('<BaseSheet />', () => {
 			mountSheet()
 			cy.get(SHEET_SELECTORS.ROOT).should(($sheet) => {
 				const rect = $sheet[0].getBoundingClientRect()
-				expect(rect.bottom).to.be.closeTo(844, 1)
+				expect(rect.bottom).to.be.closeTo(VIEWPORTS.PHONE.HEIGHT, 1)
 			})
 		})
 	})

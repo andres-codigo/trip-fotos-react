@@ -10,6 +10,8 @@ import {
 import TravellersList from '@/components/travellers/travellers-list/TravellersList'
 import authenticationReducer from '@/store/slices/authenticationSlice'
 import travellersReducer from '@/store/slices/travellersSlice'
+import { VIEWPORTS } from '@/constants/config'
+import { GLOBAL } from '@/constants/ui'
 
 const USER_ID = 'me'
 
@@ -90,13 +92,13 @@ describe('<TravellersList />', () => {
 
 	// 1 column under 640px, 2 from 640px, 3 from 1024px (the maximum)
 	;[
-		[639, 1],
-		[640, 2],
-		[1023, 2],
-		[1024, 3],
+		[GLOBAL.BREAKPOINT.SMALL - 1, 1],
+		[GLOBAL.BREAKPOINT.SMALL, 2],
+		[GLOBAL.BREAKPOINT.TABLET - 1, 2],
+		[GLOBAL.BREAKPOINT.TABLET, 3],
 	].forEach(([width, columns]) => {
 		it(`shows ${columns} column${columns === 1 ? '' : 's'} at ${width}px`, () => {
-			cy.viewport(width, 900)
+			cy.viewport(width, VIEWPORTS.DESKTOP.HEIGHT)
 			mountList({
 				travellers: alreadyLoaded({ travellers: gridTravellers }),
 			})
@@ -112,12 +114,12 @@ describe('<TravellersList />', () => {
 
 	// The page pads 1.25rem at the sides and 1.5rem (2rem above 768px) under the header
 	;[
-		[390, 24],
-		[768, 24],
-		[1024, 32],
+		[VIEWPORTS.PHONE.WIDTH, 24],
+		[VIEWPORTS.TABLET.WIDTH, 24],
+		[GLOBAL.BREAKPOINT.TABLET, 32],
 	].forEach(([width, gap]) => {
 		it(`opens the pull strip across the page padding up to the header at ${width}px, moving nothing while closed`, () => {
-			cy.viewport(width, 900)
+			cy.viewport(width, VIEWPORTS.DESKTOP.HEIGHT)
 			mountList({ travellers: alreadyLoaded() })
 			const top = (selector) =>
 				cy
@@ -148,7 +150,7 @@ describe('<TravellersList />', () => {
 	})
 
 	it('makes the cards in a row equal height, with their actions at the foot', () => {
-		cy.viewport(1280, 900)
+		cy.viewport(VIEWPORTS.DESKTOP.WIDTH, VIEWPORTS.DESKTOP.HEIGHT)
 		mountList({ travellers: alreadyLoaded({ travellers: gridTravellers }) })
 
 		cy.get(TRAVELLERS_LIST_SELECTORS.TRAVELLER_ITEM).should(($items) => {
@@ -194,10 +196,10 @@ describe('<TravellersList />', () => {
 				),
 			)
 		;[
-			[1280, 3],
-			[768, 2],
+			[VIEWPORTS.DESKTOP.WIDTH, 3],
+			[VIEWPORTS.TABLET.WIDTH, 2],
 		].forEach(([width, columns]) => {
-			cy.viewport(width, 900)
+			cy.viewport(width, VIEWPORTS.DESKTOP.HEIGHT)
 			mountList({
 				travellers: alreadyLoaded({ travellers: alignedTravellers }),
 			})
