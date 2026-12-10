@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.34.15](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.14...v0.34.15) (2026-12-10)
+
+
+### Bug Fixes
+
+* npm run dev prints an xdg-open error in the dev container ([#937](https://github.com/andres-codigo/trip-fotos-react/issues/937)) ([50b918b](https://github.com/andres-codigo/trip-fotos-react/commit/50b918b1c61818bbc6ad3ed73d31744ec8e46bb7))
+
 ## [0.34.14](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.13...v0.34.14) (2026-12-10)
 
 
