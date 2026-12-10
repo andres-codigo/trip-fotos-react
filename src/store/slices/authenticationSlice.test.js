@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import configureTestStore from '@/testUtils/configureTestStore'
 
-import { API_DATABASE } from '@/constants/api'
+import { API_DATABASE, REQUEST_STATUS } from '@/constants/api'
 import { MOCK_KEYS, MOCK_USER, MOCK_ERROR_MESSAGES } from '@/constants/test'
 
 import { API_ERROR_MESSAGE } from '@/constants/api'
@@ -148,7 +148,7 @@ describe('authenticationSlice', () => {
 				sessionChecked: true,
 				signingIn: false,
 				deletingAccount: false,
-				status: 'idle',
+				status: REQUEST_STATUS.IDLE,
 				error: null,
 			}
 
@@ -162,7 +162,7 @@ describe('authenticationSlice', () => {
 				userName: MOCK_USER.USER_NAME,
 				userEmail: MOCK_USER.USER_EMAIL,
 				sessionChecked: true,
-				status: 'succeeded',
+				status: REQUEST_STATUS.SUCCEEDED,
 				error: 'Test error message',
 			}
 
@@ -178,7 +178,7 @@ describe('authenticationSlice', () => {
 				awaitingVerification: false,
 				sessionChecked: true,
 				signingIn: false,
-				status: 'idle',
+				status: REQUEST_STATUS.IDLE,
 				error: null,
 			})
 		})
@@ -223,7 +223,7 @@ describe('authenticationSlice', () => {
 			})
 			state = authenticationReducer(state, {
 				type: login.rejected.type,
-				payload: 'failed',
+				payload: REQUEST_STATUS.FAILED,
 			})
 
 			state = authenticationReducer(
@@ -614,7 +614,7 @@ describe('authenticationSlice', () => {
 
 				const state = store.getState().authentication
 				expect(state.userId).toBeNull()
-				expect(state.status).toBe('failed')
+				expect(state.status).toBe(REQUEST_STATUS.FAILED)
 				expect(state.error).toBe(
 					MOCK_ERROR_MESSAGES.LOCAL_STORAGE_ERROR,
 				)

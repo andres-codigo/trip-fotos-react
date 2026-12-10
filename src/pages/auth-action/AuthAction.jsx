@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { useLocation } from 'react-router-dom'
 import PropTypes from 'prop-types'
 
+import { REQUEST_STATUS } from '@/constants/api'
 import {
 	ACTION_CODE_ERRORS,
 	AUTH_ACTION_CONFIG,
@@ -56,7 +57,7 @@ const EMAIL_CHANGE_VIEWS = Object.freeze({
 
 const STEPS = Object.freeze({ CHECK: 'check', CONFIRM: 'confirm' })
 
-const RESEND_IDLE = { status: 'idle', error: '', email: '' }
+const RESEND_IDLE = { status: REQUEST_STATUS.IDLE, error: '', email: '' }
 
 const viewClasses = 'm-4 flex flex-col gap-4 p-4'
 const titleClasses = 'm-0 text-title font-bold'
@@ -277,12 +278,16 @@ const AuthAction = () => {
 	}
 
 	const sendNewLink = async () => {
-		setResend((current) => ({ ...current, status: 'sending', error: '' }))
+		setResend((current) => ({
+			...current,
+			status: REQUEST_STATUS.SENDING,
+			error: '',
+		}))
 		const result = await dispatch(resendVerification())
 		if (resendVerification.fulfilled.match(result)) {
 			setResend((current) => ({
 				...current,
-				status: 'sent',
+				status: REQUEST_STATUS.SENT,
 				email: result.payload,
 			}))
 			setFocusKey((key) => key + 1)
@@ -290,7 +295,7 @@ const AuthAction = () => {
 		}
 		setResend((current) => ({
 			...current,
-			status: 'idle',
+			status: REQUEST_STATUS.IDLE,
 			error: result.payload || ERROR_MESSAGES.VERIFICATION_EMAIL_FAILED,
 		}))
 	}
@@ -321,7 +326,7 @@ const AuthAction = () => {
 				actions: logInButton,
 			}
 		}
-		if (resend.status === 'sent') {
+		if (resend.status === REQUEST_STATUS.SENT) {
 			return {
 				extra: (
 					<div
@@ -348,7 +353,7 @@ const AuthAction = () => {
 					className={buttonClasses}
 					onClick={sendNewLink}
 					busyLabel={
-						resend.status === 'sending'
+						resend.status === REQUEST_STATUS.SENDING
 							? AUTH_ACTION_CONFIG.SENDING
 							: ''
 					}

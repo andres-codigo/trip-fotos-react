@@ -4,7 +4,11 @@ import { okJson, failing } from '@/testUtils/fetchResponses'
 
 import { MOCK_USER, MOCK_THREADS, MOCK_OTHER_USER } from '@/constants/test'
 import { ERROR_MESSAGES } from '@/constants/errors'
-import { API_DATABASE, API_ERROR_MESSAGE } from '@/constants/api'
+import {
+	API_DATABASE,
+	API_ERROR_MESSAGE,
+	REQUEST_STATUS,
+} from '@/constants/api'
 import { MESSAGES_CONFIG, SENDER_STATUS } from '@/constants/travellers'
 import { conversationId } from '@/utils/conversationId'
 
@@ -239,7 +243,7 @@ describe('messagesSlice', () => {
 				await store.dispatch(loadThread(CID))
 
 				const thread = selectThread(store.getState(), CID)
-				expect(thread.status).toBe('succeeded')
+				expect(thread.status).toBe(REQUEST_STATUS.SUCCEEDED)
 				expect(thread.otherName).toBe(MOCK_OTHER_USER.FULL_NAME)
 				expect(thread.messages.map(({ id }) => id)).toEqual(
 					stored.map(({ id }) => id),
@@ -290,7 +294,7 @@ describe('messagesSlice', () => {
 				await store.dispatch(loadThread(CID))
 
 				const thread = selectThread(store.getState(), CID)
-				expect(thread.status).toBe('failed')
+				expect(thread.status).toBe(REQUEST_STATUS.FAILED)
 				expect(thread.error).toContain(
 					API_ERROR_MESSAGE.LOAD_THREAD_CATCH,
 				)
@@ -355,7 +359,7 @@ describe('messagesSlice', () => {
 					expect.objectContaining({
 						senderId: ME,
 						message: payload.message,
-						status: 'sending',
+						status: REQUEST_STATUS.SENDING,
 					}),
 				])
 
@@ -366,7 +370,7 @@ describe('messagesSlice', () => {
 
 				expect(
 					selectThread(store.getState(), CID).messages[0].status,
-				).toBe('sent')
+				).toBe(REQUEST_STATUS.SENT)
 			})
 
 			it('moves the conversation to the top of the list with the new message', async () => {
@@ -406,7 +410,7 @@ describe('messagesSlice', () => {
 					`${API_ERROR_MESSAGE.SEND_MESSAGE_CATCH}${OTHER_ID}`,
 				)
 				const [failed] = selectThread(store.getState(), CID).messages
-				expect(failed.status).toBe('failed')
+				expect(failed.status).toBe(REQUEST_STATUS.FAILED)
 
 				store.dispatch(
 					dismissFailedMessage({ cid: CID, id: failed.id }),
@@ -431,7 +435,7 @@ describe('messagesSlice', () => {
 					expect(
 						selectThread(store.getState(), CID).messages.at(-1),
 					).toMatchObject({
-						status: 'failed',
+						status: REQUEST_STATUS.FAILED,
 						notice: MESSAGES_CONFIG.NOT_SENT_TOO_SOON,
 					})
 
@@ -453,7 +457,7 @@ describe('messagesSlice', () => {
 				const messages = selectThread(store.getState(), CID).messages
 				expect(messages.at(-1)).toMatchObject({
 					message: payload.message,
-					status: 'sending',
+					status: REQUEST_STATUS.SENDING,
 				})
 				expect(messages).toHaveLength(stored.length + 1)
 			})

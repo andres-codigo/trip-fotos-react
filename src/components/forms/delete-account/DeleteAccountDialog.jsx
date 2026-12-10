@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import PropTypes from 'prop-types'
 
+import { REQUEST_STATUS } from '@/constants/api'
 import { DELETE_ACCOUNT_CONFIG, DELETE_ACCOUNT_STEPS } from '@/constants/auth'
 import { ERROR_MESSAGES } from '@/constants/errors'
 import { DELETE_ACCOUNT_DIALOG } from '@/constants/test'
@@ -40,7 +41,7 @@ const PHASE = Object.freeze({
 	CONFIRM: 'confirm',
 	CHECKING: 'checking',
 	DELETING: 'deleting',
-	FAILED: 'failed',
+	FAILED: REQUEST_STATUS.FAILED,
 })
 
 const STEP_THUNKS = {
@@ -70,7 +71,7 @@ const StepItem = ({ step, status }) => {
 				className={cn(
 					dotClasses,
 					status === 'done' && 'border-accent bg-accent',
-					(status === 'now' || status === 'failed') &&
+					(status === 'now' || status === REQUEST_STATUS.FAILED) &&
 						'border-accent-text',
 					status === 'now' &&
 						'animate-spin border-r-transparent motion-reduce:animate-none',
@@ -90,7 +91,8 @@ const StepItem = ({ step, status }) => {
 
 StepItem.propTypes = {
 	step: PropTypes.oneOf(ORDER).isRequired,
-	status: PropTypes.oneOf(['done', 'now', 'failed', 'waiting']).isRequired,
+	status: PropTypes.oneOf(['done', 'now', REQUEST_STATUS.FAILED, 'waiting'])
+		.isRequired,
 }
 
 const stepStatus = (step, current, phase) => {
@@ -98,7 +100,7 @@ const stepStatus = (step, current, phase) => {
 	const currentIndex = ORDER.indexOf(current)
 	if (index < currentIndex) return 'done'
 	if (index > currentIndex) return 'waiting'
-	return phase === PHASE.FAILED ? 'failed' : 'now'
+	return phase === PHASE.FAILED ? REQUEST_STATUS.FAILED : 'now'
 }
 
 const DeleteAccountDialog = ({

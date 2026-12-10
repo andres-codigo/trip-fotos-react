@@ -111,6 +111,7 @@ import {
 	MOCK_OTHER_USER,
 } from '../../src/constants/test/mock-data/mock-user'
 import { EMULATOR_OWNER_AUTH } from '../../src/constants/test/mock-data/mock-api'
+import { REQUEST_STATUS } from '../../src/constants/api/status'
 
 const LABEL = Cypress.expose('UI_CHECK_LABEL') || 'capture'
 const WIDTH_SPEC = parseWidthSpec(Cypress.expose('UI_CHECK_WIDTHS'))
@@ -3257,7 +3258,7 @@ describe(`UI check capture (${LABEL})`, () => {
 			cy.contains(
 				MESSAGE_BUBBLE_SELECTORS.ROOT,
 				'Sent by the capture script.',
-			).should('have.attr', 'data-status', 'sent')
+			).should('have.attr', 'data-status', REQUEST_STATUS.SENT)
 			cy.get(THREAD_HEADER_SELECTORS.MENU_BUTTON).click()
 			cy.get(THREAD_HEADER_SELECTORS.DELETE).click()
 			cy.get(MESSAGES_PAGE_SELECTORS.UNDO_TOAST)
@@ -3280,7 +3281,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				cy.contains(MESSAGE_BUBBLE_SELECTORS.ROOT, 'First one.').should(
 					'have.attr',
 					'data-status',
-					'sent',
+					REQUEST_STATUS.SENT,
 				)
 				// The clock is frozen, so the second send is inside the gap
 				cy.get(REPLY_BOX_SELECTORS.INPUT).type('And another.')
