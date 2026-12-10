@@ -1,4 +1,4 @@
-import { MESSAGE_BUBBLE_SELECTORS } from '@/constants/test'
+import { MESSAGE_BUBBLE_SELECTORS, MOCK_PEOPLE } from '@/constants/test'
 
 import MessageBubble from '@/components/messages/message-bubble/MessageBubble'
 import { VIEWPORTS } from '@/constants/config'
@@ -8,7 +8,7 @@ const CREATED_AT = new Date(2026, 10, 10, 9, 5).getTime()
 
 const bubbleProps = {
 	message: LONG_MESSAGE,
-	senderName: 'Ana Lopes',
+	senderName: MOCK_PEOPLE.ANA.FULL_NAME,
 	createdAt: CREATED_AT,
 	showTime: true,
 }

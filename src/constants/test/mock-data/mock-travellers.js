@@ -3,6 +3,8 @@ import {
 	TRIP_TAGS,
 } from '../../travellers/index.js'
 
+import { MOCK_OTHER_USER, MOCK_USER } from './mock-user.js'
+
 // The trip dates most fixtures use: a week in March
 export const MOCK_TRIP_DATES = Object.freeze({
 	START: '2025-03-12',
@@ -48,8 +50,8 @@ export const MOCK_PHOTO_ALTS = Object.freeze({
 export const MOCK_TRAVELLERS = {
 	SAMPLE_TRAVELLER_ONE: {
 		id: 'user1',
-		firstName: 'John',
-		lastName: 'Doe',
+		firstName: MOCK_USER.FIRST_NAME,
+		lastName: MOCK_USER.LAST_NAME,
 		title: 'A week in the city',
 		tripDescription: 'Test description',
 		tripStart: MOCK_TRIP_DATES.START,
@@ -60,8 +62,8 @@ export const MOCK_TRAVELLERS = {
 	},
 	SAMPLE_TRAVELLER_TWO: {
 		id: 'user2',
-		firstName: 'Jane',
-		lastName: 'Smith',
+		firstName: MOCK_OTHER_USER.FIRST_NAME,
+		lastName: MOCK_OTHER_USER.LAST_NAME,
 		title: 'Five days away',
 		tripDescription: 'Another test description',
 		// An older traveller, registered before trip dates, with only a length
@@ -79,8 +81,8 @@ export const MOCK_TRAVELLERS = {
 		name: 'Test Traveller',
 	},
 	NEW_TRAVELLER: {
-		firstName: 'John',
-		lastName: 'Doe',
+		firstName: MOCK_USER.FIRST_NAME,
+		lastName: MOCK_USER.LAST_NAME,
 		title: 'Four days in Tokyo',
 		tripDescription: 'Traveller description',
 		tripStart: MOCK_TRIP_DATES.START,

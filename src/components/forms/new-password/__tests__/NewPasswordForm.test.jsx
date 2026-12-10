@@ -1,13 +1,14 @@
 import { describe, it, expect, vi } from 'vitest'
 import { act, render, screen, fireEvent, waitFor } from '@testing-library/react'
 
+import { MOCK_KEYS } from '@/constants/test'
 import { AUTH_ACTION_CONFIG, AUTH_FORM_CONFIG } from '@/constants/auth'
 import { VALIDATION_MESSAGES } from '@/constants/validation'
 
 import NewPasswordForm from '@/components/forms/new-password/NewPasswordForm'
 
-const EMAIL = 'name@example.com'
-const PASSWORD = 'secret-password'
+const EMAIL = MOCK_KEYS.EMAIL
+const PASSWORD = MOCK_KEYS.PASSWORD
 
 const renderForm = (onSubmit = vi.fn(() => Promise.resolve(''))) => {
 	render(

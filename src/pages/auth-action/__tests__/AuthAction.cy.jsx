@@ -4,6 +4,8 @@ import { AUTH_ACTION_CONFIG } from '@/constants/auth'
 import {
 	AUTH_ACTION_PAGE_SELECTORS,
 	NEW_PASSWORD_FORM_SELECTORS,
+	MOCK_KEYS,
+	MOCK_PEOPLE,
 } from '@/constants/test'
 import { PATHS } from '@/constants/ui'
 
@@ -14,7 +16,7 @@ import AuthAction from '@/pages/auth-action/AuthAction'
 import { VIEWPORTS } from '@/constants/config'
 
 const CODE = 'one-time-code'
-const EMAIL = 'ada@example.com'
+const EMAIL = MOCK_PEOPLE.ADA.EMAIL
 const RESET_PASSWORD_URL = '**/accounts:resetPassword*'
 const APPLY_CODE_URL = '**/accounts:update*'
 
@@ -53,12 +55,12 @@ describe('<AuthAction />', () => {
 				AUTH_ACTION_CONFIG.RESET_FOR(EMAIL),
 			)
 			cy.get(NEW_PASSWORD_FORM_SELECTORS.PASSWORD_INPUT).type(
-				'secret-password',
+				MOCK_KEYS.PASSWORD,
 			)
 			cy.get(NEW_PASSWORD_FORM_SELECTORS.SAVE_PASSWORD).click()
 			cy.wait('@save').its('request.body').should('include', {
 				oobCode: CODE,
-				newPassword: 'secret-password',
+				newPassword: MOCK_KEYS.PASSWORD,
 			})
 
 			cy.get(AUTH_ACTION_PAGE_SELECTORS.TITLE).should(
@@ -95,7 +97,7 @@ describe('<AuthAction />', () => {
 			mountPage('resetPassword')
 
 			cy.get(NEW_PASSWORD_FORM_SELECTORS.PASSWORD_INPUT).type(
-				'secret-password',
+				MOCK_KEYS.PASSWORD,
 			)
 			cy.get(NEW_PASSWORD_FORM_SELECTORS.SAVE_PASSWORD).click()
 			cy.get(NEW_PASSWORD_FORM_SELECTORS.PASSWORD_ERROR).should(
@@ -145,7 +147,7 @@ describe('<AuthAction />', () => {
 			stub: () => cy.intercept('POST', RESET_PASSWORD_URL, resetCheck),
 			act: () => {
 				cy.get(NEW_PASSWORD_FORM_SELECTORS.PASSWORD_INPUT).type(
-					'secret-password',
+					MOCK_KEYS.PASSWORD,
 				)
 				cy.get(NEW_PASSWORD_FORM_SELECTORS.SAVE_PASSWORD).click()
 			},

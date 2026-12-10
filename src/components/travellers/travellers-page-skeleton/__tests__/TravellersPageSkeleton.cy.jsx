@@ -1,7 +1,7 @@
 import configureTestStore from '@/testUtils/configureTestStore'
 
 import TravellersPageSkeleton from '@/components/travellers/travellers-page-skeleton/TravellersPageSkeleton'
-import { TRAVELLERS_WELCOME_SELECTORS } from '@/constants/test'
+import { TRAVELLERS_WELCOME_SELECTORS, MOCK_USER } from '@/constants/test'
 import authenticationReducer from '@/store/slices/authenticationSlice'
 
 const mountPage = (userId = null) => {
@@ -20,7 +20,7 @@ const mountPage = (userId = null) => {
 describe('<TravellersPageSkeleton />', () => {
 	// The page's heading row holds the 44px Refresh button, so the stand-in keeps a slot that size at the row's end
 	it('keeps a 44px Refresh slot at the end of the heading row', () => {
-		mountPage('traveller-uid')
+		mountPage(MOCK_USER.USER_ID)
 		cy.contains('h1', 'Travellers')
 			.next()
 			.should(($slot) => {

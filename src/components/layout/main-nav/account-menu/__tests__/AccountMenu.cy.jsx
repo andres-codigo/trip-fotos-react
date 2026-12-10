@@ -13,7 +13,7 @@ const mountMenu = (props = {}) =>
 			<div className="flex justify-end bg-header p-4">
 				<AccountMenu
 					name={NAME}
-					email="ada@example.com"
+					email={MOCK_PEOPLE.ADA.EMAIL}
 					onLogOut={cy.stub().as('onLogOut')}
 					{...props}
 				/>

@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import { THREAD_NOTE } from '@/constants/test'
+import { THREAD_NOTE, MOCK_LEGACY_SENDER_EMAIL } from '@/constants/test'
 import { MESSAGES_CONFIG, SENDER_STATUS } from '@/constants/travellers'
 
 import ThreadNote from '@/components/messages/thread-note/ThreadNote'
@@ -24,7 +24,7 @@ describe('<ThreadNote />', () => {
 		render(
 			<ThreadNote
 				status={SENDER_STATUS.LEGACY}
-				email="old@example.com"
+				email={MOCK_LEGACY_SENDER_EMAIL}
 				message="Hello there"
 			/>,
 		)
@@ -33,13 +33,13 @@ describe('<ThreadNote />', () => {
 			MESSAGES_CONFIG.LEGACY_NOTE,
 		)
 		expect(screen.getByTestId(THREAD_NOTE.EMAIL)).toHaveTextContent(
-			'old@example.com',
+			MOCK_LEGACY_SENDER_EMAIL,
 		)
 		expect(
 			screen.getByRole('link', { name: MESSAGES_CONFIG.REPLY_BY_EMAIL }),
 		).toHaveAttribute(
 			'href',
-			'mailto:old@example.com?subject=Re%3A%20your%20message%20on%20Trip%20Fotos&body=%0A%0A%3E%20Hello%20there',
+			'mailto:old.friend@example.com?subject=Re%3A%20your%20message%20on%20Trip%20Fotos&body=%0A%0A%3E%20Hello%20there',
 		)
 	})
 

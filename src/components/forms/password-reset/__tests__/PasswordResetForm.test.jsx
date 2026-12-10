@@ -2,12 +2,13 @@ import { createRef } from 'react'
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 
+import { MOCK_KEYS } from '@/constants/test'
 import { AUTH_FORM_CONFIG, PASSWORD_RESET_CONFIG } from '@/constants/auth'
 import { VALIDATION_MESSAGES } from '@/constants/validation'
 
 import PasswordResetForm from '@/components/forms/password-reset/PasswordResetForm'
 
-const EMAIL = 'name@example.com'
+const EMAIL = MOCK_KEYS.EMAIL
 
 const renderForm = (props = {}) => {
 	const onSubmit = vi.fn()

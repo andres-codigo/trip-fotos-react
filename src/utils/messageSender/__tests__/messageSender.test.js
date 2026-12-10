@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 
+import { MOCK_LEGACY_SENDER_EMAIL, MOCK_OTHER_USER } from '@/constants/test'
 import { MESSAGES_CONFIG, SENDER_STATUS } from '@/constants/travellers'
 import { senderLabel } from '@/utils/messageSender'
 
@@ -8,9 +9,9 @@ describe('senderLabel', () => {
 		expect(
 			senderLabel({
 				senderStatus: SENDER_STATUS.TRAVELLER,
-				senderName: 'Jane Smith',
+				senderName: MOCK_OTHER_USER.FULL_NAME,
 			}),
-		).toBe('Jane Smith')
+		).toBe(MOCK_OTHER_USER.FULL_NAME)
 	})
 
 	it('falls back to "A traveller" when the name is missing', () => {
@@ -23,7 +24,7 @@ describe('senderLabel', () => {
 		expect(
 			senderLabel({
 				senderStatus: SENDER_STATUS.FORMER,
-				senderName: 'Jane Smith',
+				senderName: MOCK_OTHER_USER.FULL_NAME,
 			}),
 		).toBe(MESSAGES_CONFIG.FORMER_TRAVELLER)
 	})
@@ -32,8 +33,8 @@ describe('senderLabel', () => {
 		expect(
 			senderLabel({
 				senderStatus: SENDER_STATUS.LEGACY,
-				userEmail: 'old.friend@example.com',
+				userEmail: MOCK_LEGACY_SENDER_EMAIL,
 			}),
-		).toBe('old.friend@example.com')
+		).toBe(MOCK_LEGACY_SENDER_EMAIL)
 	})
 })

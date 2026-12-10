@@ -2,11 +2,12 @@ import { createRef } from 'react'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 
+import { MOCK_KEYS } from '@/constants/test'
 import { RESEND_COOLDOWN_SECONDS, VERIFY_EMAIL_CONFIG } from '@/constants/auth'
 
 import VerifyEmailInbox from '@/components/forms/verify-email/VerifyEmailInbox'
 
-const EMAIL = 'name@example.com'
+const EMAIL = MOCK_KEYS.EMAIL
 const NOW = new Date('2026-11-15T10:00:00Z').getTime()
 
 const renderInbox = (props = {}) => {

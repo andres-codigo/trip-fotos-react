@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { MOCK_PEOPLE } from '@/constants/test'
+import { MOCK_PEOPLE, MOCK_ACCOUNT_EMAILS, MOCK_USER } from '@/constants/test'
 import configureTestStore from '@/testUtils/configureTestStore'
 
 import authenticationReducer, {
@@ -14,14 +14,14 @@ import travellersReducer, {
 } from '@/store/slices/travellersSlice'
 
 const TRAVELLER_SESSION = {
-	userId: 'traveller-uid',
+	userId: MOCK_USER.USER_ID,
 	userName: 'Traveller',
-	userEmail: 'traveller@example.com',
+	userEmail: MOCK_ACCOUNT_EMAILS.TRAVELLER,
 }
 const STANDARD_SESSION = {
 	userId: 'standard-uid',
 	userName: 'Standard',
-	userEmail: 'standard@example.com',
+	userEmail: MOCK_ACCOUNT_EMAILS.STANDARD,
 }
 const VIEWED_TRAVELLER = {
 	id: 'viewed-uid',

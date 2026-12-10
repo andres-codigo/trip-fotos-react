@@ -1,13 +1,16 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 
+import { MOCK_KEYS, MOCK_PEOPLE } from '@/constants/test'
 import { CHANGE_EMAIL_CONFIG } from '@/constants/auth'
 import { ERROR_MESSAGES } from '@/constants/errors'
 import { VALIDATION_MESSAGES } from '@/constants/validation'
 
 import ChangeEmailForm from '@/components/forms/change-email/ChangeEmailForm'
 
-const CURRENT_EMAIL = 'ana@example.com'
+const NEW_EMAIL = 'new@example.com'
+
+const CURRENT_EMAIL = MOCK_PEOPLE.ANA.EMAIL
 
 const renderForm = ({
 	onSubmit = vi.fn(() => Promise.resolve('')),
@@ -64,12 +67,12 @@ describe('<ChangeEmailForm />', () => {
 
 	it('submits the trimmed new email and the current password', async () => {
 		const { onSubmit } = renderForm()
-		fill('  new@example.com  ', 'secret-password')
+		fill(`  ${NEW_EMAIL}  `, MOCK_KEYS.PASSWORD)
 		send()
 		await waitFor(() =>
 			expect(onSubmit).toHaveBeenCalledWith({
-				newEmail: 'new@example.com',
-				currentPassword: 'secret-password',
+				newEmail: NEW_EMAIL,
+				currentPassword: MOCK_KEYS.PASSWORD,
 			}),
 		)
 	})
@@ -98,7 +101,7 @@ describe('<ChangeEmailForm />', () => {
 
 	it('focuses Current password when only it is missing', async () => {
 		const { onSubmit } = renderForm()
-		fill('new@example.com', '')
+		fill(NEW_EMAIL, '')
 		send()
 		expect(
 			screen.getByText(CHANGE_EMAIL_CONFIG.CURRENT_REQUIRED),
@@ -109,7 +112,7 @@ describe('<ChangeEmailForm />', () => {
 
 	it('refuses an invalid email', () => {
 		const { onSubmit } = renderForm()
-		fill('not-an-email', 'secret-password')
+		fill('not-an-email', MOCK_KEYS.PASSWORD)
 		send()
 		expect(
 			screen.getByText(VALIDATION_MESSAGES.EMAIL_INVALID),
@@ -120,7 +123,7 @@ describe('<ChangeEmailForm />', () => {
 
 	it('refuses the current email, ignoring case and spaces', () => {
 		const { onSubmit } = renderForm()
-		fill(' ANA@Example.com ', 'secret-password')
+		fill(' ANA@Example.com ', MOCK_KEYS.PASSWORD)
 		send()
 		expect(
 			screen.getByText(CHANGE_EMAIL_CONFIG.SAME_EMAIL),
@@ -146,7 +149,7 @@ describe('<ChangeEmailForm />', () => {
 		[VALIDATION_MESSAGES.EMAIL_INVALID, newEmailField],
 	])('puts "%s" on its field', async (message, field) => {
 		renderForm({ onSubmit: vi.fn(() => Promise.resolve(message)) })
-		fill('new@example.com', 'secret-password')
+		fill(NEW_EMAIL, MOCK_KEYS.PASSWORD)
 		send()
 		await waitFor(() => expect(field()).toHaveFocus())
 		expect(field()).toHaveAttribute('aria-invalid', 'true')
@@ -160,7 +163,7 @@ describe('<ChangeEmailForm />', () => {
 		'shows "%s" as a form alert, focusing the send button',
 		async (message) => {
 			renderForm({ onSubmit: vi.fn(() => Promise.resolve(message)) })
-			fill('new@example.com', 'secret-password')
+			fill(NEW_EMAIL, MOCK_KEYS.PASSWORD)
 			send()
 			expect(await screen.findByRole('alert')).toHaveTextContent(message)
 			await waitFor(() =>
@@ -175,7 +178,7 @@ describe('<ChangeEmailForm />', () => {
 
 	it('disables the form while sending', async () => {
 		renderForm({ onSubmit: vi.fn(() => new Promise(() => {})) })
-		fill('new@example.com', 'secret-password')
+		fill(NEW_EMAIL, MOCK_KEYS.PASSWORD)
 		send()
 		await waitFor(() => expect(newEmailField()).toBeDisabled())
 		expect(currentField()).toBeDisabled()
@@ -187,10 +190,10 @@ describe('<ChangeEmailForm />', () => {
 
 	it('prefills the new email and shows an initial error, focusing Current password', async () => {
 		renderForm({
-			initialEmail: 'new@example.com',
+			initialEmail: NEW_EMAIL,
 			initialError: ERROR_MESSAGES.EMAIL_CHANGE_SIGN_IN_AGAIN,
 		})
-		expect(newEmailField()).toHaveValue('new@example.com')
+		expect(newEmailField()).toHaveValue(NEW_EMAIL)
 		expect(screen.getByRole('alert')).toHaveTextContent(
 			ERROR_MESSAGES.EMAIL_CHANGE_SIGN_IN_AGAIN,
 		)

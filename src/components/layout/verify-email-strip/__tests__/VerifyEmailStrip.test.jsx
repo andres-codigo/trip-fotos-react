@@ -5,14 +5,14 @@ import {
 	VERIFY_EMAIL_PROMPT_CONFIG,
 	VERIFY_EMAIL_STATUS,
 } from '@/constants/auth'
-import { VERIFY_EMAIL_STRIP } from '@/constants/test'
+import { VERIFY_EMAIL_STRIP, MOCK_KEYS } from '@/constants/test'
 import useVerifyEmail from '@/utils/useVerifyEmail'
 
 import VerifyEmailStrip from '@/components/layout/verify-email-strip/VerifyEmailStrip'
 
 vi.mock('@/utils/useVerifyEmail', () => ({ default: vi.fn() }))
 
-const EMAIL = 'name@example.com'
+const EMAIL = MOCK_KEYS.EMAIL
 
 const renderStrip = (status = VERIFY_EMAIL_STATUS.IDLE, props = {}) => {
 	const hook = { email: EMAIL, status, resend: vi.fn(), check: vi.fn() }

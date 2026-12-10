@@ -18,6 +18,9 @@ import { API_DATABASE } from '../../../src/constants/api'
 import {
 	MOCK_CITIES,
 	MOCK_TRAVELLERS,
+	MOCK_TRIP_DATES,
+	MOCK_LEGACY_CITIES,
+	MOCK_PHOTO_ALTS,
 } from '../../../src/constants/test/mock-data/mock-travellers'
 import { FILE_UPLOAD, TRIP_LIMITS } from '../../../src/constants/validation'
 
@@ -25,11 +28,12 @@ import { TEST_USERS } from '../../../src/constants/config/users'
 
 import { performLogin, sdkSessionOf } from '../../support/utils/authHelpers'
 import { atPath } from '../../support/utils/waitForSuccess'
+import { MOCK_PEOPLE } from '../../../src/constants/test/mock-data/mock-user'
 
 const loginUrl = BASE_URL_CYPRESS + PATHS.AUTHENTICATION
 const REQUEST_TIMEOUT = 10000
-const PHOTO_ALT = 'Charles Bridge at sunrise'
-const COVER_ALT = 'Old Town Square'
+const PHOTO_ALT = MOCK_PHOTO_ALTS.CHARLES_BRIDGE_AT_SUNRISE
+const COVER_ALT = MOCK_PHOTO_ALTS.OLD_TOWN_SQUARE
 
 describe('Register Page', () => {
 	let uploadedImageUrls = []
@@ -57,7 +61,7 @@ describe('Register Page', () => {
 		const { ROOT, KEEP, DISCARD } = DISCARD_CHANGES_DIALOG_SELECTORS
 		cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 		cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.FIRST_NAME_INPUT).type(
-			'Amara',
+			MOCK_PEOPLE.AMARA.FIRST_NAME,
 		)
 
 		cy.get(TAB_BAR_SELECTORS.TRAVELLERS).click()
@@ -69,7 +73,7 @@ describe('Register Page', () => {
 		cy.location('pathname').should('eq', PATHS.REGISTER)
 		cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.FIRST_NAME_INPUT).should(
 			'have.value',
-			'Amara',
+			MOCK_PEOPLE.AMARA.FIRST_NAME,
 		)
 
 		cy.get(TAB_BAR_SELECTORS.TRAVELLERS).click()
@@ -215,7 +219,7 @@ describe('Traveller database rules', () => {
 		lastName: 'Test',
 		title: 'Rules test',
 		tripDescription: 'Checking the trip date rules.',
-		cities: ['tokyo'],
+		cities: [MOCK_LEGACY_CITIES.TOKYO.id],
 		files: ['https://example.com/photo.jpg'],
 		...fields,
 	})
@@ -227,7 +231,12 @@ describe('Traveller database rules', () => {
 	})
 
 	it('accepts a start and an end on or after it, including a day trip', () => {
-		save(traveller({ tripStart: '2025-03-12', tripEnd: '2025-03-19' }))
+		save(
+			traveller({
+				tripStart: MOCK_TRIP_DATES.START,
+				tripEnd: MOCK_TRIP_DATES.END,
+			}),
+		)
 			.its('status')
 			.should('eq', 200)
 		save(traveller({ tripStart: '2025-06-14', tripEnd: '2025-06-14' }))
@@ -236,19 +245,29 @@ describe('Traveller database rules', () => {
 	})
 
 	it('refuses an end date before the start date', () => {
-		save(traveller({ tripStart: '2025-03-19', tripEnd: '2025-03-12' }))
+		save(
+			traveller({
+				tripStart: MOCK_TRIP_DATES.END,
+				tripEnd: MOCK_TRIP_DATES.START,
+			}),
+		)
 			.its('status')
 			.should('be.oneOf', [401, 403])
 	})
 
 	it('refuses a date in another format', () => {
-		save(traveller({ tripStart: '12/03/2025', tripEnd: '2025-03-19' }))
+		save(
+			traveller({
+				tripStart: '12/03/2025',
+				tripEnd: MOCK_TRIP_DATES.END,
+			}),
+		)
 			.its('status')
 			.should('be.oneOf', [401, 403])
 	})
 
 	it('refuses one date without the other', () => {
-		save(traveller({ tripStart: '2025-03-12' }))
+		save(traveller({ tripStart: MOCK_TRIP_DATES.START }))
 			.its('status')
 			.should('be.oneOf', [401, 403])
 	})
@@ -357,8 +376,8 @@ describe('Traveller database rules', () => {
 	it('refuses a trip with no photos', () => {
 		save(
 			traveller({
-				tripStart: '2025-03-12',
-				tripEnd: '2025-03-19',
+				tripStart: MOCK_TRIP_DATES.START,
+				tripEnd: MOCK_TRIP_DATES.END,
 				files: null,
 			}),
 		)
@@ -367,7 +386,10 @@ describe('Traveller database rules', () => {
 	})
 
 	it('accepts a photo description of up to 150 characters and refuses a longer one', () => {
-		const dates = { tripStart: '2025-03-12', tripEnd: '2025-03-19' }
+		const dates = {
+			tripStart: MOCK_TRIP_DATES.START,
+			tripEnd: MOCK_TRIP_DATES.END,
+		}
 		save(traveller({ ...dates, fileAlts: ['a'.repeat(150)] }))
 			.its('status')
 			.should('eq', 200)

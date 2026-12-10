@@ -100,6 +100,17 @@ import {
 	runsCapture,
 	widthsFor,
 } from './selection'
+import {
+	MOCK_TRIP_DATES,
+	MOCK_NEW_YEAR_TRIP_DATES,
+	MOCK_LEGACY_CITIES,
+	MOCK_PHOTO_ALTS,
+} from '../../src/constants/test/mock-data/mock-travellers'
+import {
+	MOCK_PEOPLE,
+	MOCK_OTHER_USER,
+} from '../../src/constants/test/mock-data/mock-user'
+import { EMULATOR_OWNER_AUTH } from '../../src/constants/test/mock-data/mock-api'
 
 const LABEL = Cypress.expose('UI_CHECK_LABEL') || 'capture'
 const WIDTH_SPEC = parseWidthSpec(Cypress.expose('UI_CHECK_WIDTHS'))
@@ -416,7 +427,7 @@ const ownTripPath = `${PATHS.TRAVELLERS}/${TEST_USERS.TRAVELLER.ID}`
 const editTripPath = `${ownTripPath}/edit`
 
 // The emulator's owner token passes the rules, for state no user could set
-const OWNER = { Authorization: 'Bearer owner' }
+const OWNER = { Authorization: EMULATOR_OWNER_AUTH }
 
 // Every capture freezes the app's Date here, so dates, "2 h ago" and countdowns read the same in every run. Noon keeps "2 h ago" on the same day; a past day, or the app would see its session token as expired
 const NOW = new Date(2026, 5, 15, 12).getTime()
@@ -430,7 +441,7 @@ const OTHER_CID = conversationId(ME, OTHER)
 const UNKNOWN_ID = 'capture-unknown-traveller'
 const UNKNOWN_CID = conversationId(ME, UNKNOWN_ID)
 const threadPath = (cid) => `${PATHS.MESSAGES}/${cid}`
-const OTHER_NAME = 'Jane Smith'
+const OTHER_NAME = MOCK_OTHER_USER.FULL_NAME
 // Messages is a list beside the open thread from 1024px; below it, the list and the thread are separate screens
 const isSplit = (width) => width >= GLOBAL.BREAKPOINT.TABLET
 
@@ -906,8 +917,8 @@ describe(`UI check capture (${LABEL})`, () => {
 						headers: OWNER,
 						body: {
 							[`travellers/${localId}`]: {
-								firstName: 'Amara',
-								lastName: 'Okafor',
+								firstName: MOCK_PEOPLE.AMARA.FIRST_NAME,
+								lastName: MOCK_PEOPLE.AMARA.LAST_NAME,
 								title: 'Tiles and trams in Lisbon',
 								tripDescription:
 									'Three days of tiles and trams.',
@@ -1819,15 +1830,15 @@ describe(`UI check capture (${LABEL})`, () => {
 			cy.request({
 				method: 'PUT',
 				url: emulatorDatabase(`travellers/${BROKEN_IMAGE_ID}`),
-				headers: { Authorization: 'Bearer owner' },
+				headers: { Authorization: EMULATOR_OWNER_AUTH },
 				body: {
 					firstName: 'Broken',
 					lastName: 'Image',
 					title: 'New Year in Oslo',
 					tripDescription:
 						'A traveller whose photo URL is unreachable.',
-					tripStart: '2024-12-28',
-					tripEnd: '2025-01-03',
+					tripStart: MOCK_NEW_YEAR_TRIP_DATES.START,
+					tripEnd: MOCK_NEW_YEAR_TRIP_DATES.END,
 					cities: ['oslo'],
 					files: [BROKEN_IMAGE_URL],
 					fileDimensions: [{ width: 640, height: 480 }],
@@ -1865,8 +1876,8 @@ describe(`UI check capture (${LABEL})`, () => {
 				'rome',
 				'paris',
 				'cairo',
-				'tokyo',
-				'prague',
+				MOCK_LEGACY_CITIES.TOKYO.id,
+				MOCK_LEGACY_CITIES.PRAGUE.id,
 				'berlin',
 				'madrid',
 				'vienna',
@@ -1888,7 +1899,7 @@ describe(`UI check capture (${LABEL})`, () => {
 					url: emulatorDatabase(
 						`travellers/ui-check-many-cities-${index}`,
 					),
-					headers: { Authorization: 'Bearer owner' },
+					headers: { Authorization: EMULATOR_OWNER_AUTH },
 					body: {
 						firstName: `Many${index}`,
 						lastName: 'Cities',
@@ -2052,7 +2063,7 @@ describe(`UI check capture (${LABEL})`, () => {
 			cy.request({
 				method: 'PUT',
 				url: emulatorDatabase(`travellers/${PHOTOS_ID}`),
-				headers: { Authorization: 'Bearer owner' },
+				headers: { Authorization: EMULATOR_OWNER_AUTH },
 				body: {
 					firstName: 'Photo',
 					lastName: 'States',
@@ -2643,7 +2654,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				)
 				cy.get(FILE_UPLOADER_SELECTORS.FILE_PREVIEW_ALT_INPUT)
 					.first()
-					.type('Charles Bridge at sunrise')
+					.type(MOCK_PHOTO_ALTS.CHARLES_BRIDGE_AT_SUNRISE)
 				cy.get(FILE_UPLOADER_SELECTORS.FILE_PREVIEW).should(
 					'have.length',
 					2,
@@ -2657,7 +2668,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				visit(PATHS.REGISTER)
 				cy.get(
 					TRAVELLER_REGISTRATION_FORM_SELECTORS.FIRST_NAME_INPUT,
-				).type('Amara')
+				).type(MOCK_PEOPLE.AMARA.FIRST_NAME)
 				assertSettled()
 				discardDialogShots('register-discard', width)
 			})
@@ -2715,7 +2726,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				)
 				cy.get(FILE_UPLOADER_SELECTORS.FILE_PREVIEW_CITY_SELECT)
 					.should('be.visible')
-					.select('Prague, Czechia')
+					.select(MOCK_LEGACY_CITIES.PRAGUE.label)
 				freezeAnimation()
 				shot(`register-photo-city-${width}`)
 			})
@@ -2829,11 +2840,11 @@ describe(`UI check capture (${LABEL})`, () => {
 			eachWidth((width) => {
 				visit(PATHS.REGISTER)
 				// On this branch To follows From until the traveller sets it
-				cy.get(TRIP_START_INPUT).type('2025-03-12')
+				cy.get(TRIP_START_INPUT).type(MOCK_TRIP_DATES.START)
 				freezeAnimation()
 				shot(`register-trip-end-follows-${width}`)
 
-				cy.get(TRIP_END_INPUT).type('2025-03-19')
+				cy.get(TRIP_END_INPUT).type(MOCK_TRIP_DATES.END)
 				cy.get(TRIP_LENGTH).should('have.text', '8 days')
 				freezeAnimation()
 				shot(`register-trip-filled-${width}`)
@@ -2930,7 +2941,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				TRAVELLER_REGISTRATION_FORM_SELECTORS.TRIP_DESCRIPTION_INPUT,
 			).type('A trip registered by the capture script.')
 			cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.TRIP_START_INPUT).type(
-				'2025-03-12',
+				MOCK_TRIP_DATES.START,
 			)
 			cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.TRIP_END_INPUT).type(
 				'2025-03-15',
@@ -3401,7 +3412,9 @@ describe(`UI check capture (${LABEL})`, () => {
 				method: 'PATCH',
 				url: emulatorDatabase(travellerPath),
 				headers: OWNER,
-				body: { fileAlts: { 0: 'Charles Bridge at sunrise' } },
+				body: {
+					fileAlts: { 0: MOCK_PHOTO_ALTS.CHARLES_BRIDGE_AT_SUNRISE },
+				},
 			})
 
 			eachWidth((width) => {
@@ -3419,12 +3432,12 @@ describe(`UI check capture (${LABEL})`, () => {
 				cy.get(COMMON_SELECTORS.BASE_IMAGE_BUTTON).first().click()
 				cy.get(COMMON_SELECTORS.IMAGE_GALLERY_CAPTION).should(
 					'have.text',
-					'Charles Bridge at sunrise',
+					MOCK_PHOTO_ALTS.CHARLES_BRIDGE_AT_SUNRISE,
 				)
 				cy.get(COMMON_SELECTORS.BASE_IMAGE_FULL).should(
 					'have.attr',
 					'alt',
-					'Charles Bridge at sunrise',
+					MOCK_PHOTO_ALTS.CHARLES_BRIDGE_AT_SUNRISE,
 				)
 				assertImagesLoaded()
 				freezeAnimation()
@@ -3660,7 +3673,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				visit(editTripPath)
 				cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.FIRST_NAME_INPUT)
 					.clear()
-					.type('Grace')
+					.type(MOCK_PEOPLE.GRACE.FIRST_NAME)
 				assertSettled()
 				discardDialogShots('edit-discard', width)
 			})
@@ -4114,13 +4127,13 @@ describe(`UI check capture (${LABEL})`, () => {
 			cy.request({
 				method: 'DELETE',
 				url: emulatorDatabase('travellers'),
-				headers: { Authorization: 'Bearer owner' },
+				headers: { Authorization: EMULATOR_OWNER_AUTH },
 			})
 			;['oslo', 'lima', 'rome'].forEach((city, index) => {
 				cy.request({
 					method: 'PUT',
 					url: emulatorDatabase(`travellers/ui-check-few-${index}`),
-					headers: { Authorization: 'Bearer owner' },
+					headers: { Authorization: EMULATOR_OWNER_AUTH },
 					body: {
 						firstName: `Few${index}`,
 						lastName: 'Cities',

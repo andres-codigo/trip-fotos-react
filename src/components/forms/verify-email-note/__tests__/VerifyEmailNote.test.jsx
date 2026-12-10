@@ -5,7 +5,7 @@ import {
 	VERIFY_EMAIL_PROMPT_CONFIG,
 	VERIFY_EMAIL_STATUS,
 } from '@/constants/auth'
-import { VERIFY_EMAIL_NOTE } from '@/constants/test'
+import { VERIFY_EMAIL_NOTE, MOCK_KEYS } from '@/constants/test'
 
 import useVerifyEmail from '@/utils/useVerifyEmail'
 
@@ -13,7 +13,7 @@ import VerifyEmailNote from '@/components/forms/verify-email-note/VerifyEmailNot
 
 vi.mock('@/utils/useVerifyEmail', () => ({ default: vi.fn() }))
 
-const EMAIL = 'name@example.com'
+const EMAIL = MOCK_KEYS.EMAIL
 const resend = vi.fn()
 const check = vi.fn()
 

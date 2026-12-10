@@ -1,5 +1,6 @@
 import { renderHook, act } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
+import { MOCK_KEYS } from '@/constants/test'
 import useFormField from '@/components/forms/user-authentication/hooks/useFormField'
 
 describe('useFormField', () => {
@@ -15,12 +16,12 @@ describe('useFormField', () => {
 	})
 
 	it('should initialise with custom initial value', () => {
-		const initialValue = 'test@example.com'
+		const initialValue = MOCK_KEYS.EMAIL
 		const { result } = renderHook(() => useFormField(initialValue))
 		const [field] = result.current
 
 		expect(field).toEqual({
-			value: 'test@example.com',
+			value: MOCK_KEYS.EMAIL,
 			isValid: true,
 			message: '',
 		})

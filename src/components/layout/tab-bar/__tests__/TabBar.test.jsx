@@ -4,7 +4,7 @@ import { Provider } from 'react-redux'
 import { MemoryRouter } from 'react-router-dom'
 import configureTestStore from '@/testUtils/configureTestStore'
 
-import { TAB_BAR, mockConversationSummary } from '@/constants/test'
+import { TAB_BAR, mockConversationSummary, MOCK_USER } from '@/constants/test'
 import { NAVIGATION, PATHS } from '@/constants/ui'
 
 import authenticationReducer from '@/store/slices/authenticationSlice'
@@ -13,7 +13,7 @@ import messagesReducer from '@/store/slices/messagesSlice'
 
 import TabBar from '@/components/layout/tab-bar/TabBar'
 
-const USER_ID = 'traveller-uid'
+const USER_ID = MOCK_USER.USER_ID
 const MY_TRIP_PATH = `${PATHS.TRAVELLERS}/${USER_ID}`
 
 const createStore = ({

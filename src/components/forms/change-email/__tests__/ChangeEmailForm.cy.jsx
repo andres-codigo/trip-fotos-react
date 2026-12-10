@@ -1,6 +1,6 @@
 import { CHANGE_EMAIL_CONFIG } from '@/constants/auth'
 import { ERROR_MESSAGES } from '@/constants/errors'
-import { CHANGE_EMAIL_FORM_SELECTORS } from '@/constants/test'
+import { CHANGE_EMAIL_FORM_SELECTORS, MOCK_PEOPLE } from '@/constants/test'
 
 import ChangeEmailForm from '@/components/forms/change-email/ChangeEmailForm'
 
@@ -8,7 +8,7 @@ describe('<ChangeEmailForm />', () => {
 	const mount = (props = {}) =>
 		cy.mount(
 			<ChangeEmailForm
-				currentEmail="ana@example.com"
+				currentEmail={MOCK_PEOPLE.ANA.EMAIL}
 				onSubmit={cy.stub().resolves('')}
 				onCancel={cy.stub()}
 				{...props}

@@ -1,4 +1,4 @@
-import { THREAD_NOTE_SELECTORS } from '@/constants/test'
+import { THREAD_NOTE_SELECTORS, MOCK_MESSAGE_TEXT } from '@/constants/test'
 import { SENDER_STATUS } from '@/constants/travellers'
 
 import ThreadNote from '@/components/messages/thread-note/ThreadNote'
@@ -26,7 +26,7 @@ describe('<ThreadNote />', () => {
 		mountNote({
 			status: SENDER_STATUS.LEGACY,
 			email: `${'a'.repeat(60)}@example.com`,
-			message: 'Hello',
+			message: MOCK_MESSAGE_TEXT,
 		})
 
 		cy.get(THREAD_NOTE_SELECTORS.EMAIL).then(($email) => {

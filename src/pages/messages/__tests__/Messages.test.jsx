@@ -20,6 +20,7 @@ import {
 	THREAD_NOTE,
 	TOAST,
 	VERIFY_EMAIL_NOTE,
+	MOCK_LEGACY_SENDER_EMAIL,
 } from '@/constants/test'
 import { API_DATABASE } from '@/constants/api'
 import { MESSAGES_CONFIG } from '@/constants/travellers'
@@ -62,7 +63,7 @@ const LIST = {
 	},
 }
 const LEGACY = {
-	old1: { userEmail: 'old.friend@example.com', message: 'Great photos!' },
+	old1: { userEmail: MOCK_LEGACY_SENDER_EMAIL, message: 'Great photos!' },
 }
 const THREAD = {
 	m0: {
@@ -187,7 +188,7 @@ describe('Messages page', () => {
 			expect(names).toEqual([
 				`Tomás Silva${MESSAGES_CONFIG.NEW_ROW_HIDDEN}`,
 				MESSAGES_CONFIG.FORMER_TRAVELLER,
-				'old.friend@example.com',
+				MOCK_LEGACY_SENDER_EMAIL,
 			])
 			expect(screen.getAllByTestId(CONVERSATION_ROW.DOT)).toHaveLength(1)
 			expect(

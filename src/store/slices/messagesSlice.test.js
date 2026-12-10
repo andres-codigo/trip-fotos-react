@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import configureTestStore from '@/testUtils/configureTestStore'
 import { okJson, failing } from '@/testUtils/fetchResponses'
 
-import { MOCK_USER, MOCK_THREADS } from '@/constants/test'
+import { MOCK_USER, MOCK_THREADS, MOCK_OTHER_USER } from '@/constants/test'
 import { ERROR_MESSAGES } from '@/constants/errors'
 import { API_DATABASE, API_ERROR_MESSAGE } from '@/constants/api'
 import { MESSAGES_CONFIG, SENDER_STATUS } from '@/constants/travellers'
@@ -90,7 +90,12 @@ const DB = Object.freeze({
 		[LEGACY.id]: { userEmail: LEGACY.userEmail, message: LEGACY.message },
 	},
 	messages: Object.fromEntries(stored.map(({ id, ...item }) => [id, item])),
-	travellers: { [OTHER_ID]: { firstName: 'Jane', lastName: 'Smith' } },
+	travellers: {
+		[OTHER_ID]: {
+			firstName: MOCK_OTHER_USER.FIRST_NAME,
+			lastName: MOCK_OTHER_USER.LAST_NAME,
+		},
+	},
 })
 
 // Strips the base rather than parsing the URL: CI sets no VITE_BACKEND_BASE_URL, so the URL starts with "undefined"
@@ -169,7 +174,7 @@ describe('messagesSlice', () => {
 				])
 				expect(conversations[0]).toMatchObject({
 					otherId: OTHER_ID,
-					otherName: 'Jane Smith',
+					otherName: MOCK_OTHER_USER.FULL_NAME,
 					otherStatus: SENDER_STATUS.TRAVELLER,
 					lastMessage: last.message,
 					readAt: null,
@@ -235,7 +240,7 @@ describe('messagesSlice', () => {
 
 				const thread = selectThread(store.getState(), CID)
 				expect(thread.status).toBe('succeeded')
-				expect(thread.otherName).toBe('Jane Smith')
+				expect(thread.otherName).toBe(MOCK_OTHER_USER.FULL_NAME)
 				expect(thread.messages.map(({ id }) => id)).toEqual(
 					stored.map(({ id }) => id),
 				)
@@ -251,7 +256,7 @@ describe('messagesSlice', () => {
 
 				expect(selectThread(store.getState(), CID)).toMatchObject({
 					otherId: OTHER_ID,
-					otherName: 'Jane Smith',
+					otherName: MOCK_OTHER_USER.FULL_NAME,
 					otherStatus: SENDER_STATUS.TRAVELLER,
 				})
 			})
@@ -384,7 +389,7 @@ describe('messagesSlice', () => {
 
 				expect(conversation(CID)).toMatchObject({
 					otherId: OTHER_ID,
-					otherName: 'Jane Smith',
+					otherName: MOCK_OTHER_USER.FULL_NAME,
 					lastMessage: payload.message,
 				})
 			})
