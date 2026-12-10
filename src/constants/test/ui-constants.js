@@ -154,18 +154,6 @@ export const TOAST = Object.freeze({
 	DISMISS: 'toast-dismiss',
 })
 
-export const UI_TEXT = {
-	TRAVELLERS: {
-		NO_TRAVELLERS_MESSAGE: 'No travellers listed.',
-		REGISTER_AS_TRAVELLER: 'Register',
-		REFRESH_BUTTON: 'Refresh travellers',
-	},
-	FORMS: {
-		REGISTER_AS_TRAVELLER: 'Register as a traveller',
-		CITIES_VISITED: 'Cities visited',
-	},
-}
-
 export const TRAVELLER_ITEM = Object.freeze({
 	ROOT: 'traveller-item',
 	NAME: 'traveller-item-name',

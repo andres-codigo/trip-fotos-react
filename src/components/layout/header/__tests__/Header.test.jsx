@@ -6,7 +6,7 @@ import configureTestStore from '@/testUtils/configureTestStore'
 
 import { MOCK_USER } from '@/constants/test'
 import { AUTH_FORM_CONFIG } from '@/constants/auth'
-import { PATHS } from '@/constants/ui'
+import { GLOBAL, PATHS } from '@/constants/ui'
 
 import Header from '@/components/layout/header/Header'
 
@@ -52,7 +52,7 @@ describe('<Header />', () => {
 			falsyValues.forEach((falsyValue) => {
 				const { unmount } = renderWithProviders(falsyValue)
 				const link = screen.getByRole('link', {
-					name: 'Trip Fotos Home',
+					name: GLOBAL.HOME_LINK_LABEL,
 				})
 				expect(link).toHaveAttribute('href', PATHS.TRAVELLERS)
 				unmount()
@@ -121,7 +121,7 @@ describe('<Header />', () => {
 			truthyValues.forEach((truthyValue) => {
 				const { unmount } = renderWithProviders(truthyValue)
 				const link = screen.getByRole('link', {
-					name: 'Trip Fotos Home',
+					name: GLOBAL.HOME_LINK_LABEL,
 				})
 				expect(link).toHaveAttribute('href', PATHS.TRAVELLERS)
 				unmount()
@@ -133,7 +133,7 @@ describe('<Header />', () => {
 		window.history.pushState({}, '', PATHS.AUTHENTICATION)
 		renderWithProviders(MOCK_USER.USER_ID, true)
 
-		await screen.findByRole('link', { name: 'Trip Fotos Home' })
+		await screen.findByRole('link', { name: GLOBAL.HOME_LINK_LABEL })
 		await new Promise((resolve) => setTimeout(resolve, 0))
 		expect(
 			screen.queryByRole('navigation', { name: 'Main' }),

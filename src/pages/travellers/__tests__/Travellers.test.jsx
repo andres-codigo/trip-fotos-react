@@ -5,6 +5,7 @@ import configureTestStore from '@/testUtils/configureTestStore'
 import { describe, it, expect, vi, afterEach } from 'vitest'
 
 import { TEST_IDS, MOCK_LEGACY_CITIES, MOCK_PEOPLE } from '@/constants/test'
+import { GLOBAL } from '@/constants/ui'
 
 import Travellers from '@/pages/travellers/Travellers'
 import authenticationReducer from '@/store/slices/authenticationSlice'
@@ -107,7 +108,9 @@ describe('Travellers', () => {
 			replaceState.mockRestore()
 
 			await act(async () => {
-				fireEvent.click(screen.getByLabelText('Close message'))
+				fireEvent.click(
+					screen.getByLabelText(GLOBAL.CLOSE_MESSAGE_LABEL),
+				)
 			})
 			await act(async () => {
 				fireEvent.animationEnd(screen.getByRole('alert'))

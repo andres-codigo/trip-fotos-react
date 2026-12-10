@@ -83,7 +83,7 @@ const Slide = ({
 			<span
 				className="flex aspect-[4/3] max-h-full w-full max-w-[26.25rem] flex-col items-center justify-center gap-2.5 rounded-sm border border-solid border-border-card bg-surface text-text-muted"
 				role="img"
-				aria-label={`${alt} is unavailable`}
+				aria-label={GLOBAL.IMAGE_UNAVAILABLE_LABEL(alt)}
 				data-cy={isCurrent ? IMAGE.FALLBACK : undefined}>
 				<svg
 					aria-hidden="true"
@@ -394,7 +394,7 @@ const ImageGallery = ({
 									</RadixDialog.Title>
 									<RadixDialog.Close
 										type="button"
-										aria-label="Close"
+										aria-label={GLOBAL.CLOSE_LABEL}
 										className={iconButtonClasses}>
 										<Icon path={CLOSE_PATH} />
 									</RadixDialog.Close>
@@ -418,7 +418,10 @@ const ImageGallery = ({
 										// A scrolling region needs keyboard access; its ring sits inside, as its edges meet the screen's
 										tabIndex={0}
 										role="region"
-										aria-label="Photos"
+										aria-label={
+											GLOBAL.IMAGE_GALLERY
+												.THUMBNAILS_LABEL
+										}
 										className="flex h-full touch-pan-x snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto overflow-y-hidden overscroll-x-contain focus-visible:-outline-offset-3 [&::-webkit-scrollbar]:hidden"
 										onScroll={handleScroll}
 										data-cy={IMAGE.TRACK}>
@@ -507,7 +510,10 @@ const ImageGallery = ({
 													sideButtonClasses,
 													'left-6',
 												)}
-												aria-label="Previous photo"
+												aria-label={
+													GLOBAL.IMAGE_GALLERY
+														.PREVIOUS_PHOTO
+												}
 												disabled={!hasPrevious}
 												onClick={() => goTo(index - 1)}
 												data-cy={IMAGE.PREVIOUS}>
@@ -525,7 +531,10 @@ const ImageGallery = ({
 													sideButtonClasses,
 													'right-6',
 												)}
-												aria-label="Next photo"
+												aria-label={
+													GLOBAL.IMAGE_GALLERY
+														.NEXT_PHOTO
+												}
 												disabled={!hasNext}
 												onClick={() => goTo(index + 1)}
 												data-cy={IMAGE.NEXT}>

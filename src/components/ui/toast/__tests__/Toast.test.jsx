@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 
 import { TOAST } from '@/constants/test'
+import { GLOBAL } from '@/constants/ui'
 
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import Toast from '@/components/ui/toast/Toast'
@@ -50,7 +51,7 @@ describe('<Toast />', () => {
 				screen.getByRole('button', { name: 'Undo' }),
 			).toBeInTheDocument()
 			expect(
-				screen.getByRole('button', { name: 'Dismiss' }),
+				screen.getByRole('button', { name: GLOBAL.DISMISS_LABEL }),
 			).toBeInTheDocument()
 		})
 
@@ -103,7 +104,9 @@ describe('<Toast />', () => {
 			const { onClose } = renderToast()
 			advance(2000)
 			const undo = screen.getByRole('button', { name: 'Undo' })
-			const dismiss = screen.getByRole('button', { name: 'Dismiss' })
+			const dismiss = screen.getByRole('button', {
+				name: GLOBAL.DISMISS_LABEL,
+			})
 			act(() => undo.focus())
 			advance(20000)
 			// Moving between the toast's own buttons keeps it paused
@@ -120,7 +123,11 @@ describe('<Toast />', () => {
 		it('stays paused while focused even when the pointer leaves', () => {
 			const { onClose } = renderToast()
 			const card = screen.getByRole('status').parentElement
-			act(() => screen.getByRole('button', { name: 'Dismiss' }).focus())
+			act(() =>
+				screen
+					.getByRole('button', { name: GLOBAL.DISMISS_LABEL })
+					.focus(),
+			)
 			fireEvent.pointerEnter(card)
 			fireEvent.pointerLeave(card)
 			advance(20000)
@@ -152,8 +159,12 @@ describe('<Toast />', () => {
 	describe('Behaviour tests', () => {
 		it('calls onClose once when Dismiss is pressed', () => {
 			const { onClose, onAction } = renderToast()
-			fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }))
-			fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }))
+			fireEvent.click(
+				screen.getByRole('button', { name: GLOBAL.DISMISS_LABEL }),
+			)
+			fireEvent.click(
+				screen.getByRole('button', { name: GLOBAL.DISMISS_LABEL }),
+			)
 			advance(20000)
 			expect(onClose).toHaveBeenCalledTimes(1)
 			expect(onAction).not.toHaveBeenCalled()

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef } from 'react'
 import PropTypes from 'prop-types'
 
 import { TOAST } from '@/constants/test'
+import { GLOBAL } from '@/constants/ui'
 
 import { cn } from '@/utils/cn'
 
@@ -132,7 +133,7 @@ const Toast = ({
 				)}
 				<button
 					type="button"
-					aria-label="Dismiss"
+					aria-label={GLOBAL.DISMISS_LABEL}
 					className="grid size-11 flex-none cursor-pointer place-items-center rounded-md border-0 bg-transparent p-0 text-text-muted hover:bg-surface-accent hover:text-text"
 					onClick={() => finish(onCloseRef.current)}
 					data-cy={TOAST.DISMISS}>

@@ -4,7 +4,7 @@ import { Link, useLocation } from 'react-router-dom'
 
 import { API_DATABASE } from '@/constants/api'
 import { AUTH_FORM_CONFIG } from '@/constants/auth'
-import { PATHS } from '@/constants/ui'
+import { GLOBAL, PATHS } from '@/constants/ui'
 
 import {
 	selectAwaitingVerification,
@@ -39,14 +39,14 @@ function Header() {
 		<header
 			className="fixed z-header flex h-header w-full items-center justify-between border-b border-border bg-header pr-[env(safe-area-inset-right,0px)] pl-[env(safe-area-inset-left,0px)]"
 			role="banner"
-			aria-label="Site header">
+			aria-label={GLOBAL.SITE_HEADER_LABEL}>
 			<p
 				className="my-[0.67em] text-brand font-bold"
 				data-cy={TEST_IDS.HEADER.SITE_HEADER_TITLE_LINK}>
 				<Link
 					to={PATHS.TRAVELLERS}
 					className="m-0 px-5 py-3 text-on-header"
-					aria-label="Trip Fotos Home">
+					aria-label={GLOBAL.HOME_LINK_LABEL}>
 					Trip Fotos
 				</Link>
 			</p>

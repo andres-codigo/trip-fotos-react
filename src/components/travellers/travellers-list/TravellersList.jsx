@@ -241,7 +241,7 @@ const TravellersList = ({ initialError = false, isLoading = false }) => {
 							isDisabled={loading}
 							modeType="primary"
 							data-cy={TEST_IDS.TRAVELLERS_LIST.REGISTER_LINK}>
-							Register
+							{TRAVELLERS_LIST_CONFIG.REGISTER}
 						</BaseButton>
 					)}
 				</div>
@@ -360,7 +360,7 @@ const TravellersList = ({ initialError = false, isLoading = false }) => {
 			{isLoggedIn && !loading && !error && !hasTravellers && (
 				<div className="my-20 flex min-h-15 items-center justify-center">
 					<h2 className="my-[1em] text-center text-[1.17em]">
-						No travellers listed.
+						{TRAVELLERS_LIST_CONFIG.NO_TRAVELLERS}
 					</h2>
 				</div>
 			)}

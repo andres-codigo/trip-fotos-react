@@ -14,7 +14,7 @@ const AppErrorScreen = ({ className }) => {
 			<header
 				className="fixed z-header flex h-header w-full items-center bg-header pr-[env(safe-area-inset-right,0px)] pl-[env(safe-area-inset-left,0px)]"
 				role="banner"
-				aria-label="Site header">
+				aria-label={GLOBAL.SITE_HEADER_LABEL}>
 				<p className="my-[0.67em] text-brand font-bold">
 					<a
 						href={PATHS.TRAVELLERS}
