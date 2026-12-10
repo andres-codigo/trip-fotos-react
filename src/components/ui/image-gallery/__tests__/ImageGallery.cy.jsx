@@ -1,5 +1,6 @@
 import { MemoryRouter } from 'react-router-dom'
 
+import { VIEWPORTS } from '@/constants/config'
 import { COMMON_SELECTORS, DIALOG } from '@/constants/test'
 
 import { getByDataCy } from '@/testUtils/cypress/selectors'
@@ -94,7 +95,7 @@ describe('<ImageGallery />', () => {
 	})
 
 	it("centres the city's name in the viewer, the pin hanging to its left", () => {
-		cy.viewport(390, 844)
+		cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 		mountGallery(undefined, '/?photo=1', {
 			cities: { 0: 'Prague, Czechia' },
 		})
@@ -102,14 +103,17 @@ describe('<ImageGallery />', () => {
 
 		cy.get(COMMON_SELECTORS.IMAGE_GALLERY_CITY).then(($city) => {
 			const box = rect($city)
-			expect(box.left + box.width / 2).to.be.closeTo(195, 1)
+			expect(box.left + box.width / 2).to.be.closeTo(
+				VIEWPORTS.PHONE.WIDTH / 2,
+				1,
+			)
 		})
 	})
 
 	it('keeps the photo and the counter still from one photo to the next, whatever its description and city', () => {
 		const longDescription =
 			'A very long description of this photo, written to run well past two lines of the caption on a phone, so the clamp has something to cut off at the end of its second line.'
-		cy.viewport(390, 844)
+		cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 		mountGallery(undefined, '/?photo=1', {
 			alts: { 1: longDescription, 2: 'Short' },
 			cities: { 1: 'Prague, Czechia' },
