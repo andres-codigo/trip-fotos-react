@@ -48,7 +48,7 @@ describe('Register Page', () => {
 	})
 
 	it('has no axe violations', () => {
-		cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.FORM).should('be.visible')
+		cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.ROOT).should('be.visible')
 
 		cy.checkA11y()
 	})

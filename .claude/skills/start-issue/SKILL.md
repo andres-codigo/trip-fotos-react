@@ -6,6 +6,8 @@ argument-hint: '<issue number>'
 
 # Start issue
 
+Before the script, check the session model is Opus (design and build run on it). If it is not, tell the user in one line and name `/model`, then go on once they have answered; the script itself never needs Opus. A skill cannot switch the model, and the session's model is what the trailer names.
+
 Run `node scripts/start-issue.mjs $ARGUMENTS --model "<your model name>"`, yourself and without asking, naming the model as your commit attribution does (e.g. `--model "Claude Opus 5.5"`) so the first commit carries the right Co-Authored-By trailer. It reads the Status, stops on blockers, sets Kind and Workstream, adds the labels in order, branches, makes the empty commit, pushes, opens the draft PR and prints one summary line. Recovery and the manual steps are in [Starting an issue](../../../docs/ci-cd.md#starting-an-issue).
 
 - Exit 2 means a choice is needed: the script lists the options. Pick the closest Workstream, Kind and area label and re-run with `--workstream`, `--kind` and `--label`; never ask, and report what you chose.

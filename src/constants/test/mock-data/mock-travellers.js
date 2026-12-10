@@ -60,6 +60,12 @@ export const MOCK_CITIES = Object.freeze({
 	}),
 })
 
+// The options a city select gets for a trip to Prague and Tokyo
+export const MOCK_CITY_OPTIONS = Object.freeze([
+	Object.freeze({ value: MOCK_CITIES.PRAGUE.id, label: 'Prague, Czechia' }),
+	Object.freeze({ value: MOCK_CITIES.TOKYO.id, label: 'Tokyo, Japan' }),
+])
+
 export const MOCK_PHOTON_TOKYO_RESPONSE = Object.freeze({
 	features: [
 		{

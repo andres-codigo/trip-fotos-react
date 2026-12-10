@@ -29,6 +29,7 @@ const renderGallery = ({
 	dimensions,
 	thumbnails,
 	alts,
+	cities,
 	galleryUrls = urls,
 } = {}) =>
 	render(
@@ -41,6 +42,7 @@ const renderGallery = ({
 					dimensions={dimensions}
 					thumbnails={thumbnails}
 					alts={alts}
+					cities={cities}
 					urlParam={urlParam}
 				/>
 			</ul>
@@ -453,5 +455,29 @@ describe('<ImageGallery />', () => {
 			)
 			expect(screen.getByTestId('search')).not.toHaveTextContent('photo')
 		})
+	})
+
+	it("shows the photo's city on its own line, leaving the counter alone", () => {
+		renderGallery({ cities: ['Prague, Czechia', '', 'Rome, Italy'] })
+		openAt(0)
+		expect(screen.getByTestId(IMAGE.LIGHTBOX_CITY)).toHaveTextContent(
+			'Prague, Czechia',
+		)
+		expect(screen.getByTestId(IMAGE.COUNTER)).toHaveTextContent(/^1 of 3$/)
+
+		fireEvent.click(screen.getByTestId(IMAGE.NEXT))
+		expect(
+			screen.queryByTestId(IMAGE.LIGHTBOX_CITY),
+		).not.toBeInTheDocument()
+		expect(screen.getByTestId(IMAGE.COUNTER)).toHaveTextContent(/^2 of 3$/)
+	})
+
+	it("shows a single photo's city, with no counter", () => {
+		renderGallery({ galleryUrls: ['/a.jpg'], cities: ['Prague, Czechia'] })
+		openAt(0)
+		expect(screen.getByTestId(IMAGE.LIGHTBOX_CITY)).toHaveTextContent(
+			'Prague, Czechia',
+		)
+		expect(screen.queryByTestId(IMAGE.COUNTER)).not.toBeInTheDocument()
 	})
 })

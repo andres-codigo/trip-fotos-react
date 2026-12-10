@@ -29,9 +29,30 @@ export const TRIP_DATES_CONFIG = Object.freeze({
 })
 
 export const TRAVELLER_REGISTRATION_TEXT = Object.freeze({
+	FORM_TITLE: 'Register as a traveller',
+	SUBMIT_LABEL: 'Register',
 	TRIP_DETAILS_HEADING: 'Trip details',
+	FIRST_NAME_LABEL: 'First name',
+	LAST_NAME_LABEL: 'Last name',
 	TITLE_LABEL: 'Trip title',
-	TITLE_HELP: 'A few words that head your trip’s card, up to 60 characters.',
+	TITLE_HELP: 'Shown on your trip’s card.',
+	TRIP_DESCRIPTION_LABEL: 'About your trip',
+})
+
+// Element ids the form's labels, hints and errors point at
+export const TRAVELLER_REGISTRATION_IDS = Object.freeze({
+	TITLE: 'traveller-registration-title',
+	TRIP_DATES_HINT: 'trip-dates-hint',
+	PHOTOS_HELP: 'photos-help',
+	PHOTOS_ERROR: 'photos-error',
+	REGISTER_BUTTON: 'register-button',
+	FIRST_NAME_ERROR: 'first-name-error',
+	LAST_NAME_ERROR: 'last-name-error',
+	TITLE_ERROR: 'title-error',
+	TRIP_DESCRIPTION_ERROR: 'trip-description-error',
+	TRIP_START_ERROR: 'trip-start-error-hidden',
+	TRIP_END_ERROR: 'trip-end-error-hidden',
+	CITIES_ERROR: 'cities-error-hidden',
 })
 
 export const TRIP_TAG_FIELDS = Object.freeze({
@@ -79,9 +100,7 @@ export const TRIP_TAG_OPTIONS = Object.freeze({
 
 export const TRIP_TAGS_CONFIG = Object.freeze({
 	GROUP_LEGEND: 'More about you and your trip',
-	OPTIONAL: '(optional)',
-	GROUP_HELP:
-		'None of these is required. They help travellers find trips like yours.',
+	GROUP_HELP: 'Help fellow travellers find trips like yours.',
 	MORE_DETAILS: '+ Add more details',
 	FEWER_DETAILS: '− Fewer details',
 	LEGENDS: Object.freeze({
@@ -89,7 +108,7 @@ export const TRIP_TAGS_CONFIG = Object.freeze({
 		[TRIP_TAG_FIELDS.TRIP_KINDS]: 'Trip kind',
 		[TRIP_TAG_FIELDS.BUDGET]: 'Budget',
 	}),
-	PICK_ONE: 'Pick one. Tap again to clear.',
+	PICK_ONE: 'Pick one.',
 	PICK_ANY: 'Pick any.',
 	TAGS_LABEL: 'Trip tags',
 	// Who with and the first Trip kind; Budget never shows on a card
@@ -222,7 +241,7 @@ export const DISCARD_CHANGES_CONFIG = Object.freeze({
 
 export const TRIP_PHOTOS_CONFIG = Object.freeze({
 	LEGEND: 'Photos',
-	HELP: 'JPEG, PNG, WebP or GIF, up to 5 MB each.',
+	HELP: 'JPEG, PNG, WebP or GIF, up to 5 MB each. Description and city are optional.',
 	LIST_LABEL: 'Photos on this trip',
 	COUNT: (count) => `${count} ${count === 1 ? 'photo' : 'photos'}`,
 	COUNT_AFTER_SAVE: (total, removing, adding) =>

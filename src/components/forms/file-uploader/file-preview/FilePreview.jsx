@@ -6,6 +6,7 @@ import { GLOBAL } from '@/constants/ui'
 import { FILE_UPLOAD } from '@/constants/validation'
 
 import Input from '@/components/ui/form/input/Input'
+import Select from '@/components/ui/form/select/Select'
 
 const formatSize = (bytes) =>
 	bytes >= 1024 * 1024
@@ -16,11 +17,15 @@ const FilePreview = ({
 	file,
 	onRemove,
 	onAltChange,
+	cityOptions = [],
+	cityId = '',
+	onCityChange,
 	showAltHelp = false,
 	disabled = false,
 	tag: Tag = 'li',
 }) => {
 	const altId = useId()
+	const cityIdFor = useId()
 	const isImage = file.type?.startsWith('image/')
 
 	return (
@@ -70,6 +75,22 @@ const FilePreview = ({
 					disabled={disabled}
 					data-cy={FILE_PREVIEW.ALT_INPUT}
 				/>
+				{cityOptions.length > 0 && (
+					<div className="mt-2">
+						<Select
+							id={cityIdFor}
+							label={GLOBAL.PHOTO_CITY.LABEL}
+							value={cityId ?? ''}
+							onChange={(e) =>
+								onCityChange(file, e.target.value || null)
+							}
+							options={cityOptions}
+							placeholder={GLOBAL.PHOTO_CITY.PLACEHOLDER}
+							disabled={disabled}
+							data-cy={FILE_PREVIEW.CITY_SELECT}
+						/>
+					</div>
+				)}
 			</div>
 		</Tag>
 	)
@@ -86,6 +107,14 @@ FilePreview.propTypes = {
 	}).isRequired,
 	onRemove: PropTypes.func.isRequired,
 	onAltChange: PropTypes.func.isRequired,
+	cityOptions: PropTypes.arrayOf(
+		PropTypes.shape({
+			value: PropTypes.string.isRequired,
+			label: PropTypes.string.isRequired,
+		}),
+	),
+	cityId: PropTypes.string,
+	onCityChange: PropTypes.func,
 	showAltHelp: PropTypes.bool,
 	disabled: PropTypes.bool,
 	tag: PropTypes.elementType,

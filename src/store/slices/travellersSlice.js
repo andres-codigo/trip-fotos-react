@@ -313,6 +313,9 @@ export const registerTraveller = createAsyncThunk(
 				fileDimensions,
 				fileThumbnails,
 				fileAlts: (data.files || []).map(({ alt }) => altOf(alt)),
+				fileCities: (data.files || []).map(
+					({ cityId }) => cityId || null,
+				),
 				registered: new Date().toISOString(),
 			}
 
@@ -375,6 +378,7 @@ export const updateTraveller = createAsyncThunk(
 							dimensions: uploaded.fileDimensions[index],
 							thumbnails: uploaded.fileThumbnails[index],
 							alt: photo.alt,
+							cityId: photo.cityId,
 						}
 			})
 
@@ -393,6 +397,7 @@ export const updateTraveller = createAsyncThunk(
 				fileDimensions: ordered.map(({ dimensions }) => dimensions),
 				fileThumbnails: ordered.map(({ thumbnails }) => thumbnails),
 				fileAlts: ordered.map(({ alt }) => altOf(alt)),
+				fileCities: ordered.map(({ cityId }) => cityId || null),
 			}
 
 			try {
@@ -484,6 +489,7 @@ export const updateTravellers = createAsyncThunk(
 				fileDimensions: responseData[key].fileDimensions,
 				fileThumbnails: responseData[key].fileThumbnails,
 				fileAlts: responseData[key].fileAlts,
+				fileCities: responseData[key].fileCities,
 				registered: responseData[key].registered,
 			}))
 

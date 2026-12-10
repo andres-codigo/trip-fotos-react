@@ -1,5 +1,6 @@
 import { MemoryRouter } from 'react-router-dom'
 
+import { VIEWPORTS } from '@/constants/config'
 import { COMMON_SELECTORS, DIALOG } from '@/constants/test'
 
 import { getByDataCy } from '@/testUtils/cypress/selectors'
@@ -27,6 +28,7 @@ const viewports = [
 const mountGallery = (
 	urls = [landscape, portrait, landscapeAgain],
 	initialEntry = '/',
+	extraProps = {},
 ) =>
 	cy.mount(
 		<MemoryRouter initialEntries={[initialEntry]}>
@@ -36,6 +38,7 @@ const mountGallery = (
 					name="Ada"
 					urls={urls}
 					urlParam="photo"
+					{...extraProps}
 				/>
 			</ul>
 		</MemoryRouter>,
@@ -87,6 +90,72 @@ describe('<ImageGallery />', () => {
 						)
 					},
 				)
+			})
+		})
+	})
+
+	it("centres the city's name in the viewer, the pin hanging to its left", () => {
+		cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
+		mountGallery(undefined, '/?photo=1', {
+			cities: { 0: 'Prague, Czechia' },
+		})
+		waitForOpen()
+
+		cy.get(COMMON_SELECTORS.IMAGE_GALLERY_CITY).then(($city) => {
+			const box = rect($city)
+			expect(box.left + box.width / 2).to.be.closeTo(
+				VIEWPORTS.PHONE.WIDTH / 2,
+				1,
+			)
+		})
+	})
+
+	it('keeps the photo and the counter still from one photo to the next, whatever its description and city', () => {
+		const longDescription =
+			'A very long description of this photo, written to run well past two lines of the caption on a phone, so the clamp has something to cut off at the end of its second line.'
+		cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
+		mountGallery(undefined, '/?photo=1', {
+			alts: { 1: longDescription, 2: 'Short' },
+			cities: { 1: 'Prague, Czechia' },
+		})
+		waitForOpen()
+
+		const positions = []
+		const read = () =>
+			cy.get(COMMON_SELECTORS.IMAGE_GALLERY_TRACK).then(($track) => {
+				positions.push([
+					rect($track).height,
+					rect(Cypress.$(COMMON_SELECTORS.IMAGE_GALLERY_COUNTER)).top,
+				])
+			})
+
+		// No description or city, then a description over two lines with a city, then a short one
+		read()
+		cy.get(COMMON_SELECTORS.IMAGE_GALLERY_NEXT).click()
+		cy.get(COMMON_SELECTORS.IMAGE_GALLERY_CAPTION).should(
+			'contain.text',
+			'A very long description',
+		)
+		read()
+		cy.get(COMMON_SELECTORS.IMAGE_GALLERY_CITY).should(
+			'have.text',
+			'Prague, Czechia',
+		)
+		cy.get(COMMON_SELECTORS.IMAGE_GALLERY_CAPTION).then(($caption) => {
+			const lineHeight = parseFloat(
+				getComputedStyle($caption[0]).lineHeight,
+			)
+			expect(rect($caption).height).to.be.at.most(lineHeight * 2 + 1)
+		})
+		cy.get(COMMON_SELECTORS.IMAGE_GALLERY_NEXT).click()
+		cy.get(COMMON_SELECTORS.IMAGE_GALLERY_CAPTION).should(
+			'have.text',
+			'Short',
+		)
+		read().then(() => {
+			positions.forEach(([height, counterTop]) => {
+				expect(height).to.be.closeTo(positions[0][0], 0.5)
+				expect(counterTop).to.be.closeTo(positions[0][1], 0.5)
 			})
 		})
 	})

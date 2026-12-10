@@ -7,6 +7,8 @@ import {
 	photoNameOf,
 	thumbnailUrlsOf,
 	toTripPhotos,
+	resolveCityId,
+	toPhotoCityNames,
 	withoutExtension,
 } from '@/utils/tripPhotos'
 
@@ -20,6 +22,7 @@ describe('toTripPhotos', () => {
 				fileDimensions: [{ width: 4, height: 3 }],
 				fileThumbnails: [thumbnails],
 				fileAlts: [null, 'Prague at dusk'],
+				fileCities: [null, 'prague'],
 			}),
 		).toEqual([
 			{
@@ -27,12 +30,14 @@ describe('toTripPhotos', () => {
 				dimensions: { width: 4, height: 3 },
 				thumbnails,
 				alt: '',
+				cityId: null,
 			},
 			{
 				url: 'b',
 				dimensions: null,
 				thumbnails: null,
 				alt: 'Prague at dusk',
+				cityId: 'prague',
 			},
 		])
 	})
@@ -44,12 +49,19 @@ describe('toTripPhotos', () => {
 				fileDimensions: { 1: { width: 1, height: 1 } },
 			}),
 		).toEqual([
-			{ url: 'a', dimensions: null, thumbnails: null, alt: '' },
+			{
+				url: 'a',
+				dimensions: null,
+				thumbnails: null,
+				alt: '',
+				cityId: null,
+			},
 			{
 				url: 'b',
 				dimensions: { width: 1, height: 1 },
 				thumbnails: null,
 				alt: '',
+				cityId: null,
 			},
 		])
 	})
@@ -138,5 +150,50 @@ describe('withoutExtension', () => {
 		['no-extension', 'no-extension'],
 	])('turns %s into %s', (name, expected) => {
 		expect(withoutExtension(name)).toBe(expected)
+	})
+})
+
+describe('resolveCityId', () => {
+	it.each([
+		['fills in the only city', null, ['prague'], 'prague'],
+		[
+			'overrides a stale pick when there is one city',
+			'rome',
+			['prague'],
+			'prague',
+		],
+		[
+			'keeps a pick the trip still lists',
+			'rome',
+			['prague', 'rome'],
+			'rome',
+		],
+		['clears a pick the trip dropped', 'rome', ['prague', 'vienna'], null],
+		['leaves no pick empty', undefined, ['prague', 'rome'], null],
+		['gives none for a trip with no cities', 'rome', [], null],
+	])('%s', (_, cityId, tripCityIds, expected) => {
+		expect(resolveCityId(cityId, tripCityIds)).toBe(expected)
+	})
+})
+
+describe('toPhotoCityNames', () => {
+	const cities = [
+		'tokyo',
+		{ id: 'p1', city: 'Paris', region: 'IDF', country: 'France' },
+	]
+
+	it('names each photo by its position, empty when it has no city or its city left the trip', () => {
+		expect(
+			toPhotoCityNames(
+				['/a.jpg', '/b.jpg', '/c.jpg'],
+				{ 0: 'p1', 2: 'rome' },
+				cities,
+			),
+		).toEqual(['Paris, France', '', ''])
+	})
+
+	it('gives an empty name for every photo of a trip with no stored cities', () => {
+		expect(toPhotoCityNames(['/a.jpg'], undefined, cities)).toEqual([''])
+		expect(toPhotoCityNames(undefined, undefined)).toEqual([])
 	})
 })

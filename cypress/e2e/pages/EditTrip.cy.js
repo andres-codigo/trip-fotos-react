@@ -38,7 +38,7 @@ const openEditPage = () => {
 		TEST_USERS.TRAVELLER.PASSWORD,
 		editPath,
 	)
-	cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.FORM, {
+	cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.ROOT, {
 		timeout: REQUEST_TIMEOUT,
 	}).should('be.visible')
 }
@@ -248,6 +248,29 @@ describe('Edit Trip page', () => {
 				).to.equal(second)
 			})
 		cy.waitForSuccess(atPath(detailPath))
+	})
+
+	it('sets a city on a photo and shows it as a caption on the trip', () => {
+		openEditPage()
+
+		// The seed puts the first photo in Prague
+		cy.get(TRIP_PHOTOS_SELECTORS.CITY_SELECT)
+			.first()
+			.should('have.value', 'prague')
+			.select('oslo')
+		save()
+
+		cy.wait('@saveTrip', { timeout: REQUEST_TIMEOUT })
+			.its('request.body')
+			.then((body) => {
+				expect(
+					body[`travellers/${TRAVELLER_ID}/fileCities`][0],
+				).to.equal('oslo')
+			})
+		cy.waitForSuccess(atPath(detailPath))
+		cy.get(COMMON_SELECTORS.BASE_IMAGE_CITY)
+			.first()
+			.should('contain.text', 'Oslo')
 	})
 
 	it('deletes the trip and offers Register again', () => {

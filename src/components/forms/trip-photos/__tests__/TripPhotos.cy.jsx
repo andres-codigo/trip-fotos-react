@@ -2,7 +2,7 @@ import { useState } from 'react'
 
 import TripPhotos from '@/components/forms/trip-photos/TripPhotos'
 
-import { TRIP_PHOTOS_SELECTORS } from '@/constants/test'
+import { MOCK_CITY_OPTIONS, TRIP_PHOTOS_SELECTORS } from '@/constants/test'
 import { TRIP_PHOTOS_CONFIG } from '@/constants/travellers'
 
 // Inline SVG data URLs, so the tiles render without a network request
@@ -63,6 +63,46 @@ describe('<TripPhotos />', () => {
 				expect(tile.right - box.right).to.be.at.least(8)
 			})
 		})
+	})
+
+	it('shows a whole city name in the select of a four-across tile at tablet width', () => {
+		// The longest name of the two, so it is the one that has to fit
+		const [CITY] = MOCK_CITY_OPTIONS
+		cy.viewport(1280, 900)
+		cy.mount(
+			<div style={{ width: 606 }}>
+				<TripPhotos
+					photos={[...PHOTOS, ...PHOTOS].map((photo, index) => ({
+						...photo,
+						url: `${photo.url}#${index}`,
+					}))}
+					cityOptions={[CITY]}
+					cityIds={{}}
+					onCityChange={() => {}}
+					onAltChange={() => {}}
+					onRemove={() => {}}
+					onUndo={() => {}}
+				/>
+			</div>,
+		)
+		cy.get(TRIP_PHOTOS_SELECTORS.CITY_SELECT)
+			.first()
+			.select(CITY.label)
+			.then(($select) => {
+				const style = getComputedStyle($select[0])
+				// Under 16px, iPhone Safari zooms into the field on focus and stays zoomed
+				expect(parseFloat(style.fontSize)).to.be.at.least(16)
+				const context = document
+					.createElement('canvas')
+					.getContext('2d')
+				context.font = `${style.fontSize} ${style.fontFamily}`
+				const textWidth = context.measureText(CITY.label).width
+				const room =
+					$select[0].clientWidth -
+					parseFloat(style.paddingLeft) -
+					parseFloat(style.paddingRight)
+				expect(textWidth).to.be.at.most(room)
+			})
 	})
 
 	it('has no axe violations at rest, with a removal, the last-photo hint and no photos', () => {

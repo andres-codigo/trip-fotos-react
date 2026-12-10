@@ -2584,7 +2584,7 @@ describe(`UI check capture (${LABEL})`, () => {
 		capture('register-errors', () => {
 			eachWidth((width) => {
 				visit(PATHS.REGISTER)
-				cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.FORM).should(
+				cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.ROOT).should(
 					'be.visible',
 				)
 				cy.get(
@@ -2672,6 +2672,39 @@ describe(`UI check capture (${LABEL})`, () => {
 				)
 				freezeAnimation()
 				shot(`register-files-rejected-${width}`)
+			})
+		})
+
+		capture('register-photo-city', () => {
+			// A second city, so each new photo row gets a city select
+			const PRAGUE_RESPONSE = {
+				features: [
+					{
+						properties: {
+							osm_type: 'R',
+							osm_id: 435514,
+							name: 'Prague',
+							country: 'Czechia',
+						},
+					},
+				],
+			}
+			eachWidth((width) => {
+				visit(PATHS.REGISTER)
+				cy.selectCity()
+				cy.selectCity('pra', PRAGUE_RESPONSE)
+				cy.get(FILE_UPLOADER_SELECTORS.FILE_DROP_INPUT).selectFile(
+					['cypress/fixtures/test-image.png'],
+					{ force: true },
+				)
+				cy.get(FILE_UPLOADER_SELECTORS.FILE_PREVIEW).should(
+					'be.visible',
+				)
+				cy.get(FILE_UPLOADER_SELECTORS.FILE_PREVIEW_CITY_SELECT)
+					.should('be.visible')
+					.select('Prague, Czechia')
+				freezeAnimation()
+				shot(`register-photo-city-${width}`)
 			})
 		})
 
@@ -2785,7 +2818,7 @@ describe(`UI check capture (${LABEL})`, () => {
 		capture('register-upload', () => {
 			eachWidth((width) => {
 				visit(PATHS.REGISTER)
-				cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.FORM).should(
+				cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.ROOT).should(
 					'be.visible',
 				)
 				freezeAnimation()
@@ -2830,12 +2863,12 @@ describe(`UI check capture (${LABEL})`, () => {
 				forcePseudo(selector, [])
 			})
 
-			// A real Storage emulator upload, slowed so the progress bar stays on screen
+			// A real Storage emulator upload, slowed so the progress bar stays on screen; only the upload is throttled, as the upload code is a lazy chunk that a throttled download would hold on "Preparing photos" past the wait
 			cdp('Network.enable').then(() =>
 				cdp('Network.emulateNetworkConditions', {
 					offline: false,
 					latency: 500,
-					downloadThroughput: 2000,
+					downloadThroughput: -1,
 					uploadThroughput: 2000,
 				}),
 			)
@@ -3631,7 +3664,7 @@ describe(`UI check capture (${LABEL})`, () => {
 					shot(`own-trip-no-photos-${width}`)
 
 					visit(editTripPath)
-					cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.FORM).should(
+					cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.ROOT).should(
 						'be.visible',
 					)
 					cy.get(TRIP_PHOTOS_SELECTORS.TILE).should('not.exist')

@@ -1,6 +1,7 @@
 import { API_DATABASE } from '../../../src/constants/api'
 import {
 	AUTHENTICATION_FORM_SELECTORS,
+	COMMON_SELECTORS,
 	HEADER_SELECTORS,
 	PUBLIC_TRAVELLER_ITEM_SELECTORS,
 	TRAVELLERS_LIST_SELECTORS,
@@ -128,6 +129,23 @@ describe('Travellers page > city filter', () => {
 		cy.get(TRAVELLER_FILTER_SELECTORS.STATUS).should(
 			'have.text',
 			'All trips',
+		)
+	})
+
+	// The seed puts the first traveller's first photo in Prague; the card's thumbnail stays bare and only the viewer names the city
+	it("names a photo's city in the viewer opened from a card, with no caption under the thumbnail", () => {
+		openPill(TRAVELLER_FILTER_CONFIG.CITY_LABEL)
+		tick('Prague')
+		cy.get(TRAVELLERS_LIST_SELECTORS.TRAVELLER_ITEM).should(
+			'have.length',
+			1,
+		)
+
+		cy.get(COMMON_SELECTORS.BASE_IMAGE_CITY).should('not.exist')
+		cy.get(COMMON_SELECTORS.BASE_IMAGE_BUTTON).first().click()
+		cy.get(COMMON_SELECTORS.IMAGE_GALLERY_CITY).should(
+			'contain.text',
+			'Prague',
 		)
 	})
 

@@ -76,6 +76,13 @@ describe('seed-emulators', () => {
 			})
 		})
 
+		it("places every photo in one of the trip's cities", () => {
+			expect(withPhotos.fileCities).toHaveLength(withPhotos.files.length)
+			withPhotos.fileCities.forEach((cityId) => {
+				expect(withPhotos.cities).toContain(cityId)
+			})
+		})
+
 		it('points every photo and thumbnail at a Storage emulator object, never an inline data: URL', () => {
 			const urls = new Set(storageObjects().map(({ url }) => url))
 			const thumbnails = withPhotos.fileThumbnails.flatMap((sizes) =>

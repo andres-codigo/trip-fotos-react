@@ -187,7 +187,7 @@ describe('Unverified traveller', () => {
 		cy.get(VERIFY_EMAIL_NOTE_SELECTORS.ROOT, {
 			timeout: REQUEST_TIMEOUT,
 		}).should('be.visible')
-		cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.FORM).should('not.exist')
+		cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.ROOT).should('not.exist')
 	})
 })
 
@@ -206,7 +206,7 @@ describe('Register before and after verifying', () => {
 			timeout: REQUEST_TIMEOUT,
 		}).should('contain', email)
 		cy.get(VERIFY_EMAIL_STRIP_SELECTORS.ROOT).should('not.exist')
-		cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.FORM).should('not.exist')
+		cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.ROOT).should('not.exist')
 		cy.checkA11y()
 
 		cy.get(VERIFY_EMAIL_NOTE_SELECTORS.CHECK).click()
@@ -215,7 +215,7 @@ describe('Register before and after verifying', () => {
 		verifyByLink(email)
 		cy.get(VERIFY_EMAIL_NOTE_SELECTORS.CHECK).click()
 
-		cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.FORM, {
+		cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.ROOT, {
 			timeout: REQUEST_TIMEOUT,
 		}).should('be.visible')
 		cy.get(VERIFY_EMAIL_NOTE_SELECTORS.ROOT).should('not.exist')

@@ -21,6 +21,7 @@ import {
 	INPUT,
 	FILE_DROP,
 	FILE_PREVIEW,
+	TRAVELLER_REGISTRATION_FORM,
 	FILTER_PILL,
 	IMAGE,
 	INLINE_ALERT,
@@ -89,6 +90,8 @@ export const COMMON_SELECTORS = {
 	IMAGE_GALLERY_TRACK: getByDataCy(IMAGE.TRACK),
 	IMAGE_GALLERY_STAGE: getByDataCy(IMAGE.STAGE),
 	IMAGE_GALLERY_CAPTION: getByDataCy(IMAGE.CAPTION),
+	BASE_IMAGE_CITY: getByDataCy(IMAGE.CITY),
+	IMAGE_GALLERY_CITY: getByDataCy(IMAGE.LIGHTBOX_CITY),
 }
 
 export const AVATAR_SELECTORS = {
@@ -171,25 +174,15 @@ export const FILE_UPLOADER_SELECTORS = {
 	FILE_PREVIEW_THUMBNAIL: getByDataCy(FILE_PREVIEW.THUMBNAIL),
 	FILE_PREVIEW_NAME: getByDataCy(FILE_PREVIEW.NAME),
 	FILE_PREVIEW_ALT_INPUT: getByDataCy(FILE_PREVIEW.ALT_INPUT),
+	FILE_PREVIEW_CITY_SELECT: getByDataCy(FILE_PREVIEW.CITY_SELECT),
 }
 
-export const TRAVELLER_REGISTRATION_FORM_SELECTORS = {
-	FORM: getByDataCy('traveller-registration-form'),
-	FIRST_NAME_INPUT: getByDataCy('first-name-input'),
-	LAST_NAME_INPUT: getByDataCy('last-name-input'),
-	TITLE_INPUT: getByDataCy('title-input'),
-	TRIP_DESCRIPTION_INPUT: getByDataCy('trip-description-input'),
-	TRIP_DETAILS: getByDataCy('trip-details'),
-	PHOTOS_SECTION: getByDataCy('traveller-photos-section'),
-	ACTIONS: getByDataCy('traveller-registration-actions'),
-	PHOTOS: getByDataCy('traveller-photos'),
-	TRIP_START_INPUT: getByDataCy('trip-start-input'),
-	TRIP_END_INPUT: getByDataCy('trip-end-input'),
-	TRIP_LENGTH: getByDataCy('trip-length'),
-	SELECTED_CITY: getByDataCy('selected-city'),
-	SELECTED_CITY_REMOVE: getByDataCy('selected-city-remove'),
-	REGISTER_BUTTON: getByDataCy('register-button'),
-}
+export const TRAVELLER_REGISTRATION_FORM_SELECTORS = Object.fromEntries(
+	Object.entries(TRAVELLER_REGISTRATION_FORM).map(([key, id]) => [
+		key,
+		getByDataCy(id),
+	]),
+)
 
 /////
 /// Traveller Selectors

@@ -30,6 +30,17 @@ describe('<ReplyBox />', () => {
 		cy.checkA11y()
 	})
 
+	// iPhone Safari zooms into a field under 16px on focus and stays zoomed after the keyboard closes
+	it('keeps its text at 16px so a phone does not zoom in on focus', () => {
+		mountBox()
+
+		cy.get(REPLY_BOX_SELECTORS.INPUT).should(
+			'have.css',
+			'font-size',
+			'16px',
+		)
+	})
+
 	it('grows with each line up to five, then scrolls', () => {
 		mountBox()
 
