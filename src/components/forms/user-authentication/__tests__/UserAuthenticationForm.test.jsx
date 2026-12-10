@@ -77,9 +77,9 @@ describe('<UserAuthenticationForm />', () => {
 			expect(
 				screen.getByTestId(IDS.LOGIN_SUBMIT_BUTTON),
 			).toHaveTextContent(submit)
-			expect(screen.getByTestId('login-signup-toggle')).toHaveTextContent(
-				toggle,
-			)
+			expect(
+				screen.getByTestId(IDS.LOGIN_SIGNUP_TOGGLE),
+			).toHaveTextContent(toggle)
 		},
 	)
 

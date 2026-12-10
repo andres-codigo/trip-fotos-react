@@ -14,6 +14,7 @@ import {
 
 import BaseButton from '@/components/ui/button/BaseButton'
 import lazyPage from '@/utils/lazyPage'
+import { TEST_IDS } from '@/constants/test'
 
 const MainNav = lazyPage(() => import('@/components/layout/main-nav/MainNav'))
 
@@ -41,7 +42,7 @@ function Header() {
 			aria-label="Site header">
 			<p
 				className="my-[0.67em] text-brand font-bold"
-				data-cy="site-header-title-link">
+				data-cy={TEST_IDS.HEADER.SITE_HEADER_TITLE_LINK}>
 				<Link
 					to={PATHS.TRAVELLERS}
 					className="m-0 px-5 py-3 text-on-header"
@@ -60,7 +61,7 @@ function Header() {
 						to={PATHS.AUTHENTICATION}
 						modeType="outline"
 						className="px-4"
-						data-cy="site-header-log-in">
+						data-cy={TEST_IDS.HEADER.LOG_IN}>
 						{AUTH_FORM_CONFIG.LOGIN_TITLE}
 					</BaseButton>
 					<BaseButton
@@ -68,7 +69,7 @@ function Header() {
 						to={SIGNUP_PATH}
 						modeType="primary"
 						className="px-4"
-						data-cy="site-header-sign-up">
+						data-cy={TEST_IDS.HEADER.SIGN_UP}>
 						{AUTH_FORM_CONFIG.SIGN_UP}
 					</BaseButton>
 				</div>

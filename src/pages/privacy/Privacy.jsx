@@ -2,6 +2,7 @@ import { CITY_SEARCH, RECAPTCHA } from '@/constants/api'
 import { ACCESSIBILITY, GLOBAL } from '@/constants/ui'
 
 import BaseCard from '@/components/ui/card/BaseCard'
+import { TEST_IDS } from '@/constants/test'
 
 const LINK = 'text-text-link underline underline-offset-4'
 
@@ -11,8 +12,8 @@ const Privacy = () => {
 			id={ACCESSIBILITY.MAIN_CONTENT_ID}
 			tabIndex={-1}
 			className="mainContainer cardPage mx-auto max-w-3xl"
-			data-cy="main-container"
-			data-cy-alt="privacy-main-container">
+			data-cy={TEST_IDS.MAIN_CONTAINER}
+			data-cy-alt={TEST_IDS.PRIVACY.CONTAINER}>
 			<title>{`Privacy policy · ${GLOBAL.SITE_NAME}`}</title>
 			<BaseCard>
 				<h1 className="mt-0 mb-4 text-title font-bold">

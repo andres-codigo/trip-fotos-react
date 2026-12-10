@@ -1,7 +1,3 @@
-import { ERROR_MESSAGES } from '../../errors'
-
-import { IDENTITY_TOOLKIT_ERRORS } from '../mock-data/mock-api'
-
 import {
 	getByDataCy,
 	getByDataCyError,
@@ -40,6 +36,7 @@ import {
 	NEW_PASSWORD_FORM,
 	AUTH_ACTION_PAGE,
 	ACCOUNT_PAGE,
+	DIALOG,
 	DELETE_ACCOUNT_DIALOG,
 	DISCARD_CHANGES_DIALOG,
 	VERIFY_EMAIL_INBOX,
@@ -75,9 +72,9 @@ import {
 /// Common Component Selectors
 /////
 export const COMMON_SELECTORS = {
-	BASE_CARD: getByDataCy('base-card'),
-	BASE_SPINNER: getByDataCy('base-spinner'),
-	BASE_SPINNER_ICON: getByDataCy('base-spinner-icon'),
+	BASE_CARD: getByDataCy(TEST_IDS.BASE_CARD),
+	BASE_SPINNER: getByDataCy(TEST_IDS.SPINNER.CONTAINER),
+	BASE_SPINNER_ICON: getByDataCy(TEST_IDS.SPINNER.ICON),
 	BASE_PROGRESS: getByDataCy(PROGRESS.ID),
 	BASE_BADGE: getByDataCy(BADGE.ID),
 	INLINE_ALERT: getByDataCy(INLINE_ALERT.ID),
@@ -108,9 +105,9 @@ export const PULL_TO_REFRESH_INDICATOR_SELECTORS = {
 /// Layout Selectors
 /////
 export const HEADER_SELECTORS = {
-	SITE_HEADER_TITLE_LINK: getByDataCy('site-header-title-link'),
-	LOG_IN: getByDataCy('site-header-log-in'),
-	SIGN_UP: getByDataCy('site-header-sign-up'),
+	SITE_HEADER_TITLE_LINK: getByDataCy(TEST_IDS.HEADER.SITE_HEADER_TITLE_LINK),
+	LOG_IN: getByDataCy(TEST_IDS.HEADER.LOG_IN),
+	SIGN_UP: getByDataCy(TEST_IDS.HEADER.SIGN_UP),
 }
 
 export const ACCOUNT_MENU_SELECTORS = {
@@ -134,21 +131,29 @@ export const TAB_BAR_SELECTORS = {
 }
 
 export const SKIP_LINK_SELECTORS = {
-	SKIP_LINK: getByDataCy('skip-link'),
+	SKIP_LINK: getByDataCy(TEST_IDS.SKIP_LINK),
 }
 
 export const FOOTER_SELECTORS = {
-	SITE_FOOTER: getByDataCy('site-footer'),
-	PRIVACY_LINK: getByDataCy('footer-privacy-link'),
+	SITE_FOOTER: getByDataCy(TEST_IDS.FOOTER.SITE_FOOTER),
+	PRIVACY_LINK: getByDataCy(TEST_IDS.FOOTER.PRIVACY_LINK),
 }
 
 export const TOP_NAVIGATION_SELECTORS = {
-	NAV_MENU_CONTAINER: getByDataCy('nav-menu-container'),
-	NAV_MENU_ITEMS_CONTAINER: getByDataCy('nav-menu-items-container'),
-	NAV_MENU_ITEM_MESSAGES: getByDataCy('nav-menu-item-messages'),
-	TOTAL_MESSAGES: getByDataCy('total-messages'),
-	NAV_MENU_ITEM_TRAVELLERS: getByDataCy('nav-menu-item-travellers'),
-	NAV_MENU_ITEM_MY_TRIP: getByDataCy('nav-menu-item-my-trip'),
+	NAV_MENU_CONTAINER: getByDataCy(TEST_IDS.TOP_NAVIGATION.NAV_MENU_CONTAINER),
+	NAV_MENU_ITEMS_CONTAINER: getByDataCy(
+		TEST_IDS.TOP_NAVIGATION.NAV_MENU_ITEMS_CONTAINER,
+	),
+	NAV_MENU_ITEM_MESSAGES: getByDataCy(
+		TEST_IDS.TOP_NAVIGATION.NAV_MENU_ITEM('messages'),
+	),
+	TOTAL_MESSAGES: getByDataCy(TEST_IDS.TOP_NAVIGATION.TOTAL_MESSAGES),
+	NAV_MENU_ITEM_TRAVELLERS: getByDataCy(
+		TEST_IDS.TOP_NAVIGATION.NAV_MENU_ITEM('travellers'),
+	),
+	NAV_MENU_ITEM_MY_TRIP: getByDataCy(
+		TEST_IDS.TOP_NAVIGATION.NAV_MENU_ITEM('my-trip'),
+	),
 }
 
 /////
@@ -156,15 +161,23 @@ export const TOP_NAVIGATION_SELECTORS = {
 /////
 export const AUTHENTICATION_FORM_SELECTORS = {
 	// Form fields
-	EMAIL_INPUT: getByDataCy('email-input'),
-	PASSWORD_INPUT: getByDataCy('password-input'),
-	PASSWORD_ERROR_MESSAGE: getByDataCyError('password-error-message'),
-	LOGIN_SIGNUP_SUBMIT_BUTTON: getByDataCy('login-submit-button'),
+	EMAIL_INPUT: getByDataCy(TEST_IDS.USER_AUTH_FORM.EMAIL_INPUT),
+	PASSWORD_INPUT: getByDataCy(TEST_IDS.USER_AUTH_FORM.PASSWORD_INPUT),
+	PASSWORD_ERROR_MESSAGE: getByDataCyError(
+		TEST_IDS.USER_AUTH_FORM.PASSWORD_ERROR_MESSAGE,
+	),
+	LOGIN_SIGNUP_SUBMIT_BUTTON: getByDataCy(
+		TEST_IDS.USER_AUTH_FORM.LOGIN_SUBMIT_BUTTON,
+	),
 	// Toggle link for switching between login and signup
-	LOGIN_SIGNUP_TOGGLE_LINK: getByDataCy('login-signup-toggle-link'),
-	FORGOT_PASSWORD_LINK: getByDataCy('forgot-password-link'),
+	LOGIN_SIGNUP_TOGGLE_LINK: getByDataCy(
+		TEST_IDS.USER_AUTH_FORM.LOGIN_SIGNUP_TOGGLE_LINK,
+	),
+	FORGOT_PASSWORD_LINK: getByDataCy(
+		TEST_IDS.USER_AUTH_FORM.FORGOT_PASSWORD_LINK,
+	),
 	PASSWORD_TOGGLE: getByDataCy(INPUT.PASSWORD_TOGGLE),
-	NOTICE: getByDataCy('user-authentication-form-notice'),
+	NOTICE: getByDataCy(TEST_IDS.USER_AUTH_FORM.NOTICE),
 }
 
 export const FILE_UPLOADER_SELECTORS = {
@@ -190,20 +203,20 @@ export const TRAVELLER_REGISTRATION_FORM_SELECTORS = Object.fromEntries(
 /// Traveller Selectors
 /////
 export const TRAVELLERS_LIST_SELECTORS = {
-	TRAVELLERS_LIST: getByDataCy('travellers-list'),
-	CONTROLS: getByDataCy('controls'),
-	TRAVELLER_ITEM: getByDataCy('traveller-item'),
-	REGISTER_LINK: getByDataCy('register-link'),
-	REFRESH_BUTTON: getByDataCy('refresh-button'),
-	NO_PUBLIC_TRIPS: getByDataCy('no-public-trips'),
-	LOADING: getByDataCy('travellers-loading'),
-	SKELETON_LIST: getByDataCy('travellers-skeleton-list'),
-	SHOW_MORE: getByDataCy('show-more-travellers'),
-	PAGE_STATUS: getByDataCy('travellers-page-status'),
-	LOAD_ERROR: getByDataCy('travellers-load-error'),
-	TRY_AGAIN: getByDataCy('travellers-try-again'),
-	PULL_AREA: getByDataCy('travellers-pull-area'),
-	REFRESH_STATUS: getByDataCy('travellers-refresh-status'),
+	TRAVELLERS_LIST: getByDataCy(TEST_IDS.TRAVELLERS_LIST.LIST),
+	CONTROLS: getByDataCy(TEST_IDS.TRAVELLERS_LIST.CONTROLS),
+	TRAVELLER_ITEM: getByDataCy(TRAVELLER_ITEM.ROOT),
+	REGISTER_LINK: getByDataCy(TEST_IDS.TRAVELLERS_LIST.REGISTER_LINK),
+	REFRESH_BUTTON: getByDataCy(TEST_IDS.TRAVELLERS_LIST.REFRESH_BUTTON),
+	NO_PUBLIC_TRIPS: getByDataCy(TEST_IDS.TRAVELLERS_LIST.NO_PUBLIC_TRIPS),
+	LOADING: getByDataCy(TRAVELLERS_SKELETON.LOADING),
+	SKELETON_LIST: getByDataCy(TRAVELLERS_SKELETON.LIST),
+	SHOW_MORE: getByDataCy(TEST_IDS.TRAVELLERS_LIST.SHOW_MORE),
+	PAGE_STATUS: getByDataCy(TEST_IDS.TRAVELLERS_LIST.PAGE_STATUS),
+	LOAD_ERROR: getByDataCy(TEST_IDS.TRAVELLERS_LIST.LOAD_ERROR),
+	TRY_AGAIN: getByDataCy(TEST_IDS.TRAVELLERS_LIST.TRY_AGAIN),
+	PULL_AREA: getByDataCy(TEST_IDS.TRAVELLERS_LIST.PULL_AREA),
+	REFRESH_STATUS: getByDataCy(TEST_IDS.TRAVELLERS_LIST.REFRESH_STATUS),
 }
 
 /////
@@ -245,26 +258,13 @@ export const TOAST_SELECTORS = {
 
 export const DIALOG_SELECTORS = {
 	// Dialog
-	INVALID_EMAIL_OR_PASSWORD: getByDataCy('invalid-email-or-password-dialog'),
+	INVALID_EMAIL_OR_PASSWORD: getByDataCy(
+		TEST_IDS.AUTHENTICATION.INVALID_EMAIL_OR_PASSWORD,
+	),
 	// Dialog elements
-	TITLE: getByDataCy('title'),
-	TEXT_CONTENT: getByDataCy('text-content'),
-	CLOSE_BUTTON: getByDataCy('dialog-button'),
-
-	// Messages
-	MESSAGES: {
-		LOADING: {
-			TITLE: 'Authenticating',
-			TEXT: 'Authenticating your details, one moment please...',
-		},
-		ERROR: {
-			TITLE: 'An error occurred',
-		},
-		AUTHENTICATION_ERRORS: {
-			[IDENTITY_TOOLKIT_ERRORS.INVALID_LOGIN_CREDENTIALS]:
-				ERROR_MESSAGES.INVALID_LOGIN_CREDENTIALS,
-		},
-	},
+	TITLE: getByDataCy(DIALOG.TITLE),
+	TEXT_CONTENT: getByDataCy(DIALOG.TEXT_CONTENT),
+	CLOSE_BUTTON: getByDataCy(DIALOG.BUTTON),
 }
 
 export const TRAVELLER_SKELETON_SELECTORS = {

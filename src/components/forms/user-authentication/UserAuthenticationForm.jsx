@@ -10,6 +10,7 @@ import EmailInput from '@/components/ui/form/email-input/EmailInput'
 import Input from '@/components/ui/form/input/Input'
 import RequiredLegend from '@/components/ui/form/required-legend/RequiredLegend'
 import LoadingAnnouncement from '@/components/ui/loading-announcement/LoadingAnnouncement'
+import { TEST_IDS } from '@/constants/test'
 
 const EMAIL_ID = 'email'
 const PASSWORD_ID = 'password'
@@ -47,7 +48,7 @@ const UserAuthenticationForm = forwardRef(
 				className="m-4 flex flex-col gap-4 p-4"
 				onSubmit={onSubmit}
 				noValidate
-				data-cy="user-authentication-form"
+				data-cy={TEST_IDS.USER_AUTH_FORM.FORM}
 				aria-busy={isLoading}
 				aria-labelledby="user-authentication-form-title">
 				<div className="flex flex-col gap-2">
@@ -56,7 +57,7 @@ const UserAuthenticationForm = forwardRef(
 						tabIndex={-1}
 						id="user-authentication-form-title"
 						className="m-0 text-title font-bold"
-						data-cy="user-authentication-form-title">
+						data-cy={TEST_IDS.USER_AUTH_FORM.FORM_TITLE}>
 						{isLogin
 							? AUTH_FORM_CONFIG.LOGIN_TITLE
 							: AUTH_FORM_CONFIG.SIGNUP_TITLE}
@@ -64,7 +65,7 @@ const UserAuthenticationForm = forwardRef(
 					{notice && (
 						<p
 							className="m-0 rounded-md bg-surface-accent px-3.5 py-2.5"
-							data-cy="user-authentication-form-notice">
+							data-cy={TEST_IDS.USER_AUTH_FORM.NOTICE}>
 							{notice}
 						</p>
 					)}
@@ -83,7 +84,7 @@ const UserAuthenticationForm = forwardRef(
 						message={email.message}
 						disabled={isLoading}
 						required
-						data-cy="email-input"
+						data-cy={TEST_IDS.USER_AUTH_FORM.EMAIL_INPUT}
 					/>
 					{renderVisuallyHiddenError(
 						email,
@@ -110,8 +111,10 @@ const UserAuthenticationForm = forwardRef(
 							message={password.message}
 							disabled={isLoading}
 							required
-							data-cy="password-input"
-							data-cy-error="password-error-message"
+							data-cy={TEST_IDS.USER_AUTH_FORM.PASSWORD_INPUT}
+							data-cy-error={
+								TEST_IDS.USER_AUTH_FORM.PASSWORD_ERROR_MESSAGE
+							}
 						/>
 						{renderVisuallyHiddenError(
 							password,
@@ -126,7 +129,9 @@ const UserAuthenticationForm = forwardRef(
 							className={switchLinkClasses}
 							onClick={onForgotPassword}
 							isDisabled={isLoading}
-							data-cy="forgot-password-link">
+							data-cy={
+								TEST_IDS.USER_AUTH_FORM.FORGOT_PASSWORD_LINK
+							}>
 							{AUTH_FORM_CONFIG.FORGOT_PASSWORD}
 						</BaseButton>
 					)}
@@ -135,7 +140,7 @@ const UserAuthenticationForm = forwardRef(
 					id="login-button"
 					type="submit"
 					className="self-start [@media(max-width:1024px)]:w-full"
-					data-cy="login-submit-button"
+					data-cy={TEST_IDS.USER_AUTH_FORM.LOGIN_SUBMIT_BUTTON}
 					busyLabel={
 						isLoading
 							? isLogin
@@ -149,7 +154,7 @@ const UserAuthenticationForm = forwardRef(
 				</BaseButton>
 				<p
 					className="m-0 text-text-muted"
-					data-cy="login-signup-toggle">
+					data-cy={TEST_IDS.USER_AUTH_FORM.LOGIN_SIGNUP_TOGGLE}>
 					{isLogin
 						? AUTH_FORM_CONFIG.TO_SIGNUP_PROMPT
 						: AUTH_FORM_CONFIG.TO_LOGIN_PROMPT}{' '}
@@ -159,7 +164,9 @@ const UserAuthenticationForm = forwardRef(
 						id="login-signup-toggle-link"
 						className={switchLinkClasses}
 						onClick={handleSwitchClick}
-						data-cy="login-signup-toggle-link"
+						data-cy={
+							TEST_IDS.USER_AUTH_FORM.LOGIN_SIGNUP_TOGGLE_LINK
+						}
 						isDisabled={isLoading}>
 						{isLogin
 							? AUTH_FORM_CONFIG.TO_SIGNUP

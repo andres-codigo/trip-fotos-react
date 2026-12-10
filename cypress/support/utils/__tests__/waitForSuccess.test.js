@@ -1,6 +1,8 @@
 import { getByDataCy } from '../../../../src/testUtils/cypress/selectors'
 import { atPath, shows, successOutcome } from '../waitForSuccess'
 
+const SAVED_ID = 'saved'
+
 const page = (html, pathname = '/') => {
 	document.body.innerHTML = html
 	return { document, location: { pathname } }
@@ -35,10 +37,12 @@ describe('successOutcome', () => {
 	it('reads success from a selector', () => {
 		expect(
 			successOutcome(
-				page('<p data-cy="saved"></p>'),
-				shows(getByDataCy('saved')),
+				page(`<p data-cy="${SAVED_ID}"></p>`),
+				shows(getByDataCy(SAVED_ID)),
 			),
 		).toEqual({ done: true })
-		expect(successOutcome(page(''), shows(getByDataCy('saved')))).toBe(null)
+		expect(successOutcome(page(''), shows(getByDataCy(SAVED_ID)))).toBe(
+			null,
+		)
 	})
 })

@@ -16,8 +16,8 @@ const PageNotFound = () => {
 			id={ACCESSIBILITY.MAIN_CONTENT_ID}
 			tabIndex={-1}
 			className="mainContainer cardPage text-center"
-			data-cy="main-container"
-			data-cy-alt="page-not-found-main-container">
+			data-cy={TEST_IDS.MAIN_CONTAINER}
+			data-cy-alt={TEST_IDS.PAGE_NOT_FOUND.CONTAINER}>
 			<title>{`Page not found · ${GLOBAL.SITE_NAME}`}</title>
 			<BaseCard>
 				<h1 className="mt-0 mb-4 text-title font-bold">

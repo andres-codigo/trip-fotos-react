@@ -39,6 +39,7 @@ import BaseDialog from '@/components/ui/dialog/BaseDialog'
 import PasswordResetForm from '@/components/forms/password-reset/PasswordResetForm'
 import VerifyEmailInbox from '@/components/forms/verify-email/VerifyEmailInbox'
 import UserAuthenticationForm from '@/components/forms/user-authentication/UserAuthenticationForm'
+import { TEST_IDS } from '@/constants/test'
 
 const RESET_MODE = 'reset'
 const RESET_IDLE = { status: 'idle', error: '', sentTo: '' }
@@ -335,8 +336,8 @@ const Authentication = () => {
 			id={ACCESSIBILITY.MAIN_CONTENT_ID}
 			tabIndex={-1}
 			className="mainContainer cardPage"
-			data-cy="main-container"
-			data-cy-alt="authentication-main-container">
+			data-cy={TEST_IDS.MAIN_CONTAINER}
+			data-cy-alt={TEST_IDS.AUTHENTICATION.CONTAINER}>
 			<title>{`${pageTitle} · ${GLOBAL.SITE_NAME}`}</title>
 			{error && (
 				<BaseDialog
@@ -344,7 +345,7 @@ const Authentication = () => {
 					isError={true}
 					title={GLOBAL.ERROR_DIALOG_TITLE}
 					onClose={handleError}
-					data-cy="invalid-email-or-password-dialog">
+					data-cy={TEST_IDS.AUTHENTICATION.INVALID_EMAIL_OR_PASSWORD}>
 					{error}
 				</BaseDialog>
 			)}

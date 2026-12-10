@@ -7,7 +7,8 @@ import { getByDataCy } from '@/testUtils/cypress/selectors'
 
 import TravellerCardHead from '@/components/travellers/traveller-card-head/TravellerCardHead'
 
-const NAME = getByDataCy('card-head-name-test')
+const NAME_ID = 'card-head-name-test'
+const NAME = getByDataCy(NAME_ID)
 const LONG_NAME = 'Maximiliana Konstantinopoulou-Vanderberg'
 
 const mountHead = (props = {}, width) =>
@@ -18,7 +19,7 @@ const mountHead = (props = {}, width) =>
 				title="Old Prague, then Tokyo night markets"
 				tripStart="2025-03-12"
 				tripEnd="2025-03-19"
-				nameDataCy="card-head-name-test"
+				nameDataCy={NAME_ID}
 				{...props}
 			/>
 		</div>,

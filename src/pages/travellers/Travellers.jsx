@@ -6,6 +6,7 @@ import { ACCESSIBILITY, GLOBAL, PAGE_LAYOUT } from '@/constants/ui'
 import TravellersList from '@/components/travellers/travellers-list/TravellersList'
 
 import Alerts from '@/components/ui/alerts/Alerts'
+import { TEST_IDS } from '@/constants/test'
 
 const Travellers = () => {
 	const location = useLocation()
@@ -27,13 +28,11 @@ const Travellers = () => {
 			id={ACCESSIBILITY.MAIN_CONTENT_ID}
 			tabIndex={-1}
 			className={'mainContainer cardPage text-left'}
-			data-cy="main-container"
-			data-cy-alt="travellers-main-container">
+			data-cy={TEST_IDS.MAIN_CONTAINER}
+			data-cy-alt={TEST_IDS.TRAVELLERS.CONTAINER}>
 			<title>{`Travellers · ${GLOBAL.SITE_NAME}`}</title>
 			{/* No page card: the grid's own cards sit on the page background, capped at 1160px. */}
-			<div
-				className={PAGE_LAYOUT.GRID}
-				data-cy="travellers-page">
+			<div className={PAGE_LAYOUT.GRID}>
 				{alertMessage && (
 					<div className="mb-4">
 						<Alerts

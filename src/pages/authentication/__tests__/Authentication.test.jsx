@@ -553,7 +553,7 @@ describe('<Authentication />', () => {
 
 	describe('arriving from the public list', () => {
 		const notice = () =>
-			screen.queryByTestId('user-authentication-form-notice')
+			screen.queryByTestId(TEST_IDS.USER_AUTH_FORM.NOTICE)
 		const visit = (search) =>
 			window.history.pushState({}, '', `${PATHS.AUTHENTICATION}${search}`)
 

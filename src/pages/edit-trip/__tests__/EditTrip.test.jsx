@@ -33,6 +33,9 @@ import authenticationReducer from '@/store/slices/authenticationSlice'
 import travellersReducer from '@/store/slices/travellersSlice'
 import { VERIFY_EMAIL_PROMPT_CONFIG } from '@/constants/auth'
 
+const MOCK_FORM_ID = 'mock-form'
+const PROBE_ID = 'probe'
+
 const { mockUpdate, mockDelete } = vi.hoisted(() => ({
 	mockUpdate: vi.fn(),
 	mockDelete: vi.fn(),
@@ -81,7 +84,7 @@ vi.mock(
 			}, [isDirty, onDirtyChange])
 			return (
 				<form
-					data-cy="mock-form"
+					data-cy={MOCK_FORM_ID}
 					data-loading={String(Boolean(isLoading))}
 					onSubmit={(event) => {
 						event.preventDefault()
@@ -134,7 +137,7 @@ const stubFetch = ({ data = traveller } = {}) =>
 const LocationProbe = () => {
 	const location = useLocation()
 	return (
-		<div data-cy="probe">
+		<div data-cy={PROBE_ID}>
 			{location.pathname}|{location.state?.alertMessage ?? ''}
 		</div>
 	)
@@ -191,7 +194,7 @@ describe('<EditTrip />', () => {
 
 	it("redirects to the traveller's detail page for another user's id", async () => {
 		renderPage({ id: 'someone-else' })
-		expect(await screen.findByTestId('probe')).toHaveTextContent(
+		expect(await screen.findByTestId(PROBE_ID)).toHaveTextContent(
 			'/travellers/someone-else|',
 		)
 		expect(fetch).not.toHaveBeenCalled()
@@ -204,7 +207,7 @@ describe('<EditTrip />', () => {
 		)
 		renderPage()
 		expect(screen.getByTestId(TRAVELLER_DETAIL.SPINNER)).toBeInTheDocument()
-		expect(screen.queryByTestId('mock-form')).not.toBeInTheDocument()
+		expect(screen.queryByTestId(MOCK_FORM_ID)).not.toBeInTheDocument()
 	})
 
 	it('shows the not-found card when the record is missing', async () => {
@@ -214,7 +217,7 @@ describe('<EditTrip />', () => {
 			await screen.findByTestId(TRAVELLER_DETAIL.NOT_FOUND),
 		).toHaveTextContent('Traveller not found.')
 		expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
-		expect(screen.queryByTestId('mock-form')).not.toBeInTheDocument()
+		expect(screen.queryByTestId(MOCK_FORM_ID)).not.toBeInTheDocument()
 	})
 
 	it('prefills the form, links back to the trip and has one h1', async () => {
@@ -243,7 +246,7 @@ describe('<EditTrip />', () => {
 		expect(
 			await screen.findByTestId(VERIFY_EMAIL_NOTE.ROOT),
 		).toHaveTextContent(VERIFY_EMAIL_PROMPT_CONFIG.EDIT_NOTE)
-		expect(screen.queryByTestId('mock-form')).not.toBeInTheDocument()
+		expect(screen.queryByTestId(MOCK_FORM_ID)).not.toBeInTheDocument()
 		expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
 			EDIT_TRIP_CONFIG.TITLE,
 		)
@@ -276,7 +279,7 @@ describe('<EditTrip />', () => {
 		expect(mockUpdate).toHaveBeenCalledWith({ firstName: 'Grace' })
 
 		resolve({ ...traveller, id: 'me', firstName: 'Grace' })
-		expect(await screen.findByTestId('probe')).toHaveTextContent(
+		expect(await screen.findByTestId(PROBE_ID)).toHaveTextContent(
 			`/travellers/me|${EDIT_TRIP_CONFIG.SAVED_MESSAGE}`,
 		)
 	})
@@ -355,7 +358,7 @@ describe('<EditTrip />', () => {
 		})
 
 		resolve('me')
-		expect(await screen.findByTestId('probe')).toHaveTextContent(
+		expect(await screen.findByTestId(PROBE_ID)).toHaveTextContent(
 			`/travellers|${EDIT_TRIP_CONFIG.DELETED_MESSAGE}`,
 		)
 	})
@@ -396,7 +399,7 @@ describe('<EditTrip />', () => {
 			await screen.findByLabelText('First name')
 			leave()
 
-			expect(await screen.findByTestId('probe')).toHaveTextContent(
+			expect(await screen.findByTestId(PROBE_ID)).toHaveTextContent(
 				'/travellers/me|',
 			)
 			expect(
@@ -429,13 +432,13 @@ describe('<EditTrip />', () => {
 				).not.toBeInTheDocument(),
 			)
 			expect(screen.getByLabelText('First name')).toHaveValue('Grace')
-			expect(screen.queryByTestId('probe')).not.toBeInTheDocument()
+			expect(screen.queryByTestId(PROBE_ID)).not.toBeInTheDocument()
 
 			leave()
 			fireEvent.click(
 				await screen.findByTestId(DISCARD_CHANGES_DIALOG.DISCARD),
 			)
-			expect(await screen.findByTestId('probe')).toHaveTextContent(
+			expect(await screen.findByTestId(PROBE_ID)).toHaveTextContent(
 				'/travellers/me|',
 			)
 		})
@@ -448,7 +451,7 @@ describe('<EditTrip />', () => {
 			})
 			fireEvent.click(screen.getByText(EDIT_TRIP_CONFIG.SAVE_LABEL))
 
-			expect(await screen.findByTestId('probe')).toHaveTextContent(
+			expect(await screen.findByTestId(PROBE_ID)).toHaveTextContent(
 				`/travellers/me|${EDIT_TRIP_CONFIG.SAVED_MESSAGE}`,
 			)
 			expect(

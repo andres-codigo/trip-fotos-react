@@ -10,7 +10,7 @@ import {
 	AUTH_FORM_CONFIG,
 } from '@/constants/auth'
 import { ERROR_MESSAGES } from '@/constants/errors'
-import { AUTH_ACTION_PAGE } from '@/constants/test'
+import { AUTH_ACTION_PAGE, TEST_IDS } from '@/constants/test'
 import { ACCESSIBILITY, GLOBAL, PATHS } from '@/constants/ui'
 import { VALIDATION_MESSAGES } from '@/constants/validation'
 
@@ -510,7 +510,7 @@ const AuthAction = () => {
 			id={ACCESSIBILITY.MAIN_CONTENT_ID}
 			tabIndex={-1}
 			className="mainContainer cardPage"
-			data-cy="main-container">
+			data-cy={TEST_IDS.MAIN_CONTAINER}>
 			<title>{`${pageTitle} · ${GLOBAL.SITE_NAME}`}</title>
 			<section>
 				<BaseCard>{renderView()}</BaseCard>

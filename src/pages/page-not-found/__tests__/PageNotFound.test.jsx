@@ -11,7 +11,6 @@ vi.mock('@/components/ui/button/BaseButton', () => ({
 	default: ({ children, isLink: _isLink, to, ...props }) => (
 		<a
 			href={to}
-			data-cy="base-button"
 			{...props}>
 			{children}
 		</a>

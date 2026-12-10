@@ -2,12 +2,13 @@ import { getByDataCy } from '@/testUtils/cypress/selectors'
 
 import TripSummary from '@/components/travellers/trip-summary/TripSummary'
 
-const SUMMARY = getByDataCy('trip-summary-test')
+const SUMMARY_ID = 'trip-summary-test'
+const SUMMARY = getByDataCy(SUMMARY_ID)
 
 const mountSummary = (props = {}) =>
 	cy.mount(
 		<TripSummary
-			data-cy="trip-summary-test"
+			data-cy={SUMMARY_ID}
 			{...props}
 		/>,
 	)

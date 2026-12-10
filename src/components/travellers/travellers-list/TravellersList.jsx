@@ -34,6 +34,7 @@ import TravellersWelcome from '@/components/travellers/travellers-welcome/Travel
 
 import useCityFilter from '@/components/travellers/travellers-list/hooks/useCityFilter'
 import usePaging from '@/components/travellers/travellers-list/hooks/usePaging'
+import { TEST_IDS } from '@/constants/test'
 
 const RefreshIcon = () => (
 	<svg
@@ -198,7 +199,7 @@ const TravellersList = ({ initialError = false, isLoading = false }) => {
 		<div
 			ref={pullAreaRef}
 			className="flow-root"
-			data-cy="travellers-pull-area">
+			data-cy={TEST_IDS.TRAVELLERS_LIST.PULL_AREA}>
 			{/* Bleeds through the page's side padding and up to the header, so the strip spans the screen as drawn; the bottom margin gives back the top one, so the closed strip moves nothing */}
 			<PullToRefreshIndicator
 				distance={pullDistance}
@@ -210,14 +211,14 @@ const TravellersList = ({ initialError = false, isLoading = false }) => {
 			<div
 				aria-live="polite"
 				className="sr-only"
-				data-cy="travellers-refresh-status">
+				data-cy={TEST_IDS.TRAVELLERS_LIST.REFRESH_STATUS}>
 				{refreshMessage}
 			</div>
 			{!isLoggedIn && <TravellersWelcome />}
 			{/* Refresh and Register wrap together below the heading when the row is too narrow, so neither overflows the page */}
 			<div
 				className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1"
-				data-cy="controls">
+				data-cy={TEST_IDS.TRAVELLERS_LIST.CONTROLS}>
 				<h1 className="my-0 grow text-title font-bold lg:text-display">
 					{TRAVELLERS_LIST_CONFIG.TITLE}
 				</h1>
@@ -228,7 +229,7 @@ const TravellersList = ({ initialError = false, isLoading = false }) => {
 							ariaLabel={TRAVELLERS_LIST_CONFIG.REFRESH_LABEL}
 							className="size-11 p-0 disabled:cursor-default disabled:opacity-50"
 							disabled={isRefreshing}
-							data-cy="refresh-button"
+							data-cy={TEST_IDS.TRAVELLERS_LIST.REFRESH_BUTTON}
 							onClick={() => refreshTravellers()}>
 							<RefreshIcon />
 						</BaseButton>
@@ -239,7 +240,7 @@ const TravellersList = ({ initialError = false, isLoading = false }) => {
 							to={PATHS.REGISTER}
 							isDisabled={loading}
 							modeType="primary"
-							data-cy="register-link">
+							data-cy={TEST_IDS.TRAVELLERS_LIST.REGISTER_LINK}>
 							Register
 						</BaseButton>
 					)}
@@ -249,7 +250,7 @@ const TravellersList = ({ initialError = false, isLoading = false }) => {
 				<div
 					role="alert"
 					className="my-4 flex flex-col items-start gap-3 rounded-lg border border-danger-text p-4"
-					data-cy="travellers-load-error">
+					data-cy={TEST_IDS.TRAVELLERS_LIST.LOAD_ERROR}>
 					<p className="m-0 font-bold text-danger-text">
 						{TRAVELLERS_LIST_CONFIG.LOAD_ERROR_TITLE}
 					</p>
@@ -258,7 +259,7 @@ const TravellersList = ({ initialError = false, isLoading = false }) => {
 						type="button"
 						modeType="primary"
 						onClick={() => refreshTravellers()}
-						data-cy="travellers-try-again">
+						data-cy={TEST_IDS.TRAVELLERS_LIST.TRY_AGAIN}>
 						{TRAVELLERS_LIST_CONFIG.TRY_AGAIN}
 					</BaseButton>
 				</div>
@@ -281,7 +282,7 @@ const TravellersList = ({ initialError = false, isLoading = false }) => {
 					<ul
 						ref={listRef}
 						className={TRAVELLERS_GRID}
-						data-cy="travellers-list">
+						data-cy={TEST_IDS.TRAVELLERS_LIST.LIST}>
 						{visibleItems.map((traveller) => (
 							<Item
 								key={traveller.id}
@@ -297,7 +298,9 @@ const TravellersList = ({ initialError = false, isLoading = false }) => {
 									modeType="outline"
 									className="w-full"
 									onClick={showMore}
-									data-cy="show-more-travellers">
+									data-cy={
+										TEST_IDS.TRAVELLERS_LIST.SHOW_MORE
+									}>
 									{TRAVELLERS_LIST_CONFIG.SHOW_MORE(
 										nextCount,
 									)}
@@ -306,7 +309,7 @@ const TravellersList = ({ initialError = false, isLoading = false }) => {
 							<p
 								aria-live="polite"
 								className="m-0 text-sm text-text-muted"
-								data-cy="travellers-page-status">
+								data-cy={TEST_IDS.TRAVELLERS_LIST.PAGE_STATUS}>
 								{hasMore
 									? TRAVELLERS_LIST_CONFIG.PAGE_STATUS(
 											visibleCount,
@@ -326,7 +329,7 @@ const TravellersList = ({ initialError = false, isLoading = false }) => {
 				<div
 					role="status"
 					className="my-4 flex flex-col items-start gap-1 rounded-lg border border-border-card bg-surface p-5 shadow-card"
-					data-cy="no-matching-travellers">
+					data-cy={TEST_IDS.TRAVELLERS_LIST.NO_MATCHES}>
 					<h2 className="m-0 text-lg font-bold">
 						{TRAVELLER_FILTER_CONFIG.NO_RESULTS_TITLE}
 					</h2>
@@ -337,7 +340,7 @@ const TravellersList = ({ initialError = false, isLoading = false }) => {
 						type="button"
 						modeType="outline"
 						onClick={showAll}
-						data-cy="travellers-show-all">
+						data-cy={TEST_IDS.TRAVELLERS_LIST.SHOW_ALL}>
 						{TRAVELLER_FILTER_CONFIG.SHOW_ALL}
 					</BaseButton>
 				</div>
@@ -345,7 +348,7 @@ const TravellersList = ({ initialError = false, isLoading = false }) => {
 			{isPublicEmpty && (
 				<div
 					className="my-4 flex flex-col items-start gap-1 rounded-lg border border-border-card bg-surface p-5 shadow-card"
-					data-cy="no-public-trips">
+					data-cy={TEST_IDS.TRAVELLERS_LIST.NO_PUBLIC_TRIPS}>
 					<h2 className="m-0 text-lg font-bold">
 						{TRAVELLERS_LIST_CONFIG.NO_PUBLIC_TRIPS_TITLE}
 					</h2>
