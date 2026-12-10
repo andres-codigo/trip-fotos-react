@@ -4,6 +4,7 @@ import { Provider } from 'react-redux'
 import { BrowserRouter } from 'react-router-dom'
 import configureTestStore from '@/testUtils/configureTestStore'
 
+import { MOCK_USER } from '@/constants/test'
 import { AUTH_FORM_CONFIG } from '@/constants/auth'
 import { PATHS } from '@/constants/ui'
 
@@ -104,7 +105,7 @@ describe('<Header />', () => {
 		})
 
 		it('hides Log in and Sign up once signed in', () => {
-			renderWithProviders('traveller-uid')
+			renderWithProviders(MOCK_USER.USER_ID)
 
 			expect(
 				screen.queryByRole('link', { name: 'Log in' }),
@@ -115,7 +116,7 @@ describe('<Header />', () => {
 		})
 
 		it('routes to Travellers when signed in', () => {
-			const truthyValues = ['traveller-uid', 'any-string']
+			const truthyValues = [MOCK_USER.USER_ID, 'any-string']
 
 			truthyValues.forEach((truthyValue) => {
 				const { unmount } = renderWithProviders(truthyValue)
@@ -130,7 +131,7 @@ describe('<Header />', () => {
 
 	it('shows no places while a new account is on Check your inbox', async () => {
 		window.history.pushState({}, '', PATHS.AUTHENTICATION)
-		renderWithProviders('traveller-uid', true)
+		renderWithProviders(MOCK_USER.USER_ID, true)
 
 		await screen.findByRole('link', { name: 'Trip Fotos Home' })
 		await new Promise((resolve) => setTimeout(resolve, 0))

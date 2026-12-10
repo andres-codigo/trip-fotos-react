@@ -1,4 +1,4 @@
-import { REPLY_BOX_SELECTORS } from '@/constants/test'
+import { REPLY_BOX_SELECTORS, MOCK_PEOPLE } from '@/constants/test'
 import { MESSAGES_CONFIG } from '@/constants/travellers'
 
 import ReplyBox from '@/components/messages/reply-box/ReplyBox'
@@ -7,7 +7,7 @@ const mountBox = () =>
 	cy.mount(
 		<main className="w-[390px]">
 			<ReplyBox
-				label={MESSAGES_CONFIG.REPLY_LABEL('Ana Lopes')}
+				label={MESSAGES_CONFIG.REPLY_LABEL(MOCK_PEOPLE.ANA.FULL_NAME)}
 				onSend={cy.stub()}
 			/>
 		</main>,

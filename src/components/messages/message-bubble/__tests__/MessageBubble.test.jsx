@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
-import { MESSAGE_BUBBLE } from '@/constants/test'
+import { MESSAGE_BUBBLE, MOCK_PEOPLE } from '@/constants/test'
 import { MESSAGES_CONFIG } from '@/constants/travellers'
 
 import MessageBubble from '@/components/messages/message-bubble/MessageBubble'
@@ -14,7 +14,7 @@ const renderBubble = (props = {}) =>
 		<MessageBubble
 			message={'Hello\nfrom Lisbon'}
 			isMine={false}
-			senderName="Ana Lopes"
+			senderName={MOCK_PEOPLE.ANA.FULL_NAME}
 			createdAt={CREATED_AT}
 			{...props}
 		/>,

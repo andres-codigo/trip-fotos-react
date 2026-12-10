@@ -1,4 +1,4 @@
-import { CONVERSATION_AVATAR_SELECTORS } from '@/constants/test'
+import { CONVERSATION_AVATAR_SELECTORS, MOCK_PEOPLE } from '@/constants/test'
 import { SENDER_STATUS } from '@/constants/travellers'
 
 import ConversationAvatar from '@/components/messages/conversation-avatar/ConversationAvatar'
@@ -7,7 +7,7 @@ const mountAvatar = (props) =>
 	cy.mount(
 		<main className="flex gap-3 p-4">
 			<ConversationAvatar
-				name="Ana Lopes"
+				name={MOCK_PEOPLE.ANA.FULL_NAME}
 				status={SENDER_STATUS.TRAVELLER}
 				{...props}
 			/>

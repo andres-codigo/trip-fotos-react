@@ -5,6 +5,7 @@ import {
 	CONVERSATION_SKELETON,
 	MESSAGE_BUBBLE,
 	MESSAGE_THREAD,
+	MOCK_PEOPLE,
 } from '@/constants/test'
 import { MESSAGES_CONFIG } from '@/constants/travellers'
 
@@ -51,8 +52,8 @@ const renderThread = (props = {}) =>
 		<MessageThread
 			messages={messages}
 			userId="me"
-			otherName="Ana Lopes"
-			label={MESSAGES_CONFIG.THREAD_LABEL('Ana Lopes')}
+			otherName={MOCK_PEOPLE.ANA.FULL_NAME}
+			label={MESSAGES_CONFIG.THREAD_LABEL(MOCK_PEOPLE.ANA.FULL_NAME)}
 			{...props}
 		/>,
 	)
@@ -128,7 +129,7 @@ describe('<MessageThread />', () => {
 		renderThread({ messages: [] })
 
 		expect(screen.getByTestId(MESSAGE_THREAD.HELLO)).toHaveTextContent(
-			MESSAGES_CONFIG.SAY_HELLO('Ana Lopes'),
+			MESSAGES_CONFIG.SAY_HELLO(MOCK_PEOPLE.ANA.FULL_NAME),
 		)
 	})
 

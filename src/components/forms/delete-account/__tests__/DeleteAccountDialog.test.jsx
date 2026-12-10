@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { DELETE_ACCOUNT_CONFIG, DELETE_ACCOUNT_STEPS } from '@/constants/auth'
 import { ERROR_MESSAGES } from '@/constants/errors'
-import { DELETE_ACCOUNT_DIALOG } from '@/constants/test'
+import { DELETE_ACCOUNT_DIALOG, MOCK_KEYS, MOCK_PEOPLE } from '@/constants/test'
 
 vi.mock('react-redux', async () => {
 	const { createReactReduxMock } =
@@ -39,8 +39,8 @@ vi.mock('@/store/slices/travellersSlice', () => ({
 import DeleteAccountDialog from '@/components/forms/delete-account/DeleteAccountDialog'
 
 const USER_ID = 'user-1'
-const EMAIL = 'ana@example.com'
-const PASSWORD = 'secret-password'
+const EMAIL = MOCK_PEOPLE.ANA.EMAIL
+const PASSWORD = MOCK_KEYS.PASSWORD
 
 const rejected = (payload) => ({ rejected: true, payload })
 

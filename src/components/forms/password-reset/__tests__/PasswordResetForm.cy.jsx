@@ -1,4 +1,4 @@
-import { PASSWORD_RESET_FORM_SELECTORS } from '@/constants/test'
+import { PASSWORD_RESET_FORM_SELECTORS, MOCK_KEYS } from '@/constants/test'
 
 import PasswordResetForm from '@/components/forms/password-reset/PasswordResetForm'
 
@@ -20,7 +20,7 @@ describe('<PasswordResetForm />', () => {
 	})
 
 	it('has no axe violations in the sent view', () => {
-		mount({ status: 'sent', sentTo: 'name@example.com' })
+		mount({ status: 'sent', sentTo: MOCK_KEYS.EMAIL })
 		cy.get(PASSWORD_RESET_FORM_SELECTORS.SENT_MESSAGE).should('be.visible')
 		cy.checkA11y()
 	})

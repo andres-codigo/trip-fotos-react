@@ -17,6 +17,7 @@ import { middleware } from '../../src/store/middleware'
 import { MOCK_PHOTON_TOKYO_RESPONSE } from '../../src/constants/test/mock-data/mock-travellers'
 import { TEST_USERS } from '../../src/constants/config/users'
 import { VIEWPORTS } from '../../src/constants/config/viewports'
+import { EMULATOR_OWNER_AUTH } from '../../src/constants/test/mock-data/mock-api'
 
 ////
 // HELPERS
@@ -179,7 +180,7 @@ Cypress.Commands.add('assertTravellerPersisted', (uid, expected) => {
 	// The emulator's owner token reads past the rules, which keep traveller records behind sign-in
 	cy.request({
 		url: `${Cypress.expose('VITE_DATABASE_URL')}/travellers/${uid}.json?ns=${Cypress.expose('VITE_DATABASE_NAMESPACE')}`,
-		headers: { Authorization: 'Bearer owner' },
+		headers: { Authorization: EMULATOR_OWNER_AUTH },
 	})
 		.its('body')
 		.should('deep.include', expected)

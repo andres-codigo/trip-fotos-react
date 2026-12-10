@@ -1,6 +1,6 @@
 import { MemoryRouter } from 'react-router-dom'
 
-import { THREAD_HEADER_SELECTORS } from '@/constants/test'
+import { THREAD_HEADER_SELECTORS, MOCK_PEOPLE } from '@/constants/test'
 import { MESSAGES_CONFIG, SENDER_STATUS } from '@/constants/travellers'
 import { PATHS } from '@/constants/ui'
 
@@ -13,7 +13,7 @@ const mountHeader = (props = {}) => {
 		<MemoryRouter>
 			<main className="w-full max-w-[390px] bg-surface">
 				<ThreadHeader
-					name="Ana Lopes"
+					name={MOCK_PEOPLE.ANA.FULL_NAME}
 					status={SENDER_STATUS.TRAVELLER}
 					otherId="traveller-1"
 					subtitle={MESSAGES_CONFIG.TRAVELLER_SUBTITLE('Lisbon')}

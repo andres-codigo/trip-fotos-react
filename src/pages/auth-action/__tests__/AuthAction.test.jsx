@@ -5,7 +5,7 @@ import { Provider } from 'react-redux'
 import { MemoryRouter } from 'react-router-dom'
 import configureTestStore from '@/testUtils/configureTestStore'
 
-import { MOCK_PEOPLE } from '@/constants/test'
+import { MOCK_PEOPLE, MOCK_KEYS } from '@/constants/test'
 import { ACTION_CODE_ERRORS, AUTH_ACTION_CONFIG } from '@/constants/auth'
 import { ERROR_MESSAGES } from '@/constants/errors'
 import { ACCESSIBILITY, GLOBAL, PATHS } from '@/constants/ui'
@@ -60,8 +60,8 @@ vi.mock('@/store/slices/authenticationSlice', async (importOriginal) => {
 })
 
 const CODE = 'one-time-code'
-const EMAIL = 'ada@example.com'
-const PASSWORD = 'secret-password'
+const EMAIL = MOCK_PEOPLE.ADA.EMAIL
+const PASSWORD = MOCK_KEYS.PASSWORD
 const USER_ID = 'ada-uid'
 
 const reject = (reason) => ({ rejected: true, reason })

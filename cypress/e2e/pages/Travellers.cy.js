@@ -14,7 +14,11 @@ import {
 import { PAGE_SELECTORS } from '../../../src/constants/test/selectors/pages'
 import { BASE_URL_CYPRESS, PATHS } from '../../../src/constants/ui/paths'
 
-import { MOCK_TRAVELLERS } from '../../../src/constants/test/mock-data/mock-travellers'
+import {
+	MOCK_TRAVELLERS,
+	MOCK_TRIP_DATES,
+	MOCK_LEGACY_CITIES,
+} from '../../../src/constants/test/mock-data/mock-travellers'
 import { TEST_USERS } from '../../../src/constants/config/users'
 import { VIEWPORTS } from '../../../src/constants/config/viewports'
 import {
@@ -386,7 +390,7 @@ describe('Public trips database rules', () => {
 		firstName: 'Rules',
 		lastInitial: 'T',
 		title: 'Rules test',
-		cities: ['tokyo'],
+		cities: [MOCK_LEGACY_CITIES.TOKYO.id],
 		...fields,
 	})
 
@@ -431,8 +435,8 @@ describe('Public trips database rules', () => {
 				method: API_DATABASE.PUT,
 				body: summary({
 					tripExcerpt: 'Eight slow days in Prague.',
-					tripStart: '2025-03-12',
-					tripEnd: '2025-03-19',
+					tripStart: MOCK_TRIP_DATES.START,
+					tripEnd: MOCK_TRIP_DATES.END,
 					photos: [1, 2, 3].map((n) => ({
 						url: `https://example.com/photo-${n}.jpg`,
 						alt: 'Tokyo',

@@ -1,6 +1,10 @@
 import configureTestStore from '@/testUtils/configureTestStore'
 
-import { TAB_BAR_SELECTORS, mockConversationSummary } from '@/constants/test'
+import {
+	TAB_BAR_SELECTORS,
+	mockConversationSummary,
+	MOCK_USER,
+} from '@/constants/test'
 import { PATHS } from '@/constants/ui'
 
 import authenticationReducer from '@/store/slices/authenticationSlice'
@@ -10,7 +14,7 @@ import messagesReducer from '@/store/slices/messagesSlice'
 import TabBar from '@/components/layout/tab-bar/TabBar'
 import { VIEWPORTS } from '@/constants/config'
 
-const USER_ID = 'traveller-uid'
+const USER_ID = MOCK_USER.USER_ID
 const ACCENT_TEXT = 'rgb(169, 201, 138)'
 const FOCUS = 'rgb(255, 243, 196)'
 

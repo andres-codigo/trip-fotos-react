@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import { CONVERSATION_AVATAR } from '@/constants/test'
+import { CONVERSATION_AVATAR, MOCK_PEOPLE } from '@/constants/test'
 import { SENDER_STATUS } from '@/constants/travellers'
 
 import ConversationAvatar from '@/components/messages/conversation-avatar/ConversationAvatar'
@@ -9,7 +9,7 @@ import ConversationAvatar from '@/components/messages/conversation-avatar/Conver
 const renderAvatar = (props) =>
 	render(
 		<ConversationAvatar
-			name="Ana Lopes"
+			name={MOCK_PEOPLE.ANA.FULL_NAME}
 			status={SENDER_STATUS.TRAVELLER}
 			{...props}
 		/>,

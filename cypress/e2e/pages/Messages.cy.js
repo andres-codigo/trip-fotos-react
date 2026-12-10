@@ -10,13 +10,21 @@ import {
 	TOP_NAVIGATION_SELECTORS,
 } from '../../../src/constants/test/selectors/components'
 import { PAGE_SELECTORS } from '../../../src/constants/test/selectors/pages'
-import { MOCK_THREADS } from '../../../src/constants/test/mock-data/mock-messages'
+import {
+	MOCK_THREADS,
+	MOCK_MESSAGE_TEXT,
+} from '../../../src/constants/test/mock-data/mock-messages'
 import { MESSAGES_CONFIG } from '../../../src/constants/travellers'
 import { TEST_USERS } from '../../../src/constants/config/users'
 import { PATHS } from '../../../src/constants/ui/paths'
 import { conversationId } from '../../../src/utils/conversationId'
 
 import { performLogin, sdkSessionOf } from '../../support/utils/authHelpers'
+import {
+	MOCK_USER,
+	MOCK_OTHER_USER,
+} from '../../../src/constants/test/mock-data/mock-user'
+import { EMULATOR_OWNER_AUTH } from '../../../src/constants/test/mock-data/mock-api'
 
 const REQUEST_TIMEOUT = 10000
 const LIST_URL = '**/userConversations/*.json*'
@@ -27,8 +35,8 @@ const THREAD_URL = '**/conversations/*/messages.json*'
 const ME = () => TEST_USERS.TRAVELLER.ID
 const OTHER = () => TEST_USERS.OTHER_TRAVELLER.ID
 const CID = () => conversationId(ME(), OTHER())
-const ME_NAME = 'John Doe'
-const OTHER_NAME = 'Jane Smith'
+const ME_NAME = MOCK_USER.FULL_NAME
+const OTHER_NAME = MOCK_OTHER_USER.FULL_NAME
 const REPLY = 'Walk up and take the tram down.'
 const ANSWER = 'Will do, thanks!'
 
@@ -322,7 +330,7 @@ describe('Conversation database rules', () => {
 			method: API_DATABASE.PUT,
 			url: url(`messageSentAt/${uid}`),
 			qs: { ns: Cypress.expose('VITE_DATABASE_NAMESPACE') },
-			headers: { Authorization: 'Bearer owner' },
+			headers: { Authorization: EMULATOR_OWNER_AUTH },
 			// Cypress sends only an object or a string body: a bare number crashes the runner
 			body: String(Date.now() - ms),
 		})
@@ -494,7 +502,7 @@ describe('Conversation database rules', () => {
 			signedInToken().then((token) =>
 				write(API_DATABASE.POST, `messages/${OTHER()}`, token, {
 					senderId: ME(),
-					message: 'Hello',
+					message: MOCK_MESSAGE_TEXT,
 					createdAt: API_DATABASE.SERVER_TIMESTAMP,
 					read: false,
 				})

@@ -2,14 +2,14 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 
-import { ACCOUNT_MENU } from '@/constants/test'
+import { ACCOUNT_MENU, MOCK_PEOPLE } from '@/constants/test'
 import { VERIFIED_CHIP_CONFIG } from '@/constants/auth'
 import { NAVIGATION, PATHS } from '@/constants/ui'
 
 import AccountMenu from '@/components/layout/main-nav/account-menu/AccountMenu'
 
 const NAME = 'Ada Byron Lovelace'
-const EMAIL = 'ada@example.com'
+const EMAIL = MOCK_PEOPLE.ADA.EMAIL
 
 const renderMenu = (props = {}) => {
 	const onLogOut = vi.fn()

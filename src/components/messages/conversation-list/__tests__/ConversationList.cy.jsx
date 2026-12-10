@@ -3,12 +3,13 @@ import { MemoryRouter } from 'react-router-dom'
 import {
 	CONVERSATION_LIST_SELECTORS,
 	CONVERSATION_ROW_SELECTORS,
+	MOCK_PEOPLE,
 } from '@/constants/test'
 import { SENDER_STATUS } from '@/constants/travellers'
 
 import ConversationList from '@/components/messages/conversation-list/ConversationList'
 
-const conversations = ['Ana Lopes', 'Ben Hart', 'Cleo Dias'].map(
+const conversations = [MOCK_PEOPLE.ANA.FULL_NAME, 'Ben Hart', 'Cleo Dias'].map(
 	(name, index) => ({
 		id: `conv-${index}`,
 		to: `/messages/conv-${index}`,

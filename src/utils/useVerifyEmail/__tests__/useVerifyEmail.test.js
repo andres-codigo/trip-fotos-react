@@ -2,6 +2,7 @@ import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useDispatch, useSelector } from 'react-redux'
 
+import { MOCK_ACCOUNT_EMAILS } from '@/constants/test'
 import { RESEND_COOLDOWN_SECONDS, VERIFY_EMAIL_STATUS } from '@/constants/auth'
 
 import useVerifyEmail from '@/utils/useVerifyEmail'
@@ -29,7 +30,7 @@ vi.mock('@/store/slices/authenticationSlice', () => {
 	}
 })
 
-const EMAIL = 'traveller@example.com'
+const EMAIL = MOCK_ACCOUNT_EMAILS.TRAVELLER
 const COOLDOWN_MS = RESEND_COOLDOWN_SECONDS * 1000
 
 const deferred = () => {

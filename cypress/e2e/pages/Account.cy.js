@@ -26,6 +26,8 @@ import { TEST_USERS } from '../../../src/constants/config/users'
 import { BASE_URL_CYPRESS, PATHS } from '../../../src/constants/ui/paths'
 
 import { performLogin, sdkSessionOf } from '../../support/utils/authHelpers'
+import { MOCK_USER } from '../../../src/constants/test/mock-data/mock-user'
+import { EMULATOR_OWNER_AUTH } from '../../../src/constants/test/mock-data/mock-api'
 
 describe('Not logged in > Account settings page', () => {
 	it('sends a signed-out visitor to log in and back', () => {
@@ -187,7 +189,7 @@ describe('Logged in > Account settings > Delete account', () => {
 	const ME = () => TEST_USERS.TRAVELLER.ID
 	const OTHER = () => TEST_USERS.OTHER_TRAVELLER.ID
 	const CID = () => conversationId(ME(), OTHER())
-	const ME_NAME = 'John Doe'
+	const ME_NAME = MOCK_USER.FULL_NAME
 	const PUSH_ID = '-ODeleteAccount00001'
 	const REPLY = 'Are you still there?'
 
@@ -200,7 +202,7 @@ describe('Logged in > Account settings > Delete account', () => {
 			.request({
 				url: database(path),
 				qs: { ns: ns() },
-				headers: { Authorization: 'Bearer owner' },
+				headers: { Authorization: EMULATOR_OWNER_AUTH },
 			})
 			.its('body')
 	const requestAs = (method, path, token, body) =>
@@ -308,7 +310,7 @@ describe('Logged in > Account settings > Delete account', () => {
 				// Without the download token the rules refuse a stranger, so only the owner token tells gone (404) from refused
 				.request({
 					url,
-					headers: { Authorization: 'Bearer owner' },
+					headers: { Authorization: EMULATOR_OWNER_AUTH },
 					failOnStatusCode: false,
 				})
 				.its('status')
@@ -317,7 +319,7 @@ describe('Logged in > Account settings > Delete account', () => {
 		cy.request({
 			method: 'POST',
 			url: `${new URL(Cypress.expose('API_URL')).origin}/identitytoolkit.googleapis.com/v1/projects/${Cypress.expose('FIREBASE_PROJECT_ID')}/accounts:lookup`,
-			headers: { Authorization: 'Bearer owner' },
+			headers: { Authorization: EMULATOR_OWNER_AUTH },
 			body: { localId: [ME()] },
 		})
 			.its('body.users')

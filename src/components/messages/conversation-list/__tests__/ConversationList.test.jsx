@@ -2,7 +2,12 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 
-import { CONVERSATION_ROW } from '@/constants/test'
+import {
+	CONVERSATION_ROW,
+	MOCK_LEGACY_SENDER_EMAIL,
+	MOCK_MESSAGE_TEXT,
+	MOCK_PEOPLE,
+} from '@/constants/test'
 import { SENDER_STATUS } from '@/constants/travellers'
 
 import ConversationList from '@/components/messages/conversation-list/ConversationList'
@@ -11,7 +16,7 @@ const conversations = [
 	{
 		id: 'conv-1',
 		to: '/messages/conv-1',
-		name: 'Ana Lopes',
+		name: MOCK_PEOPLE.ANA.FULL_NAME,
 		status: SENDER_STATUS.TRAVELLER,
 		lastMessage: 'See you in Lisbon',
 		lastAt: Date.now(),
@@ -19,9 +24,9 @@ const conversations = [
 	{
 		id: 'conv-2',
 		to: '/messages/conv-2',
-		name: 'old@example.com',
+		name: MOCK_LEGACY_SENDER_EMAIL,
 		status: SENDER_STATUS.LEGACY,
-		lastMessage: 'Hello',
+		lastMessage: MOCK_MESSAGE_TEXT,
 		lastAt: null,
 	},
 ]

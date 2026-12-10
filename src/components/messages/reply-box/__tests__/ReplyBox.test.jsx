@@ -2,11 +2,12 @@ import { createRef } from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { MOCK_PEOPLE } from '@/constants/test'
 import { MESSAGES_CONFIG } from '@/constants/travellers'
 
 import ReplyBox from '@/components/messages/reply-box/ReplyBox'
 
-const LABEL = MESSAGES_CONFIG.REPLY_LABEL('Ana Lopes')
+const LABEL = MESSAGES_CONFIG.REPLY_LABEL(MOCK_PEOPLE.ANA.FULL_NAME)
 
 const setPointer = (isFine) => {
 	window.matchMedia = vi.fn(() => ({ matches: isFine }))

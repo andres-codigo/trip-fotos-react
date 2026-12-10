@@ -10,6 +10,7 @@ import {
 	TRAVELLER_SKELETON,
 	TRAVELLERS_PAGE_SKELETON,
 	TRAVELLERS_WELCOME,
+	MOCK_USER,
 } from '@/constants/test'
 import { TRAVELLERS_LIST_CONFIG } from '@/constants/travellers'
 import authenticationReducer from '@/store/slices/authenticationSlice'
@@ -57,7 +58,7 @@ describe('TravellersPageSkeleton', () => {
 	})
 
 	it('shows a signed-in user no welcome line and the signed-in card shape', () => {
-		renderPage('traveller-uid')
+		renderPage(MOCK_USER.USER_ID)
 		expect(
 			screen.queryByTestId(TRAVELLERS_WELCOME.ROOT),
 		).not.toBeInTheDocument()

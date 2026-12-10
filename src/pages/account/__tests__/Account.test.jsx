@@ -4,6 +4,7 @@ import { Provider } from 'react-redux'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import configureTestStore from '@/testUtils/configureTestStore'
 
+import { MOCK_PEOPLE } from '@/constants/test'
 import {
 	ACCOUNT_SETTINGS_CONFIG,
 	CHANGE_EMAIL_CONFIG,
@@ -82,7 +83,7 @@ vi.mock('@/store/slices/authenticationSlice', async (importOriginal) => {
 	}
 })
 
-const EMAIL = 'ada@example.com'
+const EMAIL = MOCK_PEOPLE.ADA.EMAIL
 const CURRENT = 'old-secret'
 const NEW = 'new-secret'
 const NEW_EMAIL = 'ada.new@example.org'

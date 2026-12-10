@@ -22,13 +22,18 @@ import {
 	TRIP_PHOTOS_CONFIG,
 	TRIP_TAGS,
 } from '../../../src/constants/travellers'
-import { MOCK_TRAVELLER_PROFILE } from '../../../src/constants/test/mock-data/mock-travellers'
+import {
+	MOCK_TRAVELLER_PROFILE,
+	MOCK_LEGACY_CITIES,
+} from '../../../src/constants/test/mock-data/mock-travellers'
 import { TEST_USERS } from '../../../src/constants/config/users'
 import { PATHS } from '../../../src/constants/ui/paths'
 import { VIEWPORTS } from '../../../src/constants/config/viewports'
 
 import { performLogin } from '../../support/utils/authHelpers'
 import { atPath } from '../../support/utils/waitForSuccess'
+import { MOCK_PEOPLE } from '../../../src/constants/test/mock-data/mock-user'
+import { EMULATOR_OWNER_AUTH } from '../../../src/constants/test/mock-data/mock-api'
 
 const REQUEST_TIMEOUT = 10000
 const SEEDED_PHOTO_COUNT = 4
@@ -82,7 +87,7 @@ describe('Edit Trip page', () => {
 		openEditPage()
 		cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.FIRST_NAME_INPUT)
 			.clear()
-			.type('Grace')
+			.type(MOCK_PEOPLE.GRACE.FIRST_NAME)
 
 		cy.get(TAB_BAR_SELECTORS.TRAVELLERS).click()
 		cy.get(ROOT)
@@ -93,7 +98,7 @@ describe('Edit Trip page', () => {
 		cy.location('pathname').should('eq', editPath)
 		cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.FIRST_NAME_INPUT).should(
 			'have.value',
-			'Grace',
+			MOCK_PEOPLE.GRACE.FIRST_NAME,
 		)
 
 		cy.get(TAB_BAR_SELECTORS.TRAVELLERS).click()
@@ -290,7 +295,7 @@ describe('Edit Trip page', () => {
 		// The emulator's owner token reads the seeded order past the rules
 		cy.request({
 			url: `${Cypress.expose('VITE_DATABASE_URL')}/travellers/${TRAVELLER_ID}/files.json?ns=${Cypress.expose('VITE_DATABASE_NAMESPACE')}`,
-			headers: { Authorization: 'Bearer owner' },
+			headers: { Authorization: EMULATOR_OWNER_AUTH },
 		})
 			.its('body')
 			.as('seededFiles')
@@ -325,7 +330,7 @@ describe('Edit Trip page', () => {
 		// The seed puts the first photo in Prague
 		cy.get(TRIP_PHOTOS_SELECTORS.CITY_SELECT)
 			.first()
-			.should('have.value', 'prague')
+			.should('have.value', MOCK_LEGACY_CITIES.PRAGUE.id)
 			.select('oslo')
 		save()
 
