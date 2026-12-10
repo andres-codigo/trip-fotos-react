@@ -4,12 +4,13 @@ import { CONVERSATION_ROW_SELECTORS, MOCK_PEOPLE } from '@/constants/test'
 import { SENDER_STATUS } from '@/constants/travellers'
 
 import ConversationRow from '@/components/messages/conversation-row/ConversationRow'
+import { PATHS } from '@/constants/ui'
 
 const LONG_MESSAGE = 'Lisbon trams and miradouros at sunset. '.repeat(20)
 
 const rowProps = {
 	id: 'conv-1',
-	to: '/messages/conv-1',
+	to: `${PATHS.MESSAGES}/conv-1`,
 	name: MOCK_PEOPLE.ANA.FULL_NAME,
 	status: SENDER_STATUS.TRAVELLER,
 	lastMessage: 'See you in Lisbon',

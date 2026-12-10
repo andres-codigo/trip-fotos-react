@@ -10,6 +10,7 @@ import {
 	CHANGE_EMAIL_CONFIG,
 	CHANGE_PASSWORD_CONFIG,
 	VERIFIED_CHIP_CONFIG,
+	VERIFY_EMAIL_CONFIG,
 	VERIFY_EMAIL_PROMPT_CONFIG,
 } from '@/constants/auth'
 import { ERROR_MESSAGES } from '@/constants/errors'
@@ -373,12 +374,16 @@ describe('Account', () => {
 			fillAndSend()
 
 			fireEvent.click(
-				await screen.findByRole('button', { name: /send it again/ }),
+				await screen.findByRole('button', {
+					name: VERIFY_EMAIL_CONFIG.SEND_AGAIN,
+				}),
 			)
 
 			await waitFor(() =>
 				expect(
-					screen.queryByRole('button', { name: /send it again/ }),
+					screen.queryByRole('button', {
+						name: VERIFY_EMAIL_CONFIG.SEND_AGAIN,
+					}),
 				).not.toBeInTheDocument(),
 			)
 			expect(thunks.resendChange).toHaveBeenCalledWith(NEW_EMAIL)
@@ -395,7 +400,9 @@ describe('Account', () => {
 			fillAndSend()
 
 			fireEvent.click(
-				await screen.findByRole('button', { name: /send it again/ }),
+				await screen.findByRole('button', {
+					name: VERIFY_EMAIL_CONFIG.SEND_AGAIN,
+				}),
 			)
 
 			expect(
@@ -414,7 +421,9 @@ describe('Account', () => {
 			fillAndSend()
 
 			fireEvent.click(
-				await screen.findByRole('button', { name: /send it again/ }),
+				await screen.findByRole('button', {
+					name: VERIFY_EMAIL_CONFIG.SEND_AGAIN,
+				}),
 			)
 
 			expect(

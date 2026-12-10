@@ -6,13 +6,15 @@ import configureTestStore from '@/testUtils/configureTestStore'
 
 import { MOCK_USER } from '@/constants/test'
 import { AUTH_FORM_CONFIG } from '@/constants/auth'
-import { GLOBAL, PATHS } from '@/constants/ui'
+import { GLOBAL, NAVIGATION, PATHS } from '@/constants/ui'
 
 import Header from '@/components/layout/header/Header'
 
 vi.mock('@/components/layout/main-nav/MainNav', () => ({
 	default: ({ isLoggedIn }) =>
-		isLoggedIn ? <nav aria-label="Main">places</nav> : null,
+		isLoggedIn ? (
+			<nav aria-label={NAVIGATION.MAIN_LABEL}>places</nav>
+		) : null,
 }))
 
 const createMockStore = (
@@ -63,7 +65,9 @@ describe('<Header />', () => {
 			renderWithProviders(null)
 
 			expect(
-				screen.getByRole('link', { name: 'Log in' }),
+				screen.getByRole('link', {
+					name: AUTH_FORM_CONFIG.LOGIN_TITLE,
+				}),
 			).toHaveAttribute('href', PATHS.AUTHENTICATION)
 		})
 
@@ -82,7 +86,9 @@ describe('<Header />', () => {
 				renderWithProviders(null)
 
 				expect(
-					screen.queryByRole('link', { name: 'Log in' }),
+					screen.queryByRole('link', {
+						name: AUTH_FORM_CONFIG.LOGIN_TITLE,
+					}),
 				).not.toBeInTheDocument()
 				expect(
 					screen.queryByRole('link', {
@@ -97,7 +103,9 @@ describe('<Header />', () => {
 			renderWithProviders(null, false, false)
 
 			expect(
-				screen.queryByRole('link', { name: 'Log in' }),
+				screen.queryByRole('link', {
+					name: AUTH_FORM_CONFIG.LOGIN_TITLE,
+				}),
 			).not.toBeInTheDocument()
 			expect(
 				screen.queryByRole('link', { name: AUTH_FORM_CONFIG.SIGN_UP }),
@@ -108,7 +116,9 @@ describe('<Header />', () => {
 			renderWithProviders(MOCK_USER.USER_ID)
 
 			expect(
-				screen.queryByRole('link', { name: 'Log in' }),
+				screen.queryByRole('link', {
+					name: AUTH_FORM_CONFIG.LOGIN_TITLE,
+				}),
 			).not.toBeInTheDocument()
 			expect(
 				screen.queryByRole('link', { name: AUTH_FORM_CONFIG.SIGN_UP }),
@@ -136,10 +146,10 @@ describe('<Header />', () => {
 		await screen.findByRole('link', { name: GLOBAL.HOME_LINK_LABEL })
 		await new Promise((resolve) => setTimeout(resolve, 0))
 		expect(
-			screen.queryByRole('navigation', { name: 'Main' }),
+			screen.queryByRole('navigation', { name: NAVIGATION.MAIN_LABEL }),
 		).not.toBeInTheDocument()
 		expect(
-			screen.queryByRole('link', { name: 'Log in' }),
+			screen.queryByRole('link', { name: AUTH_FORM_CONFIG.LOGIN_TITLE }),
 		).not.toBeInTheDocument()
 		window.history.pushState({}, '', '/')
 	})

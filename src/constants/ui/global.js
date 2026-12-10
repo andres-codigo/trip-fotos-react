@@ -68,6 +68,12 @@ export const GLOBAL = Object.freeze({
 	// IMAGE
 	IMAGE_UNAVAILABLE: 'Photo unavailable',
 	IMAGE_UNAVAILABLE_LABEL: (alt) => `${alt} is unavailable`,
+	IMAGE_ALT: (name) => `${name}'s photo`,
+	IMAGE_ALT_NUMBERED: (name, position) => `${name}'s photo ${position}`,
+	IMAGE_VIEW_LABEL: (name, description) =>
+		description
+			? `View ${name}'s photo: ${description}`
+			: `View ${name}'s photo`,
 	IMAGE_GALLERY: Object.freeze({
 		THUMBNAILS_LABEL: 'Photos',
 		PREVIOUS_PHOTO: 'Previous photo',

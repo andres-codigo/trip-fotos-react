@@ -5,8 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import useScrollToTopOnNavigate, {
 	scrollToTop,
 } from '@/utils/useScrollToTopOnNavigate'
+import { PATHS } from '@/constants/ui'
 
-const renderWithRouter = (initialEntry = '/travellers') =>
+const renderWithRouter = (initialEntry = PATHS.TRAVELLERS) =>
 	renderHook(
 		() => {
 			useScrollToTopOnNavigate()
@@ -39,7 +40,7 @@ describe('useScrollToTopOnNavigate', () => {
 		const { result } = renderWithRouter()
 		window.scrollTo.mockClear()
 
-		act(() => result.current('/messages'))
+		act(() => result.current(PATHS.MESSAGES))
 
 		expect(window.scrollTo).toHaveBeenCalledExactlyOnceWith(0, 0)
 	})
@@ -48,16 +49,16 @@ describe('useScrollToTopOnNavigate', () => {
 		const { result } = renderWithRouter()
 		window.scrollTo.mockClear()
 
-		act(() => result.current('/travellers/abc#photos'))
+		act(() => result.current(`${PATHS.TRAVELLERS}/abc#photos`))
 
 		expect(window.scrollTo).toHaveBeenCalledExactlyOnceWith(0, 0)
 	})
 
 	it('does not scroll when only the hash changes', () => {
-		const { result } = renderWithRouter('/travellers/abc')
+		const { result } = renderWithRouter(`${PATHS.TRAVELLERS}/abc`)
 		window.scrollTo.mockClear()
 
-		act(() => result.current('/travellers/abc#photos'))
+		act(() => result.current(`${PATHS.TRAVELLERS}/abc#photos`))
 
 		expect(window.scrollTo).not.toHaveBeenCalled()
 	})
@@ -66,7 +67,7 @@ describe('useScrollToTopOnNavigate', () => {
 		const { result } = renderWithRouter()
 		window.scrollTo.mockClear()
 
-		act(() => result.current('/travellers'))
+		act(() => result.current(PATHS.TRAVELLERS))
 
 		expect(window.scrollTo).not.toHaveBeenCalled()
 	})

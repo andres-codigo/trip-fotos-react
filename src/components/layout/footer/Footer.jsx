@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import PropTypes from 'prop-types'
 
 import { RECAPTCHA } from '@/constants/api'
-import { PATHS } from '@/constants/ui'
+import { PATHS, PRIVACY_CONFIG } from '@/constants/ui'
 
 import { cn } from '@/utils/cn'
 import { TEST_IDS } from '@/constants/test'
@@ -19,7 +19,7 @@ function Footer({ className }) {
 				to={PATHS.PRIVACY}
 				className="inline-block p-3 text-accent-text underline underline-offset-4"
 				data-cy={TEST_IDS.FOOTER.PRIVACY_LINK}>
-				Privacy policy
+				{PRIVACY_CONFIG.TITLE}
 			</Link>
 			{/* Stands in for the reCAPTCHA badge, which is hidden; Google allows that only with this line */}
 			<p className="m-0 max-w-[36rem] text-center text-xs text-text-muted">

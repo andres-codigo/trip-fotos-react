@@ -1,5 +1,7 @@
 import { MemoryRouter } from 'react-router-dom'
 
+import { PATHS } from '@/constants/ui'
+
 import NavMenuMessagesLink from '@/components/layout/main-nav/nav-menu/NavMenuMessagesLink'
 
 const mountLink = (props = {}) =>
@@ -7,7 +9,7 @@ const mountLink = (props = {}) =>
 		<MemoryRouter>
 			<ul>
 				<NavMenuMessagesLink
-					to="/messages"
+					to={PATHS.MESSAGES}
 					{...props}
 				/>
 			</ul>

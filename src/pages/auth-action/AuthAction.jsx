@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { useLocation } from 'react-router-dom'
 import PropTypes from 'prop-types'
 
-import { REQUEST_STATUS } from '@/constants/api'
+import { API_DATABASE, REQUEST_STATUS } from '@/constants/api'
 import {
 	ACTION_CODE_ERRORS,
 	AUTH_ACTION_CONFIG,
@@ -121,7 +121,7 @@ const travellersButton = (modeType) => (
 
 const resetPasswordButton = (modeType) => (
 	<LinkButton
-		to={`${PATHS.AUTHENTICATION}?${AUTH_FORM_CONFIG.MODE_PARAM}=reset`}
+		to={`${PATHS.AUTHENTICATION}?${AUTH_FORM_CONFIG.MODE_PARAM}=${API_DATABASE.AUTH_RESET_MODE}`}
 		label={AUTH_ACTION_CONFIG.RESET_PASSWORD}
 		dataCy={AUTH_ACTION_PAGE.RESET_PASSWORD}
 		modeType={modeType}

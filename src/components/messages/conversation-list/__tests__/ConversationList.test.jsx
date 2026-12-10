@@ -11,11 +11,12 @@ import {
 import { SENDER_STATUS } from '@/constants/travellers'
 
 import ConversationList from '@/components/messages/conversation-list/ConversationList'
+import { PATHS } from '@/constants/ui'
 
 const conversations = [
 	{
 		id: 'conv-1',
-		to: '/messages/conv-1',
+		to: `${PATHS.MESSAGES}/conv-1`,
 		name: MOCK_PEOPLE.ANA.FULL_NAME,
 		status: SENDER_STATUS.TRAVELLER,
 		lastMessage: 'See you in Lisbon',
@@ -23,7 +24,7 @@ const conversations = [
 	},
 	{
 		id: 'conv-2',
-		to: '/messages/conv-2',
+		to: `${PATHS.MESSAGES}/conv-2`,
 		name: MOCK_LEGACY_SENDER_EMAIL,
 		status: SENDER_STATUS.LEGACY,
 		lastMessage: MOCK_MESSAGE_TEXT,

@@ -6,14 +6,17 @@ import {
 	waitFor,
 	within,
 } from '@testing-library/react'
-import { COLUMNS_MEDIA_QUERY, GLOBAL } from '@/constants/ui'
+import { API_ERROR_MESSAGE } from '@/constants/api'
+import { COLUMNS_MEDIA_QUERY, GLOBAL, PATHS } from '@/constants/ui'
 import { Provider } from 'react-redux'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import configureTestStore from '@/testUtils/configureTestStore'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 
 import {
+	EDIT_TRIP_CONFIG,
 	TRAVELLER_DETAIL_CONFIG,
+	TRAVELLER_ITEM_CONFIG,
 	TRIP_TAGS,
 	TRIP_TAGS_CONFIG,
 } from '@/constants/travellers'
@@ -83,11 +86,16 @@ const renderPage = ({
 		<Provider store={store}>
 			<MemoryRouter
 				initialEntries={[
-					{ pathname: `/travellers/${id}`, search, hash, state },
+					{
+						pathname: `${PATHS.TRAVELLERS}/${id}`,
+						search,
+						hash,
+						state,
+					},
 				]}>
 				<Routes>
 					<Route
-						path="/travellers/:id"
+						path={PATHS.TRAVELLER_DETAIL}
 						element={<TravellerDetail />}
 					/>
 				</Routes>
@@ -108,7 +116,7 @@ describe('<TravellerDetail />', () => {
 		renderPage()
 		expect(screen.getByTestId(TRAVELLER_DETAIL.SPINNER)).toBeInTheDocument()
 		expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-			'Traveller',
+			TRAVELLER_DETAIL_CONFIG.FALLBACK_TITLE,
 		)
 	})
 
@@ -142,7 +150,9 @@ describe('<TravellerDetail />', () => {
 
 		renderPage({ userId: 'someone-else' })
 		await screen.findByTestId(TRAVELLER_DETAIL.PROFILE)
-		expect(screen.queryByText('You')).not.toBeInTheDocument()
+		expect(
+			screen.queryByText(TRAVELLER_ITEM_CONFIG.YOU_LABEL),
+		).not.toBeInTheDocument()
 	})
 
 	it('renders the full profile, headed by the trip title, and all photos', async () => {
@@ -170,7 +180,10 @@ describe('<TravellerDetail />', () => {
 		).not.toBeInTheDocument()
 		expect(screen.getAllByTestId(IMAGE.ID)).toHaveLength(7)
 		expect(
-			screen.getByRole('heading', { level: 2, name: 'Photos' }),
+			screen.getByRole('heading', {
+				level: 2,
+				name: TRAVELLER_DETAIL_CONFIG.PHOTOS_HEADING,
+			}),
 		).toBeInTheDocument()
 		expect(screen.getByText('7 photos')).toBeInTheDocument()
 		expect(
@@ -268,7 +281,10 @@ describe('<TravellerDetail />', () => {
 		const tiles = await screen.findAllByTestId(IMAGE.THUMBNAIL)
 
 		expect(tiles[1]).toHaveAttribute('alt', 'Shibuya crossing at night')
-		expect(tiles[0]).toHaveAttribute('alt', "Ada Lovelace's photo")
+		expect(tiles[0]).toHaveAttribute(
+			'alt',
+			GLOBAL.IMAGE_ALT(MOCK_PEOPLE.ADA.FULL_NAME),
+		)
 	})
 
 	it('captions a photo with its city, and none without one or for a city the trip dropped', async () => {
@@ -394,14 +410,22 @@ describe('<TravellerDetail />', () => {
 	it('offers Message {first name} in the profile for a traveller viewing someone else', async () => {
 		renderPage({ isTraveller: true })
 		const profile = await screen.findByTestId(TRAVELLER_DETAIL.PROFILE)
-		const message = screen.getByRole('link', { name: 'Message Ada' })
+		const message = screen.getByRole('link', {
+			name: TRAVELLER_ITEM_CONFIG.MESSAGE_LABEL(
+				MOCK_PEOPLE.ADA.FIRST_NAME,
+			),
+		})
 		expect(profile).toContainElement(message)
-		expect(message).toHaveAttribute('href', '/messages/abc_me')
+		expect(message).toHaveAttribute('href', `${PATHS.MESSAGES}/abc_me`)
 	})
 
 	it('hides the Message icon from assistive technology', async () => {
 		renderPage({ isTraveller: true })
-		const message = await screen.findByRole('link', { name: 'Message Ada' })
+		const message = await screen.findByRole('link', {
+			name: TRAVELLER_ITEM_CONFIG.MESSAGE_LABEL(
+				MOCK_PEOPLE.ADA.FIRST_NAME,
+			),
+		})
 		expect(message.querySelector('svg')).toHaveAttribute(
 			'aria-hidden',
 			'true',
@@ -432,8 +456,10 @@ describe('<TravellerDetail />', () => {
 	it('links back to Travellers above the profile', async () => {
 		renderPage()
 		const profile = await screen.findByTestId(TRAVELLER_DETAIL.PROFILE)
-		const back = screen.getByRole('link', { name: 'Back to travellers' })
-		expect(back).toHaveAttribute('href', '/travellers')
+		const back = screen.getByRole('link', {
+			name: TRAVELLER_DETAIL_CONFIG.BACK_LABEL,
+		})
+		expect(back).toHaveAttribute('href', PATHS.TRAVELLERS)
 		expect(
 			back.compareDocumentPosition(profile) &
 				Node.DOCUMENT_POSITION_FOLLOWING,
@@ -455,11 +481,11 @@ describe('<TravellerDetail />', () => {
 
 			expect(screen.getByTestId(TRAVELLER_DETAIL.EDIT)).toHaveAttribute(
 				'href',
-				'/travellers/abc/edit',
+				`${PATHS.TRAVELLERS}/abc/edit`,
 			)
 			expect(
 				screen.getByTestId(TRAVELLER_DETAIL.ADD_PHOTOS),
-			).toHaveAttribute('href', '/travellers/abc/edit#photos')
+			).toHaveAttribute('href', `${PATHS.TRAVELLERS}/abc/edit#photos`)
 		})
 
 		it("offers neither on someone else's record", async () => {
@@ -513,13 +539,13 @@ describe('<TravellerDetail />', () => {
 		it('shows the saved alert it was sent with', async () => {
 			renderPage({
 				userId: 'abc',
-				state: { alertMessage: 'Your trip has been saved.' },
+				state: { alertMessage: EDIT_TRIP_CONFIG.SAVED_MESSAGE },
 			})
 
 			const alert = await screen.findByTestId(
 				TRAVELLER_DETAIL.SAVED_ALERT,
 			)
-			expect(alert).toHaveTextContent('Your trip has been saved.')
+			expect(alert).toHaveTextContent(EDIT_TRIP_CONFIG.SAVED_MESSAGE)
 			// Inside the profile card, as on Travellers, so it is no wider than the cards
 			expect(alert.closest(COMMON_SELECTORS.BASE_CARD)).toContainElement(
 				screen.getByTestId(TRAVELLER_DETAIL.PROFILE),
@@ -549,7 +575,9 @@ describe('<TravellerDetail />', () => {
 						vi
 							.fn()
 							.mockRejectedValue(
-								new TypeError('Failed to fetch'),
+								new TypeError(
+									API_ERROR_MESSAGE.FAILED_TO_FETCH,
+								),
 							),
 					),
 			],
@@ -561,13 +589,13 @@ describe('<TravellerDetail />', () => {
 
 				expect(
 					await screen.findByTestId(TRAVELLER_DETAIL.NOT_FOUND),
-				).toHaveTextContent('Traveller not found.')
+				).toHaveTextContent(TRAVELLER_DETAIL_CONFIG.NOT_FOUND_MESSAGE)
 				expect(
 					screen.getByTestId(TRAVELLER_DETAIL.BACK_TO_TRAVELLERS),
-				).toHaveAttribute('href', '/travellers')
+				).toHaveAttribute('href', PATHS.TRAVELLERS)
 				expect(
 					screen.getByRole('heading', { level: 1 }),
-				).toHaveTextContent('Traveller')
+				).toHaveTextContent(TRAVELLER_DETAIL_CONFIG.FALLBACK_TITLE)
 				expect(
 					screen.queryByTestId(TRAVELLER_DETAIL.PROFILE),
 				).not.toBeInTheDocument()

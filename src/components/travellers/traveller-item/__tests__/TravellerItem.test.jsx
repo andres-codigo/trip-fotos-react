@@ -36,6 +36,7 @@ vi.mock('@/store/slices/travellersSlice', () => ({
 }))
 
 import TravellerItem from '@/components/travellers/traveller-item/TravellerItem'
+import { GLOBAL, PATHS } from '@/constants/ui'
 
 const baseProps = {
 	id: 'abc',
@@ -223,7 +224,11 @@ describe('<TravellerItem />', () => {
 			expect(screen.queryByTestId(IMAGE.CITY)).not.toBeInTheDocument()
 
 			fireEvent.click(
-				screen.getAllByRole('button', { name: /View Ada/ })[1],
+				screen.getAllByRole('button', {
+					name: new RegExp(
+						GLOBAL.IMAGE_VIEW_LABEL(MOCK_PEOPLE.ADA.FULL_NAME),
+					),
+				})[1],
 			)
 			expect(screen.getByTestId(IMAGE.LIGHTBOX_CITY)).toHaveTextContent(
 				MOCK_CITY_LABELS.PARIS,
@@ -240,7 +245,11 @@ describe('<TravellerItem />', () => {
 				},
 			})
 			fireEvent.click(
-				screen.getAllByRole('button', { name: /View Ada/ })[1],
+				screen.getAllByRole('button', {
+					name: new RegExp(
+						GLOBAL.IMAGE_VIEW_LABEL(MOCK_PEOPLE.ADA.FULL_NAME),
+					),
+				})[1],
 			)
 			expect(
 				screen.queryByTestId(IMAGE.LIGHTBOX_CITY),
@@ -269,7 +278,10 @@ describe('<TravellerItem />', () => {
 			expect(screen.getAllByTestId(IMAGE.ID)).toHaveLength(5)
 			const link = screen.getByRole('link', { name: 'See all 7 photos' })
 			expect(link).toHaveAttribute('data-cy', TRAVELLER_ITEM.SEE_ALL_LINK)
-			expect(link).toHaveAttribute('href', '/travellers/abc#photos')
+			expect(link).toHaveAttribute(
+				'href',
+				`${PATHS.TRAVELLERS}/abc#photos`,
+			)
 			expect(link).toHaveTextContent('+2See all 7')
 			expect(link.previousElementSibling).toHaveAttribute(
 				'src',
@@ -284,7 +296,7 @@ describe('<TravellerItem />', () => {
 			renderItem()
 			expect(
 				screen.getByTestId(TRAVELLER_ITEM.VIEW_TRIP),
-			).toHaveAttribute('href', '/travellers/abc')
+			).toHaveAttribute('href', `${PATHS.TRAVELLERS}/abc`)
 		})
 
 		it('links Message to the conversation with another traveller when registered', () => {
@@ -292,7 +304,7 @@ describe('<TravellerItem />', () => {
 			renderItem()
 			expect(screen.getByTestId(TRAVELLER_ITEM.MESSAGE)).toHaveAttribute(
 				'href',
-				'/messages/abc_me',
+				`${PATHS.MESSAGES}/abc_me`,
 			)
 		})
 
@@ -315,7 +327,7 @@ describe('<TravellerItem />', () => {
 			setup({ userId: 'abc', isTraveller: true })
 			renderItem()
 			const edit = screen.getByTestId(TRAVELLER_ITEM.EDIT)
-			expect(edit).toHaveAttribute('href', '/travellers/abc/edit')
+			expect(edit).toHaveAttribute('href', `${PATHS.TRAVELLERS}/abc/edit`)
 			expect(edit).toHaveTextContent(TRAVELLER_ITEM_CONFIG.EDIT_LABEL)
 			expect(
 				edit.compareDocumentPosition(

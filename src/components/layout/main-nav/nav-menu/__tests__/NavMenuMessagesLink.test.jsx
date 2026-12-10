@@ -3,6 +3,7 @@ import { describe, it, expect } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 
 import { TEST_IDS } from '@/constants/test'
+import { NAVIGATION, PATHS } from '@/constants/ui'
 
 import NavMenuMessagesLink from '@/components/layout/main-nav/nav-menu/NavMenuMessagesLink'
 
@@ -11,7 +12,7 @@ const renderLink = (props = {}) =>
 		<MemoryRouter>
 			<ul>
 				<NavMenuMessagesLink
-					to="/messages"
+					to={PATHS.MESSAGES}
 					{...props}
 				/>
 			</ul>
@@ -24,9 +25,9 @@ describe('<NavMenuMessagesLink />', () => {
 	it('renders a list item with a Messages link', () => {
 		renderLink()
 
-		const link = screen.getByRole('link', { name: 'Messages' })
+		const link = screen.getByRole('link', { name: NAVIGATION.MESSAGES })
 		expect(link.closest('li')).toBeInTheDocument()
-		expect(link).toHaveAttribute('href', '/messages')
+		expect(link).toHaveAttribute('href', PATHS.MESSAGES)
 		expect(screen.queryByTestId(COUNT_ID)).toBeNull()
 	})
 
@@ -41,8 +42,8 @@ describe('<NavMenuMessagesLink />', () => {
 
 	it.each([
 		[1, 'Messages, 1 unread conversation', '1'],
-		[0, 'Messages', null],
-		[undefined, 'Messages', null],
+		[0, NAVIGATION.MESSAGES, null],
+		[undefined, NAVIGATION.MESSAGES, null],
 	])(
 		'names the link for %s unread and shows the count only when there is one',
 		(unreadMessages, name, count) => {

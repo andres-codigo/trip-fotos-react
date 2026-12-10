@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 
-import { API_DATABASE } from '@/constants/api'
+import { API_DATABASE, API_ERROR_MESSAGE } from '@/constants/api'
 import { ERROR_MESSAGES } from '@/constants/errors'
 
 import { signOut } from 'firebase/auth'
@@ -175,7 +175,7 @@ describe('databaseRequest', () => {
 	})
 
 	it('lets a network failure through unchanged', async () => {
-		const failure = new TypeError('Failed to fetch')
+		const failure = new TypeError(API_ERROR_MESSAGE.FAILED_TO_FETCH)
 		fetch.mockRejectedValueOnce(failure)
 
 		await expect(databaseRequest('/travellers')).rejects.toBe(failure)

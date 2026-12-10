@@ -1,17 +1,19 @@
 import { MemoryRouter } from 'react-router-dom'
 
+import { NAVIGATION, PATHS } from '@/constants/ui'
+
 import NavMenuButtonLink from '@/components/layout/main-nav/nav-menu/NavMenuButtonLink'
 
 const mountLink = (props = {}) =>
 	cy.mount(
 		<MemoryRouter>
 			<nav
-				aria-label="Main"
+				aria-label={NAVIGATION.MAIN_LABEL}
 				className="flex h-20 bg-header">
 				<NavMenuButtonLink
-					to="/travellers"
+					to={PATHS.TRAVELLERS}
 					{...props}>
-					Travellers
+					{NAVIGATION.TRAVELLERS}
 				</NavMenuButtonLink>
 			</nav>
 		</MemoryRouter>,

@@ -1,5 +1,5 @@
 import { CITY_SEARCH, RECAPTCHA } from '@/constants/api'
-import { ACCESSIBILITY, GLOBAL } from '@/constants/ui'
+import { ACCESSIBILITY, GLOBAL, PRIVACY_CONFIG } from '@/constants/ui'
 
 import BaseCard from '@/components/ui/card/BaseCard'
 import { TEST_IDS } from '@/constants/test'
@@ -14,10 +14,10 @@ const Privacy = () => {
 			className="mainContainer cardPage mx-auto max-w-3xl"
 			data-cy={TEST_IDS.MAIN_CONTAINER}
 			data-cy-alt={TEST_IDS.PRIVACY.CONTAINER}>
-			<title>{`Privacy policy · ${GLOBAL.SITE_NAME}`}</title>
+			<title>{`${PRIVACY_CONFIG.TITLE} · ${GLOBAL.SITE_NAME}`}</title>
 			<BaseCard>
 				<h1 className="mt-0 mb-4 text-title font-bold">
-					Privacy policy
+					{PRIVACY_CONFIG.TITLE}
 				</h1>
 				<p>
 					Trip Fotos is a learning project. This page explains what

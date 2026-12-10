@@ -7,12 +7,13 @@ import { MESSAGES_CONFIG, SENDER_STATUS } from '@/constants/travellers'
 
 import ConversationRow from '@/components/messages/conversation-row/ConversationRow'
 import { formatFullTime } from '@/utils/formatMessageTime'
+import { PATHS } from '@/constants/ui'
 
 const NOW = new Date(2026, 10, 10, 15, 0).getTime()
 
 const rowProps = {
 	id: 'conv-1',
-	to: '/messages/conv-1',
+	to: `${PATHS.MESSAGES}/conv-1`,
 	name: MOCK_PEOPLE.ANA.FULL_NAME,
 	status: SENDER_STATUS.TRAVELLER,
 	lastMessage: 'See you in Lisbon',

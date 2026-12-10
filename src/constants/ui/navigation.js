@@ -12,9 +12,14 @@ export const NAVIGATION = Object.freeze({
 })
 
 export const PAGE_NOT_FOUND_CONFIG = Object.freeze({
+	DOCUMENT_TITLE: 'Page not found',
 	TITLE: 'This page is not available.',
 	TEXT: 'The link may be old, or the trip may have been removed.',
 	TRAVELLERS_LABEL: 'Go to Travellers',
+})
+
+export const PRIVACY_CONFIG = Object.freeze({
+	TITLE: 'Privacy policy',
 })
 
 export const APP_ERROR_CONFIG = Object.freeze({

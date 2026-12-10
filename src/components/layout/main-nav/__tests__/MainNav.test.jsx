@@ -5,7 +5,7 @@ import { Provider } from 'react-redux'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import configureTestStore from '@/testUtils/configureTestStore'
 
-import { PATHS } from '@/constants/ui'
+import { NAVIGATION, PATHS } from '@/constants/ui'
 
 import authenticationReducer from '@/store/slices/authenticationSlice'
 import travellersReducer from '@/store/slices/travellersSlice'
@@ -70,7 +70,8 @@ const renderNav = ({
 	return store
 }
 
-const mainNav = () => screen.getByRole('navigation', { name: 'Main' })
+const mainNav = () =>
+	screen.getByRole('navigation', { name: NAVIGATION.MAIN_LABEL })
 
 describe('<MainNav />', () => {
 	beforeEach(() => {
@@ -83,7 +84,9 @@ describe('<MainNav />', () => {
 
 			expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
 			expect(
-				screen.queryByRole('button', { name: /^Account/ }),
+				screen.queryByRole('button', {
+					name: new RegExp(`^${NAVIGATION.ACCOUNT_FALLBACK}`),
+				}),
 			).not.toBeInTheDocument()
 		})
 
@@ -92,9 +95,9 @@ describe('<MainNav />', () => {
 
 			const links = within(mainNav()).getAllByRole('link')
 			expect(links.map((link) => link.textContent)).toEqual([
-				'Travellers',
-				'Messages',
-				'My trip',
+				NAVIGATION.TRAVELLERS,
+				NAVIGATION.MESSAGES,
+				NAVIGATION.MY_TRIP,
 			])
 			expect(links[2]).toHaveAttribute(
 				'href',
@@ -110,17 +113,17 @@ describe('<MainNav />', () => {
 
 			const links = within(mainNav()).getAllByRole('link')
 			expect(links.map((link) => link.textContent)).toEqual([
-				'Travellers',
-				'Register',
+				NAVIGATION.TRAVELLERS,
+				NAVIGATION.REGISTER,
 			])
 			expect(links[1]).toHaveAttribute('href', PATHS.REGISTER)
 		})
 
 		it.each([
-			[PATHS.TRAVELLERS, 'Travellers'],
-			[PATHS.MESSAGES, 'Messages'],
-			[`${PATHS.TRAVELLERS}/${USER_ID}`, 'My trip'],
-			[`${PATHS.TRAVELLERS}/${USER_ID}/edit`, 'My trip'],
+			[PATHS.TRAVELLERS, NAVIGATION.TRAVELLERS],
+			[PATHS.MESSAGES, NAVIGATION.MESSAGES],
+			[`${PATHS.TRAVELLERS}/${USER_ID}`, NAVIGATION.MY_TRIP],
+			[`${PATHS.TRAVELLERS}/${USER_ID}/edit`, NAVIGATION.MY_TRIP],
 		])('marks only the current page on %s', (path, current) => {
 			renderNav({ path })
 
@@ -162,7 +165,9 @@ describe('<MainNav />', () => {
 			renderNav()
 
 			expect(
-				screen.getByRole('button', { name: 'Account, Ada Lovelace' }),
+				screen.getByRole('button', {
+					name: NAVIGATION.ACCOUNT_LABEL(MOCK_PEOPLE.ADA.FULL_NAME),
+				}),
 			).toHaveAttribute('aria-expanded', 'false')
 		})
 	})
@@ -173,9 +178,13 @@ describe('<MainNav />', () => {
 			renderNav({ useLogout: () => handleLogOut })
 
 			fireEvent.click(
-				screen.getByRole('button', { name: 'Account, Ada Lovelace' }),
+				screen.getByRole('button', {
+					name: NAVIGATION.ACCOUNT_LABEL(MOCK_PEOPLE.ADA.FULL_NAME),
+				}),
 			)
-			fireEvent.click(screen.getByRole('button', { name: 'Log out' }))
+			fireEvent.click(
+				screen.getByRole('button', { name: NAVIGATION.LOG_OUT }),
+			)
 
 			expect(handleLogOut).toHaveBeenCalledOnce()
 		})

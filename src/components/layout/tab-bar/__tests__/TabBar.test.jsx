@@ -158,7 +158,7 @@ describe('<TabBar />', () => {
 		renderTabBar({ messages: [mockConversationSummary('m1', false)] })
 
 		expect(screen.queryByTestId(TAB_BAR.UNREAD)).not.toBeInTheDocument()
-		expect(screen.getByRole('link', { name: 'Messages' })).toBe(
+		expect(screen.getByRole('link', { name: NAVIGATION.MESSAGES })).toBe(
 			screen.getByTestId(TAB_BAR.MESSAGES),
 		)
 	})

@@ -12,7 +12,7 @@ import {
 	MOCK_SHORT_TRIP_DATES,
 } from '@/constants/test'
 import { TRAVELLER_ITEM_CONFIG } from '@/constants/travellers'
-import { GLOBAL } from '@/constants/ui'
+import { GLOBAL, PATHS } from '@/constants/ui'
 
 import PublicTravellerItem from '@/components/travellers/public-traveller-item/PublicTravellerItem'
 
@@ -135,7 +135,9 @@ describe('<PublicTravellerItem />', () => {
 
 	it('names a photo after the traveller when it has no alt text', () => {
 		renderItem({ photos: [{ ...cover, alt: null }] })
-		expect(screen.getByAltText("Amara O.'s photo")).toBeInTheDocument()
+		expect(
+			screen.getByAltText(GLOBAL.IMAGE_ALT('Amara O.')),
+		).toBeInTheDocument()
 	})
 
 	it.each([
@@ -168,7 +170,7 @@ describe('<PublicTravellerItem />', () => {
 		})
 		expect(link).toHaveAttribute(
 			'href',
-			'/authentication?redirect=%2Ftravellers%2Fabc',
+			`${PATHS.AUTHENTICATION}?redirect=${encodeURIComponent(`${PATHS.TRAVELLERS}/abc`)}`,
 		)
 	})
 })

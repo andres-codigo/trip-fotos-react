@@ -8,6 +8,7 @@ import {
 	MOCK_PEOPLE,
 	MOCK_TRIP_DATES,
 } from '@/constants/test'
+import { TRAVELLER_ITEM_CONFIG } from '@/constants/travellers'
 import { VIEWPORTS } from '@/constants/config'
 import { GLOBAL } from '@/constants/ui'
 
@@ -99,7 +100,9 @@ describe('<TravellerSkeleton />', () => {
 					type="vienna"
 					title="Vienna"
 				/>
-				<BaseButton type="button">View trip</BaseButton>
+				<BaseButton type="button">
+					{TRAVELLER_ITEM_CONFIG.VIEW_LABEL}
+				</BaseButton>
 			</div>,
 		)
 		cy.get(TRAVELLER_SKELETON_SELECTORS.CHIP).then(($chip) => {
@@ -110,10 +113,11 @@ describe('<TravellerSkeleton />', () => {
 			)
 		})
 		cy.get(TRAVELLER_SKELETON_SELECTORS.BUTTON).then(($stub) => {
-			cy.contains('button', 'View trip').should(($button) =>
-				expect($stub[0].getBoundingClientRect().height).to.equal(
-					$button[0].getBoundingClientRect().height,
-				),
+			cy.contains('button', TRAVELLER_ITEM_CONFIG.VIEW_LABEL).should(
+				($button) =>
+					expect($stub[0].getBoundingClientRect().height).to.equal(
+						$button[0].getBoundingClientRect().height,
+					),
 			)
 		})
 	})

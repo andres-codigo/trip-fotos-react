@@ -9,10 +9,12 @@ import {
 } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 
-import { IMAGE } from '@/constants/test'
+import { IMAGE, MOCK_PEOPLE } from '@/constants/test'
 import { GLOBAL } from '@/constants/ui'
 
 import ImageGallery from '@/components/ui/image-gallery/ImageGallery'
+
+const NAME = MOCK_PEOPLE.ADA.FIRST_NAME
 
 vi.mock('react-dom', async () => {
 	const actual = await vi.importActual('react-dom')
@@ -39,7 +41,7 @@ const renderGallery = ({
 			<ul>
 				<ImageGallery
 					title="Turin by train"
-					name="Ada"
+					name={NAME}
 					urls={galleryUrls}
 					dimensions={dimensions}
 					thumbnails={thumbnails}
@@ -54,7 +56,9 @@ const renderGallery = ({
 
 const openAt = (position) =>
 	fireEvent.click(
-		screen.getAllByRole('button', { name: /View Ada/ })[position],
+		screen.getAllByRole('button', {
+			name: new RegExp(GLOBAL.IMAGE_VIEW_LABEL(NAME)),
+		})[position],
 	)
 
 const full = () => screen.getByTestId(IMAGE.FULL)
@@ -87,7 +91,10 @@ describe('<ImageGallery />', () => {
 		renderGallery({ alts: { 1: 'Charles Bridge at sunrise' } })
 		expect(
 			screen.getByRole('button', {
-				name: "View Ada's photo: Charles Bridge at sunrise",
+				name: GLOBAL.IMAGE_VIEW_LABEL(
+					NAME,
+					'Charles Bridge at sunrise',
+				),
 			}),
 		).toBeInTheDocument()
 
@@ -106,14 +113,19 @@ describe('<ImageGallery />', () => {
 				name: GLOBAL.IMAGE_GALLERY.NEXT_PHOTO,
 			}),
 		)
-		expect(full()).toHaveAttribute('alt', "Ada's photo 3")
+		expect(full()).toHaveAttribute(
+			'alt',
+			GLOBAL.IMAGE_ALT_NUMBERED(NAME, 3),
+		)
 		expect(screen.queryByTestId(IMAGE.CAPTION)).not.toBeInTheDocument()
 	})
 
 	it('renders one thumbnail per url and no dialog', () => {
 		renderGallery()
 		expect(
-			screen.getAllByRole('button', { name: /View Ada/ }),
+			screen.getAllByRole('button', {
+				name: new RegExp(GLOBAL.IMAGE_VIEW_LABEL(NAME)),
+			}),
 		).toHaveLength(3)
 		expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 	})
@@ -277,7 +289,9 @@ describe('<ImageGallery />', () => {
 
 	it('returns focus to the tile that opened it', async () => {
 		renderGallery()
-		const tile = screen.getAllByRole('button', { name: /View Ada/ })[1]
+		const tile = screen.getAllByRole('button', {
+			name: new RegExp(GLOBAL.IMAGE_VIEW_LABEL(NAME)),
+		})[1]
 		tile.focus()
 		fireEvent.click(tile)
 		fireEvent.click(
@@ -295,7 +309,9 @@ describe('<ImageGallery />', () => {
 
 		it('moves the photo with the finger and closes past the threshold, returning focus to the tile', async () => {
 			renderGallery()
-			const tile = screen.getAllByRole('button', { name: /View Ada/ })[1]
+			const tile = screen.getAllByRole('button', {
+				name: new RegExp(GLOBAL.IMAGE_VIEW_LABEL(NAME)),
+			})[1]
 			tile.focus()
 			fireEvent.click(tile)
 			const { stage, release } = swipe([

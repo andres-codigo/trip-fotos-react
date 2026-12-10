@@ -20,6 +20,7 @@ import {
 	MOCK_LEGACY_CITIES,
 	MOCK_PEOPLE,
 	MOCK_TRIP_DATES,
+	MOCK_ERROR_MESSAGES,
 } from '@/constants/test'
 
 import { ERROR_MESSAGES } from '@/constants/errors'
@@ -119,13 +120,17 @@ vi.mock('@/utils/errorHandler', () => ({
 // messagesSlice is imported via deleteTraveller and needs selectUserId and logout at load time
 vi.mock('./authenticationSlice', async () => {
 	const { createAction, createAsyncThunk } = await import('@reduxjs/toolkit')
+	const { AUTHENTICATION_ACTION_TYPES } = await import('@/constants/redux')
 	return {
 		authActions: {
 			clearUser: createAction('authentication/clearUser'),
 		},
 		getSessionToken: vi.fn(async () => MOCK_USER.TOKEN),
 		selectUserId: vi.fn(() => MOCK_USER.USER_ID),
-		logout: createAsyncThunk('authentication/logout', async () => {}),
+		logout: createAsyncThunk(
+			AUTHENTICATION_ACTION_TYPES.LOGOUT,
+			async () => {},
+		),
 	}
 })
 
@@ -1344,7 +1349,9 @@ describe('travellersSlice', () => {
 				[
 					'a network error',
 					() =>
-						fetch.mockRejectedValueOnce(new Error('Network Error')),
+						fetch.mockRejectedValueOnce(
+							new Error(API_ERROR_MESSAGE.NETWORK_ERROR),
+						),
 				],
 			])('should reject on %s', async (_, arrange) => {
 				arrange()
@@ -1716,7 +1723,9 @@ describe('travellersSlice', () => {
 				[
 					'a network error',
 					() =>
-						fetch.mockRejectedValueOnce(new Error('Network Error')),
+						fetch.mockRejectedValueOnce(
+							new Error(API_ERROR_MESSAGE.NETWORK_ERROR),
+						),
 					() => expect(handleApiError).toHaveBeenCalled(),
 				],
 			])('should reject when %s', async (_, arrange, check) => {
@@ -1984,14 +1993,12 @@ describe('travellersSlice', () => {
 
 		it('should reject with the handled error and keep the last list', async () => {
 			fetch.mockResolvedValueOnce(failing())
-			handleApiError.mockReturnValueOnce(
-				'Travellers could not be loaded.',
-			)
+			handleApiError.mockReturnValueOnce(MOCK_ERROR_MESSAGES.LOAD_FAILED)
 
 			const result = await store.dispatch(loadPublicTrips())
 
 			expect(result.meta.requestStatus).toBe('rejected')
-			expect(result.payload).toBe('Travellers could not be loaded.')
+			expect(result.payload).toBe(MOCK_ERROR_MESSAGES.LOAD_FAILED)
 			expect(selectPublicTrips(store.getState())).toEqual([])
 		})
 	})

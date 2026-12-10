@@ -540,7 +540,10 @@ describe('<TravellersList />', () => {
 				TEST_IDS.TRAVELLERS_LIST.CONTROLS,
 			)
 			expect(controls).toContainElement(
-				screen.getByRole('heading', { level: 1, name: 'Travellers' }),
+				screen.getByRole('heading', {
+					level: 1,
+					name: TRAVELLERS_LIST_CONFIG.TITLE,
+				}),
 			)
 			expect(controls).toContainElement(
 				screen.getByTestId(TEST_IDS.TRAVELLERS_LIST.REFRESH_BUTTON),

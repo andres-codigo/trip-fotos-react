@@ -8,11 +8,12 @@ import {
 import { SENDER_STATUS } from '@/constants/travellers'
 
 import ConversationList from '@/components/messages/conversation-list/ConversationList'
+import { PATHS } from '@/constants/ui'
 
 const conversations = [MOCK_PEOPLE.ANA.FULL_NAME, 'Ben Hart', 'Cleo Dias'].map(
 	(name, index) => ({
 		id: `conv-${index}`,
-		to: `/messages/conv-${index}`,
+		to: `${PATHS.MESSAGES}/conv-${index}`,
 		name,
 		status: SENDER_STATUS.TRAVELLER,
 		lastMessage: 'See you soon',

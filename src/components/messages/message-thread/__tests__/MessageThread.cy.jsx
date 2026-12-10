@@ -4,6 +4,7 @@ import {
 	MESSAGE_THREAD_SELECTORS,
 	MOCK_PEOPLE,
 } from '@/constants/test'
+import { MESSAGES_CONFIG } from '@/constants/travellers'
 
 import MessageThread from '@/components/messages/message-thread/MessageThread'
 
@@ -26,7 +27,7 @@ const mountThread = (props = {}) =>
 				messages={makeMessages(20, todayStart - 10 * 60 * 1000)}
 				userId="me"
 				otherName={MOCK_PEOPLE.ANA.FULL_NAME}
-				label="Conversation with Ana Lopes"
+				label={MESSAGES_CONFIG.THREAD_LABEL(MOCK_PEOPLE.ANA.FULL_NAME)}
 				className="min-h-0 flex-1"
 				{...props}
 			/>
@@ -75,7 +76,9 @@ describe('<MessageThread />', () => {
 							userId="me"
 							otherName={MOCK_PEOPLE.ANA.FULL_NAME}
 							newFromId="m5"
-							label="Conversation with Ana Lopes"
+							label={MESSAGES_CONFIG.THREAD_LABEL(
+								MOCK_PEOPLE.ANA.FULL_NAME,
+							)}
 							className="min-h-0 flex-1"
 						/>
 					</main>,
@@ -106,7 +109,9 @@ describe('<MessageThread />', () => {
 					messages={withLast(status)}
 					userId="me"
 					otherName={MOCK_PEOPLE.ANA.FULL_NAME}
-					label="Conversation with Ana Lopes"
+					label={MESSAGES_CONFIG.THREAD_LABEL(
+						MOCK_PEOPLE.ANA.FULL_NAME,
+					)}
 					className="min-h-0 flex-1"
 				/>
 			</main>
@@ -155,7 +160,9 @@ describe('<MessageThread />', () => {
 						userId="me"
 						otherName={MOCK_PEOPLE.ANA.FULL_NAME}
 						newFromId="m5"
-						label="Conversation with Ana Lopes"
+						label={MESSAGES_CONFIG.THREAD_LABEL(
+							MOCK_PEOPLE.ANA.FULL_NAME,
+						)}
 						className="min-h-0 flex-1"
 					/>
 				</main>

@@ -14,6 +14,7 @@ import { ACCESSIBILITY, GLOBAL, PAGE_LAYOUT, PATHS } from '@/constants/ui'
 import {
 	DISCARD_CHANGES_CONFIG,
 	TRAVELLER_REGISTRATION_SUCCESS_MESSAGE,
+	TRAVELLER_REGISTRATION_TEXT,
 } from '@/constants/travellers'
 
 import BaseCard from '@/components/ui/card/BaseCard'
@@ -26,7 +27,7 @@ import TravellerRegistrationForm from '@/components/forms/traveller-registration
 import VerifyEmailNote from '@/components/forms/verify-email-note/VerifyEmailNote'
 import { TEST_IDS } from '@/constants/test'
 
-const TITLE = 'Register as a traveller'
+const TITLE = TRAVELLER_REGISTRATION_TEXT.FORM_TITLE
 
 const Register = () => {
 	const dispatch = useDispatch()

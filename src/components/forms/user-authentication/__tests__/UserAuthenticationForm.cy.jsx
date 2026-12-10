@@ -1,5 +1,6 @@
 import { BrowserRouter } from 'react-router-dom'
 
+import { API_DATABASE } from '@/constants/api'
 import { AUTHENTICATION_FORM_SELECTORS as SELECTORS } from '@/constants/test'
 
 import UserAuthenticationForm from '@/components/forms/user-authentication/UserAuthenticationForm'
@@ -22,7 +23,7 @@ describe('<UserAuthenticationForm />', () => {
 				<UserAuthenticationForm
 					email={email}
 					password={password}
-					mode="login"
+					mode={API_DATABASE.AUTH_LOGIN_MODE}
 					onEmailChange={cy.stub()}
 					onPasswordChange={cy.stub()}
 					onSubmit={(event) => event?.preventDefault()}
@@ -40,7 +41,7 @@ describe('<UserAuthenticationForm />', () => {
 		render()
 		cy.checkA11y()
 
-		render({ mode: 'signup' })
+		render({ mode: API_DATABASE.AUTH_SIGNUP_MODE })
 		cy.checkA11y()
 	})
 

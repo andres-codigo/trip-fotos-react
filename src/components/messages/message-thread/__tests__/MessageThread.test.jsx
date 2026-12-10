@@ -73,7 +73,7 @@ describe('<MessageThread />', () => {
 		renderThread()
 
 		const region = screen.getByRole('region', {
-			name: 'Conversation with Ana Lopes',
+			name: MESSAGES_CONFIG.THREAD_LABEL(MOCK_PEOPLE.ANA.FULL_NAME),
 		})
 		expect(region.tagName).toBe('SECTION')
 		expect(region).toHaveAttribute('tabindex', '0')

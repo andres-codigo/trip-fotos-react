@@ -12,6 +12,7 @@ export const API_DATABASE = Object.freeze({
 			: import.meta.env.VITE_API_KEY,
 	AUTH_LOGIN_MODE: 'login',
 	AUTH_SIGNUP_MODE: 'signup',
+	AUTH_RESET_MODE: 'reset',
 
 	// DATABASE
 	BASE_URL:

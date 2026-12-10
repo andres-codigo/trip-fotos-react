@@ -18,7 +18,7 @@ const PageNotFound = () => {
 			className="mainContainer cardPage text-center"
 			data-cy={TEST_IDS.MAIN_CONTAINER}
 			data-cy-alt={TEST_IDS.PAGE_NOT_FOUND.CONTAINER}>
-			<title>{`Page not found · ${GLOBAL.SITE_NAME}`}</title>
+			<title>{`${PAGE_NOT_FOUND_CONFIG.DOCUMENT_TITLE} · ${GLOBAL.SITE_NAME}`}</title>
 			<BaseCard>
 				<h1 className="mt-0 mb-4 text-title font-bold">
 					{PAGE_NOT_FOUND_CONFIG.TITLE}

@@ -6,7 +6,13 @@ import { MemoryRouter } from 'react-router-dom'
 import configureTestStore from '@/testUtils/configureTestStore'
 
 import { MOCK_PEOPLE, MOCK_KEYS } from '@/constants/test'
-import { ACTION_CODE_ERRORS, AUTH_ACTION_CONFIG } from '@/constants/auth'
+import {
+	ACTION_CODE_ERRORS,
+	AUTH_ACTION_CONFIG,
+	AUTH_ACTION_MODES,
+	AUTH_FORM_CONFIG,
+} from '@/constants/auth'
+import { API_DATABASE } from '@/constants/api'
 import { ERROR_MESSAGES } from '@/constants/errors'
 import { ACCESSIBILITY, GLOBAL, PATHS } from '@/constants/ui'
 import { VALIDATION_MESSAGES } from '@/constants/validation'
@@ -106,10 +112,10 @@ const renderPage = ({ search, strict = false, ...state } = {}) => {
 	return render(strict ? <StrictMode>{page}</StrictMode> : page)
 }
 
-const verifyLink = `?mode=verifyEmail&oobCode=${CODE}`
-const resetLink = `?mode=resetPassword&oobCode=${CODE}`
-const changeLink = `?mode=verifyAndChangeEmail&oobCode=${CODE}`
-const recoverLink = `?mode=recoverEmail&oobCode=${CODE}`
+const verifyLink = `?mode=${AUTH_ACTION_MODES.VERIFY_EMAIL}&oobCode=${CODE}`
+const resetLink = `?mode=${AUTH_ACTION_MODES.RESET_PASSWORD}&oobCode=${CODE}`
+const changeLink = `?mode=${AUTH_ACTION_MODES.VERIFY_AND_CHANGE_EMAIL}&oobCode=${CODE}`
+const recoverLink = `?mode=${AUTH_ACTION_MODES.RECOVER_EMAIL}&oobCode=${CODE}`
 const NEW_EMAIL = 'ada.new@example.org'
 const VERIFIED_SIGNED_OUT = { signedIn: false, alreadyVerified: false }
 
@@ -147,14 +153,14 @@ describe('<AuthAction />', () => {
 
 	describe.each([
 		[
-			'verifyEmail',
+			AUTH_ACTION_MODES.VERIFY_EMAIL,
 			verifyLink,
 			'apply',
 			VERIFIED_SIGNED_OUT,
 			AUTH_ACTION_CONFIG.VERIFIED_TITLE,
 		],
 		[
-			'resetPassword',
+			AUTH_ACTION_MODES.RESET_PASSWORD,
 			resetLink,
 			'check',
 			EMAIL,
@@ -193,7 +199,7 @@ describe('<AuthAction />', () => {
 
 	describe('Invalid links', () => {
 		it.each([
-			['no code', '?mode=verifyEmail'],
+			['no code', `?mode=${AUTH_ACTION_MODES.VERIFY_EMAIL}`],
 			['no mode', `?oobCode=${CODE}`],
 			['an unknown mode', `?mode=signIn&oobCode=${CODE}`],
 		])(
@@ -480,7 +486,10 @@ describe('<AuthAction />', () => {
 				).toBeInTheDocument()
 				expect(
 					getLink(AUTH_ACTION_CONFIG.RESET_PASSWORD),
-				).toHaveAttribute('href', `${PATHS.AUTHENTICATION}?mode=reset`)
+				).toHaveAttribute(
+					'href',
+					`${PATHS.AUTHENTICATION}?${AUTH_FORM_CONFIG.MODE_PARAM}=${API_DATABASE.AUTH_RESET_MODE}`,
+				)
 			},
 		)
 
@@ -597,7 +606,7 @@ describe('<AuthAction />', () => {
 			)
 			expect(getLink(AUTH_ACTION_CONFIG.RESET_PASSWORD)).toHaveAttribute(
 				'href',
-				`${PATHS.AUTHENTICATION}?mode=reset`,
+				`${PATHS.AUTHENTICATION}?${AUTH_FORM_CONFIG.MODE_PARAM}=${API_DATABASE.AUTH_RESET_MODE}`,
 			)
 		})
 	})

@@ -41,7 +41,7 @@ import VerifyEmailInbox from '@/components/forms/verify-email/VerifyEmailInbox'
 import UserAuthenticationForm from '@/components/forms/user-authentication/UserAuthenticationForm'
 import { TEST_IDS } from '@/constants/test'
 
-const RESET_MODE = 'reset'
+const RESET_MODE = API_DATABASE.AUTH_RESET_MODE
 const RESET_IDLE = { status: REQUEST_STATUS.IDLE, error: '', sentTo: '' }
 const VERIFY_MODE = 'verify'
 const VERIFY_IDLE = {

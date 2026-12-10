@@ -5,6 +5,7 @@ import { BrowserRouter } from 'react-router-dom'
 import { API_DATABASE } from '@/constants/api'
 import { AUTH_FORM_CONFIG } from '@/constants/auth'
 import { MOCK_KEYS, TEST_IDS } from '@/constants/test'
+import { GLOBAL } from '@/constants/ui'
 
 import UserAuthenticationForm from '@/components/forms/user-authentication/UserAuthenticationForm'
 
@@ -42,16 +43,16 @@ describe('<UserAuthenticationForm />', () => {
 	it.each([
 		[
 			API_DATABASE.AUTH_LOGIN_MODE,
-			'Log in',
-			'Log in',
-			'New here? Create an account',
+			AUTH_FORM_CONFIG.LOGIN_TITLE,
+			AUTH_FORM_CONFIG.LOGIN_SUBMIT,
+			`${AUTH_FORM_CONFIG.TO_SIGNUP_PROMPT} ${AUTH_FORM_CONFIG.TO_SIGNUP}`,
 			'current-password',
 		],
 		[
 			API_DATABASE.AUTH_SIGNUP_MODE,
-			'Create an account',
-			'Create account',
-			'Already have an account? Log in',
+			AUTH_FORM_CONFIG.SIGNUP_TITLE,
+			AUTH_FORM_CONFIG.SIGNUP_SUBMIT,
+			`${AUTH_FORM_CONFIG.TO_LOGIN_PROMPT} ${AUTH_FORM_CONFIG.TO_LOGIN}`,
 			'new-password',
 		],
 	])(
@@ -63,14 +64,22 @@ describe('<UserAuthenticationForm />', () => {
 			expect(form).toHaveAttribute('novalidate')
 			expect(form).toHaveAttribute('aria-busy', 'false')
 			expect(form).toHaveAccessibleName(title)
-			expect(screen.getByText(/required/)).toBeInTheDocument()
-			;['Email', 'Password'].forEach((label) => {
+			expect(
+				screen.getByText(new RegExp(GLOBAL.REQUIRED_LEGEND)),
+			).toBeInTheDocument()
+			;[
+				AUTH_FORM_CONFIG.EMAIL_LABEL,
+				AUTH_FORM_CONFIG.PASSWORD_LABEL,
+			].forEach((label) => {
 				const input = field(label)
 				expect(input).toBeRequired()
 				expect(input).toHaveAttribute('aria-required', 'true')
 			})
-			expect(field('Email')).toHaveAttribute('autocomplete', 'email')
-			expect(field('Password')).toHaveAttribute(
+			expect(field(AUTH_FORM_CONFIG.EMAIL_LABEL)).toHaveAttribute(
+				'autocomplete',
+				'email',
+			)
+			expect(field(AUTH_FORM_CONFIG.PASSWORD_LABEL)).toHaveAttribute(
 				'autocomplete',
 				passwordAutocomplete,
 			)
@@ -86,9 +95,9 @@ describe('<UserAuthenticationForm />', () => {
 	it('gives the password rule up front only when creating an account', () => {
 		renderForm({ mode: API_DATABASE.AUTH_SIGNUP_MODE })
 
-		expect(field('Password')).toHaveAccessibleDescription(
-			AUTH_FORM_CONFIG.PASSWORD_HELP,
-		)
+		expect(
+			field(AUTH_FORM_CONFIG.PASSWORD_LABEL),
+		).toHaveAccessibleDescription(AUTH_FORM_CONFIG.PASSWORD_HELP)
 		expect(
 			screen.queryByRole('button', {
 				name: AUTH_FORM_CONFIG.FORGOT_PASSWORD,
@@ -99,7 +108,9 @@ describe('<UserAuthenticationForm />', () => {
 	it('offers Forgot password? on Log in, with no password rule', () => {
 		const { onForgotPassword, onSubmit } = renderForm()
 
-		expect(field('Password')).not.toHaveAttribute('aria-describedby')
+		expect(field(AUTH_FORM_CONFIG.PASSWORD_LABEL)).not.toHaveAttribute(
+			'aria-describedby',
+		)
 		fireEvent.click(
 			screen.getByRole('button', {
 				name: AUTH_FORM_CONFIG.FORGOT_PASSWORD,
@@ -113,8 +124,8 @@ describe('<UserAuthenticationForm />', () => {
 	it('reports a field being left', () => {
 		const { onEmailBlur, onPasswordBlur } = renderForm()
 
-		fireEvent.blur(field('Email'))
-		fireEvent.blur(field('Password'))
+		fireEvent.blur(field(AUTH_FORM_CONFIG.EMAIL_LABEL))
+		fireEvent.blur(field(AUTH_FORM_CONFIG.PASSWORD_LABEL))
 
 		expect(onEmailBlur).toHaveBeenCalledTimes(1)
 		expect(onPasswordBlur).toHaveBeenCalledTimes(1)
@@ -162,8 +173,8 @@ describe('<UserAuthenticationForm />', () => {
 	})
 
 	it.each([
-		['email', 'Email', 'Invalid email'],
-		['password', 'Password', 'Invalid password'],
+		['email', AUTH_FORM_CONFIG.EMAIL_LABEL, 'Invalid email'],
+		['password', AUTH_FORM_CONFIG.PASSWORD_LABEL, 'Invalid password'],
 	])(
 		'marks an invalid %s and links it to an alert with the message',
 		(id, label, message) => {
@@ -184,7 +195,11 @@ describe('<UserAuthenticationForm />', () => {
 			password: { value: '', isValid: false, message: '' },
 		})
 
-		expect(field('Email')).not.toHaveAttribute('aria-describedby')
-		expect(field('Password')).not.toHaveAttribute('aria-describedby')
+		expect(field(AUTH_FORM_CONFIG.EMAIL_LABEL)).not.toHaveAttribute(
+			'aria-describedby',
+		)
+		expect(field(AUTH_FORM_CONFIG.PASSWORD_LABEL)).not.toHaveAttribute(
+			'aria-describedby',
+		)
 	})
 })
