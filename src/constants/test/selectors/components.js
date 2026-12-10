@@ -23,6 +23,7 @@ import {
 	FILE_PREVIEW,
 	TRAVELLER_REGISTRATION_FORM,
 	FILTER_PILL,
+	REMOVABLE_PILL,
 	IMAGE,
 	INLINE_ALERT,
 	CONVERSATION_AVATAR,
@@ -62,6 +63,7 @@ import {
 	PHOTO_REORDER,
 	TRAVELLER_FILTER,
 	TRIP_TAGS_GROUP,
+	TRAVELLER_PROFILE_GROUP,
 	TRAVELLERS_WELCOME,
 	TRAVELLER_ITEM,
 	TRAVELLER_SKELETON,
@@ -338,6 +340,7 @@ export const TRAVELLER_DETAIL_SELECTORS = {
 	PHOTOS_HEADING: getByDataCy(TRAVELLER_DETAIL.PHOTOS_HEADING),
 	PROFILE: getByDataCy(TRAVELLER_DETAIL.PROFILE),
 	TRIP_DESCRIPTION: getByDataCy(TRAVELLER_DETAIL.TRIP_DESCRIPTION),
+	PROFILE_LINE: getByDataCy(TRAVELLER_DETAIL.PROFILE_LINE),
 	BADGES: getByDataCy(TRAVELLER_DETAIL.BADGES),
 	IMAGES_LIST: getByDataCy(TRAVELLER_DETAIL.IMAGES_LIST),
 	MESSAGE: getByDataCy(TRAVELLER_DETAIL.MESSAGE),
@@ -468,9 +471,20 @@ export const FILTER_PILL_SELECTORS = Object.fromEntries(
 	Object.entries(FILTER_PILL).map(([key, id]) => [key, getByDataCy(id)]),
 )
 
+export const REMOVABLE_PILL_SELECTORS = Object.fromEntries(
+	Object.entries(REMOVABLE_PILL).map(([key, id]) => [key, getByDataCy(id)]),
+)
+
 export const TRIP_TAGS_GROUP_SELECTORS = {
 	ROOT: getByDataCy(TRIP_TAGS_GROUP.ROOT),
 }
+
+export const TRAVELLER_PROFILE_GROUP_SELECTORS = Object.fromEntries(
+	Object.entries(TRAVELLER_PROFILE_GROUP).map(([key, id]) => [
+		key,
+		getByDataCy(id),
+	]),
+)
 
 export const AUTH_ACTION_PAGE_SELECTORS = Object.fromEntries(
 	Object.entries(AUTH_ACTION_PAGE).map(([key, id]) => [key, getByDataCy(id)]),

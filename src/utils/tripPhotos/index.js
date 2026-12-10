@@ -66,10 +66,10 @@ export const resolveCityId = (cityId, tripCityIds) =>
 			? cityId
 			: null
 
-// One name per photo, empty when it has none or its city has left the trip
+// One name per photo, empty when it has none or its city has left the trip; a one-city trip names none, as every photo is in that city
 export const toPhotoCityNames = (files, fileCities, cities = []) =>
 	Object.values(files ?? {}).map((_, index) => {
 		const cityId = fileCities?.[index]
 		const city = cities.find((item) => getCityId(item) === cityId)
-		return cityId && city ? formatCity(city) : ''
+		return cityId && city && cities.length > 1 ? formatCity(city) : ''
 	})

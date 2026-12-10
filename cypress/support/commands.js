@@ -112,7 +112,9 @@ Cypress.Commands.add(
 			{ method: 'GET', hostname: 'photon.komoot.io' },
 			{ statusCode: 200, body: response },
 		).as('citySearch')
-		cy.get(COMBOBOX_SELECTORS.INPUT).type(query)
+		cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.CITY_SEARCH)
+			.find(COMBOBOX_SELECTORS.INPUT)
+			.type(query)
 		cy.wait('@citySearch')
 		cy.get(COMBOBOX_SELECTORS.OPTION).first().click()
 		cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.SELECTED_CITY).should(
@@ -180,7 +182,7 @@ Cypress.Commands.add('assertTravellerPersisted', (uid, expected) => {
 		headers: { Authorization: 'Bearer owner' },
 	})
 		.its('body')
-		.should('include', expected)
+		.should('deep.include', expected)
 })
 
 ////

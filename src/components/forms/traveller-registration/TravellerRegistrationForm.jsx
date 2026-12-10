@@ -22,14 +22,17 @@ import LoadingAnnouncement from '@/components/ui/loading-announcement/LoadingAnn
 import ErrorSummary from '@/components/ui/form/error-summary/ErrorSummary'
 import RequiredLegend from '@/components/ui/form/required-legend/RequiredLegend'
 import ErrorMessage from '@/components/ui/error-message/ErrorMessage'
+import RemovablePill from '@/components/ui/removable-pill/RemovablePill'
 import AddFile from '@/components/forms/file-uploader/AddFile'
 import TripPhotos from '@/components/forms/trip-photos/TripPhotos'
 import PhotoReorder from '@/components/forms/photo-reorder/PhotoReorder'
 import TripTagFields from '@/components/forms/trip-tag-fields/TripTagFields'
+import TravellerProfileFields from '@/components/forms/traveller-profile-fields/TravellerProfileFields'
 
 import { renderVisuallyHiddenError } from '@/utils/form/errorUtils'
 import { cn } from '@/utils/cn'
 import { formatCity, getCityId } from '@/utils/formatCity'
+import { getProfileValues } from '@/utils/travellerProfile'
 import { getTripTagValues } from '@/utils/tripTags'
 import { formatTripDays, getTripLength, toIsoDate } from '@/utils/tripDates'
 import {
@@ -105,12 +108,14 @@ const TravellerRegistrationForm = ({
 		formData,
 		files,
 		tripTagValues,
+		profileValues,
 		handleInputChange,
 		handleInputBlur,
 		handleCityAdd,
 		handleCityRemove: removeTripCity,
 		handleFilesUpdated: onFilesUpdated,
 		handleTripTagsChange,
+		handleProfileChange,
 		submitHandler,
 	} = useTravellerRegistration(initialTraveller)
 
@@ -287,6 +292,7 @@ const TravellerRegistrationForm = ({
 	)
 
 	const initialCityIds = (initialTraveller?.cities ?? []).map(getCityId)
+	const initialProfile = getProfileValues(initialTraveller ?? {})
 	const isDirty =
 		formData[FIRST_NAME].value !== (initialTraveller?.firstName ?? '') ||
 		formData[LAST_NAME].value !== (initialTraveller?.lastName ?? '') ||
@@ -299,6 +305,7 @@ const TravellerRegistrationForm = ({
 			initialCityIds.join() ||
 		JSON.stringify(tripTagValues) !==
 			JSON.stringify(getTripTagValues(initialTraveller ?? {})) ||
+		JSON.stringify(profileValues) !== JSON.stringify(initialProfile) ||
 		files.length > 0 ||
 		removedUrls.length > 0 ||
 		photos.some(({ url, alt }) => (alts[url] ?? '') !== (alt ?? '')) ||
@@ -491,7 +498,9 @@ const TravellerRegistrationForm = ({
 						)}
 					</fieldset>
 
-					<div className="my-2">
+					<div
+						className="my-2"
+						data-cy={DATA_CY.CITY_SEARCH}>
 						<Combobox
 							id={CITIES}
 							label={CITY_SEARCH_TEXT.LABEL}
@@ -513,31 +522,23 @@ const TravellerRegistrationForm = ({
 								{formData[CITIES].value.map((city) => {
 									const name = formatCity(city)
 									return (
-										<li
+										<RemovablePill
 											key={getCityId(city)}
-											className="inline-flex items-center gap-1 rounded-pill bg-surface-accent py-1! pr-1! pl-3! text-accent-text"
-											data-cy={DATA_CY.SELECTED_CITY}>
-											<span>{name}</span>
-											<button
-												type="button"
-												className="size-7 cursor-pointer rounded-full border-0 bg-transparent text-[1.25rem] leading-none text-inherit hover:bg-surface"
-												aria-label={GLOBAL.REMOVE_CITY_LABEL(
-													name,
-												)}
-												onClick={() =>
-													handleCityRemove(
-														getCityId(city),
-													)
-												}
-												disabled={isLoading}
-												data-cy={
-													DATA_CY.SELECTED_CITY_REMOVE
-												}>
-												<span aria-hidden="true">
-													&times;
-												</span>
-											</button>
-										</li>
+											name={name}
+											removeLabel={GLOBAL.REMOVE_CITY_LABEL(
+												name,
+											)}
+											onRemove={() =>
+												handleCityRemove(
+													getCityId(city),
+												)
+											}
+											disabled={isLoading}
+											data-cy={DATA_CY.SELECTED_CITY}
+											removeDataCy={
+												DATA_CY.SELECTED_CITY_REMOVE
+											}
+										/>
 									)
 								})}
 							</ul>
@@ -553,6 +554,17 @@ const TravellerRegistrationForm = ({
 						value={tripTagValues}
 						onChange={handleTripTagsChange}
 						disabled={isLoading}
+						moreFields={
+							<TravellerProfileFields
+								value={profileValues}
+								onChange={handleProfileChange}
+								disabled={isLoading}
+							/>
+						}
+						hasMoreValues={Boolean(
+							initialProfile.homeCountry ||
+							initialProfile.languages.length,
+						)}
 						className="mt-4"
 					/>
 				</div>
@@ -592,7 +604,9 @@ const TravellerRegistrationForm = ({
 							<p
 								id={PHOTOS_HELP_ID}
 								className={cn(helpTextClasses, '-mt-2 mb-0')}>
-								{TRIP_PHOTOS_CONFIG.HELP}
+								{photoCityOptions.length
+									? TRIP_PHOTOS_CONFIG.HELP_WITH_CITY
+									: TRIP_PHOTOS_CONFIG.HELP}
 							</p>
 							{photosError && (
 								<ErrorMessage
@@ -706,6 +720,11 @@ TravellerRegistrationForm.propTypes = {
 			PropTypes.object,
 		]),
 		budget: PropTypes.string,
+		homeCountry: PropTypes.string,
+		languages: PropTypes.oneOfType([
+			PropTypes.arrayOf(PropTypes.string),
+			PropTypes.object,
+		]),
 	}),
 	title: PropTypes.string,
 	submitLabel: PropTypes.string,

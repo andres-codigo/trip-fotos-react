@@ -21,8 +21,19 @@ export const FILTER_PILL = Object.freeze({
 	CLEAR: 'filter-pill-clear',
 })
 
+export const REMOVABLE_PILL = Object.freeze({
+	ROOT: 'removable-pill',
+	REMOVE: 'removable-pill-remove',
+})
+
 export const TRIP_TAGS_GROUP = Object.freeze({
 	ROOT: 'trip-tag-fields',
+})
+
+export const TRAVELLER_PROFILE_GROUP = Object.freeze({
+	COUNTRY_PILL: 'traveller-profile-country-pill',
+	LANGUAGE_PILL: 'traveller-profile-language-pill',
+	PILL_REMOVE: 'traveller-profile-pill-remove',
 })
 
 export const BUTTON = Object.freeze({
@@ -253,6 +264,7 @@ export const TRAVELLER_DETAIL = Object.freeze({
 	PROFILE: 'traveller-detail-profile',
 	TRIP_DESCRIPTION: 'traveller-detail-trip-description',
 	TRIP: 'traveller-detail-trip',
+	PROFILE_LINE: 'traveller-detail-profile-line',
 	BADGES: 'traveller-detail-badges',
 	TRIP_TAGS: 'traveller-detail-trip-tags',
 	IMAGES_LIST: 'traveller-detail-images',
@@ -287,6 +299,7 @@ export const TRAVELLER_REGISTRATION_FORM = Object.freeze({
 	TRIP_START_INPUT: 'trip-start-input',
 	TRIP_END_INPUT: 'trip-end-input',
 	TRIP_LENGTH: 'trip-length',
+	CITY_SEARCH: 'city-search',
 	SELECTED_CITY: 'selected-city',
 	SELECTED_CITY_REMOVE: 'selected-city-remove',
 	PHOTOS_SECTION: 'traveller-photos-section',

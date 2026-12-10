@@ -13,9 +13,11 @@ import {
 	ERROR_SUMMARY,
 	FILE_DROP,
 	MOCK_CITIES,
+	MOCK_TRAVELLER_PROFILE,
 	MOCK_TRAVELLERS,
 	PHOTO_REORDER,
 	REQUIRED_LEGEND,
+	TRAVELLER_PROFILE_GROUP,
 	TRAVELLER_REGISTRATION_FORM,
 	TRIP_PHOTOS,
 	UI_TEXT,
@@ -25,6 +27,8 @@ import {
 	CITY_SEARCH_STATUS,
 	EDIT_TRIP_CONFIG,
 	TRAVELLER_ITEM_CONFIG,
+	TRAVELLER_PROFILE_CONFIG,
+	TRAVELLER_PROFILE_FIELDS,
 	TRAVELLER_REGISTRATION_CITIES,
 	TRAVELLER_REGISTRATION_FIELDS,
 	TRAVELLER_REGISTRATION_IDS,
@@ -33,6 +37,7 @@ import {
 	TRIP_PHOTOS_CONFIG,
 	TRIP_TAG_FIELDS,
 	TRIP_TAGS,
+	TRIP_TAGS_CONFIG,
 } from '@/constants/travellers'
 import { TRIP_LIMITS, VALIDATION_MESSAGES } from '@/constants/validation'
 
@@ -94,12 +99,14 @@ describe('<TravellerRegistrationForm />', () => {
 		},
 		files: [],
 		tripTagValues: { whoWith: null, tripKinds: [], budget: null },
+		profileValues: { homeCountry: null, languages: [] },
 		handleInputChange: vi.fn(),
 		handleInputBlur: vi.fn(),
 		handleCityAdd: vi.fn(),
 		handleCityRemove: vi.fn(),
 		handleFilesUpdated: vi.fn(),
 		handleTripTagsChange: vi.fn(),
+		handleProfileChange: vi.fn(),
 		submitHandler:
 			(onSuccess, { isExtraValid = true, onInvalid } = {}) =>
 			(e) => {
@@ -854,6 +861,24 @@ describe('<TravellerRegistrationForm />', () => {
 				])
 			})
 
+			it.each([
+				['one city', [PRAGUE], TRIP_PHOTOS_CONFIG.HELP],
+				[
+					'two cities',
+					[PRAGUE, TOKYO],
+					TRIP_PHOTOS_CONFIG.HELP_WITH_CITY,
+				],
+			])(
+				'gives the uploader the hint for a trip with %s',
+				(_, cities, help) => {
+					withCities(cities)
+					renderEdit()
+					expect(
+						screen.getByTestId(FILE_DROP.INPUT),
+					).toHaveAccessibleDescription(help)
+				},
+			)
+
 			it('shows no select for a trip with one city and gives every photo that city', () => {
 				withCities([PRAGUE])
 				renderEdit()
@@ -1148,6 +1173,73 @@ describe('<TravellerRegistrationForm />', () => {
 			expect(
 				mockHookReturnValue.handleTripTagsChange,
 			).toHaveBeenCalledWith(TRIP_TAG_FIELDS.WHO_WITH, TRIP_TAGS.SOLO.id)
+		})
+	})
+
+	describe('Home country and languages', () => {
+		const moreButton = () =>
+			screen.getByRole('button', {
+				name: (name) =>
+					[
+						TRIP_TAGS_CONFIG.MORE_DETAILS,
+						TRIP_TAGS_CONFIG.FEWER_DETAILS,
+					].includes(name),
+			})
+
+		it('sits in the folded part of the group, closed on Register, and passes picks to the hook', () => {
+			render(<TravellerRegistrationForm onSubmit={mockOnSubmit} />)
+			expect(moreButton()).toHaveAttribute('aria-expanded', 'false')
+
+			fireEvent.click(moreButton())
+			const languages = screen.getByRole('combobox', {
+				name: TRAVELLER_PROFILE_CONFIG.LANGUAGES_LABEL,
+			})
+			fireEvent.change(languages, { target: { value: 'Spa' } })
+			fireEvent.click(screen.getByRole('option', { name: 'Spanish' }))
+
+			expect(
+				mockHookReturnValue.handleProfileChange,
+			).toHaveBeenCalledWith(TRAVELLER_PROFILE_FIELDS.LANGUAGES, ['es'])
+		})
+
+		it('starts open on Edit when the trip has a home country or languages', () => {
+			useTravellerRegistration.mockReturnValue({
+				...mockHookReturnValue,
+				profileValues: MOCK_TRAVELLER_PROFILE,
+			})
+			render(
+				<TravellerRegistrationForm
+					onSubmit={mockOnSubmit}
+					initialTraveller={{
+						...TRAVELLER,
+						...MOCK_TRAVELLER_PROFILE,
+					}}
+				/>,
+			)
+
+			expect(moreButton()).toHaveAttribute('aria-expanded', 'true')
+			expect(
+				screen.getByTestId(TRAVELLER_PROFILE_GROUP.COUNTRY_PILL),
+			).toBeVisible()
+		})
+
+		it('reports a picked home country as a change', () => {
+			const onDirtyChange = vi.fn()
+			useTravellerRegistration.mockReturnValue({
+				...mockHookReturnValue,
+				profileValues: {
+					homeCountry: MOCK_TRAVELLER_PROFILE.homeCountry,
+					languages: [],
+				},
+			})
+			render(
+				<TravellerRegistrationForm
+					onSubmit={mockOnSubmit}
+					onDirtyChange={onDirtyChange}
+				/>,
+			)
+
+			expect(onDirtyChange.mock.lastCall[0]).toBe(true)
 		})
 	})
 

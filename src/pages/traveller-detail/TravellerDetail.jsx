@@ -19,6 +19,7 @@ import {
 import { formatCity, getCityId } from '@/utils/formatCity'
 import { conversationId } from '@/utils/conversationId'
 import { toPhotoCityNames } from '@/utils/tripPhotos'
+import { formatProfileLine } from '@/utils/travellerProfile'
 import { getTripTags } from '@/utils/tripTags'
 
 import { selectUserId } from '@/store/slices/authenticationSlice'
@@ -210,9 +211,11 @@ const TravellerDetail = () => {
 								tripStart={traveller.tripStart}
 								tripEnd={traveller.tripEnd}
 								daysInCity={traveller.daysInCity}
+								profileLine={formatProfileLine(traveller)}
 								nameDataCy={TRAVELLER_DETAIL.NAME}
 								titleDataCy={TRAVELLER_DETAIL.TITLE}
 								tripDataCy={TRAVELLER_DETAIL.TRIP}
+								profileDataCy={TRAVELLER_DETAIL.PROFILE_LINE}
 							/>
 							<section data-cy={TRAVELLER_DETAIL.PROFILE}>
 								<p

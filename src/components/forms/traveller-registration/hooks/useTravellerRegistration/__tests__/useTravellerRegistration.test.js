@@ -1,7 +1,12 @@
 import { renderHook, act } from '@testing-library/react'
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
 
-import { MOCK_CITIES, MOCK_TRAVELLERS, MOCK_TRIP_TAGS } from '@/constants/test'
+import {
+	MOCK_CITIES,
+	MOCK_TRAVELLER_PROFILE,
+	MOCK_TRAVELLERS,
+	MOCK_TRIP_TAGS,
+} from '@/constants/test'
 import { TRIP_LIMITS, VALIDATION_MESSAGES } from '@/constants/validation'
 
 import useTravellerRegistration from '@/components/forms/traveller-registration/hooks/useTravellerRegistration'
@@ -294,6 +299,8 @@ describe('useTravellerRegistration', () => {
 			whoWith: null,
 			tripKinds: [],
 			budget: null,
+			homeCountry: null,
+			languages: [],
 			files: [],
 		})
 
@@ -423,6 +430,53 @@ describe('useTravellerRegistration', () => {
 					tripKinds: [TRIP_TAGS.HIKING.id],
 					budget: null,
 				}),
+			)
+		})
+	})
+
+	describe('Home country and languages', () => {
+		it('starts from the trip being edited, or empty', () => {
+			const { result: edited } = renderHook(() =>
+				useTravellerRegistration({ ...MOCK_TRAVELLER_PROFILE }),
+			)
+			const { result: blank } = renderHook(() =>
+				useTravellerRegistration(),
+			)
+
+			expect(edited.current.profileValues).toEqual(MOCK_TRAVELLER_PROFILE)
+			expect(blank.current.profileValues).toEqual({
+				homeCountry: null,
+				languages: [],
+			})
+		})
+
+		it('submits what was picked', () => {
+			const { result } = renderHook(() =>
+				useTravellerRegistration({
+					...MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE,
+					cities: [MOCK_CITIES.TOKYO],
+				}),
+			)
+			const onSuccess = vi.fn()
+
+			act(() => {
+				result.current.handleProfileChange(
+					'homeCountry',
+					MOCK_TRAVELLER_PROFILE.homeCountry,
+				)
+				result.current.handleProfileChange(
+					'languages',
+					MOCK_TRAVELLER_PROFILE.languages,
+				)
+			})
+			act(() => {
+				result.current.submitHandler(onSuccess)({
+					preventDefault: vi.fn(),
+				})
+			})
+
+			expect(onSuccess).toHaveBeenCalledWith(
+				expect.objectContaining(MOCK_TRAVELLER_PROFILE),
 			)
 		})
 	})

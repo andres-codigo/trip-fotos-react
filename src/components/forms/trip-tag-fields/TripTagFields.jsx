@@ -60,10 +60,14 @@ const TripTagFields = ({
 	onChange,
 	disabled = false,
 	idPrefix = 'trip-tags',
+	moreFields = null,
+	hasMoreValues = false,
 	className,
 }) => {
-	// Open at first render for a trip saved with a budget, so its pick is in view
-	const [isMoreOpen, setIsMoreOpen] = useState(Boolean(value[BUDGET]))
+	// Open at first render for a trip saved with anything in the fold, so it is in view
+	const [isMoreOpen, setIsMoreOpen] = useState(
+		Boolean(value[BUDGET]) || hasMoreValues,
+	)
 
 	const helpId = `${idPrefix}-help`
 	const moreId = `${idPrefix}-more`
@@ -124,13 +128,15 @@ const TripTagFields = ({
 			</BaseButton>
 			<div
 				id={moreId}
-				hidden={!isMoreOpen}>
+				hidden={!isMoreOpen}
+				className={cn(isMoreOpen && 'flex flex-col gap-4')}>
 				<ChoiceGroup
 					field={BUDGET}
 					selectedIds={value[BUDGET] ? [value[BUDGET]] : []}
 					onPick={pickOne(BUDGET)}
 					{...groupProps}
 				/>
+				{moreFields}
 			</div>
 		</fieldset>
 	)
@@ -145,6 +151,8 @@ TripTagFields.propTypes = {
 	onChange: PropTypes.func.isRequired,
 	disabled: PropTypes.bool,
 	idPrefix: PropTypes.string,
+	moreFields: PropTypes.node,
+	hasMoreValues: PropTypes.bool,
 	className: PropTypes.string,
 }
 

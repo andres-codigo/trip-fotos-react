@@ -23,6 +23,7 @@ import {
 	CHANGE_EMAIL_FORM_SELECTORS,
 	CHANGE_PASSWORD_FORM_SELECTORS,
 	COMBOBOX_SELECTORS,
+	TRAVELLER_PROFILE_GROUP_SELECTORS,
 	COMMON_SELECTORS,
 	CONVERSATION_ROW_SELECTORS,
 	CONVERSATION_SKELETON_SELECTORS,
@@ -81,8 +82,10 @@ import {
 import {
 	EDIT_TRIP_CONFIG,
 	MESSAGES_CONFIG,
+	TRAVELLER_PROFILE_CONFIG,
 	TRAVELLER_REGISTRATION_SUCCESS_MESSAGE,
 	TRIP_PHOTOS_CONFIG,
+	TRIP_TAGS_CONFIG,
 } from '../../src/constants/travellers'
 
 import { hasSdkSession, performLogin } from '../support/utils/authHelpers'
@@ -2614,7 +2617,9 @@ describe(`UI check capture (${LABEL})`, () => {
 				cy.get(ERROR_SUMMARY_SELECTORS.LINK).first().click()
 				cy.get(FIRST_NAME_INPUT).should('have.focus')
 				cy.get(ERROR_SUMMARY_SELECTORS.LINK).eq(6).click()
-				cy.get(COMBOBOX_SELECTORS.INPUT).should('have.focus')
+				cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.CITY_SEARCH)
+					.find(COMBOBOX_SELECTORS.INPUT)
+					.should('have.focus')
 				shot(`register-errors-cities-link-${width}`)
 
 				cy.get(FILE_UPLOADER_SELECTORS.FILE_DROP_INPUT).selectFile(
@@ -2705,6 +2710,38 @@ describe(`UI check capture (${LABEL})`, () => {
 					.select('Prague, Czechia')
 				freezeAnimation()
 				shot(`register-photo-city-${width}`)
+			})
+		})
+
+		capture('register-profile', () => {
+			eachWidth((width) => {
+				visit(PATHS.REGISTER)
+				cy.contains('button', TRIP_TAGS_CONFIG.MORE_DETAILS).click()
+				cy.contains(
+					'label',
+					TRAVELLER_PROFILE_CONFIG.HOME_COUNTRY_LABEL,
+				).click()
+				cy.focused().type('Sw{downArrow}')
+				cy.get(COMBOBOX_SELECTORS.OPTION).should('have.length', 2)
+				freezeAnimation()
+				shot(`register-profile-search-${width}`)
+
+				cy.focused().type('{enter}')
+				cy.contains(
+					'label',
+					TRAVELLER_PROFILE_CONFIG.LANGUAGES_LABEL,
+				).click()
+				cy.focused().type('Swed{downArrow}{enter}')
+				cy.focused().type('Eng{downArrow}{enter}')
+				cy.get(TRAVELLER_PROFILE_GROUP_SELECTORS.LANGUAGE_PILL).should(
+					'have.length',
+					2,
+				)
+				forcePseudo(
+					`${TRAVELLER_PROFILE_GROUP_SELECTORS.COUNTRY_PILL} ${TRAVELLER_PROFILE_GROUP_SELECTORS.PILL_REMOVE}`,
+					['focus', 'focus-visible'],
+				)
+				shot(`register-profile-picked-${width}`)
 			})
 		})
 

@@ -192,6 +192,10 @@ export const CAPTURES = {
 		title: 'captures the city select on a new photo row on Register',
 		areas: ['register'],
 	},
+	'register-profile': {
+		title: 'captures the home country search and the picked country and language pills on Register',
+		areas: ['register'],
+	},
 	'register-reorder': {
 		title: 'captures reordering new files on the register page',
 		areas: ['register'],
