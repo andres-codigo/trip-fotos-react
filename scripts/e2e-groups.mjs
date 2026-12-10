@@ -19,7 +19,7 @@ export const SPEC_SECONDS = {
 	'cypress/e2e/pages/Privacy.cy.js': 1,
 	'cypress/e2e/pages/Register.cy.js': 18,
 	'cypress/e2e/pages/TravellerDetail.cy.js': 4,
-	'cypress/e2e/pages/Travellers.cy.js': 22,
+	'cypress/e2e/pages/Travellers.cy.js': 23,
 }
 
 // A spec with no recorded time still runs, weighted like an average one
