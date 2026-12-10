@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
+import { MOCK_NEW_YEAR_TRIP_DATES, MOCK_TRIP_DATES } from '@/constants/test'
 import TripSummary from '@/components/travellers/trip-summary/TripSummary'
 
 const DATA_CY = 'trip-summary-test'
@@ -17,7 +18,10 @@ const getSummary = () => screen.getByTestId(DATA_CY)
 
 describe('<TripSummary />', () => {
 	it('shows a same-month range and the trip length', () => {
-		renderSummary({ tripStart: '2025-03-12', tripEnd: '2025-03-19' })
+		renderSummary({
+			tripStart: MOCK_TRIP_DATES.START,
+			tripEnd: MOCK_TRIP_DATES.END,
+		})
 
 		expect(getSummary()).toHaveTextContent(
 			/^Trip: 12–19 Mar 2025, ·8 days$/,
@@ -30,13 +34,19 @@ describe('<TripSummary />', () => {
 	})
 
 	it('hides the separator from screen readers', () => {
-		renderSummary({ tripStart: '2025-03-12', tripEnd: '2025-03-19' })
+		renderSummary({
+			tripStart: MOCK_TRIP_DATES.START,
+			tripEnd: MOCK_TRIP_DATES.END,
+		})
 
 		expect(screen.getByText('·')).toHaveAttribute('aria-hidden', 'true')
 	})
 
 	it('shows both years for a range that crosses a year', () => {
-		renderSummary({ tripStart: '2024-12-28', tripEnd: '2025-01-03' })
+		renderSummary({
+			tripStart: MOCK_NEW_YEAR_TRIP_DATES.START,
+			tripEnd: MOCK_NEW_YEAR_TRIP_DATES.END,
+		})
 
 		expect(getSummary()).toHaveTextContent(
 			/^Trip: 28 Dec 2024 – 3 Jan 2025, ·7 days$/,
@@ -44,7 +54,10 @@ describe('<TripSummary />', () => {
 	})
 
 	it('shows "1 day" for a day trip', () => {
-		renderSummary({ tripStart: '2025-03-12', tripEnd: '2025-03-12' })
+		renderSummary({
+			tripStart: MOCK_TRIP_DATES.START,
+			tripEnd: MOCK_TRIP_DATES.START,
+		})
 
 		expect(getSummary()).toHaveTextContent(/^Trip: 12 Mar 2025, ·1 day$/)
 	})
@@ -72,7 +85,10 @@ describe('<TripSummary />', () => {
 	})
 
 	it('starts with a visually hidden "Trip:" prefix', () => {
-		renderSummary({ tripStart: '2025-03-12', tripEnd: '2025-03-19' })
+		renderSummary({
+			tripStart: MOCK_TRIP_DATES.START,
+			tripEnd: MOCK_TRIP_DATES.END,
+		})
 
 		expect(screen.getByText('Trip:')).toHaveClass('sr-only')
 	})

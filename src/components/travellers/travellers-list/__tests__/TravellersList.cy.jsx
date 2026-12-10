@@ -5,6 +5,9 @@ import {
 	PULL_TO_REFRESH_INDICATOR_SELECTORS,
 	TRAVELLER_ITEM_SELECTORS,
 	TRAVELLERS_LIST_SELECTORS,
+	MOCK_LEGACY_CITIES,
+	MOCK_PEOPLE,
+	MOCK_TRIP_TEXT,
 } from '@/constants/test'
 
 import TravellersList from '@/components/travellers/travellers-list/TravellersList'
@@ -17,8 +20,8 @@ const USER_ID = 'me'
 
 const record = (firstName, cities) => ({
 	firstName,
-	lastName: 'Lovelace',
-	tripDescription: 'Loves analytical engines.',
+	lastName: MOCK_PEOPLE.ADA.LAST_NAME,
+	tripDescription: MOCK_TRIP_TEXT.DESCRIPTION,
 	daysInCity: 7,
 	cities,
 	files: [],
@@ -26,8 +29,8 @@ const record = (firstName, cities) => ({
 })
 
 const onServer = {
-	ada: record('Ada', ['tokyo']),
-	grace: record('Grace', ['prague']),
+	ada: record(MOCK_PEOPLE.ADA.FIRST_NAME, [MOCK_LEGACY_CITIES.TOKYO.id]),
+	grace: record(MOCK_PEOPLE.GRACE.FIRST_NAME, [MOCK_LEGACY_CITIES.PRAGUE.id]),
 }
 
 const listed = Object.entries(onServer).map(([id, traveller]) => ({
@@ -66,7 +69,7 @@ const alreadyLoaded = (overrides = {}) => ({
 // Six travellers, one with a long description, so a row has cards of different natural heights
 const gridTravellers = ['a', 'b', 'c', 'd', 'e', 'f'].map((id, index) => ({
 	id,
-	...record(`Traveller ${id.toUpperCase()}`, ['tokyo']),
+	...record(`Traveller ${id.toUpperCase()}`, [MOCK_LEGACY_CITIES.TOKYO.id]),
 	tripDescription:
 		index === 0
 			? 'A long trip description that runs over several lines so this card is naturally taller than the others in its row. '.repeat(
@@ -185,8 +188,15 @@ describe('<TravellersList />', () => {
 			...traveller,
 			cities:
 				index === 1
-					? ['tokyo', 'prague', 'vienna', 'krakow', 'lisbon', 'rome']
-					: ['tokyo'],
+					? [
+							MOCK_LEGACY_CITIES.TOKYO.id,
+							MOCK_LEGACY_CITIES.PRAGUE.id,
+							'vienna',
+							'krakow',
+							'lisbon',
+							'rome',
+						]
+					: [MOCK_LEGACY_CITIES.TOKYO.id],
 			files: photos(index === 2 ? 6 : 1),
 		}))
 		const tops = (row, selector) =>

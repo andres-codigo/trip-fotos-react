@@ -1,5 +1,6 @@
 import { API_DATABASE } from '../../api'
 import { MOCK_KEYS } from './mock-user'
+import { MOCK_TRIP_DATES } from './mock-travellers'
 
 // Error keys in the body of an Identity Toolkit response, which the Auth SDK turns into an auth/* code
 export const IDENTITY_TOOLKIT_ERRORS = Object.freeze({
@@ -15,8 +16,8 @@ export const MOCK_API_RESPONSES = {
 			lastName: 'Doe',
 			title: 'A week in the city',
 			tripDescription: 'Test description',
-			tripStart: '2025-03-12',
-			tripEnd: '2025-03-19',
+			tripStart: MOCK_TRIP_DATES.START,
+			tripEnd: MOCK_TRIP_DATES.END,
 			cities: ['City1'],
 			files: [],
 			registered: '2023-01-01',

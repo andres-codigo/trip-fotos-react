@@ -8,6 +8,7 @@ import {
 	MOCK_TRAVELLERS,
 	PHOTO_REORDER_SELECTORS,
 	TRAVELLER_REGISTRATION_FORM_SELECTORS,
+	MOCK_TRIP_DATES,
 } from '@/constants/test'
 import { TRIP_PHOTOS_CONFIG } from '@/constants/travellers'
 import { VALIDATION_MESSAGES } from '@/constants/validation'
@@ -176,8 +177,8 @@ describe('<TravellerRegistrationForm />', () => {
 				(width) => {
 					cy.viewport(width, VIEWPORTS.DESKTOP.HEIGHT)
 					render()
-					cy.get(TRIP_START_INPUT).type('2025-03-19')
-					cy.get(TRIP_END_INPUT).type('2025-03-12').blur()
+					cy.get(TRIP_START_INPUT).type(MOCK_TRIP_DATES.END)
+					cy.get(TRIP_END_INPUT).type(MOCK_TRIP_DATES.START).blur()
 					cy.contains(
 						VALIDATION_MESSAGES.TRIP_END_BEFORE_START,
 					).should('be.visible')

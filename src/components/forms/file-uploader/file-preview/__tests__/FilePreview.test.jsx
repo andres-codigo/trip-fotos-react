@@ -1,7 +1,11 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 
-import { FILE_PREVIEW, MOCK_CITY_OPTIONS } from '@/constants/test'
+import {
+	FILE_PREVIEW,
+	MOCK_CITY_OPTIONS,
+	MOCK_PHOTO_ALTS,
+} from '@/constants/test'
 import { GLOBAL } from '@/constants/ui'
 import { FILE_UPLOAD } from '@/constants/validation'
 
@@ -139,10 +143,12 @@ describe('<FilePreview />', () => {
 		)
 		expect(field).toHaveAccessibleDescription(GLOBAL.PHOTO_ALT.HELP)
 
-		fireEvent.change(field, { target: { value: 'Charles Bridge' } })
+		fireEvent.change(field, {
+			target: { value: MOCK_PHOTO_ALTS.CHARLES_BRIDGE },
+		})
 		expect(onAltChange).toHaveBeenCalledWith(
 			expect.objectContaining({ id: IMAGE_FILE.id }),
-			'Charles Bridge',
+			MOCK_PHOTO_ALTS.CHARLES_BRIDGE,
 		)
 	})
 

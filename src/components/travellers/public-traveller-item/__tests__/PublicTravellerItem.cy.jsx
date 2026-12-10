@@ -5,6 +5,9 @@ import PublicTravellerItem from '@/components/travellers/public-traveller-item/P
 import {
 	COMMON_SELECTORS,
 	PUBLIC_TRAVELLER_ITEM_SELECTORS,
+	MOCK_LEGACY_CITIES,
+	MOCK_PEOPLE,
+	MOCK_SHORT_TRIP_DATES,
 } from '@/constants/test'
 import { VIEWPORTS } from '@/constants/config'
 
@@ -23,13 +26,13 @@ const mountItem = (photos, width = 600, tripExcerpt) =>
 			<ul style={{ width }}>
 				<PublicTravellerItem
 					id="abc"
-					firstName="Amara"
+					firstName={MOCK_PEOPLE.AMARA.FIRST_NAME}
 					lastInitial="O"
 					title="Lanterns and temples"
 					tripExcerpt={tripExcerpt}
-					tripStart="2024-03-05"
-					tripEnd="2024-03-11"
-					cities={['tokyo']}
+					tripStart={MOCK_SHORT_TRIP_DATES.START}
+					tripEnd={MOCK_SHORT_TRIP_DATES.END}
+					cities={[MOCK_LEGACY_CITIES.TOKYO.id]}
 					photos={photos}
 				/>
 			</ul>

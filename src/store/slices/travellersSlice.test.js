@@ -17,6 +17,9 @@ import {
 	MOCK_TRIP_TAGS,
 	MOCK_TIME,
 	MOCK_API_RESPONSES,
+	MOCK_LEGACY_CITIES,
+	MOCK_PEOPLE,
+	MOCK_TRIP_DATES,
 } from '@/constants/test'
 
 import { ERROR_MESSAGES } from '@/constants/errors'
@@ -407,7 +410,7 @@ describe('travellersSlice', () => {
 					name: 'test.jpg',
 					file: new Blob(),
 					alt: 'Lake Burley Griffin',
-					cityId: 'canberra',
+					cityId: MOCK_LEGACY_CITIES.CANBERRA.id,
 				},
 			],
 		}
@@ -439,7 +442,9 @@ describe('travellersSlice', () => {
 				// Trip length is worked out from the dates, so the old field is no longer written
 				const savedBody = savedRecord()
 				expect(savedBody.fileAlts).toEqual(['Lake Burley Griffin'])
-				expect(savedBody.fileCities).toEqual(['canberra'])
+				expect(savedBody.fileCities).toEqual([
+					MOCK_LEGACY_CITIES.CANBERRA.id,
+				])
 				expect(savedBody).toMatchObject({
 					tripStart: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.tripStart,
 					tripEnd: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.tripEnd,
@@ -1044,13 +1049,13 @@ describe('travellersSlice', () => {
 			files: [kept.url, removed.url],
 		}
 		const edit = {
-			firstName: 'Amara',
-			lastName: 'Okafor',
+			firstName: MOCK_PEOPLE.AMARA.FIRST_NAME,
+			lastName: MOCK_PEOPLE.AMARA.LAST_NAME,
 			title: 'Cherry blossom week',
 			tripDescription: 'Cherry blossom season.',
-			tripStart: '2025-03-12',
-			tripEnd: '2025-03-19',
-			cities: ['tokyo'],
+			tripStart: MOCK_TRIP_DATES.START,
+			tripEnd: MOCK_TRIP_DATES.END,
+			cities: [MOCK_LEGACY_CITIES.TOKYO.id],
 			files: [],
 			photos: [kept],
 			removedPhotos: [removed],
@@ -1108,14 +1113,14 @@ describe('travellersSlice', () => {
 					expect.objectContaining({ method: 'PATCH' }),
 				)
 				expect(savedBody()).toEqual({
-					firstName: 'Amara',
-					lastName: 'Okafor',
+					firstName: MOCK_PEOPLE.AMARA.FIRST_NAME,
+					lastName: MOCK_PEOPLE.AMARA.LAST_NAME,
 					title: 'Cherry blossom week',
 					tripDescription: 'Cherry blossom season.',
-					tripStart: '2025-03-12',
-					tripEnd: '2025-03-19',
+					tripStart: MOCK_TRIP_DATES.START,
+					tripEnd: MOCK_TRIP_DATES.END,
 					daysInCity: null,
-					cities: ['tokyo'],
+					cities: [MOCK_LEGACY_CITIES.TOKYO.id],
 					// No trip tags, home country or languages picked: null removes any the trip had
 					whoWith: null,
 					tripKinds: null,
@@ -1133,13 +1138,13 @@ describe('travellersSlice', () => {
 				expect(
 					savedUpdate()[`publicTrips/${MOCK_USER.USER_ID}`],
 				).toEqual({
-					firstName: 'Amara',
+					firstName: MOCK_PEOPLE.AMARA.FIRST_NAME,
 					lastInitial: 'O',
 					title: 'Cherry blossom week',
 					tripExcerpt: 'Cherry blossom season.',
-					cities: ['tokyo'],
-					tripStart: '2025-03-12',
-					tripEnd: '2025-03-19',
+					cities: [MOCK_LEGACY_CITIES.TOKYO.id],
+					tripStart: MOCK_TRIP_DATES.START,
+					tripEnd: MOCK_TRIP_DATES.END,
 					daysInCity: null,
 					photos: [
 						{
@@ -1195,7 +1200,7 @@ describe('travellersSlice', () => {
 					name: 'new.jpg',
 					file: new Blob(),
 					alt: 'Ueno Park',
-					cityId: 'tokyo',
+					cityId: MOCK_LEGACY_CITIES.TOKYO.id,
 				}
 
 				await testStore.dispatch(
@@ -1213,7 +1218,10 @@ describe('travellersSlice', () => {
 				// Descriptions line up with the photos, trimmed
 				expect(body.fileAlts).toEqual(['Ueno Park', 'Shibuya crossing'])
 				// Cities line up the same way, a photo with none saved as null
-				expect(body.fileCities).toEqual(['tokyo', null])
+				expect(body.fileCities).toEqual([
+					MOCK_LEGACY_CITIES.TOKYO.id,
+					null,
+				])
 				expect(body.files).toEqual([
 					'https://mock-url.com/image.jpg',
 					kept.url,
@@ -1261,13 +1269,13 @@ describe('travellersSlice', () => {
 					8,
 				)
 				expect(state.travellers[0]).toMatchObject({
-					firstName: 'Amara',
+					firstName: MOCK_PEOPLE.AMARA.FIRST_NAME,
 					files: [kept.url],
 				})
 				expect(state.travellers[1]).toEqual({ id: 'someone-else' })
-				expect(state.travellerName).toBe('Amara Okafor')
+				expect(state.travellerName).toBe(MOCK_PEOPLE.AMARA.FULL_NAME)
 				expect(updateProfile).toHaveBeenCalledWith(MOCK_AUTH_USER, {
-					displayName: 'Amara Okafor',
+					displayName: MOCK_PEOPLE.AMARA.FULL_NAME,
 				})
 			})
 		})
@@ -1602,7 +1610,7 @@ describe('travellersSlice', () => {
 					reducer: { travellers: travellersReducer },
 					preloadedState: {
 						travellers: {
-							travellerName: 'Amara Okafor',
+							travellerName: MOCK_PEOPLE.AMARA.FULL_NAME,
 							isTraveller: true,
 							travellers: [{ id: MOCK_USER.USER_ID, files }],
 							selectedTraveller: null,
@@ -1815,8 +1823,8 @@ describe('travellersSlice', () => {
 				const json = (value) => okJson(value)
 				global.fetch
 					.mockResolvedValueOnce(json({ firstName: true }))
-					.mockResolvedValueOnce(json('Ada'))
-					.mockResolvedValueOnce(json('Lovelace'))
+					.mockResolvedValueOnce(json(MOCK_PEOPLE.ADA.FIRST_NAME))
+					.mockResolvedValueOnce(json(MOCK_PEOPLE.ADA.LAST_NAME))
 
 				await store.dispatch(checkIsTraveller(MOCK_USER.USER_ID))
 
@@ -1827,7 +1835,7 @@ describe('travellersSlice', () => {
 					expect.any(Object),
 				)
 				expect(store.getState().travellers.travellerName).toBe(
-					'Ada Lovelace',
+					MOCK_PEOPLE.ADA.FULL_NAME,
 				)
 			})
 
@@ -1902,7 +1910,7 @@ describe('travellersSlice', () => {
 			async (_, action) => {
 				store.dispatch(
 					loadTraveller.fulfilled(
-						{ id: 'other', firstName: 'Ada' },
+						{ id: 'other', firstName: MOCK_PEOPLE.ADA.FIRST_NAME },
 						'req',
 						'other',
 					),
@@ -1940,9 +1948,15 @@ describe('travellersSlice', () => {
 		it('should read the public summaries without a token, newest trip first', async () => {
 			fetch.mockResolvedValueOnce(
 				okJson({
-					older: { firstName: 'Kofi', tripStart: '2024-04-02' },
+					older: {
+						firstName: MOCK_PEOPLE.KOFI.FIRST_NAME,
+						tripStart: '2024-04-02',
+					},
 					undated: { firstName: 'Noor', daysInCity: 5 },
-					newer: { firstName: 'Amara', tripStart: '2025-03-12' },
+					newer: {
+						firstName: MOCK_PEOPLE.AMARA.FIRST_NAME,
+						tripStart: MOCK_TRIP_DATES.START,
+					},
 				}),
 			)
 

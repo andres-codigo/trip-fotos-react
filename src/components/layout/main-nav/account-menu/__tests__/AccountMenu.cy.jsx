@@ -1,11 +1,11 @@
 import { MemoryRouter } from 'react-router-dom'
 
-import { ACCOUNT_MENU_SELECTORS } from '@/constants/test'
+import { ACCOUNT_MENU_SELECTORS, MOCK_PEOPLE } from '@/constants/test'
 
 import AccountMenu from '@/components/layout/main-nav/account-menu/AccountMenu'
 import { VIEWPORTS } from '@/constants/config'
 
-const NAME = 'Ada Lovelace'
+const NAME = MOCK_PEOPLE.ADA.FULL_NAME
 
 const mountMenu = (props = {}) =>
 	cy.mount(
@@ -61,7 +61,7 @@ describe('<AccountMenu />', () => {
 						expect(rect.height).to.be.closeTo(44, 0.5)
 					})
 				cy.get(ACCOUNT_MENU_SELECTORS.BUTTON)
-					.contains('span', 'Ada')
+					.contains('span', MOCK_PEOPLE.ADA.FIRST_NAME)
 					.should('not.be.visible')
 			})
 
@@ -87,7 +87,7 @@ describe('<AccountMenu />', () => {
 					.should('be.visible')
 				assertInitials('AL')
 				cy.get(ACCOUNT_MENU_SELECTORS.BUTTON)
-					.should('contain', 'Ada')
+					.should('contain', MOCK_PEOPLE.ADA.FIRST_NAME)
 					.and('have.css', 'border-top-width', '1px')
 					.and(($button) => {
 						expect(

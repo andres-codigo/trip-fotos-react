@@ -9,21 +9,23 @@ import {
 	COMMON_SELECTORS,
 	TRAVELLER_CARD_HEAD_SELECTORS,
 	TRAVELLER_DETAIL_SELECTORS,
+	MOCK_CITIES,
+	MOCK_LEGACY_CITIES,
+	MOCK_PEOPLE,
+	MOCK_SHORT_TRIP_DATES,
+	MOCK_TRIP_TEXT,
 } from '@/constants/test'
 import { VIEWPORTS } from '@/constants/config'
 import { GLOBAL } from '@/constants/ui'
 
 const traveller = {
-	firstName: 'Ada',
-	lastName: 'Lovelace',
-	title: 'Engines of Turin',
-	tripDescription: 'Loves analytical engines',
-	tripStart: '2024-03-05',
-	tripEnd: '2024-03-11',
-	cities: [
-		'tokyo',
-		{ id: 'p1', city: 'Paris', region: 'IDF', country: 'France' },
-	],
+	firstName: MOCK_PEOPLE.ADA.FIRST_NAME,
+	lastName: MOCK_PEOPLE.ADA.LAST_NAME,
+	title: MOCK_TRIP_TEXT.TITLE,
+	tripDescription: MOCK_TRIP_TEXT.DESCRIPTION,
+	tripStart: MOCK_SHORT_TRIP_DATES.START,
+	tripEnd: MOCK_SHORT_TRIP_DATES.END,
+	cities: [MOCK_LEGACY_CITIES.TOKYO.id, MOCK_CITIES.PARIS],
 	files: Array.from({ length: 7 }, (_, i) => `https://example.com/${i}.jpg`),
 }
 
@@ -83,7 +85,7 @@ describe('<TravellerDetail />', () => {
 		cy.get(TRAVELLER_DETAIL_SELECTORS.PROFILE)
 			.parent()
 			.find(TRAVELLER_DETAIL_SELECTORS.TITLE)
-			.should('have.text', 'Engines of Turin')
+			.should('have.text', MOCK_TRIP_TEXT.TITLE)
 			.and('not.have.css', 'width', '1px')
 	})
 

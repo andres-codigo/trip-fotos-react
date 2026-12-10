@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { MOCK_NEW_YEAR_TRIP_DATES, MOCK_TRIP_DATES } from '@/constants/test'
 import {
 	formatTripDays,
 	formatTripRange,
@@ -11,7 +12,7 @@ import {
 
 describe('parseIsoDate', () => {
 	it('reads a YYYY-MM-DD date', () => {
-		expect(parseIsoDate('2025-03-12')).toMatchObject({
+		expect(parseIsoDate(MOCK_TRIP_DATES.START)).toMatchObject({
 			year: 2025,
 			month: 3,
 			day: 12,
@@ -37,7 +38,9 @@ describe('toIsoDate', () => {
 
 describe('getTripLength', () => {
 	it('counts both ends', () => {
-		expect(getTripLength('2025-03-12', '2025-03-19')).toBe(8)
+		expect(getTripLength(MOCK_TRIP_DATES.START, MOCK_TRIP_DATES.END)).toBe(
+			8,
+		)
 	})
 
 	it('is one day for a day trip', () => {
@@ -46,20 +49,27 @@ describe('getTripLength', () => {
 
 	it('counts across a clock change and a year end', () => {
 		expect(getTripLength('2025-03-28', '2025-04-03')).toBe(7)
-		expect(getTripLength('2024-12-28', '2025-01-03')).toBe(7)
+		expect(
+			getTripLength(
+				MOCK_NEW_YEAR_TRIP_DATES.START,
+				MOCK_NEW_YEAR_TRIP_DATES.END,
+			),
+		).toBe(7)
 	})
 
 	it('has no length when the end is before the start or a date is missing', () => {
-		expect(getTripLength('2025-03-19', '2025-03-12')).toBeNull()
-		expect(getTripLength('2025-03-12', '')).toBeNull()
+		expect(
+			getTripLength(MOCK_TRIP_DATES.END, MOCK_TRIP_DATES.START),
+		).toBeNull()
+		expect(getTripLength(MOCK_TRIP_DATES.START, '')).toBeNull()
 	})
 })
 
 describe('formatTripRange', () => {
 	it('names the month once within one month', () => {
-		expect(formatTripRange('2025-03-12', '2025-03-19')).toBe(
-			'12–19 Mar 2025',
-		)
+		expect(
+			formatTripRange(MOCK_TRIP_DATES.START, MOCK_TRIP_DATES.END),
+		).toBe('12–19 Mar 2025')
 	})
 
 	it('repeats the month across a month end', () => {
@@ -69,9 +79,12 @@ describe('formatTripRange', () => {
 	})
 
 	it('repeats the year across a year end', () => {
-		expect(formatTripRange('2024-12-28', '2025-01-03')).toBe(
-			'28 Dec 2024 – 3 Jan 2025',
-		)
+		expect(
+			formatTripRange(
+				MOCK_NEW_YEAR_TRIP_DATES.START,
+				MOCK_NEW_YEAR_TRIP_DATES.END,
+			),
+		).toBe('28 Dec 2024 – 3 Jan 2025')
 	})
 
 	it('shows one date for a day trip', () => {
@@ -93,15 +106,18 @@ describe('formatTripDays', () => {
 describe('getTripSummary', () => {
 	it('works the length out from the dates', () => {
 		expect(
-			getTripSummary({ tripStart: '2025-03-12', tripEnd: '2025-03-19' }),
+			getTripSummary({
+				tripStart: MOCK_TRIP_DATES.START,
+				tripEnd: MOCK_TRIP_DATES.END,
+			}),
 		).toEqual({ range: '12–19 Mar 2025', days: 8 })
 	})
 
 	it('prefers the dates over an older daysInCity', () => {
 		expect(
 			getTripSummary({
-				tripStart: '2025-03-12',
-				tripEnd: '2025-03-12',
+				tripStart: MOCK_TRIP_DATES.START,
+				tripEnd: MOCK_TRIP_DATES.START,
 				daysInCity: 5,
 			}),
 		).toEqual({ range: '12 Mar 2025', days: 1 })
@@ -123,7 +139,7 @@ describe('getTripSummary', () => {
 		[{ daysInCity: '0' }, 'zero days'],
 		[{ daysInCity: 'abc' }, 'not a number'],
 		[
-			{ tripStart: '2025-03-19', tripEnd: '2025-03-12' },
+			{ tripStart: MOCK_TRIP_DATES.END, tripEnd: MOCK_TRIP_DATES.START },
 			'dates in the wrong order',
 		],
 	])('has no summary for %o (%s)', (traveller) => {

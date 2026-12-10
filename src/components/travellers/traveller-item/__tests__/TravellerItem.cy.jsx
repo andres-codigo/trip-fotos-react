@@ -4,22 +4,27 @@ import TravellerItem from '@/components/travellers/traveller-item/TravellerItem'
 import authenticationReducer from '@/store/slices/authenticationSlice'
 import travellersReducer from '@/store/slices/travellersSlice'
 
-import { COMMON_SELECTORS, TRAVELLER_ITEM_SELECTORS } from '@/constants/test'
+import {
+	COMMON_SELECTORS,
+	TRAVELLER_ITEM_SELECTORS,
+	MOCK_CITIES,
+	MOCK_LEGACY_CITIES,
+	MOCK_PEOPLE,
+	MOCK_SHORT_TRIP_DATES,
+	MOCK_TRIP_TEXT,
+} from '@/constants/test'
 import { TRAVELLERS_GRID } from '@/constants/ui'
 import { VIEWPORTS } from '@/constants/config'
 
 const traveller = {
 	id: 'abc',
-	firstName: 'Ada',
-	lastName: 'Lovelace',
-	title: 'Engines of Turin',
-	tripDescription: 'Loves analytical engines',
-	tripStart: '2024-03-05',
-	tripEnd: '2024-03-11',
-	cities: [
-		'tokyo',
-		{ id: 'p1', city: 'Paris', region: 'IDF', country: 'France' },
-	],
+	firstName: MOCK_PEOPLE.ADA.FIRST_NAME,
+	lastName: MOCK_PEOPLE.ADA.LAST_NAME,
+	title: MOCK_TRIP_TEXT.TITLE,
+	tripDescription: MOCK_TRIP_TEXT.DESCRIPTION,
+	tripStart: MOCK_SHORT_TRIP_DATES.START,
+	tripEnd: MOCK_SHORT_TRIP_DATES.END,
+	cities: [MOCK_LEGACY_CITIES.TOKYO.id, MOCK_CITIES.PARIS],
 	files: [],
 	registered: '2024-03-05T10:00:00.000Z',
 }

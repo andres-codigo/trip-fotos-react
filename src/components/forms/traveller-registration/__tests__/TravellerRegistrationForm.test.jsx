@@ -21,6 +21,9 @@ import {
 	TRAVELLER_REGISTRATION_FORM,
 	TRIP_PHOTOS,
 	UI_TEXT,
+	MOCK_CITY_LABELS,
+	MOCK_PEOPLE,
+	MOCK_PHOTO_ALTS,
 } from '@/constants/test'
 import { COLUMNS_MEDIA_QUERY, GLOBAL } from '@/constants/ui'
 import {
@@ -252,7 +255,7 @@ describe('<TravellerRegistrationForm />', () => {
 				screen.getByText(GLOBAL.CITY_SEARCH_TEXT.RESULTS(1)),
 			).toBeInTheDocument()
 			fireEvent.click(
-				screen.getByRole('option', { name: 'Tokyo, Japan' }),
+				screen.getByRole('option', { name: MOCK_CITY_LABELS.TOKYO }),
 			)
 
 			expect(mockHandleCityAdd).toHaveBeenCalledWith(MOCK_CITIES.TOKYO)
@@ -576,7 +579,7 @@ describe('<TravellerRegistrationForm />', () => {
 				name: GLOBAL.CITY_SEARCH_TEXT.SELECTED_LABEL,
 			})
 			expect(list).toHaveTextContent(LEGACY_CITY.label)
-			expect(list).toHaveTextContent('Prague, Czechia')
+			expect(list).toHaveTextContent(MOCK_CITY_LABELS.PRAGUE)
 
 			fireEvent.click(
 				screen.getByRole('button', {
@@ -587,7 +590,7 @@ describe('<TravellerRegistrationForm />', () => {
 
 			fireEvent.click(
 				screen.getByRole('button', {
-					name: GLOBAL.REMOVE_CITY_LABEL('Prague, Czechia'),
+					name: GLOBAL.REMOVE_CITY_LABEL(MOCK_CITY_LABELS.PRAGUE),
 				}),
 			)
 			expect(mockHandleCityRemove).toHaveBeenCalledWith(
@@ -845,8 +848,8 @@ describe('<TravellerRegistrationForm />', () => {
 					.map((option) => option.textContent)
 				expect(options).toEqual([
 					GLOBAL.PHOTO_CITY.PLACEHOLDER,
-					'Prague, Czechia',
-					'Tokyo, Japan',
+					MOCK_CITY_LABELS.PRAGUE,
+					MOCK_CITY_LABELS.TOKYO,
 				])
 
 				fireEvent.change(selects()[1], {
@@ -918,7 +921,7 @@ describe('<TravellerRegistrationForm />', () => {
 
 				fireEvent.click(
 					screen.getByRole('button', {
-						name: GLOBAL.REMOVE_CITY_LABEL('Prague, Czechia'),
+						name: GLOBAL.REMOVE_CITY_LABEL(MOCK_CITY_LABELS.PRAGUE),
 					}),
 				)
 				expect(handleCityRemove).toHaveBeenCalledWith(cityIdOf(PRAGUE))
@@ -1008,7 +1011,9 @@ describe('<TravellerRegistrationForm />', () => {
 		})
 
 		it('asks an older trip that never had photos for one before it saves', () => {
-			renderEdit({ initialTraveller: { firstName: 'Kofi' } })
+			renderEdit({
+				initialTraveller: { firstName: MOCK_PEOPLE.KOFI.FIRST_NAME },
+			})
 			submit()
 
 			expect(mockOnSubmit).not.toHaveBeenCalled()
@@ -1020,13 +1025,17 @@ describe('<TravellerRegistrationForm />', () => {
 		it('saves the description written for a photo on the trip', () => {
 			renderEdit()
 			fireEvent.change(screen.getAllByTestId(TRIP_PHOTOS.ALT_INPUT)[1], {
-				target: { value: 'Old Town Square' },
+				target: { value: MOCK_PHOTO_ALTS.OLD_TOWN_SQUARE },
 			})
 			submit()
 
 			expect(mockOnSubmit).toHaveBeenCalledWith(
 				expect.objectContaining({
-					photos: [photo(0), photo(1, 'Old Town Square'), photo(2)],
+					photos: [
+						photo(0),
+						photo(1, MOCK_PHOTO_ALTS.OLD_TOWN_SQUARE),
+						photo(2),
+					],
 				}),
 			)
 		})

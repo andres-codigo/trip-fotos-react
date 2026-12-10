@@ -9,7 +9,11 @@ import {
 } from '@testing-library/react'
 import { describe, it, expect, vi } from 'vitest'
 
-import { FILTER_PILL, TRAVELLER_FILTER } from '@/constants/test'
+import {
+	FILTER_PILL,
+	TRAVELLER_FILTER,
+	MOCK_LEGACY_CITIES,
+} from '@/constants/test'
 import {
 	TRAVELLER_FILTER_CONFIG,
 	TRIP_TAGS,
@@ -19,8 +23,8 @@ import {
 import TravellerFilter from '@/components/travellers/traveller-filter/TravellerFilter'
 
 const options = [
-	{ id: 'tokyo', label: 'Tokyo, Japan', count: 2 },
-	{ id: 'prague', label: 'Prague, Czechia', count: 1 },
+	{ ...MOCK_LEGACY_CITIES.TOKYO, count: 2 },
+	{ ...MOCK_LEGACY_CITIES.PRAGUE, count: 1 },
 ]
 
 // A chip's accessible name: its label, then the count's label
@@ -110,12 +114,14 @@ describe('<TravellerFilter />', () => {
 			expect(checkboxes).toHaveLength(2)
 			checkboxes.forEach((checkbox) => expect(checkbox).not.toBeChecked())
 			expect(
-				inline().getByLabelText(cityLabel('Tokyo, Japan')),
+				inline().getByLabelText(
+					cityLabel(MOCK_LEGACY_CITIES.TOKYO.label),
+				),
 			).toHaveAttribute('id', 'filter-tokyo')
 		})
 
 		it('ticks the selected options only and counts them on the City pill', () => {
-			renderFilter({ selectedIds: ['prague'] })
+			renderFilter({ selectedIds: [MOCK_LEGACY_CITIES.PRAGUE.id] })
 
 			expect(
 				pill(TRAVELLER_FILTER_CONFIG.CITY_LABEL),
@@ -125,24 +131,42 @@ describe('<TravellerFilter />', () => {
 			openPill()
 
 			expect(
-				inline().getByLabelText(cityLabel('Prague, Czechia')),
+				inline().getByLabelText(
+					cityLabel(MOCK_LEGACY_CITIES.PRAGUE.label),
+				),
 			).toBeChecked()
 			expect(
-				inline().getByLabelText(cityLabel('Tokyo, Japan')),
+				inline().getByLabelText(
+					cityLabel(MOCK_LEGACY_CITIES.TOKYO.label),
+				),
 			).not.toBeChecked()
 		})
 
 		it('calls onToggle with the new state', () => {
-			const { onToggle } = renderFilter({ selectedIds: ['prague'] })
+			const { onToggle } = renderFilter({
+				selectedIds: [MOCK_LEGACY_CITIES.PRAGUE.id],
+			})
 			openPill()
 
-			fireEvent.click(inline().getByLabelText(cityLabel('Tokyo, Japan')))
-			expect(onToggle).toHaveBeenCalledWith('tokyo', true)
+			fireEvent.click(
+				inline().getByLabelText(
+					cityLabel(MOCK_LEGACY_CITIES.TOKYO.label),
+				),
+			)
+			expect(onToggle).toHaveBeenCalledWith(
+				MOCK_LEGACY_CITIES.TOKYO.id,
+				true,
+			)
 
 			fireEvent.click(
-				inline().getByLabelText(cityLabel('Prague, Czechia')),
+				inline().getByLabelText(
+					cityLabel(MOCK_LEGACY_CITIES.PRAGUE.label),
+				),
 			)
-			expect(onToggle).toHaveBeenCalledWith('prague', false)
+			expect(onToggle).toHaveBeenCalledWith(
+				MOCK_LEGACY_CITIES.PRAGUE.id,
+				false,
+			)
 		})
 
 		it('names each city with its count and greys out one at 0 unless it is ticked', () => {
@@ -151,18 +175,18 @@ describe('<TravellerFilter />', () => {
 					{ ...options[0], count: 0 },
 					{ ...options[1], count: 0 },
 				],
-				selectedIds: ['prague'],
+				selectedIds: [MOCK_LEGACY_CITIES.PRAGUE.id],
 			})
 			openPill()
 
 			expect(
 				inline().getByRole('checkbox', {
-					name: chipName('Tokyo, Japan', 0),
+					name: chipName(MOCK_LEGACY_CITIES.TOKYO.label, 0),
 				}),
 			).toBeDisabled()
 			expect(
 				inline().getByRole('checkbox', {
-					name: chipName('Prague, Czechia', 0),
+					name: chipName(MOCK_LEGACY_CITIES.PRAGUE.label, 0),
 				}),
 			).toBeEnabled()
 		})
@@ -181,7 +205,9 @@ describe('<TravellerFilter />', () => {
 		})
 
 		it('calls onShowAll once a city is ticked', () => {
-			const { onShowAll } = renderFilter({ selectedIds: ['tokyo'] })
+			const { onShowAll } = renderFilter({
+				selectedIds: [MOCK_LEGACY_CITIES.TOKYO.id],
+			})
 			const showAll = inline().getByTestId(TRAVELLER_FILTER.SHOW_ALL)
 
 			expect(showAll).toHaveAttribute('aria-disabled', 'false')
@@ -190,7 +216,7 @@ describe('<TravellerFilter />', () => {
 		})
 
 		it('keeps focus on Show all trips after a reset', () => {
-			render(<StatefulFilter initial={['tokyo']} />)
+			render(<StatefulFilter initial={[MOCK_LEGACY_CITIES.TOKYO.id]} />)
 			const showAll = inline().getByTestId(TRAVELLER_FILTER.SHOW_ALL)
 			showAll.focus()
 
@@ -218,7 +244,7 @@ describe('<TravellerFilter />', () => {
 			rerender(
 				<TravellerFilter
 					options={options}
-					selectedIds={['tokyo']}
+					selectedIds={[MOCK_LEGACY_CITIES.TOKYO.id]}
 					matchCount={1}
 					onToggle={vi.fn()}
 					onShowAll={vi.fn()}
@@ -229,15 +255,18 @@ describe('<TravellerFilter />', () => {
 
 		it('clears only the cities from the City pill', () => {
 			const { onToggle } = renderFilter({
-				selectedIds: ['prague', 'tokyo'],
+				selectedIds: [
+					MOCK_LEGACY_CITIES.PRAGUE.id,
+					MOCK_LEGACY_CITIES.TOKYO.id,
+				],
 			})
 			openPill()
 
 			fireEvent.click(inline().getByTestId(FILTER_PILL.CLEAR))
 
 			expect(onToggle.mock.calls).toEqual([
-				['prague', false],
-				['tokyo', false],
+				[MOCK_LEGACY_CITIES.PRAGUE.id, false],
+				[MOCK_LEGACY_CITIES.TOKYO.id, false],
 			])
 		})
 
@@ -303,7 +332,9 @@ describe('<TravellerFilter />', () => {
 			)
 
 			fireEvent.click(
-				openPill().getByLabelText(cityLabel('Tokyo, Japan')),
+				openPill().getByLabelText(
+					cityLabel(MOCK_LEGACY_CITIES.TOKYO.label),
+				),
 			)
 			expect(trigger).toHaveTextContent('1 city')
 		})
@@ -321,7 +352,7 @@ describe('<TravellerFilter />', () => {
 				screen.getByTestId(TRAVELLER_FILTER.TRIGGER),
 			).toHaveAttribute('aria-expanded', 'true')
 			expect(
-				sheet.getByLabelText(cityLabel('Tokyo, Japan')),
+				sheet.getByLabelText(cityLabel(MOCK_LEGACY_CITIES.TOKYO.label)),
 			).toHaveAttribute('id', 'sheet-filter-tokyo')
 		})
 
@@ -333,10 +364,16 @@ describe('<TravellerFilter />', () => {
 				sheet.getByTestId(TRAVELLER_FILTER.SHOW_MATCHES),
 			).toHaveTextContent(TRAVELLER_FILTER_CONFIG.SHOW_MATCHES(9))
 
-			fireEvent.click(sheet.getByLabelText(cityLabel('Prague, Czechia')))
+			fireEvent.click(
+				sheet.getByLabelText(
+					cityLabel(MOCK_LEGACY_CITIES.PRAGUE.label),
+				),
+			)
 
 			expect(
-				sheet.getByLabelText(cityLabel('Prague, Czechia')),
+				sheet.getByLabelText(
+					cityLabel(MOCK_LEGACY_CITIES.PRAGUE.label),
+				),
 			).toBeChecked()
 			// The sheet hides the page from assistive technology, so the trigger shows the shared state
 			expect(
@@ -348,13 +385,13 @@ describe('<TravellerFilter />', () => {
 		})
 
 		it('resets from the sheet footer', () => {
-			render(<StatefulFilter initial={['tokyo']} />)
+			render(<StatefulFilter initial={[MOCK_LEGACY_CITIES.TOKYO.id]} />)
 			const sheet = openSheet()
 
 			fireEvent.click(sheet.getByTestId(TRAVELLER_FILTER.SHOW_ALL))
 
 			expect(
-				sheet.getByLabelText(cityLabel('Tokyo, Japan')),
+				sheet.getByLabelText(cityLabel(MOCK_LEGACY_CITIES.TOKYO.label)),
 			).not.toBeChecked()
 			expect(
 				sheet.getByTestId(TRAVELLER_FILTER.SHOW_ALL),
@@ -388,7 +425,9 @@ describe('<TravellerFilter />', () => {
 		])('closes on %s and keeps the ticks', (_, close) => {
 			render(<StatefulFilter />)
 			const sheet = openSheet()
-			fireEvent.click(sheet.getByLabelText(cityLabel('Tokyo, Japan')))
+			fireEvent.click(
+				sheet.getByLabelText(cityLabel(MOCK_LEGACY_CITIES.TOKYO.label)),
+			)
 
 			close(sheet)
 
@@ -510,7 +549,7 @@ describe('<TravellerFilter />', () => {
 		it.each([
 			[[], [TRIP_TAGS.COUPLE.id], 'All trips', '1 tag selected', '1 tag'],
 			[
-				['tokyo'],
+				[MOCK_LEGACY_CITIES.TOKYO.id],
 				[TRIP_TAGS.COUPLE.id],
 				'',
 				'1 city and 1 tag selected',

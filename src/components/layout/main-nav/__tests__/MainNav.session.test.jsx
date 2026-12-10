@@ -4,6 +4,7 @@ import { Provider } from 'react-redux'
 import { MemoryRouter } from 'react-router-dom'
 import configureTestStore from '@/testUtils/configureTestStore'
 
+import { MOCK_PEOPLE } from '@/constants/test'
 import { PATHS } from '@/constants/ui'
 
 import authenticationReducer, {
@@ -19,10 +20,10 @@ import MainNav from '@/components/layout/main-nav/MainNav'
 
 const TRAVELLER = {
 	id: 'traveller-uid',
-	firstName: 'Ada',
-	lastName: 'Lovelace',
+	firstName: MOCK_PEOPLE.ADA.FIRST_NAME,
+	lastName: MOCK_PEOPLE.ADA.LAST_NAME,
 }
-const FULL_NAME = 'Ada Lovelace'
+const FULL_NAME = MOCK_PEOPLE.ADA.FULL_NAME
 const SESSION = {
 	userId: TRAVELLER.id,
 	userEmail: 'ada@example.com',

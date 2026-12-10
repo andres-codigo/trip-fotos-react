@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 
+import { MOCK_LEGACY_CITIES } from '@/constants/test'
 import { formatCity, getCityId } from '@/utils/formatCity'
 
 const SYDNEY = {
@@ -27,7 +28,7 @@ describe('formatCity', () => {
 	})
 
 	it('maps legacy ids to their labels', () => {
-		expect(formatCity('prague')).toBe('Prague, Czechia')
+		expect(formatCity(MOCK_LEGACY_CITIES.PRAGUE.id)).toBe('Prague, Czechia')
 	})
 
 	it('capitalises unknown legacy ids, turning hyphens and underscores into spaces', () => {
@@ -57,7 +58,7 @@ describe('formatCity', () => {
 describe('getCityId', () => {
 	it('returns the id of objects and legacy strings', () => {
 		expect(getCityId(SYDNEY)).toBe('R5750005')
-		expect(getCityId('tokyo')).toBe('tokyo')
+		expect(getCityId(MOCK_LEGACY_CITIES.TOKYO.id)).toBe('tokyo')
 		expect(getCityId(undefined)).toBeUndefined()
 	})
 })

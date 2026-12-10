@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
 
+import { MOCK_PHOTO_ALTS } from '@/constants/test'
 import {
 	FILE_UPLOAD,
 	TRIP_LIMITS,
@@ -201,11 +202,13 @@ describe('useFileList', () => {
 		)
 		const [, second] = result.current.files
 
-		act(() => result.current.setAlt(second.id, 'Prague at dusk'))
+		act(() =>
+			result.current.setAlt(second.id, MOCK_PHOTO_ALTS.PRAGUE_AT_DUSK),
+		)
 
 		expect(result.current.files.map(({ alt }) => alt)).toEqual([
 			'',
-			'Prague at dusk',
+			MOCK_PHOTO_ALTS.PRAGUE_AT_DUSK,
 		])
 	})
 

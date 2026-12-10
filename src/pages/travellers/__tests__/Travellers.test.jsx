@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router-dom'
 import configureTestStore from '@/testUtils/configureTestStore'
 import { describe, it, expect, vi, afterEach } from 'vitest'
 
-import { TEST_IDS } from '@/constants/test'
+import { TEST_IDS, MOCK_LEGACY_CITIES, MOCK_PEOPLE } from '@/constants/test'
 
 import Travellers from '@/pages/travellers/Travellers'
 import authenticationReducer from '@/store/slices/authenticationSlice'
@@ -12,16 +12,16 @@ import travellersReducer from '@/store/slices/travellersSlice'
 
 const SAMPLE_RECORDS = {
 	'traveller-1': {
-		firstName: 'Ada',
-		lastName: 'Lovelace',
+		firstName: MOCK_PEOPLE.ADA.FIRST_NAME,
+		lastName: MOCK_PEOPLE.ADA.LAST_NAME,
 		tripDescription: 'Paris in spring',
 		daysInCity: 4,
-		cities: ['tokyo'],
+		cities: [MOCK_LEGACY_CITIES.TOKYO.id],
 		files: [],
 		registered: '2024-01-01T00:00:00.000Z',
 	},
 	'traveller-2': {
-		firstName: 'Grace',
+		firstName: MOCK_PEOPLE.GRACE.FIRST_NAME,
 		lastName: 'Hopper',
 		tripDescription: 'A week in Lisbon',
 		daysInCity: 7,
