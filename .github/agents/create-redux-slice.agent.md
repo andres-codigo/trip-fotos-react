@@ -58,6 +58,7 @@ Use this agent when you need to create a new Redux slice with reducers, async lo
         - Error message handling, as one `it.each` table of error codes
     - Mock `fetch` responses with the shared `okJson` and `failing` helpers (`@/testUtils/fetchResponses`)
     - Use `src/testUtils` and `src/constants/test` for mocks and test data
+    - Follow [testing.instructions.md](../instructions/testing.instructions.md), including its "Strings in tests" sorting
 
 8. **Store Configuration Update** (`src/store/store.js`)
     - Add the new slice's reducer to the store's `combineReducers` or rootReducer
