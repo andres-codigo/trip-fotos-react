@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.34.14](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.13...v0.34.14) (2026-12-10)
+
+
+### Enhancements
+
+* a city for each photo, shown as a caption on the detail page ([#933](https://github.com/andres-codigo/trip-fotos-react/issues/933)) ([63b693a](https://github.com/andres-codigo/trip-fotos-react/commit/63b693aae6e7c46fbea31a6d13d62c3ab497dbeb))
+
 ## [0.34.13](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.12...v0.34.13) (2026-12-09)
 
 
