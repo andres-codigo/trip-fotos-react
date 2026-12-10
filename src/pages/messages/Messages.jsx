@@ -3,7 +3,7 @@ import { useDispatch, useSelector, useStore } from 'react-redux'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 
 import { ERROR_MESSAGES } from '@/constants/errors'
-import { MESSAGES_PAGE } from '@/constants/test'
+import { MESSAGES_PAGE, TEST_IDS } from '@/constants/test'
 import { MESSAGES_CONFIG, SENDER_STATUS } from '@/constants/travellers'
 import { ACCESSIBILITY, GLOBAL, PAGE_LAYOUT, PATHS } from '@/constants/ui'
 
@@ -557,8 +557,8 @@ const Messages = () => {
 			id={ACCESSIBILITY.MAIN_CONTENT_ID}
 			tabIndex={-1}
 			className="mainContainer cardPage text-left"
-			data-cy="main-container"
-			data-cy-alt="messages-main-container">
+			data-cy={TEST_IDS.MAIN_CONTAINER}
+			data-cy-alt={TEST_IDS.MESSAGES.CONTAINER}>
 			<title>{`${MESSAGES_CONFIG.TITLE} · ${GLOBAL.SITE_NAME}`}</title>
 			{error && (
 				<BaseDialog

@@ -4,6 +4,7 @@ import { ACCESSIBILITY } from '@/constants/ui'
 
 import BaseCard from '@/components/ui/card/BaseCard'
 import BaseSpinner from '@/components/ui/spinner/BaseSpinner'
+import { TEST_IDS } from '@/constants/test'
 
 const LoadingFallback = ({ isComponent }) => {
 	const card = (
@@ -19,7 +20,7 @@ const LoadingFallback = ({ isComponent }) => {
 			id={ACCESSIBILITY.MAIN_CONTENT_ID}
 			tabIndex={-1}
 			className="mainContainer cardPage"
-			data-cy="main-container">
+			data-cy={TEST_IDS.MAIN_CONTAINER}>
 			{card}
 		</main>
 	)

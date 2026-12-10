@@ -9,7 +9,7 @@ import {
 	VERIFY_EMAIL_PROMPT_CONFIG,
 	VERIFY_EMAIL_STATUS,
 } from '@/constants/auth'
-import { ACCOUNT_PAGE } from '@/constants/test'
+import { ACCOUNT_PAGE, TEST_IDS } from '@/constants/test'
 import { ERROR_MESSAGES } from '@/constants/errors'
 import { ACCESSIBILITY, GLOBAL, PATHS } from '@/constants/ui'
 
@@ -422,8 +422,8 @@ const Account = () => {
 			id={ACCESSIBILITY.MAIN_CONTENT_ID}
 			tabIndex={-1}
 			className="mainContainer cardPage"
-			data-cy="main-container"
-			data-cy-alt="account-main-container">
+			data-cy={TEST_IDS.MAIN_CONTAINER}
+			data-cy-alt={TEST_IDS.ACCOUNT.CONTAINER}>
 			<title>{`${ACCOUNT_SETTINGS_CONFIG.PAGE_TITLE} · ${GLOBAL.SITE_NAME}`}</title>
 			<BaseCard>
 				<div className="m-4 flex flex-col gap-5 p-4">

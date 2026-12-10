@@ -9,7 +9,6 @@ const renderLink = (props = {}) =>
 		<MemoryRouter>
 			<NavMenuButtonLink
 				to="/travellers"
-				data-cy="nav-link"
 				{...props}>
 				Travellers
 			</NavMenuButtonLink>

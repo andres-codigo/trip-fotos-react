@@ -3,6 +3,8 @@ import { describe, it, expect } from 'vitest'
 
 import ErrorMessage from '@/components/ui/error-message/ErrorMessage'
 
+const ERROR_ID = 'email'
+
 describe('<ErrorMessage />', () => {
 	it('renders the message as a paragraph with role="alert"', () => {
 		render(<ErrorMessage>Something went wrong.</ErrorMessage>)
@@ -16,14 +18,14 @@ describe('<ErrorMessage />', () => {
 		render(
 			<ErrorMessage
 				id="email-error"
-				data-cy-error="email">
+				data-cy-error={ERROR_ID}>
 				Invalid email.
 			</ErrorMessage>,
 		)
 
 		const alert = screen.getByRole('alert')
 		expect(alert).toHaveAttribute('id', 'email-error')
-		expect(alert).toHaveAttribute('data-cy-error', 'email')
+		expect(alert).toHaveAttribute('data-cy-error', ERROR_ID)
 	})
 
 	it('adds a "!" icon hidden from screen readers only when asked', () => {

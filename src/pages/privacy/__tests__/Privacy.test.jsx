@@ -9,7 +9,7 @@ import Privacy from '@/pages/privacy/Privacy'
 
 vi.mock('@/components/ui/card/BaseCard', () => ({
 	__esModule: true,
-	default: ({ children }) => <div data-cy="base-card">{children}</div>,
+	default: ({ children }) => <div>{children}</div>,
 }))
 
 describe('Privacy', () => {

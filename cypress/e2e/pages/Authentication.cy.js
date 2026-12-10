@@ -14,6 +14,8 @@ import {
 	VERIFY_EMAIL_INBOX_SELECTORS,
 } from '../../../src/constants/test/selectors/components'
 
+import { ERROR_MESSAGES } from '../../../src/constants/errors'
+import { GLOBAL } from '../../../src/constants/ui/global'
 import { BASE_URL_CYPRESS, PATHS } from '../../../src/constants/ui/paths'
 
 import { TEST_USERS } from '../../../src/constants/config/users'
@@ -52,13 +54,11 @@ describe('UI error dialog', () => {
 			.within(() => {
 				cy.get(DIALOG_SELECTORS.TITLE).should(
 					'contain.text',
-					DIALOG_SELECTORS.MESSAGES.ERROR.TITLE,
+					GLOBAL.ERROR_DIALOG_TITLE,
 				)
 				cy.get(DIALOG_SELECTORS.TEXT_CONTENT).should(
 					'contain.text',
-					DIALOG_SELECTORS.MESSAGES.AUTHENTICATION_ERRORS[
-						IDENTITY_TOOLKIT_ERRORS.INVALID_LOGIN_CREDENTIALS
-					],
+					ERROR_MESSAGES.INVALID_LOGIN_CREDENTIALS,
 				)
 				cy.get(DIALOG_SELECTORS.CLOSE_BUTTON).click()
 			})

@@ -53,7 +53,7 @@ vi.mock(
 	() => ({
 		default: ({ isLoading, onSubmit, onDirtyChange }) => (
 			<div
-				data-cy="traveller-registration-form"
+				data-cy={TEST_IDS.REGISTER.FORM}
 				data-loading={isLoading ? 'true' : 'false'}>
 				<button onClick={() => onDirtyChange(true)}>Mock Change</button>
 				<button onClick={() => onSubmit({ firstName: 'Test' })}>

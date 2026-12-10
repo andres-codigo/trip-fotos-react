@@ -21,7 +21,9 @@ vi.mock('react-dom', async () => {
 
 const urls = ['/a.jpg', '/b.jpg', '/c.jpg']
 
-const Search = () => <output data-cy="search">{useLocation().search}</output>
+const SEARCH_ID = 'search'
+
+const Search = () => <output data-cy={SEARCH_ID}>{useLocation().search}</output>
 
 const renderGallery = ({
 	urlParam,
@@ -389,11 +391,11 @@ describe('<ImageGallery />', () => {
 				Object.defineProperty(track, 'clientWidth', { value: 390 })
 				track.scrollLeft = 780
 				fireEvent.scroll(track)
-				expect(screen.getByTestId('search')).toHaveTextContent(
+				expect(screen.getByTestId(SEARCH_ID)).toHaveTextContent(
 					'?photo=1',
 				)
 				act(() => vi.advanceTimersByTime(120))
-				expect(screen.getByTestId('search')).toHaveTextContent(
+				expect(screen.getByTestId(SEARCH_ID)).toHaveTextContent(
 					'?photo=3',
 				)
 				expect(full()).toHaveAttribute('src', '/c.jpg')
@@ -414,7 +416,7 @@ describe('<ImageGallery />', () => {
 				fireEvent.scroll(track)
 				fireEvent.click(screen.getByTestId(IMAGE.NEXT))
 				act(() => vi.advanceTimersByTime(120))
-				expect(screen.getByTestId('search')).toHaveTextContent(
+				expect(screen.getByTestId(SEARCH_ID)).toHaveTextContent(
 					'?photo=2',
 				)
 			} finally {
@@ -424,11 +426,11 @@ describe('<ImageGallery />', () => {
 
 		it('writes the 1-based photo number to the URL as it opens and steps', () => {
 			renderGallery({ urlParam: 'photo' })
-			expect(screen.getByTestId('search')).toHaveTextContent('')
+			expect(screen.getByTestId(SEARCH_ID)).toHaveTextContent('')
 			openAt(0)
-			expect(screen.getByTestId('search')).toHaveTextContent('?photo=1')
+			expect(screen.getByTestId(SEARCH_ID)).toHaveTextContent('?photo=1')
 			fireEvent.click(screen.getByTestId(IMAGE.NEXT))
-			expect(screen.getByTestId('search')).toHaveTextContent('?photo=2')
+			expect(screen.getByTestId(SEARCH_ID)).toHaveTextContent('?photo=2')
 		})
 
 		it('opens the photo named in the URL', () => {
@@ -451,9 +453,9 @@ describe('<ImageGallery />', () => {
 			renderGallery({ urlParam: 'photo', initialEntry: '/?a=1&photo=2' })
 			fireEvent.click(screen.getByRole('button', { name: /close/i }))
 			await waitFor(() =>
-				expect(screen.getByTestId('search')).toHaveTextContent('?a=1'),
+				expect(screen.getByTestId(SEARCH_ID)).toHaveTextContent('?a=1'),
 			)
-			expect(screen.getByTestId('search')).not.toHaveTextContent('photo')
+			expect(screen.getByTestId(SEARCH_ID)).not.toHaveTextContent('photo')
 		})
 	})
 

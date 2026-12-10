@@ -3,22 +3,24 @@ import {
 	getByDataCyAlt,
 } from '../../../testUtils/cypress/selectors'
 
+import { TEST_IDS } from './_ids'
+
 /////
 /// Page Selectors
 /////
 export const PAGE_SELECTORS = {
-	TRAVELLERS_MAIN_CONTAINER: getByDataCyAlt('travellers-main-container'),
-	MESSAGES_MAIN_CONTAINER: getByDataCyAlt('messages-main-container'),
-	PRIVACY_MAIN_CONTAINER: getByDataCyAlt('privacy-main-container'),
+	TRAVELLERS_MAIN_CONTAINER: getByDataCyAlt(TEST_IDS.TRAVELLERS.CONTAINER),
+	MESSAGES_MAIN_CONTAINER: getByDataCyAlt(TEST_IDS.MESSAGES.CONTAINER),
+	PRIVACY_MAIN_CONTAINER: getByDataCyAlt(TEST_IDS.PRIVACY.CONTAINER),
 	AUTHENTICATION_MAIN_CONTAINER: getByDataCyAlt(
-		'authentication-main-container',
+		TEST_IDS.AUTHENTICATION.CONTAINER,
 	),
-	ACCOUNT_MAIN_CONTAINER: getByDataCyAlt('account-main-container'),
+	ACCOUNT_MAIN_CONTAINER: getByDataCyAlt(TEST_IDS.ACCOUNT.CONTAINER),
 	PAGE_NOT_FOUND_MAIN_CONTAINER: getByDataCyAlt(
-		'page-not-found-main-container',
+		TEST_IDS.PAGE_NOT_FOUND.CONTAINER,
 	),
 }
 
 export const PAGE_NOT_FOUND_SELECTORS = {
-	ACTION: getByDataCy('page-not-found-action'),
+	ACTION: getByDataCy(TEST_IDS.PAGE_NOT_FOUND.ACTION),
 }

@@ -32,7 +32,6 @@ describe('<Input />', () => {
 					disabled={true}
 					required={true}
 					showRequiredMark={true}
-					data-cy-error="cy-error"
 				/>,
 			)
 			const input = screen.getByRole('textbox', { name: /Full Label/ })
