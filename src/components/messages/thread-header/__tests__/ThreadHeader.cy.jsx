@@ -1,10 +1,11 @@
 import { MemoryRouter } from 'react-router-dom'
 
-import { THREAD_HEADER_SELECTORS } from '@/constants/test'
+import { THREAD_HEADER_SELECTORS, MOCK_PEOPLE } from '@/constants/test'
 import { MESSAGES_CONFIG, SENDER_STATUS } from '@/constants/travellers'
 import { PATHS } from '@/constants/ui'
 
 import ThreadHeader from '@/components/messages/thread-header/ThreadHeader'
+import { VIEWPORTS } from '@/constants/config'
 
 const mountHeader = (props = {}) => {
 	const onDelete = cy.stub().as('onDelete')
@@ -12,7 +13,7 @@ const mountHeader = (props = {}) => {
 		<MemoryRouter>
 			<main className="w-full max-w-[390px] bg-surface">
 				<ThreadHeader
-					name="Ana Lopes"
+					name={MOCK_PEOPLE.ANA.FULL_NAME}
 					status={SENDER_STATUS.TRAVELLER}
 					otherId="traveller-1"
 					subtitle={MESSAGES_CONFIG.TRAVELLER_SUBTITLE('Lisbon')}
@@ -39,7 +40,7 @@ describe('<ThreadHeader />', () => {
 	})
 
 	it('lays out a 60px bar with 44px round back and options buttons', () => {
-		cy.viewport(390, 700)
+		cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 		mountHeader()
 
 		cy.get(THREAD_HEADER_SELECTORS.ROOT).then(($root) => {
@@ -64,14 +65,14 @@ describe('<ThreadHeader />', () => {
 	})
 
 	it('hides the back link from 1024px', () => {
-		cy.viewport(1280, 800)
+		cy.viewport(VIEWPORTS.DESKTOP.WIDTH, VIEWPORTS.DESKTOP.HEIGHT)
 		mountHeader()
 
 		cy.get(THREAD_HEADER_SELECTORS.BACK).should('not.be.visible')
 	})
 
 	it('keeps a long name to one line', () => {
-		cy.viewport(390, 700)
+		cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 		mountHeader({ name: 'Anastasia Maria Fernandes de Oliveira Lopes' })
 
 		cy.get(THREAD_HEADER_SELECTORS.NAME).then(($name) => {

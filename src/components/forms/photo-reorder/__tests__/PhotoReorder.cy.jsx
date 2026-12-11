@@ -1,6 +1,8 @@
 import PhotoReorder from '@/components/forms/photo-reorder/PhotoReorder'
 
-import { PHOTO_REORDER_SELECTORS } from '@/constants/test'
+import { PHOTO_REORDER_SELECTORS, MOCK_PHOTO_ALTS } from '@/constants/test'
+import { VIEWPORTS } from '@/constants/config'
+import { GLOBAL } from '@/constants/ui'
 
 // Inline SVG data URLs, so the rows render without a network request
 const photoUrl = (colour) =>
@@ -9,8 +11,8 @@ const photoUrl = (colour) =>
 	)}`
 
 const PHOTOS = [
-	['Charles Bridge at sunrise', '#7a8f5c', false],
-	['Old Town Square', '#c9a46b', false],
+	[MOCK_PHOTO_ALTS.CHARLES_BRIDGE_AT_SUNRISE, '#7a8f5c', false],
+	[MOCK_PHOTO_ALTS.OLD_TOWN_SQUARE, '#c9a46b', false],
 	['A long description that runs past the width of the row', '#5c7a8f', true],
 ].map(([name, colour, isNew], index) => ({
 	key: `photo-${index}`,
@@ -20,7 +22,7 @@ const PHOTOS = [
 }))
 
 const mountAndOpen = (width, onApply = cy.stub()) => {
-	cy.viewport(width, 844)
+	cy.viewport(width, VIEWPORTS.PHONE.HEIGHT)
 	cy.mount(
 		<PhotoReorder
 			photos={PHOTOS}
@@ -37,10 +39,10 @@ const rowNames = () =>
 
 describe('<PhotoReorder />', () => {
 	it('opens a bottom sheet up to 768px, with no axe violations', () => {
-		mountAndOpen(768)
+		mountAndOpen(GLOBAL.BREAKPOINT.MOBILE)
 		cy.get(PHOTO_REORDER_SELECTORS.SHEET).should(($sheet) => {
 			expect($sheet[0].getBoundingClientRect().bottom).to.be.closeTo(
-				844,
+				VIEWPORTS.PHONE.HEIGHT,
 				1,
 			)
 		})
@@ -49,7 +51,7 @@ describe('<PhotoReorder />', () => {
 	})
 
 	it('opens a 520px dialog from 769px, with no axe violations', () => {
-		mountAndOpen(769)
+		mountAndOpen(GLOBAL.BREAKPOINT.MOBILE + 1)
 		cy.get(PHOTO_REORDER_SELECTORS.DIALOG).should(($dialog) => {
 			expect($dialog[0].getBoundingClientRect().width).to.be.closeTo(
 				520,
@@ -61,7 +63,7 @@ describe('<PhotoReorder />', () => {
 	})
 
 	it('keeps a 44px grip and cuts a long name short on a phone', () => {
-		mountAndOpen(375)
+		mountAndOpen(VIEWPORTS.PHONE.WIDTH)
 		// Retried, and to a hundredth of a pixel, since the sheet may still be sliding in
 		cy.get(PHOTO_REORDER_SELECTORS.GRIP).should(($grips) => {
 			;[...$grips].forEach((grip) => {
@@ -78,7 +80,7 @@ describe('<PhotoReorder />', () => {
 	})
 
 	it('lifts a dragged row and opens a gap where it will land', () => {
-		mountAndOpen(375)
+		mountAndOpen(VIEWPORTS.PHONE.WIDTH)
 		cy.dragReorderGrip(2, -70, { release: false })
 		cy.get(PHOTO_REORDER_SELECTORS.ROW)
 			.eq(2)
@@ -92,11 +94,11 @@ describe('<PhotoReorder />', () => {
 
 	it('reorders on a drop and applies the order on Done', () => {
 		const onApply = cy.stub().as('apply')
-		mountAndOpen(375, onApply)
+		mountAndOpen(VIEWPORTS.PHONE.WIDTH, onApply)
 		cy.dragReorderGrip(2, -140)
 		rowNames().then((names) => {
 			expect(names[0]).to.contain('A long description')
-			expect(names[1]).to.contain('Charles Bridge')
+			expect(names[1]).to.contain(MOCK_PHOTO_ALTS.CHARLES_BRIDGE)
 		})
 		cy.get(PHOTO_REORDER_SELECTORS.GRIP).eq(0).should('have.focus')
 		cy.get(PHOTO_REORDER_SELECTORS.STATUS).should(
@@ -113,20 +115,20 @@ describe('<PhotoReorder />', () => {
 	})
 
 	it('drops a drag where it started on Escape, leaving the sheet open', () => {
-		mountAndOpen(375)
+		mountAndOpen(VIEWPORTS.PHONE.WIDTH)
 		cy.dragReorderGrip(0, 140, { release: false })
 		cy.document().trigger('keydown', { key: 'Escape' })
 		cy.get(PHOTO_REORDER_SELECTORS.GRIP)
 			.eq(0)
 			.trigger('pointerup', { pointerId: 1 })
 		rowNames().then((names) => {
-			expect(names[0]).to.contain('Charles Bridge')
+			expect(names[0]).to.contain(MOCK_PHOTO_ALTS.CHARLES_BRIDGE)
 		})
 		cy.get(PHOTO_REORDER_SELECTORS.SHEET).should('be.visible')
 	})
 
 	it('opens the move menu on a click and moves with the keyboard', () => {
-		mountAndOpen(1280)
+		mountAndOpen(VIEWPORTS.DESKTOP.WIDTH)
 		cy.get(PHOTO_REORDER_SELECTORS.GRIP).eq(2).click()
 		cy.get(PHOTO_REORDER_SELECTORS.MENU)
 			.should('be.visible')

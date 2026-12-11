@@ -15,17 +15,16 @@ import { GLOBAL } from '@/constants/ui'
 import BaseImage from '@/components/ui/image/BaseImage'
 import BaseSpinner from '@/components/ui/spinner/BaseSpinner'
 import { cn } from '@/utils/cn'
+import useSwipeToClose from '@/utils/useSwipeToClose'
 
 const PLACEHOLDER_DIMENSIONS = { width: 4, height: 3 }
 // A photo that loads within this time never shows the spinner
 const SLOW_LOAD_MS = 400
 // Scroll events stop this long after a swipe or a smooth scroll settles
 const SCROLL_SETTLE_MS = 120
-// Swipe down to close: the gesture picks its axis after this much movement, closes past GLOBAL.SWIPE_TO_CLOSE, and the backdrop fades to this opacity at the threshold
+// Swipe down to close: the gesture picks its axis after this much movement, and the backdrop fades to this opacity at the threshold
 const AXIS_LOCK_PX = 10
-const { CLOSE_SHARE, FLICK_PX_PER_MS } = GLOBAL.SWIPE_TO_CLOSE
 const FADED_OPACITY = 0.4
-const RESTING = { y: 0, threshold: 1, isActive: false }
 
 // On phones, either way up, the arrows share the counter's row at the screen's edges; from 769px on a taller screen they sit in the side margins
 const iconButtonClasses =
@@ -53,6 +52,8 @@ Icon.propTypes = { path: PropTypes.string.isRequired, size: PropTypes.number }
 const CLOSE_PATH = 'M18 6 6 18M6 6l12 12'
 const PREVIOUS_PATH = 'm15 18-6-6 6-6'
 const NEXT_PATH = 'm9 18 6-6-6-6'
+const PIN_PATH =
+	'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0ZM12 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z'
 
 const smallestFirst = (thumbnails) =>
 	thumbnails?.length
@@ -82,7 +83,7 @@ const Slide = ({
 			<span
 				className="flex aspect-[4/3] max-h-full w-full max-w-[26.25rem] flex-col items-center justify-center gap-2.5 rounded-sm border border-solid border-border-card bg-surface text-text-muted"
 				role="img"
-				aria-label={`${alt} is unavailable`}
+				aria-label={GLOBAL.IMAGE_UNAVAILABLE_LABEL(alt)}
 				data-cy={isCurrent ? IMAGE.FALLBACK : undefined}>
 				<svg
 					aria-hidden="true"
@@ -184,6 +185,8 @@ const ImageGallery = ({
 	dimensions,
 	thumbnails,
 	alts,
+	cities,
+	showCaptions = true,
 	sizes,
 	urlParam,
 }) => {
@@ -193,9 +196,6 @@ const ImageGallery = ({
 	const [loaded, setLoaded] = useState(() => new Set())
 	const [slowUrl, setSlowUrl] = useState(null)
 	const [track, setTrack] = useState(null)
-	// How far below its place the photo sits while it is swiped down, and whether the finger is still on it
-	const [drag, setDrag] = useState(RESTING)
-	const gestureRef = useRef(null)
 	const indexRef = useRef(null)
 	const settleTimerRef = useRef(null)
 	// Radix only returns focus to its own Trigger, so the lightbox remembers the tile that opened it
@@ -234,6 +234,16 @@ const ImageGallery = ({
 	const hasPrevious = isOpen && index > 0
 	const hasNext = isOpen && index < urls.length - 1
 	const close = useCallback(() => goTo(null), [goTo])
+	// How far below its place the photo sits while it is swiped down, and whether the finger is still on it
+	const {
+		drag,
+		handlers: swipeHandlers,
+		reset: resetSwipe,
+	} = useSwipeToClose({
+		onClose: close,
+		getHeight: (event) => event.currentTarget.clientHeight,
+		axisLockPx: AXIS_LOCK_PX,
+	})
 
 	const scrollToIndex = (track, position, behavior) => {
 		const left = position * track.clientWidth
@@ -294,64 +304,6 @@ const ImageGallery = ({
 		return () => window.removeEventListener('keydown', handleKeyDown)
 	}, [isOpen, index, hasPrevious, hasNext, goTo])
 
-	const handleTouchStart = (event) => {
-		if (event.touches.length !== 1) {
-			gestureRef.current = null
-			return
-		}
-		const { clientX, clientY } = event.touches[0]
-		gestureRef.current = {
-			x: clientX,
-			y: clientY,
-			axis: null,
-			dy: 0,
-			time: event.timeStamp,
-			speed: 0,
-			threshold: event.currentTarget.clientHeight * CLOSE_SHARE,
-			isStill: window.matchMedia?.('(prefers-reduced-motion: reduce)')
-				.matches,
-		}
-	}
-
-	const handleTouchMove = (event) => {
-		const gesture = gestureRef.current
-		if (!gesture || event.touches.length !== 1) return
-		const { clientX, clientY } = event.touches[0]
-		const dx = clientX - gesture.x
-		const dy = clientY - gesture.y
-		if (!gesture.axis) {
-			if (Math.max(Math.abs(dx), Math.abs(dy)) < AXIS_LOCK_PX) return
-			gesture.axis = Math.abs(dy) > Math.abs(dx) ? 'y' : 'x'
-		}
-		if (gesture.axis !== 'y') return
-		const elapsed = event.timeStamp - gesture.time
-		if (elapsed > 0) gesture.speed = (dy - gesture.dy) / elapsed
-		gesture.dy = dy
-		gesture.time = event.timeStamp
-		if (!gesture.isStill)
-			setDrag({
-				y: Math.max(dy, 0),
-				threshold: gesture.threshold,
-				isActive: true,
-			})
-	}
-
-	const handleTouchEnd = () => {
-		const gesture = gestureRef.current
-		gestureRef.current = null
-		if (gesture?.axis !== 'y') return
-		const isPastThreshold =
-			gesture.dy >= gesture.threshold ||
-			(gesture.dy > 0 && gesture.speed >= FLICK_PX_PER_MS)
-		if (!isPastThreshold) {
-			setDrag(RESTING)
-			return
-		}
-		// The photo stays where it was let go while the lightbox fades out
-		setDrag((prev) => ({ ...prev, isActive: false }))
-		close()
-	}
-
 	const fadeOpacity =
 		1 - (1 - FADED_OPACITY) * Math.min(drag.y / drag.threshold, 1)
 	const backdropStyle =
@@ -377,7 +329,7 @@ const ImageGallery = ({
 	}, [currentUrl, isCurrentSettled])
 
 	const altFor = (position) =>
-		alts?.[position] || `${name}'s photo ${position + 1}`
+		alts?.[position] || GLOBAL.IMAGE_ALT_NUMBERED(name, position + 1)
 	const description = isOpen ? (alts?.[index] ?? '') : ''
 	const addTo = (setter, url) =>
 		setter((prev) => (prev.has(url) ? prev : new Set(prev).add(url)))
@@ -392,6 +344,7 @@ const ImageGallery = ({
 					dimensions={dimensions?.[position]}
 					thumbnails={thumbnails?.[position]}
 					description={alts?.[position] ?? ''}
+					city={showCaptions ? (cities?.[position] ?? '') : ''}
 					sizes={sizes}
 					onOpen={() => goTo(position, { replace: false })}
 				/>
@@ -424,7 +377,7 @@ const ImageGallery = ({
 						onCloseAutoFocus={(e) => {
 							e.preventDefault()
 							openerRef.current?.focus()
-							setDrag(RESTING)
+							resetSwipe()
 						}}>
 						{isOpen && (
 							<>
@@ -441,7 +394,7 @@ const ImageGallery = ({
 									</RadixDialog.Title>
 									<RadixDialog.Close
 										type="button"
-										aria-label="Close"
+										aria-label={GLOBAL.CLOSE_LABEL}
 										className={iconButtonClasses}>
 										<Icon path={CLOSE_PATH} />
 									</RadixDialog.Close>
@@ -458,17 +411,17 @@ const ImageGallery = ({
 												}
 											: undefined
 									}
-									onTouchStart={handleTouchStart}
-									onTouchMove={handleTouchMove}
-									onTouchEnd={handleTouchEnd}
-									onTouchCancel={handleTouchEnd}
+									{...swipeHandlers}
 									data-cy={IMAGE.STAGE}>
 									<div
 										ref={setTrack}
 										// A scrolling region needs keyboard access; its ring sits inside, as its edges meet the screen's
 										tabIndex={0}
 										role="region"
-										aria-label="Photos"
+										aria-label={
+											GLOBAL.IMAGE_GALLERY
+												.THUMBNAILS_LABEL
+										}
 										className="flex h-full touch-pan-x snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto overflow-y-hidden overscroll-x-contain focus-visible:-outline-offset-3 [&::-webkit-scrollbar]:hidden"
 										onScroll={handleScroll}
 										data-cy={IMAGE.TRACK}>
@@ -518,13 +471,34 @@ const ImageGallery = ({
 									)}
 									style={barStyle}
 									aria-live="polite">
-									{description && (
-										<p
-											className="m-0 max-w-[60ch] text-[0.9375rem] text-pretty"
-											data-cy={IMAGE.CAPTION}>
-											{description}
-										</p>
-									)}
+									{/* Each line keeps its height when empty, so the photo and the counter stay put from one photo to the next */}
+									<div className="flex min-h-[2lh] w-full max-w-[60ch] items-end justify-center text-[0.9375rem]">
+										{description && (
+											<p
+												className="m-0 line-clamp-2 text-pretty"
+												data-cy={IMAGE.CAPTION}>
+												{description}
+											</p>
+										)}
+									</div>
+									<p className="m-0 min-h-[1lh] text-sm text-text-muted">
+										{cities?.[index] && (
+											<span className="relative">
+												<span className="absolute top-1/2 right-full mr-1 flex -translate-y-1/2">
+													<Icon
+														path={PIN_PATH}
+														size={14}
+													/>
+												</span>
+												<span
+													data-cy={
+														IMAGE.LIGHTBOX_CITY
+													}>
+													{cities[index]}
+												</span>
+											</span>
+										)}
+									</p>
 									{urls.length > 1 && (
 										<div
 											// On phones, Previous lines up with the title and Next with Close
@@ -536,7 +510,10 @@ const ImageGallery = ({
 													sideButtonClasses,
 													'left-6',
 												)}
-												aria-label="Previous photo"
+												aria-label={
+													GLOBAL.IMAGE_GALLERY
+														.PREVIOUS_PHOTO
+												}
 												disabled={!hasPrevious}
 												onClick={() => goTo(index - 1)}
 												data-cy={IMAGE.PREVIOUS}>
@@ -554,7 +531,10 @@ const ImageGallery = ({
 													sideButtonClasses,
 													'right-6',
 												)}
-												aria-label="Next photo"
+												aria-label={
+													GLOBAL.IMAGE_GALLERY
+														.NEXT_PHOTO
+												}
 												disabled={!hasNext}
 												onClick={() => goTo(index + 1)}
 												data-cy={IMAGE.NEXT}>
@@ -592,6 +572,13 @@ ImageGallery.propTypes = {
 		PropTypes.arrayOf(PropTypes.string),
 		PropTypes.object,
 	]),
+	// City names aligned with urls, sparse like alts
+	cities: PropTypes.oneOfType([
+		PropTypes.arrayOf(PropTypes.string),
+		PropTypes.object,
+	]),
+	// Off where the thumbnails stay bare and only the viewer names the city
+	showCaptions: PropTypes.bool,
 	urlParam: PropTypes.string,
 }
 

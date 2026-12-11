@@ -1,7 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
-import { TRIP_PHOTOS } from '@/constants/test'
+import {
+	MOCK_CITY_OPTIONS,
+	TRIP_PHOTOS,
+	MOCK_PHOTO_ALTS,
+} from '@/constants/test'
 import { TRIP_PHOTOS_CONFIG } from '@/constants/travellers'
 import { GLOBAL } from '@/constants/ui'
 import { FILE_UPLOAD } from '@/constants/validation'
@@ -230,20 +234,22 @@ describe('<TripPhotos />', () => {
 
 	it('gives each photo a numbered, optional description, filled from what was saved', () => {
 		const { onAltChange } = renderPhotos({
-			alts: { [PHOTOS[1].url]: 'Old Town Square' },
+			alts: { [PHOTOS[1].url]: MOCK_PHOTO_ALTS.OLD_TOWN_SQUARE },
 		})
 
 		const fields = screen.getAllByTestId(TRIP_PHOTOS.ALT_INPUT)
 		expect(fields).toHaveLength(PHOTOS.length)
-		expect(fields[1]).toHaveValue('Old Town Square')
+		expect(fields[1]).toHaveValue(MOCK_PHOTO_ALTS.OLD_TOWN_SQUARE)
 		expect(
 			screen.getByLabelText(GLOBAL.PHOTO_ALT.LABEL_FOR(1)),
 		).toHaveAttribute('maxlength', String(FILE_UPLOAD.ALT_MAX_LENGTH))
 
-		fireEvent.change(fields[0], { target: { value: 'Charles Bridge' } })
+		fireEvent.change(fields[0], {
+			target: { value: MOCK_PHOTO_ALTS.CHARLES_BRIDGE },
+		})
 		expect(onAltChange).toHaveBeenCalledWith(
 			PHOTOS[0].url,
-			'Charles Bridge',
+			MOCK_PHOTO_ALTS.CHARLES_BRIDGE,
 		)
 	})
 
@@ -251,5 +257,32 @@ describe('<TripPhotos />', () => {
 		renderPhotos({ removedUrls: [PHOTOS[0].url] })
 
 		expect(screen.getAllByTestId(TRIP_PHOTOS.ALT_INPUT)[0]).toBeDisabled()
+	})
+
+	it('gives each photo a city select with the trip cities, and reports a pick', () => {
+		const [FIRST, SECOND] = MOCK_CITY_OPTIONS
+		const onCityChange = vi.fn()
+		renderPhotos({
+			cityOptions: MOCK_CITY_OPTIONS,
+			cityIds: { [PHOTOS[1].url]: SECOND.value },
+			onCityChange,
+		})
+
+		const selects = screen.getAllByTestId(TRIP_PHOTOS.CITY_SELECT)
+		expect(selects).toHaveLength(PHOTOS.length)
+		expect(selects[0]).toHaveValue('')
+		expect(selects[1]).toHaveValue(SECOND.value)
+
+		fireEvent.change(selects[0], { target: { value: FIRST.value } })
+		expect(onCityChange).toHaveBeenCalledWith(PHOTOS[0].url, FIRST.value)
+		fireEvent.change(selects[1], { target: { value: '' } })
+		expect(onCityChange).toHaveBeenCalledWith(PHOTOS[1].url, null)
+	})
+
+	it('shows no city select without options', () => {
+		renderPhotos()
+		expect(
+			screen.queryByTestId(TRIP_PHOTOS.CITY_SELECT),
+		).not.toBeInTheDocument()
 	})
 })

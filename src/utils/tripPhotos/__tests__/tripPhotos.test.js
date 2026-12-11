@@ -1,12 +1,19 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+	MOCK_CITIES,
+	MOCK_LEGACY_CITIES,
+	MOCK_PHOTO_ALTS,
+} from '@/constants/test'
+import {
 	applyOrder,
 	dropIndexOf,
 	moveItemTo,
 	photoNameOf,
 	thumbnailUrlsOf,
 	toTripPhotos,
+	resolveCityId,
+	toPhotoCityNames,
 	withoutExtension,
 } from '@/utils/tripPhotos'
 
@@ -19,7 +26,8 @@ describe('toTripPhotos', () => {
 				files: ['a', 'b'],
 				fileDimensions: [{ width: 4, height: 3 }],
 				fileThumbnails: [thumbnails],
-				fileAlts: [null, 'Prague at dusk'],
+				fileAlts: [null, MOCK_PHOTO_ALTS.PRAGUE_AT_DUSK],
+				fileCities: [null, MOCK_LEGACY_CITIES.PRAGUE.id],
 			}),
 		).toEqual([
 			{
@@ -27,12 +35,14 @@ describe('toTripPhotos', () => {
 				dimensions: { width: 4, height: 3 },
 				thumbnails,
 				alt: '',
+				cityId: null,
 			},
 			{
 				url: 'b',
 				dimensions: null,
 				thumbnails: null,
-				alt: 'Prague at dusk',
+				alt: MOCK_PHOTO_ALTS.PRAGUE_AT_DUSK,
+				cityId: MOCK_LEGACY_CITIES.PRAGUE.id,
 			},
 		])
 	})
@@ -44,12 +54,19 @@ describe('toTripPhotos', () => {
 				fileDimensions: { 1: { width: 1, height: 1 } },
 			}),
 		).toEqual([
-			{ url: 'a', dimensions: null, thumbnails: null, alt: '' },
+			{
+				url: 'a',
+				dimensions: null,
+				thumbnails: null,
+				alt: '',
+				cityId: null,
+			},
 			{
 				url: 'b',
 				dimensions: { width: 1, height: 1 },
 				thumbnails: null,
 				alt: '',
+				cityId: null,
 			},
 		])
 	})
@@ -119,7 +136,7 @@ describe('photoNameOf', () => {
 		[
 			'a storage URL, without its upload id and extension',
 			'https://firebasestorage.googleapis.com/v0/b/app/o/images%2Fuser-1%2F0f8fad5b-d9cb-469f-a165-70867728950e-Charles%20Bridge.jpg?alt=media&token=t',
-			'Charles Bridge',
+			MOCK_PHOTO_ALTS.CHARLES_BRIDGE,
 		],
 		[
 			'an older upload with no id',
@@ -138,5 +155,68 @@ describe('withoutExtension', () => {
 		['no-extension', 'no-extension'],
 	])('turns %s into %s', (name, expected) => {
 		expect(withoutExtension(name)).toBe(expected)
+	})
+})
+
+describe('resolveCityId', () => {
+	it.each([
+		[
+			'fills in the only city',
+			null,
+			[MOCK_LEGACY_CITIES.PRAGUE.id],
+			MOCK_LEGACY_CITIES.PRAGUE.id,
+		],
+		[
+			'overrides a stale pick when there is one city',
+			'rome',
+			[MOCK_LEGACY_CITIES.PRAGUE.id],
+			MOCK_LEGACY_CITIES.PRAGUE.id,
+		],
+		[
+			'keeps a pick the trip still lists',
+			'rome',
+			[MOCK_LEGACY_CITIES.PRAGUE.id, 'rome'],
+			'rome',
+		],
+		[
+			'clears a pick the trip dropped',
+			'rome',
+			[MOCK_LEGACY_CITIES.PRAGUE.id, 'vienna'],
+			null,
+		],
+		[
+			'leaves no pick empty',
+			undefined,
+			[MOCK_LEGACY_CITIES.PRAGUE.id, 'rome'],
+			null,
+		],
+		['gives none for a trip with no cities', 'rome', [], null],
+	])('%s', (_, cityId, tripCityIds, expected) => {
+		expect(resolveCityId(cityId, tripCityIds)).toBe(expected)
+	})
+})
+
+describe('toPhotoCityNames', () => {
+	const cities = [MOCK_LEGACY_CITIES.TOKYO.id, MOCK_CITIES.PARIS]
+
+	it('names each photo by its position, empty when it has no city or its city left the trip', () => {
+		expect(
+			toPhotoCityNames(
+				['/a.jpg', '/b.jpg', '/c.jpg'],
+				{ 0: 'p1', 2: 'rome' },
+				cities,
+			),
+		).toEqual(['Paris, France', '', ''])
+	})
+
+	it('gives an empty name for every photo of a trip with no stored cities', () => {
+		expect(toPhotoCityNames(['/a.jpg'], undefined, cities)).toEqual([''])
+		expect(toPhotoCityNames(undefined, undefined)).toEqual([])
+	})
+
+	it('names no photo of a one-city trip', () => {
+		expect(
+			toPhotoCityNames(['/a.jpg', '/b.jpg'], ['p1', 'p1'], [cities[1]]),
+		).toEqual(['', ''])
 	})
 })

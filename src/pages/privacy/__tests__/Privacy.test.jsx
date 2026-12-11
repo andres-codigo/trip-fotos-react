@@ -3,13 +3,13 @@ import { describe, it, expect, vi } from 'vitest'
 
 import { CITY_SEARCH, RECAPTCHA } from '@/constants/api'
 import { TEST_IDS } from '@/constants/test'
-import { ACCESSIBILITY, GLOBAL } from '@/constants/ui'
+import { ACCESSIBILITY, GLOBAL, PRIVACY_CONFIG } from '@/constants/ui'
 
 import Privacy from '@/pages/privacy/Privacy'
 
 vi.mock('@/components/ui/card/BaseCard', () => ({
 	__esModule: true,
-	default: ({ children }) => <div data-cy="base-card">{children}</div>,
+	default: ({ children }) => <div>{children}</div>,
 }))
 
 describe('Privacy', () => {
@@ -32,7 +32,9 @@ describe('Privacy', () => {
 		it('sets the document title', () => {
 			render(<Privacy />)
 
-			expect(document.title).toBe(`Privacy policy · ${GLOBAL.SITE_NAME}`)
+			expect(document.title).toBe(
+				`${PRIVACY_CONFIG.TITLE} · ${GLOBAL.SITE_NAME}`,
+			)
 		})
 
 		it('renders the page heading and each policy section', () => {
@@ -41,7 +43,7 @@ describe('Privacy', () => {
 			expect(
 				screen.getByRole('heading', {
 					level: 1,
-					name: 'Privacy policy',
+					name: PRIVACY_CONFIG.TITLE,
 				}),
 			).toBeInTheDocument()
 			expect(

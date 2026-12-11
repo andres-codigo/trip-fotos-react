@@ -54,6 +54,7 @@ function usePrimaryNavItems({ isTraveller } = {}) {
 				key: 'my-trip',
 				label: NAVIGATION.MY_TRIP,
 				to: myTripPath,
+				state: NAVIGATION.MY_TRIP_STATE,
 				isActive:
 					pathname === myTripPath ||
 					pathname ===

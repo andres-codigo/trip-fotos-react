@@ -25,23 +25,10 @@ vi.mock('react-router-dom', async () => {
 	}
 })
 
-vi.mock('@/constants/ui', () => ({
-	PATHS: {
-		HOME: '/home',
-		AUTHENTICATION: '/authentication',
-		AUTH_ACTION: '/auth/action',
-		TRAVELLERS: '/travellers',
-		TRAVELLER_DETAIL: '/travellers/:id',
-		CONTACT_TRAVELLER: '/travellers/:id/contact',
-		EDIT_TRAVELLER: '/travellers/:id/edit',
-		REGISTER: '/register',
-		MESSAGES: '/messages',
-		MESSAGE_THREAD: '/messages/:conversationId',
-		PRIVACY: '/privacy',
-		ACCOUNT: '/account',
-		PAGE_NOT_FOUND: '/404',
-	},
-}))
+vi.mock('@/constants/ui', async (importOriginal) => {
+	const actual = await importOriginal()
+	return { ...actual, PATHS: { ...actual.PATHS, HOME: '/home' } }
+})
 
 vi.mock('@/store/slices/authenticationSlice', () => ({
 	watchSession: () => ({ type: 'authentication/watchSession' }),
@@ -52,6 +39,7 @@ vi.mock('@/store/slices/authenticationSlice', () => ({
 		accountDeletionEnded: () => ({
 			type: 'authentication/accountDeletionEnded',
 		}),
+		logoutEnded: () => ({ type: 'authentication/logoutEnded' }),
 	},
 	selectUserId: (state) => state.authentication.userId,
 	selectIsAuthenticated: (state) => Boolean(state.authentication.userId),
@@ -60,6 +48,7 @@ vi.mock('@/store/slices/authenticationSlice', () => ({
 		state.authentication.awaitingVerification,
 	selectEmailVerified: (state) => state.authentication.emailVerified,
 	selectDeletingAccount: (state) => state.authentication.deletingAccount,
+	selectLoggingOut: (state) => state.authentication.loggingOut,
 }))
 
 vi.mock('@/store/slices/travellersSlice', () => ({
@@ -154,6 +143,7 @@ describe('App', () => {
 		emailVerified = true,
 		sessionChecked = true,
 		deletingAccount = false,
+		loggingOut = false,
 	} = {}) {
 		authState = {
 			userId,
@@ -161,6 +151,7 @@ describe('App', () => {
 			emailVerified,
 			sessionChecked,
 			deletingAccount,
+			loggingOut,
 		}
 		useSelectorMock.mockImplementation((fn) =>
 			fn({ authentication: authState }),
@@ -255,7 +246,7 @@ describe('App', () => {
 	})
 
 	describe('Verify email strip', () => {
-		it.each([PATHS.TRAVELLERS, PATHS.MESSAGES, '/travellers/u1'])(
+		it.each([PATHS.TRAVELLERS, PATHS.MESSAGES, `${PATHS.TRAVELLERS}/u1`])(
 			'shows under the header for an unverified signed-in user on %s',
 			(path) => {
 				setAuthState({ userId: 'u1', emailVerified: false })
@@ -274,8 +265,8 @@ describe('App', () => {
 
 		it.each([
 			PATHS.REGISTER,
-			'/travellers/u1/edit',
-			'/messages/u1_u2',
+			`${PATHS.TRAVELLERS}/u1/edit`,
+			`${PATHS.MESSAGES}/u1_u2`,
 			PATHS.AUTH_ACTION,
 			PATHS.AUTHENTICATION,
 			PATHS.ACCOUNT,
@@ -440,9 +431,9 @@ describe('App', () => {
 
 		it.each([
 			PATHS.REGISTER,
-			'/travellers/abc123',
-			'/travellers/abc123/contact',
-			'/travellers/abc123/edit',
+			`${PATHS.TRAVELLERS}/abc123`,
+			`${PATHS.TRAVELLERS}/abc123/contact`,
+			`${PATHS.TRAVELLERS}/abc123/edit`,
 			PATHS.MESSAGES,
 		])(
 			'redirects a logged-out visitor on %s to log in, then back',
@@ -461,10 +452,10 @@ describe('App', () => {
 		)
 
 		it.each([
-			['/travellers/abc123', 'TravellerDetailPage', {}],
+			[`${PATHS.TRAVELLERS}/abc123`, 'TravellerDetailPage', {}],
 			// A contact link opens the conversation with that traveller
-			['/travellers/abc123/contact', 'MessagesPage', {}],
-			['/travellers/abc123/edit', 'EditTripPage', {}],
+			[`${PATHS.TRAVELLERS}/abc123/contact`, 'MessagesPage', {}],
+			[`${PATHS.TRAVELLERS}/abc123/edit`, 'EditTripPage', {}],
 			[PATHS.MESSAGES, 'MessagesPage', {}],
 			// The saved session opens the page at once, while the SDK confirms it
 			[PATHS.MESSAGES, 'MessagesPage', { sessionChecked: false }],
@@ -481,48 +472,33 @@ describe('App', () => {
 			},
 		)
 
-		it('sends the traveller to /authentication when the session ends on a public page', async () => {
-			setAuthState({ userId: 'user-1' })
-			vi.spyOn(router, 'useLocation').mockReturnValue({
-				pathname: PATHS.TRAVELLERS,
-			})
+		// Logged out in another tab, revoked or refused by the database: a public page stays, signed out, and the action page offers its own Log in after an email change
+		it.each([
+			[PATHS.TRAVELLERS, 'TravellersPage'],
+			[PATHS.PRIVACY, 'PrivacyPage'],
+			[PATHS.AUTH_ACTION, 'AuthActionPage'],
+		])(
+			'keeps %s when the session ends without Log out',
+			async (path, page) => {
+				useDispatchMock.mockReturnValue(vi.fn())
+				setAuthState({ userId: 'user-1' })
+				vi.spyOn(router, 'useLocation').mockReturnValue({
+					pathname: path,
+				})
 
-			const { rerender } = renderWithRoute(PATHS.TRAVELLERS)
-			expect(navigateMock).not.toHaveBeenCalled()
+				const { rerender } = renderWithRoute(path)
 
-			setAuthState()
-			rerender(
-				<router.MemoryRouter initialEntries={[PATHS.TRAVELLERS]}>
-					<App />
-				</router.MemoryRouter>,
-			)
+				setAuthState()
+				rerender(
+					<router.MemoryRouter initialEntries={[path]}>
+						<App />
+					</router.MemoryRouter>,
+				)
 
-			await waitFor(() => {
-				expect(navigateMock).toHaveBeenCalledWith(PATHS.AUTHENTICATION)
-			})
-		})
-
-		// The action page signs out itself after an email change and offers its own Log in
-		it('keeps the email-link page when its link ends the session', async () => {
-			setAuthState({ userId: 'user-1' })
-			vi.spyOn(router, 'useLocation').mockReturnValue({
-				pathname: PATHS.AUTH_ACTION,
-			})
-
-			const { rerender } = renderWithRoute(PATHS.AUTH_ACTION)
-
-			setAuthState()
-			rerender(
-				<router.MemoryRouter initialEntries={[PATHS.AUTH_ACTION]}>
-					<App />
-				</router.MemoryRouter>,
-			)
-
-			await waitFor(() => {
-				expect(screen.getByText('AuthActionPage')).toBeInTheDocument()
-			})
-			expect(navigateMock).not.toHaveBeenCalled()
-		})
+				expect(await screen.findByText(page)).toBeInTheDocument()
+				expect(navigateMock).not.toHaveBeenCalled()
+			},
+		)
 
 		// The page lands on Travellers itself once the account is gone
 		it('leaves a deleted account on its page when its session ends', async () => {
@@ -561,6 +537,48 @@ describe('App', () => {
 			expect(navigateMock).not.toHaveBeenCalled()
 		})
 
+		// The router applies the Log out button's move to the login page after the session clears
+		it.each([`${PATHS.TRAVELLERS}/abc123`, PATHS.TRAVELLERS])(
+			'leaves the move from %s to the Log out button, with no redirect back',
+			async (path) => {
+				useDispatchMock.mockReturnValue(vi.fn())
+				setAuthState({ userId: 'user-1' })
+				vi.spyOn(router, 'useLocation').mockReturnValue({
+					pathname: path,
+				})
+
+				const { rerender } = renderWithRoute(path)
+
+				setAuthState({ loggingOut: true })
+				rerender(
+					<router.MemoryRouter initialEntries={[path]}>
+						<App />
+					</router.MemoryRouter>,
+				)
+
+				await act(async () => {})
+				expect(navigateMock).not.toHaveBeenCalled()
+			},
+		)
+
+		it.each([
+			[PATHS.AUTHENTICATION, true],
+			[`${PATHS.TRAVELLERS}/abc123`, false],
+		])('ends the logout on %s: %s', async (path, ended) => {
+			const dispatch = vi.fn()
+			useDispatchMock.mockReturnValue(dispatch)
+			setAuthState({ loggingOut: true })
+
+			renderAt(path)
+
+			await act(async () => {})
+			expect(
+				dispatch.mock.calls.some(
+					([action]) => action.type === 'authentication/logoutEnded',
+				),
+			).toBe(ended)
+		})
+
 		it('waits for the SDK before sending a visitor from a protected page to log in', async () => {
 			setAuthState({ sessionChecked: false })
 
@@ -576,8 +594,8 @@ describe('App', () => {
 			['the travellers list', '', PATHS.TRAVELLERS],
 			[
 				'the redirect target when there is one',
-				'?redirect=/messages',
-				'/messages',
+				`?redirect=${PATHS.MESSAGES}`,
+				PATHS.MESSAGES,
 			],
 		])(
 			'sends a logged-in user on /authentication to %s',

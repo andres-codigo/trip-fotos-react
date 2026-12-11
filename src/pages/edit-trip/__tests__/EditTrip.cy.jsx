@@ -9,15 +9,21 @@ import {
 	COMMON_SELECTORS,
 	EDIT_TRIP_SELECTORS,
 	TRAVELLER_REGISTRATION_FORM_SELECTORS,
+	MOCK_LEGACY_CITIES,
+	MOCK_PEOPLE,
+	MOCK_SHORT_TRIP_DATES,
+	MOCK_TRIP_TEXT,
 } from '@/constants/test'
+import { VIEWPORTS } from '@/constants/config'
+import { GLOBAL, PATHS } from '@/constants/ui'
 
 const traveller = {
-	firstName: 'Ada',
-	lastName: 'Lovelace',
-	tripDescription: 'Loves analytical engines',
-	tripStart: '2024-03-05',
-	tripEnd: '2024-03-11',
-	cities: ['tokyo'],
+	firstName: MOCK_PEOPLE.ADA.FIRST_NAME,
+	lastName: MOCK_PEOPLE.ADA.LAST_NAME,
+	tripDescription: MOCK_TRIP_TEXT.DESCRIPTION,
+	tripStart: MOCK_SHORT_TRIP_DATES.START,
+	tripEnd: MOCK_SHORT_TRIP_DATES.END,
+	cities: [MOCK_LEGACY_CITIES.TOKYO.id],
 	files: ['https://example.com/0.jpg', 'https://example.com/1.jpg'],
 }
 
@@ -40,12 +46,12 @@ describe('<EditTrip />', () => {
 		cy.mountWithProviders(
 			<Routes>
 				<Route
-					path="/travellers/:id/edit"
+					path={PATHS.EDIT_TRAVELLER}
 					element={<EditTrip />}
 				/>
 			</Routes>,
 			store,
-			{ initialEntries: ['/travellers/me/edit'] },
+			{ initialEntries: [`${PATHS.TRAVELLERS}/me/edit`] },
 		)
 	}
 
@@ -58,9 +64,9 @@ describe('<EditTrip />', () => {
 
 	describe('Layout either side of 1024px', () => {
 		it('puts Delete my trip under the form in the 640px column at 1023px', () => {
-			cy.viewport(1023, 900)
+			cy.viewport(GLOBAL.BREAKPOINT.TABLET - 1, VIEWPORTS.DESKTOP.HEIGHT)
 			mountPage()
-			rect(TRAVELLER_REGISTRATION_FORM_SELECTORS.FORM).then((form) => {
+			rect(TRAVELLER_REGISTRATION_FORM_SELECTORS.ROOT).then((form) => {
 				expect(form.width).to.be.closeTo(640, 1)
 				rect(EDIT_TRIP_SELECTORS.DELETE_SECTION).then((section) => {
 					expect(section.top).to.be.greaterThan(form.bottom)
@@ -69,7 +75,7 @@ describe('<EditTrip />', () => {
 		})
 
 		it('puts Delete my trip under Trip details in the left column from 1024px, after Save', () => {
-			cy.viewport(1024, 900)
+			cy.viewport(GLOBAL.BREAKPOINT.TABLET, VIEWPORTS.DESKTOP.HEIGHT)
 			mountPage()
 			rect(TRAVELLER_REGISTRATION_FORM_SELECTORS.TRIP_DETAILS).then(
 				(details) => {

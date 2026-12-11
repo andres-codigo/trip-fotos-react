@@ -3,7 +3,8 @@ import { useState } from 'react'
 import { TRIP_TAGS_GROUP_SELECTORS } from '@/constants/test'
 
 import TripTagFields from '@/components/forms/trip-tag-fields/TripTagFields'
-import { TRIP_TAGS } from '@/constants/travellers'
+import { TRIP_TAGS, TRIP_TAGS_CONFIG } from '@/constants/travellers'
+import { VIEWPORTS } from '@/constants/config'
 
 // Holds the picks like TravellerRegistrationForm does
 const StatefulFields = () => {
@@ -30,8 +31,25 @@ describe('<TripTagFields />', () => {
 		cy.checkA11y()
 	})
 
-	it('wraps every chip inside the group at 375px', () => {
-		cy.viewport(375, 812)
+	// A text disclosure under a divider, not an outline chip like the options above it
+	it('draws the details toggle as 44px text under a divider', () => {
+		cy.mount(<StatefulFields />)
+
+		// Opens with the saved Budget in view
+		cy.contains('button', TRIP_TAGS_CONFIG.FEWER_DETAILS)
+			.should('have.css', 'border-top-style', 'none')
+			.then(($toggle) => {
+				expect(
+					$toggle[0].getBoundingClientRect().height,
+				).to.be.at.least(44)
+				expect(
+					parseFloat($toggle.parent().css('border-top-width')),
+				).to.equal(1)
+			})
+	})
+
+	it('wraps every chip inside the group on the narrowest phone', () => {
+		cy.viewport(VIEWPORTS.NARROW_PHONE.WIDTH, VIEWPORTS.NARROW_PHONE.HEIGHT)
 		cy.mount(<StatefulFields />)
 
 		cy.get(TRIP_TAGS_GROUP_SELECTORS.ROOT).should(($root) => {

@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { useLocation } from 'react-router-dom'
 import PropTypes from 'prop-types'
 
+import { API_DATABASE, REQUEST_STATUS } from '@/constants/api'
 import {
 	ACTION_CODE_ERRORS,
 	AUTH_ACTION_CONFIG,
@@ -10,7 +11,7 @@ import {
 	AUTH_FORM_CONFIG,
 } from '@/constants/auth'
 import { ERROR_MESSAGES } from '@/constants/errors'
-import { AUTH_ACTION_PAGE } from '@/constants/test'
+import { AUTH_ACTION_PAGE, TEST_IDS } from '@/constants/test'
 import { ACCESSIBILITY, GLOBAL, PATHS } from '@/constants/ui'
 import { VALIDATION_MESSAGES } from '@/constants/validation'
 
@@ -56,7 +57,7 @@ const EMAIL_CHANGE_VIEWS = Object.freeze({
 
 const STEPS = Object.freeze({ CHECK: 'check', CONFIRM: 'confirm' })
 
-const RESEND_IDLE = { status: 'idle', error: '', email: '' }
+const RESEND_IDLE = { status: REQUEST_STATUS.IDLE, error: '', email: '' }
 
 const viewClasses = 'm-4 flex flex-col gap-4 p-4'
 const titleClasses = 'm-0 text-title font-bold'
@@ -120,7 +121,7 @@ const travellersButton = (modeType) => (
 
 const resetPasswordButton = (modeType) => (
 	<LinkButton
-		to={`${PATHS.AUTHENTICATION}?${AUTH_FORM_CONFIG.MODE_PARAM}=reset`}
+		to={`${PATHS.AUTHENTICATION}?${AUTH_FORM_CONFIG.MODE_PARAM}=${API_DATABASE.AUTH_RESET_MODE}`}
 		label={AUTH_ACTION_CONFIG.RESET_PASSWORD}
 		dataCy={AUTH_ACTION_PAGE.RESET_PASSWORD}
 		modeType={modeType}
@@ -277,12 +278,16 @@ const AuthAction = () => {
 	}
 
 	const sendNewLink = async () => {
-		setResend((current) => ({ ...current, status: 'sending', error: '' }))
+		setResend((current) => ({
+			...current,
+			status: REQUEST_STATUS.SENDING,
+			error: '',
+		}))
 		const result = await dispatch(resendVerification())
 		if (resendVerification.fulfilled.match(result)) {
 			setResend((current) => ({
 				...current,
-				status: 'sent',
+				status: REQUEST_STATUS.SENT,
 				email: result.payload,
 			}))
 			setFocusKey((key) => key + 1)
@@ -290,7 +295,7 @@ const AuthAction = () => {
 		}
 		setResend((current) => ({
 			...current,
-			status: 'idle',
+			status: REQUEST_STATUS.IDLE,
 			error: result.payload || ERROR_MESSAGES.VERIFICATION_EMAIL_FAILED,
 		}))
 	}
@@ -321,7 +326,7 @@ const AuthAction = () => {
 				actions: logInButton,
 			}
 		}
-		if (resend.status === 'sent') {
+		if (resend.status === REQUEST_STATUS.SENT) {
 			return {
 				extra: (
 					<div
@@ -348,7 +353,7 @@ const AuthAction = () => {
 					className={buttonClasses}
 					onClick={sendNewLink}
 					busyLabel={
-						resend.status === 'sending'
+						resend.status === REQUEST_STATUS.SENDING
 							? AUTH_ACTION_CONFIG.SENDING
 							: ''
 					}
@@ -510,7 +515,7 @@ const AuthAction = () => {
 			id={ACCESSIBILITY.MAIN_CONTENT_ID}
 			tabIndex={-1}
 			className="mainContainer cardPage"
-			data-cy="main-container">
+			data-cy={TEST_IDS.MAIN_CONTAINER}>
 			<title>{`${pageTitle} · ${GLOBAL.SITE_NAME}`}</title>
 			<section>
 				<BaseCard>{renderView()}</BaseCard>

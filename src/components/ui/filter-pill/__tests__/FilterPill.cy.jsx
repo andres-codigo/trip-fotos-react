@@ -6,6 +6,7 @@ import { FILTER_PILL_SELECTORS } from '@/constants/test'
 
 import ChoiceChip from '@/components/ui/choice-chip/ChoiceChip'
 import FilterPill from '@/components/ui/filter-pill/FilterPill'
+import { VIEWPORTS } from '@/constants/config'
 
 const CHOICES = ['Solo', 'Couple', 'Family']
 
@@ -52,7 +53,9 @@ StatefulPill.propTypes = {
 }
 
 describe('<FilterPill />', () => {
-	beforeEach(() => cy.viewport(1280, 800))
+	beforeEach(() =>
+		cy.viewport(VIEWPORTS.DESKTOP.WIDTH, VIEWPORTS.DESKTOP.HEIGHT),
+	)
 
 	it('gives the pill a 44px target', () => {
 		cy.mount(<StatefulPill />)
@@ -90,7 +93,7 @@ describe('<FilterPill />', () => {
 	})
 
 	it('styles the pill with picks', () => {
-		cy.mount(<StatefulPill initial={['Solo']} />)
+		cy.mount(<StatefulPill initial={[CHOICES[0]]} />)
 
 		cy.get(FILTER_PILL_SELECTORS.BUTTON)
 			.should('have.css', 'background-color', 'rgb(44, 53, 35)')
@@ -98,7 +101,7 @@ describe('<FilterPill />', () => {
 	})
 
 	it('passes axe closed and open', () => {
-		cy.mount(<StatefulPill initial={['Solo']} />)
+		cy.mount(<StatefulPill initial={[CHOICES[0]]} />)
 		cy.checkA11y()
 
 		cy.get(FILTER_PILL_SELECTORS.BUTTON).click()

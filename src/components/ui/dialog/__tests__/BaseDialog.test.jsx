@@ -5,6 +5,12 @@ import { DIALOG } from '@/constants/test'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import BaseDialog from '@/components/ui/dialog/BaseDialog'
 
+const HEADER = 'Custom Header'
+const ACTION = 'Custom Action'
+const DESCRIPTION = 'The first photo is the cover.'
+const DONE_LABEL = 'Done'
+const OPENER_LABEL = 'Opener'
+
 const defaultProps = {
 	show: true,
 	onClose: vi.fn(),
@@ -47,13 +53,13 @@ describe('<BaseDialog />', () => {
 		})
 
 		it('renders custom header if provided', () => {
-			renderDialog({ header: <div>Custom Header</div> })
-			expect(screen.getByText('Custom Header')).toBeInTheDocument()
+			renderDialog({ header: <div>{HEADER}</div> })
+			expect(screen.getByText(HEADER)).toBeInTheDocument()
 		})
 
 		it('renders actions if provided', () => {
-			renderDialog({ actions: <button>Custom Action</button> })
-			expect(screen.getByText('Custom Action')).toBeInTheDocument()
+			renderDialog({ actions: <button>{ACTION}</button> })
+			expect(screen.getByText(ACTION)).toBeInTheDocument()
 		})
 
 		it('renders default close button if no actions', () => {
@@ -73,9 +79,9 @@ describe('<BaseDialog />', () => {
 		const renderPanel = (props = {}) =>
 			renderDialog({
 				panel: true,
-				description: 'The first photo is the cover.',
+				description: DESCRIPTION,
 				closeLabel: 'Close the list',
-				actions: <button type="button">Done</button>,
+				actions: <button type="button">{DONE_LABEL}</button>,
 				...props,
 			})
 
@@ -83,14 +89,12 @@ describe('<BaseDialog />', () => {
 			renderPanel()
 			const dialog = screen.getByRole('dialog')
 			expect(dialog).toHaveAccessibleName(defaultProps.title)
-			expect(dialog).toHaveAccessibleDescription(
-				'The first photo is the cover.',
-			)
+			expect(dialog).toHaveAccessibleDescription(DESCRIPTION)
 			expect(screen.getByTestId(DIALOG.TEXT_CONTENT)).toHaveTextContent(
 				defaultProps.children,
 			)
 			expect(
-				screen.getByRole('button', { name: 'Done' }),
+				screen.getByRole('button', { name: DONE_LABEL }),
 			).toBeInTheDocument()
 		})
 
@@ -141,19 +145,19 @@ describe('<BaseDialog />', () => {
 		it('returns focus to whatever opened it', async () => {
 			const { rerender } = render(
 				<>
-					<button type="button">Opener</button>
+					<button type="button">{OPENER_LABEL}</button>
 					<BaseDialog
 						{...defaultProps}
 						show={false}
 					/>
 				</>,
 			)
-			const opener = screen.getByRole('button', { name: 'Opener' })
+			const opener = screen.getByRole('button', { name: OPENER_LABEL })
 			opener.focus()
 			const renderWith = (show) =>
 				rerender(
 					<>
-						<button type="button">Opener</button>
+						<button type="button">{OPENER_LABEL}</button>
 						<BaseDialog
 							{...defaultProps}
 							show={show}

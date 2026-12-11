@@ -23,6 +23,7 @@ import {
 	CHANGE_EMAIL_FORM_SELECTORS,
 	CHANGE_PASSWORD_FORM_SELECTORS,
 	COMBOBOX_SELECTORS,
+	TRAVELLER_PROFILE_GROUP_SELECTORS,
 	COMMON_SELECTORS,
 	CONVERSATION_ROW_SELECTORS,
 	CONVERSATION_SKELETON_SELECTORS,
@@ -67,12 +68,21 @@ import {
 } from '../../src/constants/test/selectors/pages'
 import { PATHS } from '../../src/constants/ui/paths'
 import { GLOBAL } from '../../src/constants/ui/global'
-import { APP_ERROR_CONFIG } from '../../src/constants/ui/navigation'
+import { VIEWPORTS } from '../../src/constants/config/viewports'
+import {
+	APP_ERROR_CONFIG,
+	PAGE_NOT_FOUND_CONFIG,
+} from '../../src/constants/ui/navigation'
 import { sdkSessionOf } from '../support/utils/authHelpers'
 import { TEST_USERS } from '../../src/constants/config/users'
 import {
 	ACCOUNT_SETTINGS_CONFIG,
+	AUTH_ACTION_CONFIG,
+	AUTH_ACTION_MODES,
 	DELETE_ACCOUNT_CONFIG,
+	VERIFIED_CHIP_CONFIG,
+	VERIFY_EMAIL_CONFIG,
+	VERIFY_EMAIL_PROMPT_CONFIG,
 } from '../../src/constants/auth'
 import {
 	TRIP_LIMITS,
@@ -81,8 +91,11 @@ import {
 import {
 	EDIT_TRIP_CONFIG,
 	MESSAGES_CONFIG,
+	TRAVELLER_PROFILE_CONFIG,
 	TRAVELLER_REGISTRATION_SUCCESS_MESSAGE,
+	TRAVELLERS_LIST_CONFIG,
 	TRIP_PHOTOS_CONFIG,
+	TRIP_TAGS_CONFIG,
 } from '../../src/constants/travellers'
 
 import { hasSdkSession, performLogin } from '../support/utils/authHelpers'
@@ -96,6 +109,18 @@ import {
 	runsCapture,
 	widthsFor,
 } from './selection'
+import {
+	MOCK_TRIP_DATES,
+	MOCK_NEW_YEAR_TRIP_DATES,
+	MOCK_LEGACY_CITIES,
+	MOCK_PHOTO_ALTS,
+} from '../../src/constants/test/mock-data/mock-travellers'
+import {
+	MOCK_PEOPLE,
+	MOCK_OTHER_USER,
+} from '../../src/constants/test/mock-data/mock-user'
+import { EMULATOR_OWNER_AUTH } from '../../src/constants/test/mock-data/mock-api'
+import { REQUEST_STATUS } from '../../src/constants/api/status'
 
 const LABEL = Cypress.expose('UI_CHECK_LABEL') || 'capture'
 const WIDTH_SPEC = parseWidthSpec(Cypress.expose('UI_CHECK_WIDTHS'))
@@ -104,10 +129,14 @@ const ONLY = parseOnly(Cypress.expose('UI_CHECK_ONLY'))
 const SCREENSHOT = { overwrite: true }
 // The lightbox fills the screen; a full-page shot hides the scrollbar and widens its photo track without a re-snap, which a real resize never does. A fixed sheet or dialog repeats down a full-page shot, so an open one is shot as the screen shows it too
 const VIEWPORT_SHOT = { capture: 'viewport' }
-const HEIGHT = 900
+const HEIGHT = VIEWPORTS.DESKTOP.HEIGHT
+// Viewport shots are cut at the browser window's height
+const WINDOW_HEIGHT = 720
 const BROKEN_IMAGE_ID = 'ui-check-broken-image'
 const BROKEN_IMAGE_URL = 'http://localhost:1/unreachable.png'
 const TIMEOUT = 10000
+// Longer than TIMEOUT: a held code request fails at the command timeout, and the shot taken while it waits can take 10s under load
+const HOLD_TIMEOUT = 30000
 const PHOTOS_ID = 'ui-check-photo-states'
 const PHOTO_HOST = 'http://ui-check.invalid'
 const SLOW_PHOTO_URL = `${PHOTO_HOST}/slow-photo.svg`
@@ -410,7 +439,7 @@ const ownTripPath = `${PATHS.TRAVELLERS}/${TEST_USERS.TRAVELLER.ID}`
 const editTripPath = `${ownTripPath}/edit`
 
 // The emulator's owner token passes the rules, for state no user could set
-const OWNER = { Authorization: 'Bearer owner' }
+const OWNER = { Authorization: EMULATOR_OWNER_AUTH }
 
 // Every capture freezes the app's Date here, so dates, "2 h ago" and countdowns read the same in every run. Noon keeps "2 h ago" on the same day; a past day, or the app would see its session token as expired
 const NOW = new Date(2026, 5, 15, 12).getTime()
@@ -424,9 +453,9 @@ const OTHER_CID = conversationId(ME, OTHER)
 const UNKNOWN_ID = 'capture-unknown-traveller'
 const UNKNOWN_CID = conversationId(ME, UNKNOWN_ID)
 const threadPath = (cid) => `${PATHS.MESSAGES}/${cid}`
-const OTHER_NAME = 'Jane Smith'
+const OTHER_NAME = MOCK_OTHER_USER.FULL_NAME
 // Messages is a list beside the open thread from 1024px; below it, the list and the thread are separate screens
-const isSplit = (width) => width >= 1024
+const isSplit = (width) => width >= GLOBAL.BREAKPOINT.TABLET
 
 // Opening a thread marks it read, so each width puts the unread state back first
 const markUnread = () =>
@@ -570,7 +599,7 @@ const PAGE_SKELETON = {
 const fallbackThenLoading = ({ path, chunk, data, loading, name }) => {
 	// Requests for the page's code wait here until the shot of the fallback is taken; a held request fails at the command timeout, so it is raised for the capture
 	const commandTimeout = Cypress.config('defaultCommandTimeout')
-	Cypress.config('defaultCommandTimeout', TIMEOUT)
+	Cypress.config('defaultCommandTimeout', HOLD_TIMEOUT)
 	const waiting = []
 	let isHolding = true
 	cy.intercept('GET', `**/assets/${chunk}-*.js`, () =>
@@ -613,9 +642,9 @@ const fallbackThenLoading = ({ path, chunk, data, loading, name }) => {
 // Leaves by the tab bar at and below 768px and by the header link above it, then shows the dialog with Keep editing focused, then Discard. Viewport shots, as the dialog is fixed to the window
 const discardDialogShots = (name, width) => {
 	const { ROOT, KEEP, DISCARD } = DISCARD_CHANGES_DIALOG_SELECTORS
-	cy.viewport(width, 720)
+	cy.viewport(width, WINDOW_HEIGHT)
 	cy.get(
-		width <= 768
+		width <= GLOBAL.BREAKPOINT.MOBILE
 			? TAB_BAR_SELECTORS.TRAVELLERS
 			: TOP_NAVIGATION_SELECTORS.NAV_MENU_ITEM_TRAVELLERS,
 	).click()
@@ -836,7 +865,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				cy.get(PASSWORD_INPUT).type(NEW_PASSWORD)
 				cy.get(LOGIN_SIGNUP_SUBMIT_BUTTON).click()
 				cy.get(INBOX.ROOT, { timeout: TIMEOUT }).should('be.visible')
-				cy.focused().should('have.text', 'Check your inbox')
+				cy.focused().should('have.text', VERIFY_EMAIL_CONFIG.TITLE)
 				freezeAnimation()
 				shot(`sent-${width}`)
 
@@ -900,8 +929,8 @@ describe(`UI check capture (${LABEL})`, () => {
 						headers: OWNER,
 						body: {
 							[`travellers/${localId}`]: {
-								firstName: 'Amara',
-								lastName: 'Okafor',
+								firstName: MOCK_PEOPLE.AMARA.FIRST_NAME,
+								lastName: MOCK_PEOPLE.AMARA.LAST_NAME,
 								title: 'Tiles and trams in Lisbon',
 								tripDescription:
 									'Three days of tiles and trams.',
@@ -986,7 +1015,7 @@ describe(`UI check capture (${LABEL})`, () => {
 					}).click()
 					cy.get(VERIFY_EMAIL_STRIP_SELECTORS.MESSAGE).should(
 						'contain',
-						'Not sent.',
+						VERIFY_EMAIL_PROMPT_CONFIG.NOT_SENT,
 					)
 					settledShot(`strip-not-sent-${width}`)
 
@@ -998,7 +1027,7 @@ describe(`UI check capture (${LABEL})`, () => {
 					})
 					cy.get(VERIFY_EMAIL_STRIP_SELECTORS.MESSAGE).should(
 						'contain',
-						'Not verified yet',
+						VERIFY_EMAIL_PROMPT_CONFIG.NOT_YET,
 					)
 					settledShot(`strip-not-yet-${width}`)
 
@@ -1007,7 +1036,7 @@ describe(`UI check capture (${LABEL})`, () => {
 					cy.get(STRIP).should('not.exist')
 					// The unread count arrives after the page settles, so the shot waits for it
 					cy.get(
-						width <= 768
+						width <= GLOBAL.BREAKPOINT.MOBILE
 							? TAB_BAR_SELECTORS.UNREAD
 							: TOP_NAVIGATION_SELECTORS.TOTAL_MESSAGES,
 					).should('be.visible')
@@ -1021,7 +1050,7 @@ describe(`UI check capture (${LABEL})`, () => {
 					cy.get(VERIFY_EMAIL_NOTE_SELECTORS.CHECK).click()
 					cy.get(VERIFY_EMAIL_NOTE_SELECTORS.MESSAGE).should(
 						'contain',
-						'Not verified yet',
+						VERIFY_EMAIL_PROMPT_CONFIG.NOT_YET,
 					)
 					settledShot(`register-not-yet-${width}`)
 
@@ -1032,7 +1061,7 @@ describe(`UI check capture (${LABEL})`, () => {
 					visit(`${PATHS.MESSAGES}/${cid}`)
 					cy.get(NOTE, { timeout: TIMEOUT }).should(
 						'contain',
-						'Verify your email to reply.',
+						VERIFY_EMAIL_PROMPT_CONFIG.REPLY_NOTE_TITLE,
 					)
 					cy.get(MESSAGE_BUBBLE_SELECTORS.ROOT).should('be.visible')
 					settledShot(`thread-${width}`)
@@ -1086,7 +1115,7 @@ describe(`UI check capture (${LABEL})`, () => {
 					cy.get(ACCOUNT_MENU_SELECTORS.BUTTON).click()
 					cy.get(ACCOUNT_MENU_SELECTORS.PANEL).should(
 						'contain',
-						'Not verified',
+						VERIFIED_CHIP_CONFIG.NOT_VERIFIED,
 					)
 					forcePseudo(
 						ACCOUNT_MENU_SELECTORS.ACCOUNT_SETTINGS,
@@ -1349,8 +1378,11 @@ describe(`UI check capture (${LABEL})`, () => {
 					latestOobCode(email, 'VERIFY_AND_CHANGE_EMAIL').then(
 						(code) =>
 							actionShot(
-								actionPath('verifyAndChangeEmail', code),
-								'Your email has changed',
+								actionPath(
+									AUTH_ACTION_MODES.VERIFY_AND_CHANGE_EMAIL,
+									code,
+								),
+								AUTH_ACTION_CONFIG.EMAIL_CHANGED_TITLE,
 								`changed-${width}`,
 							),
 					)
@@ -1369,8 +1401,11 @@ describe(`UI check capture (${LABEL})`, () => {
 						email,
 					})
 					actionShot(
-						actionPath('recoverEmail', 'capture-recover'),
-						'Your email has been changed back',
+						actionPath(
+							AUTH_ACTION_MODES.RECOVER_EMAIL,
+							'capture-recover',
+						),
+						AUTH_ACTION_CONFIG.EMAIL_RECOVERED_TITLE,
 						`recovered-${width}`,
 					)
 				})
@@ -1388,13 +1423,19 @@ describe(`UI check capture (${LABEL})`, () => {
 					latestOobCode(account.email, 'VERIFY_EMAIL').then(
 						(code) => {
 							actionShot(
-								actionPath('verifyEmail', code),
-								'Your email is verified',
+								actionPath(
+									AUTH_ACTION_MODES.VERIFY_EMAIL,
+									code,
+								),
+								AUTH_ACTION_CONFIG.VERIFIED_TITLE,
 								`verified-${width}`,
 							)
 							actionShot(
-								actionPath('verifyEmail', code),
-								'Your email is already verified',
+								actionPath(
+									AUTH_ACTION_MODES.VERIFY_EMAIL,
+									code,
+								),
+								AUTH_ACTION_CONFIG.ALREADY_TITLE,
 								`already-verified-${width}`,
 							)
 						},
@@ -1409,10 +1450,15 @@ describe(`UI check capture (${LABEL})`, () => {
 						body: {},
 						delay: 60000,
 					})
-					visit(actionPath('verifyEmail', 'capture-loading'))
+					visit(
+						actionPath(
+							AUTH_ACTION_MODES.VERIFY_EMAIL,
+							'capture-loading',
+						),
+					)
 					cy.contains(
 						AUTH_ACTION_PAGE_SELECTORS.VIEW,
-						'Checking your link',
+						AUTH_ACTION_CONFIG.NETWORK_TITLE,
 						{
 							timeout: TIMEOUT,
 						},
@@ -1421,13 +1467,19 @@ describe(`UI check capture (${LABEL})`, () => {
 					shot(`loading-${width}`)
 
 					networkShot(
-						actionPath('verifyEmail', 'capture-network'),
+						actionPath(
+							AUTH_ACTION_MODES.VERIFY_EMAIL,
+							'capture-network',
+						),
 						`network-${width}`,
 					)
 
 					actionShot(
-						actionPath('verifyEmail', 'capture-expired'),
-						'This link has expired',
+						actionPath(
+							AUTH_ACTION_MODES.VERIFY_EMAIL,
+							'capture-expired',
+						),
+						AUTH_ACTION_CONFIG.EXPIRED_TITLE,
 						`expired-${width}`,
 					)
 					interceptOnce(
@@ -1460,19 +1512,22 @@ describe(`UI check capture (${LABEL})`, () => {
 					cy.clearLocalStorage()
 					latestOobCode(account.email, 'VERIFY_EMAIL').then((code) =>
 						actionShot(
-							actionPath('verifyEmail', code),
-							'Your email is verified',
+							actionPath(AUTH_ACTION_MODES.VERIFY_EMAIL, code),
+							AUTH_ACTION_CONFIG.VERIFIED_TITLE,
 							`verified-signed-out-${width}`,
 						),
 					)
 					actionShot(
-						actionPath('verifyEmail', 'capture-expired'),
-						'This link has expired',
+						actionPath(
+							AUTH_ACTION_MODES.VERIFY_EMAIL,
+							'capture-expired',
+						),
+						AUTH_ACTION_CONFIG.EXPIRED_TITLE,
 						`expired-signed-out-${width}`,
 					)
 					actionShot(
 						PATHS.AUTH_ACTION,
-						'This link is not valid',
+						AUTH_ACTION_CONFIG.INVALID_TITLE,
 						`invalid-${width}`,
 					)
 				})
@@ -1485,8 +1540,8 @@ describe(`UI check capture (${LABEL})`, () => {
 					})
 					latestOobCode(email, 'PASSWORD_RESET').then((code) => {
 						actionShot(
-							actionPath('resetPassword', code),
-							'Choose a new password',
+							actionPath(AUTH_ACTION_MODES.RESET_PASSWORD, code),
+							AUTH_ACTION_CONFIG.RESET_TITLE,
 							`reset-form-${width}`,
 						)
 						cy.get(
@@ -1515,8 +1570,8 @@ describe(`UI check capture (${LABEL})`, () => {
 						shot(`reset-saving-${width}`)
 
 						actionShot(
-							actionPath('resetPassword', code),
-							'Choose a new password',
+							actionPath(AUTH_ACTION_MODES.RESET_PASSWORD, code),
+							AUTH_ACTION_CONFIG.RESET_TITLE,
 							`reset-form-again-${width}`,
 						)
 						cy.get(NEW_PASSWORD_FORM_SELECTORS.PASSWORD_INPUT).type(
@@ -1527,17 +1582,23 @@ describe(`UI check capture (${LABEL})`, () => {
 						).click()
 						cy.get(ACTION_TITLE, { timeout: TIMEOUT }).should(
 							'have.text',
-							'Your password has been changed',
+							AUTH_ACTION_CONFIG.RESET_DONE_TITLE,
 						)
 						shot(`reset-done-${width}`)
 					})
 					actionShot(
-						actionPath('resetPassword', 'capture-expired'),
-						'This reset link has expired',
+						actionPath(
+							AUTH_ACTION_MODES.RESET_PASSWORD,
+							'capture-expired',
+						),
+						AUTH_ACTION_CONFIG.RESET_EXPIRED_TITLE,
 						`reset-expired-${width}`,
 					)
 					networkShot(
-						actionPath('resetPassword', 'capture-network'),
+						actionPath(
+							AUTH_ACTION_MODES.RESET_PASSWORD,
+							'capture-network',
+						),
 						`reset-network-${width}`,
 					)
 				})
@@ -1813,15 +1874,15 @@ describe(`UI check capture (${LABEL})`, () => {
 			cy.request({
 				method: 'PUT',
 				url: emulatorDatabase(`travellers/${BROKEN_IMAGE_ID}`),
-				headers: { Authorization: 'Bearer owner' },
+				headers: { Authorization: EMULATOR_OWNER_AUTH },
 				body: {
 					firstName: 'Broken',
 					lastName: 'Image',
 					title: 'New Year in Oslo',
 					tripDescription:
 						'A traveller whose photo URL is unreachable.',
-					tripStart: '2024-12-28',
-					tripEnd: '2025-01-03',
+					tripStart: MOCK_NEW_YEAR_TRIP_DATES.START,
+					tripEnd: MOCK_NEW_YEAR_TRIP_DATES.END,
 					cities: ['oslo'],
 					files: [BROKEN_IMAGE_URL],
 					fileDimensions: [{ width: 640, height: 480 }],
@@ -1859,8 +1920,8 @@ describe(`UI check capture (${LABEL})`, () => {
 				'rome',
 				'paris',
 				'cairo',
-				'tokyo',
-				'prague',
+				MOCK_LEGACY_CITIES.TOKYO.id,
+				MOCK_LEGACY_CITIES.PRAGUE.id,
 				'berlin',
 				'madrid',
 				'vienna',
@@ -1882,7 +1943,7 @@ describe(`UI check capture (${LABEL})`, () => {
 					url: emulatorDatabase(
 						`travellers/ui-check-many-cities-${index}`,
 					),
-					headers: { Authorization: 'Bearer owner' },
+					headers: { Authorization: EMULATOR_OWNER_AUTH },
 					body: {
 						firstName: `Many${index}`,
 						lastName: 'Cities',
@@ -2046,7 +2107,7 @@ describe(`UI check capture (${LABEL})`, () => {
 			cy.request({
 				method: 'PUT',
 				url: emulatorDatabase(`travellers/${PHOTOS_ID}`),
-				headers: { Authorization: 'Bearer owner' },
+				headers: { Authorization: EMULATOR_OWNER_AUTH },
 				body: {
 					firstName: 'Photo',
 					lastName: 'States',
@@ -2169,7 +2230,7 @@ describe(`UI check capture (${LABEL})`, () => {
 
 			// The full-screen lightbox: focus, every kind of photo, loading, failed and one photo
 			const lightboxStates = (width) => {
-				const closeButton = '[role="dialog"] button[aria-label="Close"]'
+				const closeButton = `[role="dialog"] button[aria-label="${GLOBAL.CLOSE_LABEL}"]`
 				const settleOn = (position, count = 7) => {
 					cy.get(COMMON_SELECTORS.IMAGE_GALLERY_COUNTER).should(
 						'have.text',
@@ -2197,7 +2258,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				forcePseudo(closeButton, [], { scroll: false })
 
 				// Mid swipe down: the photo follows the finger and the backdrop fades; a last move that goes nowhere makes the release slow, so it springs back
-				if (width < 768) {
+				if (width < GLOBAL.BREAKPOINT.MOBILE) {
 					const touchAt = (type, clientY) =>
 						cy
 							.get(COMMON_SELECTORS.IMAGE_GALLERY_STAGE)
@@ -2236,7 +2297,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				// The held photo has no thumbnail, so its place is a skeleton block with the loading status
 				next(3)
 				settleOn(4)
-				cy.contains('[role="dialog"]', 'Loading photo…')
+				cy.contains('[role="dialog"]', GLOBAL.SPINNER_LABEL.PHOTO)
 				freezeAnimation()
 				shot(`photo-states-lightbox-loading-${width}`, VIEWPORT_SHOT)
 
@@ -2247,19 +2308,24 @@ describe(`UI check capture (${LABEL})`, () => {
 					.and('be.visible')
 				shot(`photo-states-lightbox-panorama-${width}`, VIEWPORT_SHOT)
 				// Phones held sideways keep the arrows in the bottom row, lined up with the title and Close
-				if (width === 1280) {
+				if (width === VIEWPORTS.DESKTOP.WIDTH) {
 					;[
-						[667, 375],
-						[844, 390],
-						[932, 430],
-					].forEach(([landscapeWidth, landscapeHeight]) => {
-						cy.viewport(landscapeWidth, landscapeHeight)
-						settleOn(5)
-						shot(
-							`photo-states-lightbox-landscape-${landscapeWidth}x${landscapeHeight}`,
-							VIEWPORT_SHOT,
-						)
-					})
+						VIEWPORTS.SMALL_PHONE_LANDSCAPE,
+						VIEWPORTS.PHONE_LANDSCAPE,
+						VIEWPORTS.LARGE_PHONE_LANDSCAPE,
+					].forEach(
+						({
+							WIDTH: landscapeWidth,
+							HEIGHT: landscapeHeight,
+						}) => {
+							cy.viewport(landscapeWidth, landscapeHeight)
+							settleOn(5)
+							shot(
+								`photo-states-lightbox-landscape-${landscapeWidth}x${landscapeHeight}`,
+								VIEWPORT_SHOT,
+							)
+						},
+					)
 					cy.viewport(width, HEIGHT)
 					settleOn(5)
 				}
@@ -2268,7 +2334,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				settleOn(6)
 				cy.get(COMMON_SELECTORS.BASE_IMAGE_FALLBACK).should(
 					'contain.text',
-					'Photo unavailable',
+					GLOBAL.IMAGE_UNAVAILABLE,
 				)
 				cy.get(COMMON_SELECTORS.IMAGE_GALLERY_NEXT).should(
 					'be.disabled',
@@ -2314,7 +2380,7 @@ describe(`UI check capture (${LABEL})`, () => {
 			})
 
 			// A 2x screen picks the 640 thumbnails: same layout, so only the sources change
-			cy.viewport(390, HEIGHT)
+			cy.viewport(VIEWPORTS.PHONE.WIDTH, HEIGHT)
 			cdp('Emulation.setDeviceMetricsOverride', {
 				width: 0,
 				height: 0,
@@ -2422,7 +2488,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				shot(`paging-last-${width}`)
 			})
 
-			cy.viewport(1280, HEIGHT)
+			cy.viewport(VIEWPORTS.DESKTOP.WIDTH, HEIGHT)
 			visit(PATHS.TRAVELLERS)
 			assertSettled()
 			forcePseudo(TRAVELLERS_LIST_SELECTORS.SHOW_MORE, ['hover'])
@@ -2496,13 +2562,13 @@ describe(`UI check capture (${LABEL})`, () => {
 				pullTo(80)
 				cy.get(STRIP)
 					.should('have.css', 'height', '40px')
-					.and('contain.text', 'Pull to refresh')
+					.and('contain.text', GLOBAL.PULL_TO_REFRESH.LABEL.PULL)
 				shot(`pulling-${width}`)
 				touchAt('touchcancel', 80)
 				pullTo(200)
 				cy.get(STRIP)
 					.should('have.css', 'height', '100px')
-					.and('contain.text', 'Release to refresh')
+					.and('contain.text', GLOBAL.PULL_TO_REFRESH.LABEL.READY)
 				shot(`ready-${width}`)
 				cy.intercept(
 					{ method: 'GET', url: '**/travellers.json*', times: 1 },
@@ -2513,21 +2579,24 @@ describe(`UI check capture (${LABEL})`, () => {
 				touchAt('touchend', 200)
 				cy.get(STRIP)
 					.should('have.css', 'height', '48px')
-					.and('contain.text', 'Refreshing…')
+					.and(
+						'contain.text',
+						GLOBAL.PULL_TO_REFRESH.LABEL.REFRESHING,
+					)
 				cy.get(TRAVELLERS_LIST_SELECTORS.TRAVELLER_ITEM).should('exist')
 				shot(`refreshing-${width}`)
 				cy.wait('@slowRefresh')
 				cy.get(STRIP).should('have.css', 'height', '0px')
 				cy.get(TRAVELLERS_LIST_SELECTORS.REFRESH_STATUS).should(
 					'have.text',
-					'Travellers refreshed',
+					TRAVELLERS_LIST_CONFIG.REFRESHED_MESSAGE,
 				)
 				shot(`refreshed-${width}`)
 			})
 		})
 
 		capture('hover-focus', () => {
-			cy.viewport(1280, HEIGHT)
+			cy.viewport(VIEWPORTS.DESKTOP.WIDTH, HEIGHT)
 			visit(PATHS.TRAVELLERS)
 			cy.get(TRAVELLERS_LIST_SELECTORS.TRAVELLER_ITEM).should('exist')
 			assertSettled()
@@ -2584,7 +2653,7 @@ describe(`UI check capture (${LABEL})`, () => {
 		capture('register-errors', () => {
 			eachWidth((width) => {
 				visit(PATHS.REGISTER)
-				cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.FORM).should(
+				cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.ROOT).should(
 					'be.visible',
 				)
 				cy.get(
@@ -2614,7 +2683,9 @@ describe(`UI check capture (${LABEL})`, () => {
 				cy.get(ERROR_SUMMARY_SELECTORS.LINK).first().click()
 				cy.get(FIRST_NAME_INPUT).should('have.focus')
 				cy.get(ERROR_SUMMARY_SELECTORS.LINK).eq(6).click()
-				cy.get(COMBOBOX_SELECTORS.INPUT).should('have.focus')
+				cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.CITY_SEARCH)
+					.find(COMBOBOX_SELECTORS.INPUT)
+					.should('have.focus')
 				shot(`register-errors-cities-link-${width}`)
 
 				cy.get(FILE_UPLOADER_SELECTORS.FILE_DROP_INPUT).selectFile(
@@ -2630,7 +2701,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				)
 				cy.get(FILE_UPLOADER_SELECTORS.FILE_PREVIEW_ALT_INPUT)
 					.first()
-					.type('Charles Bridge at sunrise')
+					.type(MOCK_PHOTO_ALTS.CHARLES_BRIDGE_AT_SUNRISE)
 				cy.get(FILE_UPLOADER_SELECTORS.FILE_PREVIEW).should(
 					'have.length',
 					2,
@@ -2644,7 +2715,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				visit(PATHS.REGISTER)
 				cy.get(
 					TRAVELLER_REGISTRATION_FORM_SELECTORS.FIRST_NAME_INPUT,
-				).type('Amara')
+				).type(MOCK_PEOPLE.AMARA.FIRST_NAME)
 				assertSettled()
 				discardDialogShots('register-discard', width)
 			})
@@ -2672,6 +2743,71 @@ describe(`UI check capture (${LABEL})`, () => {
 				)
 				freezeAnimation()
 				shot(`register-files-rejected-${width}`)
+			})
+		})
+
+		capture('register-photo-city', () => {
+			// A second city, so each new photo row gets a city select
+			const PRAGUE_RESPONSE = {
+				features: [
+					{
+						properties: {
+							osm_type: 'R',
+							osm_id: 435514,
+							name: 'Prague',
+							country: 'Czechia',
+						},
+					},
+				],
+			}
+			eachWidth((width) => {
+				visit(PATHS.REGISTER)
+				cy.selectCity()
+				cy.selectCity('pra', PRAGUE_RESPONSE)
+				cy.get(FILE_UPLOADER_SELECTORS.FILE_DROP_INPUT).selectFile(
+					['cypress/fixtures/test-image.png'],
+					{ force: true },
+				)
+				cy.get(FILE_UPLOADER_SELECTORS.FILE_PREVIEW).should(
+					'be.visible',
+				)
+				cy.get(FILE_UPLOADER_SELECTORS.FILE_PREVIEW_CITY_SELECT)
+					.should('be.visible')
+					.select(MOCK_LEGACY_CITIES.PRAGUE.label)
+				freezeAnimation()
+				shot(`register-photo-city-${width}`)
+			})
+		})
+
+		capture('register-profile', () => {
+			eachWidth((width) => {
+				visit(PATHS.REGISTER)
+				cy.contains('button', TRIP_TAGS_CONFIG.MORE_DETAILS).click()
+				cy.contains(
+					'label',
+					TRAVELLER_PROFILE_CONFIG.HOME_COUNTRY_LABEL,
+				).click()
+				cy.focused().type('Sw{downArrow}')
+				cy.get(COMBOBOX_SELECTORS.OPTION).should('have.length', 2)
+				freezeAnimation()
+				shot(`register-profile-search-${width}`)
+
+				cy.focused().type('{enter}')
+				cy.contains(
+					'label',
+					TRAVELLER_PROFILE_CONFIG.LANGUAGES_LABEL,
+				).click()
+				cy.focused().type('Swed{downArrow}{enter}')
+				cy.focused().type('Eng{downArrow}{enter}')
+				cy.get(TRAVELLER_PROFILE_GROUP_SELECTORS.LANGUAGE_PILL).should(
+					'have.length',
+					2,
+				)
+				forcePseudo(
+					`${TRAVELLER_PROFILE_GROUP_SELECTORS.COUNTRY_PILL} ${TRAVELLER_PROFILE_GROUP_SELECTORS.PILL_REMOVE}`,
+					['focus', 'focus-visible'],
+				)
+				shot(`register-profile-picked-${width}`)
 			})
 		})
 
@@ -2751,11 +2887,11 @@ describe(`UI check capture (${LABEL})`, () => {
 			eachWidth((width) => {
 				visit(PATHS.REGISTER)
 				// On this branch To follows From until the traveller sets it
-				cy.get(TRIP_START_INPUT).type('2025-03-12')
+				cy.get(TRIP_START_INPUT).type(MOCK_TRIP_DATES.START)
 				freezeAnimation()
 				shot(`register-trip-end-follows-${width}`)
 
-				cy.get(TRIP_END_INPUT).type('2025-03-19')
+				cy.get(TRIP_END_INPUT).type(MOCK_TRIP_DATES.END)
 				cy.get(TRIP_LENGTH).should('have.text', '8 days')
 				freezeAnimation()
 				shot(`register-trip-filled-${width}`)
@@ -2785,7 +2921,7 @@ describe(`UI check capture (${LABEL})`, () => {
 		capture('register-upload', () => {
 			eachWidth((width) => {
 				visit(PATHS.REGISTER)
-				cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.FORM).should(
+				cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.ROOT).should(
 					'be.visible',
 				)
 				freezeAnimation()
@@ -2797,7 +2933,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				shot(`register-validation-${width}`)
 			})
 
-			cy.viewport(1280, HEIGHT)
+			cy.viewport(VIEWPORTS.DESKTOP.WIDTH, HEIGHT)
 			visit(PATHS.REGISTER)
 			cy.selectCity()
 			// Ten photos, so the count and the percent can be seen to move together
@@ -2830,12 +2966,12 @@ describe(`UI check capture (${LABEL})`, () => {
 				forcePseudo(selector, [])
 			})
 
-			// A real Storage emulator upload, slowed so the progress bar stays on screen
+			// A real Storage emulator upload, slowed so the progress bar stays on screen; only the upload is throttled, as the upload code is a lazy chunk that a throttled download would hold on "Preparing photos" past the wait
 			cdp('Network.enable').then(() =>
 				cdp('Network.emulateNetworkConditions', {
 					offline: false,
 					latency: 500,
-					downloadThroughput: 2000,
+					downloadThroughput: -1,
 					uploadThroughput: 2000,
 				}),
 			)
@@ -2852,7 +2988,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				TRAVELLER_REGISTRATION_FORM_SELECTORS.TRIP_DESCRIPTION_INPUT,
 			).type('A trip registered by the capture script.')
 			cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.TRIP_START_INPUT).type(
-				'2025-03-12',
+				MOCK_TRIP_DATES.START,
 			)
 			cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.TRIP_END_INPUT).type(
 				'2025-03-15',
@@ -2990,7 +3126,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				shot(`nav-unread-count-${width}`)
 				// Below the desktop nav the count sits on the tab bar's Messages
 				cy.get(
-					width <= 768
+					width <= GLOBAL.BREAKPOINT.MOBILE
 						? TAB_BAR_SELECTORS.UNREAD
 						: TOP_NAVIGATION_SELECTORS.TOTAL_MESSAGES,
 				).should('be.visible')
@@ -3068,7 +3204,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				visit(PATHS.MESSAGES)
 				cy.contains(
 					CONVERSATION_ROW_SELECTORS.LINK,
-					'A former traveller',
+					MESSAGES_CONFIG.FORMER_TRAVELLER,
 				).click()
 				cy.get(THREAD_NOTE_SELECTORS.ROOT).should('be.visible')
 				assertSettled()
@@ -3118,6 +3254,11 @@ describe(`UI check capture (${LABEL})`, () => {
 				cy.get(CONVERSATION_SKELETON_SELECTORS.THREAD).should(
 					'be.visible',
 				)
+				// The reload brings the list back too; below 1024px it is hidden behind the thread, so its rows exist rather than show
+				cy.get(CONVERSATION_ROW_SELECTORS.LINK, {
+					timeout: TIMEOUT,
+				}).should('exist')
+				cy.get(CONVERSATION_SKELETON_SELECTORS.LIST).should('not.exist')
 				freezeAnimation()
 				shot(`thread-loading-${width}`)
 				cy.intercept(
@@ -3159,7 +3300,7 @@ describe(`UI check capture (${LABEL})`, () => {
 			})
 
 			// A real send and a real delete
-			cy.viewport(1280, HEIGHT)
+			cy.viewport(VIEWPORTS.DESKTOP.WIDTH, HEIGHT)
 			openThread(OTHER_CID)
 			cy.get(REPLY_BOX_SELECTORS.INPUT).type(
 				'Sent by the capture script.',
@@ -3168,7 +3309,7 @@ describe(`UI check capture (${LABEL})`, () => {
 			cy.contains(
 				MESSAGE_BUBBLE_SELECTORS.ROOT,
 				'Sent by the capture script.',
-			).should('have.attr', 'data-status', 'sent')
+			).should('have.attr', 'data-status', REQUEST_STATUS.SENT)
 			cy.get(THREAD_HEADER_SELECTORS.MENU_BUTTON).click()
 			cy.get(THREAD_HEADER_SELECTORS.DELETE).click()
 			cy.get(MESSAGES_PAGE_SELECTORS.UNDO_TOAST)
@@ -3191,7 +3332,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				cy.contains(MESSAGE_BUBBLE_SELECTORS.ROOT, 'First one.').should(
 					'have.attr',
 					'data-status',
-					'sent',
+					REQUEST_STATUS.SENT,
 				)
 				// The clock is frozen, so the second send is inside the gap
 				cy.get(REPLY_BOX_SELECTORS.INPUT).type('And another.')
@@ -3250,16 +3391,16 @@ describe(`UI check capture (${LABEL})`, () => {
 				assertSettled()
 				freezeAnimation()
 				// Hover and keyboard focus on the places, inline above 768px and in the tab bar at and below it. Viewport shots are cut at the browser window's 720px, so the viewport matches it
-				cy.viewport(width, 720)
+				cy.viewport(width, WINDOW_HEIGHT)
 				const place =
-					width <= 768
+					width <= GLOBAL.BREAKPOINT.MOBILE
 						? TAB_BAR_SELECTORS.MY_TRIP
 						: TOP_NAVIGATION_SELECTORS.NAV_MENU_ITEM_MY_TRIP
 				forcePseudo(place, ['hover'], { scroll: false })
 				shot(`nav-hover-${width}`, { capture: 'viewport' })
 				// The current place hovered: its bar stays and its label takes on-header-active on the header-active fill
 				const current =
-					width <= 768
+					width <= GLOBAL.BREAKPOINT.MOBILE
 						? TAB_BAR_SELECTORS.TRAVELLERS
 						: TOP_NAVIGATION_SELECTORS.NAV_MENU_ITEM_TRAVELLERS
 				forcePseudo(place, [], { scroll: false })
@@ -3289,7 +3430,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				cy.get(ACCOUNT_MENU_SELECTORS.BUTTON).click()
 
 				// The foot of the page on a phone: the footer must clear the docked tab bar
-				if (width <= 768) {
+				if (width <= GLOBAL.BREAKPOINT.MOBILE) {
 					cy.scrollTo('bottom')
 					cy.get(FOOTER_SELECTORS.PRIVACY_LINK).then(($privacy) => {
 						cy.get(TAB_BAR_SELECTORS.ROOT).then(($bar) => {
@@ -3305,7 +3446,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				cy.visit(PATHS.NON_EXISTENT_PATH, { failOnStatusCode: false })
 				cy.get(PAGE_NOT_FOUND_SELECTORS.ACTION).should(
 					'have.text',
-					'Go to Travellers',
+					PAGE_NOT_FOUND_CONFIG.TRAVELLERS_LABEL,
 				)
 				// The page renders before the restored session puts the account button in the header
 				cy.get(ACCOUNT_MENU_SELECTORS.BUTTON, {
@@ -3323,7 +3464,9 @@ describe(`UI check capture (${LABEL})`, () => {
 				method: 'PATCH',
 				url: emulatorDatabase(travellerPath),
 				headers: OWNER,
-				body: { fileAlts: { 0: 'Charles Bridge at sunrise' } },
+				body: {
+					fileAlts: { 0: MOCK_PHOTO_ALTS.CHARLES_BRIDGE_AT_SUNRISE },
+				},
 			})
 
 			eachWidth((width) => {
@@ -3341,12 +3484,12 @@ describe(`UI check capture (${LABEL})`, () => {
 				cy.get(COMMON_SELECTORS.BASE_IMAGE_BUTTON).first().click()
 				cy.get(COMMON_SELECTORS.IMAGE_GALLERY_CAPTION).should(
 					'have.text',
-					'Charles Bridge at sunrise',
+					MOCK_PHOTO_ALTS.CHARLES_BRIDGE_AT_SUNRISE,
 				)
 				cy.get(COMMON_SELECTORS.BASE_IMAGE_FULL).should(
 					'have.attr',
 					'alt',
-					'Charles Bridge at sunrise',
+					MOCK_PHOTO_ALTS.CHARLES_BRIDGE_AT_SUNRISE,
 				)
 				assertImagesLoaded()
 				freezeAnimation()
@@ -3414,6 +3557,20 @@ describe(`UI check capture (${LABEL})`, () => {
 				freezeAnimation()
 				shot(`own-trip-${width}`)
 
+				// From My trip in the nav the trip is a top-level page, with no back link
+				cy.get(
+					width <= GLOBAL.BREAKPOINT.MOBILE
+						? TAB_BAR_SELECTORS.MY_TRIP
+						: TOP_NAVIGATION_SELECTORS.NAV_MENU_ITEM_MY_TRIP,
+				).click()
+				cy.get(TRAVELLER_DETAIL_SELECTORS.EDIT).should('be.visible')
+				cy.get(TRAVELLER_DETAIL_SELECTORS.BACK_TO_TRAVELLERS).should(
+					'not.exist',
+				)
+				assertSettled()
+				freezeAnimation()
+				shot(`own-trip-nav-${width}`)
+
 				visit(editTripPath)
 				cy.get(TRIP_PHOTOS_SELECTORS.TILE).should('have.length', 4)
 				assertSettled()
@@ -3424,7 +3581,7 @@ describe(`UI check capture (${LABEL})`, () => {
 
 		// Phones held sideways: the header gutter, the title gap and the Account forms, which must not raise the keyboard
 		capture('landscape-phones', () => {
-			cy.viewport(390, 844)
+			cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 			visit(`${ownTripPath}#photos`)
 			cy.get(TRAVELLER_DETAIL_SELECTORS.IMAGES_LIST).should('be.visible')
 			assertSettled()
@@ -3432,35 +3589,33 @@ describe(`UI check capture (${LABEL})`, () => {
 			shot('photos-anchor-390', { capture: 'viewport' })
 
 			// One column scrolls to the photos; from 1024px they sit at the top beside the profile, so the page stays put with the back link in view
-			;[
-				[768, 1024],
-				[1024, 768],
-				[1280, 800],
-			].forEach(([width, height]) => {
-				cy.viewport(width, height)
-				visit(`${ownTripPath}#photos`)
-				cy.get(TRAVELLER_DETAIL_SELECTORS.IMAGES_LIST).should(
-					'be.visible',
-				)
-				assertSettled()
-				freezeAnimation()
-				shot(`photos-anchor-${width}x${height}`, {
-					capture: 'viewport',
-				})
+			;[VIEWPORTS.TABLET, VIEWPORTS.LAPTOP, VIEWPORTS.DESKTOP].forEach(
+				({ WIDTH: width, HEIGHT: height }) => {
+					cy.viewport(width, height)
+					visit(`${ownTripPath}#photos`)
+					cy.get(TRAVELLER_DETAIL_SELECTORS.IMAGES_LIST).should(
+						'be.visible',
+					)
+					assertSettled()
+					freezeAnimation()
+					shot(`photos-anchor-${width}x${height}`, {
+						capture: 'viewport',
+					})
 
-				visit(`${editTripPath}#photos`)
-				cy.get(TRIP_PHOTOS_SELECTORS.TILE).should('have.length', 4)
-				assertSettled()
-				freezeAnimation()
-				shot(`edit-photos-anchor-${width}x${height}`, {
-					capture: 'viewport',
-				})
-			})
+					visit(`${editTripPath}#photos`)
+					cy.get(TRIP_PHOTOS_SELECTORS.TILE).should('have.length', 4)
+					assertSettled()
+					freezeAnimation()
+					shot(`edit-photos-anchor-${width}x${height}`, {
+						capture: 'viewport',
+					})
+				},
+			)
 			;[
-				[667, 375],
-				[844, 390],
-				[932, 430],
-			].forEach(([width, height]) => {
+				VIEWPORTS.SMALL_PHONE_LANDSCAPE,
+				VIEWPORTS.PHONE_LANDSCAPE,
+				VIEWPORTS.LARGE_PHONE_LANDSCAPE,
+			].forEach(({ WIDTH: width, HEIGHT: height }) => {
 				const size = `${width}x${height}`
 				const settledShot = (name) => {
 					assertSettled()
@@ -3584,7 +3739,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				visit(editTripPath)
 				cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.FIRST_NAME_INPUT)
 					.clear()
-					.type('Grace')
+					.type(MOCK_PEOPLE.GRACE.FIRST_NAME)
 				assertSettled()
 				discardDialogShots('edit-discard', width)
 			})
@@ -3631,7 +3786,7 @@ describe(`UI check capture (${LABEL})`, () => {
 					shot(`own-trip-no-photos-${width}`)
 
 					visit(editTripPath)
-					cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.FORM).should(
+					cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.ROOT).should(
 						'be.visible',
 					)
 					cy.get(TRIP_PHOTOS_SELECTORS.TILE).should('not.exist')
@@ -3754,7 +3909,7 @@ describe(`UI check capture (${LABEL})`, () => {
 
 				// See all from far down the list (no seeded card has six photos, so the same in-app navigation goes through history): the loading page starts at the top, not part-way down under the header
 				// A phone's visible height, so the loading page is taller than the screen and a kept scroll position would show
-				cy.viewport(width, 640)
+				cy.viewport(width, VIEWPORTS.NARROW_PHONE.HEIGHT)
 				visit(PATHS.TRAVELLERS)
 				assertSettled()
 				cy.scrollTo(0, 1500)
@@ -3821,7 +3976,7 @@ describe(`UI check capture (${LABEL})`, () => {
 		})
 
 		capture('edit-save', () => {
-			cy.viewport(390, HEIGHT)
+			cy.viewport(VIEWPORTS.PHONE.WIDTH, HEIGHT)
 			interceptOnce('PATCH', '**/.json*', {
 				statusCode: 500,
 				body: {},
@@ -3848,7 +4003,7 @@ describe(`UI check capture (${LABEL})`, () => {
 			cy.waitForSuccess(shows(TRAVELLER_DETAIL_SELECTORS.SAVED_ALERT))
 
 			// A real Storage emulator upload, slowed so the progress bar stays on screen
-			cy.viewport(1280, HEIGHT)
+			cy.viewport(VIEWPORTS.DESKTOP.WIDTH, HEIGHT)
 			visit(editTripPath)
 			cy.get(TRIP_PHOTOS_SELECTORS.TILE).should('have.length', 4)
 			cy.get(FILE_UPLOADER_SELECTORS.FILE_DROP_INPUT).selectFile(
@@ -3915,7 +4070,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				cy.get(EDIT_TRIP_SELECTORS.DELETE_CANCEL).click()
 			})
 
-			cy.viewport(390, HEIGHT)
+			cy.viewport(VIEWPORTS.PHONE.WIDTH, HEIGHT)
 			// The record and its public summary go in one root update
 			const recordDelete = '**/.json*'
 			interceptOnce('PATCH', recordDelete, {
@@ -3984,7 +4139,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				shot(`delete-account-dialog-${width}`, VIEWPORT_SHOT)
 			})
 
-			cy.viewport(390, HEIGHT)
+			cy.viewport(VIEWPORTS.PHONE.WIDTH, HEIGHT)
 			openDeleteDialog()
 			cy.get(DIALOG.CONFIRM).click()
 			cy.get(DIALOG.PASSWORD_INPUT).should('have.focus')
@@ -4038,13 +4193,13 @@ describe(`UI check capture (${LABEL})`, () => {
 			cy.request({
 				method: 'DELETE',
 				url: emulatorDatabase('travellers'),
-				headers: { Authorization: 'Bearer owner' },
+				headers: { Authorization: EMULATOR_OWNER_AUTH },
 			})
 			;['oslo', 'lima', 'rome'].forEach((city, index) => {
 				cy.request({
 					method: 'PUT',
 					url: emulatorDatabase(`travellers/ui-check-few-${index}`),
-					headers: { Authorization: 'Bearer owner' },
+					headers: { Authorization: EMULATOR_OWNER_AUTH },
 					body: {
 						firstName: `Few${index}`,
 						lastName: 'Cities',

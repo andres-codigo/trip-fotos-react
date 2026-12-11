@@ -1,12 +1,13 @@
-import { NEW_PASSWORD_FORM_SELECTORS } from '@/constants/test'
+import { NEW_PASSWORD_FORM_SELECTORS, MOCK_KEYS } from '@/constants/test'
 
 import NewPasswordForm from '@/components/forms/new-password/NewPasswordForm'
+import { VIEWPORTS } from '@/constants/config'
 
 describe('<NewPasswordForm />', () => {
 	const mount = (onSubmit = cy.stub().resolves('')) =>
 		cy.mount(
 			<NewPasswordForm
-				email="name@example.com"
+				email={MOCK_KEYS.EMAIL}
 				onSubmit={onSubmit}
 			/>,
 		)
@@ -21,7 +22,7 @@ describe('<NewPasswordForm />', () => {
 	it('has no axe violations while saving', () => {
 		mount(cy.stub().returns(new Promise(() => {})))
 		cy.get(NEW_PASSWORD_FORM_SELECTORS.PASSWORD_INPUT).type(
-			'secret-password',
+			MOCK_KEYS.PASSWORD,
 		)
 		cy.get(NEW_PASSWORD_FORM_SELECTORS.SAVE_PASSWORD).click()
 		cy.get(NEW_PASSWORD_FORM_SELECTORS.PASSWORD_INPUT).should('be.disabled')
@@ -29,7 +30,7 @@ describe('<NewPasswordForm />', () => {
 	})
 
 	it('fills the narrow card width with its Save button below 1024px', () => {
-		cy.viewport(390, 800)
+		cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 		mount()
 		cy.get(NEW_PASSWORD_FORM_SELECTORS.ROOT).then(($form) => {
 			const formWidth = $form[0].clientWidth

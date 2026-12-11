@@ -2,18 +2,19 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { CONVERSATION_ROW } from '@/constants/test'
+import { CONVERSATION_ROW, MOCK_PEOPLE } from '@/constants/test'
 import { MESSAGES_CONFIG, SENDER_STATUS } from '@/constants/travellers'
 
 import ConversationRow from '@/components/messages/conversation-row/ConversationRow'
 import { formatFullTime } from '@/utils/formatMessageTime'
+import { PATHS } from '@/constants/ui'
 
 const NOW = new Date(2026, 10, 10, 15, 0).getTime()
 
 const rowProps = {
 	id: 'conv-1',
-	to: '/messages/conv-1',
-	name: 'Ana Lopes',
+	to: `${PATHS.MESSAGES}/conv-1`,
+	name: MOCK_PEOPLE.ANA.FULL_NAME,
 	status: SENDER_STATUS.TRAVELLER,
 	lastMessage: 'See you in Lisbon',
 	lastAt: NOW - 5 * 60 * 1000,

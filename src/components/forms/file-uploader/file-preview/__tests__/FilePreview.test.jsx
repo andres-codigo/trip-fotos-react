@@ -1,7 +1,11 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 
-import { FILE_PREVIEW } from '@/constants/test'
+import {
+	FILE_PREVIEW,
+	MOCK_CITY_OPTIONS,
+	MOCK_PHOTO_ALTS,
+} from '@/constants/test'
 import { GLOBAL } from '@/constants/ui'
 import { FILE_UPLOAD } from '@/constants/validation'
 
@@ -139,10 +143,47 @@ describe('<FilePreview />', () => {
 		)
 		expect(field).toHaveAccessibleDescription(GLOBAL.PHOTO_ALT.HELP)
 
-		fireEvent.change(field, { target: { value: 'Charles Bridge' } })
+		fireEvent.change(field, {
+			target: { value: MOCK_PHOTO_ALTS.CHARLES_BRIDGE },
+		})
 		expect(onAltChange).toHaveBeenCalledWith(
 			expect.objectContaining({ id: IMAGE_FILE.id }),
-			'Charles Bridge',
+			MOCK_PHOTO_ALTS.CHARLES_BRIDGE,
 		)
+	})
+
+	it('shows a city select only when the trip has cities to pick from, and reports a pick', () => {
+		const [FIRST, SECOND] = MOCK_CITY_OPTIONS
+		const onCityChange = vi.fn()
+		const { rerender } = render(
+			<ul>
+				<FilePreview
+					file={IMAGE_FILE}
+					onRemove={vi.fn()}
+					onAltChange={vi.fn()}
+				/>
+			</ul>,
+		)
+		expect(
+			screen.queryByTestId(FILE_PREVIEW.CITY_SELECT),
+		).not.toBeInTheDocument()
+
+		rerender(
+			<ul>
+				<FilePreview
+					file={IMAGE_FILE}
+					onRemove={vi.fn()}
+					onAltChange={vi.fn()}
+					cityOptions={MOCK_CITY_OPTIONS}
+					cityId={SECOND.value}
+					onCityChange={onCityChange}
+				/>
+			</ul>,
+		)
+		const select = screen.getByTestId(FILE_PREVIEW.CITY_SELECT)
+		expect(select).toHaveValue(SECOND.value)
+
+		fireEvent.change(select, { target: { value: FIRST.value } })
+		expect(onCityChange).toHaveBeenCalledWith(IMAGE_FILE, FIRST.value)
 	})
 })

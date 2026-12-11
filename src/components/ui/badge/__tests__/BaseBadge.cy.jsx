@@ -3,9 +3,11 @@ import { TRAVELLER_AREAS } from '@/constants/travellers'
 
 import BaseBadge from '@/components/ui/badge/BaseBadge'
 
+const TITLE = 'Prague'
+
 describe('<BaseBadge />', () => {
 	it('keeps the title in sentence case', () => {
-		cy.mount(<BaseBadge title="Prague" />)
+		cy.mount(<BaseBadge title={TITLE} />)
 		cy.get(COMMON_SELECTORS.BASE_BADGE).should(
 			'have.css',
 			'text-transform',
@@ -15,7 +17,7 @@ describe('<BaseBadge />', () => {
 
 	// A label is shorter than a button (46px), so the two cannot be mistaken for each other
 	it('is smaller than a button', () => {
-		cy.mount(<BaseBadge title="Prague" />)
+		cy.mount(<BaseBadge title={TITLE} />)
 		cy.get(COMMON_SELECTORS.BASE_BADGE)
 			.should('have.css', 'font-size', '14px')
 			.and(($badge) =>
@@ -51,7 +53,7 @@ describe('<BaseBadge />', () => {
 				/>
 				<BaseBadge
 					type="prague"
-					title="Prague"
+					title={TITLE}
 				/>
 			</>,
 		)
@@ -82,7 +84,7 @@ describe('<BaseBadge />', () => {
 					<BaseBadge
 						key={area ?? 'default'}
 						type={area}
-						title="Prague"
+						title={TITLE}
 					/>
 				))}
 			</>,

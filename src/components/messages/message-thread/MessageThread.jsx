@@ -1,6 +1,7 @@
 import { Fragment, useLayoutEffect, useRef } from 'react'
 import PropTypes from 'prop-types'
 
+import { REQUEST_STATUS } from '@/constants/api'
 import { MESSAGE_THREAD } from '@/constants/test'
 import { MESSAGES_CONFIG, SENDER_STATUS } from '@/constants/travellers'
 
@@ -140,7 +141,11 @@ MessageThread.propTypes = {
 			senderId: PropTypes.string,
 			message: PropTypes.string.isRequired,
 			createdAt: PropTypes.number,
-			status: PropTypes.oneOf(['sent', 'sending', 'failed']),
+			status: PropTypes.oneOf([
+				REQUEST_STATUS.SENT,
+				REQUEST_STATUS.SENDING,
+				REQUEST_STATUS.FAILED,
+			]),
 		}),
 	).isRequired,
 	userId: PropTypes.string.isRequired,

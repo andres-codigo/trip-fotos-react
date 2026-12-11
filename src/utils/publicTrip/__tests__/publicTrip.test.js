@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+	MOCK_LEGACY_CITIES,
+	MOCK_PEOPLE,
+	MOCK_PHOTO_ALTS,
+	MOCK_TRIP_DATES,
+} from '@/constants/test'
+import {
 	byNewestTrip,
 	PUBLIC_EXCERPT_LIMIT,
 	publicName,
@@ -9,13 +15,13 @@ import {
 } from '@/utils/publicTrip'
 
 const record = {
-	firstName: 'Amara',
+	firstName: MOCK_PEOPLE.AMARA.FIRST_NAME,
 	lastName: 'okafor',
 	title: ' Old Prague, then Tokyo night markets ',
 	tripDescription: 'Eight slow days in Prague.',
-	tripStart: '2025-03-12',
-	tripEnd: '2025-03-19',
-	cities: ['prague', 'tokyo'],
+	tripStart: MOCK_TRIP_DATES.START,
+	tripEnd: MOCK_TRIP_DATES.END,
+	cities: [MOCK_LEGACY_CITIES.PRAGUE.id, MOCK_LEGACY_CITIES.TOKYO.id],
 	files: ['photo-1', 'photo-2', 'photo-3', 'photo-4'],
 	fileDimensions: [
 		{ width: 4, height: 3 },
@@ -29,27 +35,32 @@ const record = {
 		[{ width: 320, url: 'photo-3-320' }],
 		[{ width: 320, url: 'photo-4-320' }],
 	],
-	fileAlts: ['Prague at dusk', 'Tokyo at night', null, 'Kyoto in snow'],
+	fileAlts: [
+		MOCK_PHOTO_ALTS.PRAGUE_AT_DUSK,
+		'Tokyo at night',
+		null,
+		'Kyoto in snow',
+	],
 	registered: '2025-03-20T10:00:00.000Z',
 }
 
 describe('toPublicTrip', () => {
 	it('keeps only the public fields and the first three photos, in upload order', () => {
 		expect(toPublicTrip(record)).toEqual({
-			firstName: 'Amara',
+			firstName: MOCK_PEOPLE.AMARA.FIRST_NAME,
 			lastInitial: 'O',
 			title: 'Old Prague, then Tokyo night markets',
 			tripExcerpt: 'Eight slow days in Prague.',
-			cities: ['prague', 'tokyo'],
-			tripStart: '2025-03-12',
-			tripEnd: '2025-03-19',
+			cities: [MOCK_LEGACY_CITIES.PRAGUE.id, MOCK_LEGACY_CITIES.TOKYO.id],
+			tripStart: MOCK_TRIP_DATES.START,
+			tripEnd: MOCK_TRIP_DATES.END,
 			daysInCity: null,
 			photos: [
 				{
 					url: 'photo-1',
 					dimensions: { width: 4, height: 3 },
 					thumbnails: [{ width: 320, url: 'photo-1-320' }],
-					alt: 'Prague at dusk',
+					alt: MOCK_PHOTO_ALTS.PRAGUE_AT_DUSK,
 				},
 				{
 					url: 'photo-2',
@@ -142,11 +153,11 @@ describe('toPublicTrip', () => {
 			...record,
 			files: { 0: 'photo-1', 1: 'photo-2', 2: 'photo-3' },
 			fileThumbnails: { 2: [{ width: 320, url: 'photo-3-320' }] },
-			fileAlts: { 0: 'Prague at dusk', 2: 'Kyoto in snow' },
+			fileAlts: { 0: MOCK_PHOTO_ALTS.PRAGUE_AT_DUSK, 2: 'Kyoto in snow' },
 		})
 
 		expect(photos.map(({ alt }) => alt)).toEqual([
-			'Prague at dusk',
+			MOCK_PHOTO_ALTS.PRAGUE_AT_DUSK,
 			null,
 			'Kyoto in snow',
 		])
@@ -163,8 +174,13 @@ describe('toPublicTrip', () => {
 	})
 
 	it('leaves out what the record does not have', () => {
-		expect(toPublicTrip({ firstName: 'Kofi', daysInCity: 8 })).toEqual({
-			firstName: 'Kofi',
+		expect(
+			toPublicTrip({
+				firstName: MOCK_PEOPLE.KOFI.FIRST_NAME,
+				daysInCity: 8,
+			}),
+		).toEqual({
+			firstName: MOCK_PEOPLE.KOFI.FIRST_NAME,
 			lastInitial: null,
 			title: null,
 			tripExcerpt: null,
@@ -179,15 +195,21 @@ describe('toPublicTrip', () => {
 
 describe('publicName', () => {
 	it('shows the first name and last initial', () => {
-		expect(publicName({ firstName: 'Amara', lastInitial: 'O' })).toBe(
-			'Amara O.',
-		)
+		expect(
+			publicName({
+				firstName: MOCK_PEOPLE.AMARA.FIRST_NAME,
+				lastInitial: 'O',
+			}),
+		).toBe('Amara O.')
 	})
 
 	it('shows the first name alone with no initial', () => {
-		expect(publicName({ firstName: 'Amara', lastInitial: null })).toBe(
-			'Amara',
-		)
+		expect(
+			publicName({
+				firstName: MOCK_PEOPLE.AMARA.FIRST_NAME,
+				lastInitial: null,
+			}),
+		).toBe(MOCK_PEOPLE.AMARA.FIRST_NAME)
 	})
 })
 

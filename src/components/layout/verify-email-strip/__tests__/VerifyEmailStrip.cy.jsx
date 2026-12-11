@@ -9,9 +9,10 @@ import configureTestStore from '@/testUtils/configureTestStore'
 
 import Header from '@/components/layout/header/Header'
 import VerifyEmailStrip from '@/components/layout/verify-email-strip/VerifyEmailStrip'
+import { VIEWPORTS } from '@/constants/config'
 
 // The prompt and its links share one row from the tablet breakpoint
-const ROW_WIDTHS = [768, 1280]
+const ROW_WIDTHS = [VIEWPORTS.TABLET.WIDTH, VIEWPORTS.DESKTOP.WIDTH]
 
 const EMAIL = 'a.rather.long.address.that.must.wrap@example-domain.com'
 
@@ -121,7 +122,7 @@ describe('<VerifyEmailStrip />', () => {
 
 	ROW_WIDTHS.forEach((width) => {
 		it(`puts the prompt and its links on one row at ${width}px`, () => {
-			cy.viewport(width, 800)
+			cy.viewport(width, VIEWPORTS.DESKTOP.HEIGHT)
 			mountStrip()
 			cy.get(`${VERIFY_EMAIL_STRIP_SELECTORS.ROOT} p`).then(($text) => {
 				const text = $text[0].getBoundingClientRect()

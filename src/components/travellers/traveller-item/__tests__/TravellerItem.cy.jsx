@@ -4,21 +4,27 @@ import TravellerItem from '@/components/travellers/traveller-item/TravellerItem'
 import authenticationReducer from '@/store/slices/authenticationSlice'
 import travellersReducer from '@/store/slices/travellersSlice'
 
-import { COMMON_SELECTORS, TRAVELLER_ITEM_SELECTORS } from '@/constants/test'
+import {
+	COMMON_SELECTORS,
+	TRAVELLER_ITEM_SELECTORS,
+	MOCK_CITIES,
+	MOCK_LEGACY_CITIES,
+	MOCK_PEOPLE,
+	MOCK_SHORT_TRIP_DATES,
+	MOCK_TRIP_TEXT,
+} from '@/constants/test'
 import { TRAVELLERS_GRID } from '@/constants/ui'
+import { VIEWPORTS } from '@/constants/config'
 
 const traveller = {
 	id: 'abc',
-	firstName: 'Ada',
-	lastName: 'Lovelace',
-	title: 'Engines of Turin',
-	tripDescription: 'Loves analytical engines',
-	tripStart: '2024-03-05',
-	tripEnd: '2024-03-11',
-	cities: [
-		'tokyo',
-		{ id: 'p1', city: 'Paris', region: 'IDF', country: 'France' },
-	],
+	firstName: MOCK_PEOPLE.ADA.FIRST_NAME,
+	lastName: MOCK_PEOPLE.ADA.LAST_NAME,
+	title: MOCK_TRIP_TEXT.TITLE,
+	tripDescription: MOCK_TRIP_TEXT.DESCRIPTION,
+	tripStart: MOCK_SHORT_TRIP_DATES.START,
+	tripEnd: MOCK_SHORT_TRIP_DATES.END,
+	cities: [MOCK_LEGACY_CITIES.TOKYO.id, MOCK_CITIES.PARIS],
 	files: [],
 	registered: '2024-03-05T10:00:00.000Z',
 }
@@ -94,11 +100,11 @@ describe('<TravellerItem />', () => {
 
 	// The card is narrow in the grid, so a second row of tiles sits as close as the tiles beside each other
 	;[
-		[1280, 340],
-		[390, 330],
+		[VIEWPORTS.DESKTOP.WIDTH, 340],
+		[VIEWPORTS.PHONE.WIDTH, 330],
 	].forEach(([viewport, width]) => {
 		it(`spaces photo rows like the tiles across them at ${viewport}px`, () => {
-			cy.viewport(viewport, 900)
+			cy.viewport(viewport, VIEWPORTS.DESKTOP.HEIGHT)
 			render({ props: { files: photos(4) }, width })
 			cy.get(COMMON_SELECTORS.BASE_IMAGE).should(($tiles) => {
 				const [first, second] = [...$tiles].map((tile) =>
@@ -116,7 +122,7 @@ describe('<TravellerItem />', () => {
 
 	// Cards in a row share their rows: a one-line title must not leave a gap above its description, and the buttons stay under the photos
 	it('keeps each description under its own title and every row level across cards', () => {
-		cy.viewport(1280, 900)
+		cy.viewport(VIEWPORTS.DESKTOP.WIDTH, VIEWPORTS.DESKTOP.HEIGHT)
 		const titles = [
 			'Rain, river and rooftops in Prague',
 			'Neon Tokyo, then slow mornings in Kyoto and the hills',

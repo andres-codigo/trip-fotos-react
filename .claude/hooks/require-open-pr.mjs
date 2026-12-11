@@ -38,6 +38,7 @@ if (
 	!writesInRepo(command, {
 		cwd: absolutePath,
 		repoRoot: toplevel.stdout.trim(),
+		isIgnored: (target) => git('check-ignore', '-q', target).status === 0,
 	})
 )
 	process.exit(0)

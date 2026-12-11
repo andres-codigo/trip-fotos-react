@@ -7,18 +7,21 @@ import TravellerFilter from '@/components/travellers/traveller-filter/TravellerF
 import {
 	FILTER_PILL_SELECTORS,
 	TRAVELLER_FILTER_SELECTORS,
+	MOCK_LEGACY_CITIES,
 } from '@/constants/test'
 import { TRAVELLER_FILTER_CONFIG, TRIP_TAGS } from '@/constants/travellers'
+import { VIEWPORTS } from '@/constants/config'
+import { GLOBAL } from '@/constants/ui'
 
 const options = [
-	{ id: 'tokyo', label: 'Tokyo, Japan', count: 2 },
-	{ id: 'prague', label: 'Prague, Czechia', count: 1 },
+	{ ...MOCK_LEGACY_CITIES.TOKYO, count: 2 },
+	{ ...MOCK_LEGACY_CITIES.PRAGUE, count: 1 },
 ]
 
 // Tokyo is ruled out by the other picks; Prague is ticked at 0, so it stays enabled
 const atZero = [
-	{ id: 'tokyo', label: 'Tokyo, Japan', count: 0 },
-	{ id: 'prague', label: 'Prague, Czechia', count: 0 },
+	{ ...MOCK_LEGACY_CITIES.TOKYO, count: 0 },
+	{ ...MOCK_LEGACY_CITIES.PRAGUE, count: 0 },
 ]
 
 const many = Array.from({ length: 40 }, (_, i) => ({
@@ -61,16 +64,16 @@ StatefulFilter.propTypes = {
 // A chip at 0 is greyed out and cannot be ticked; a ticked one at 0 keeps its full look
 const assertGreyedChips = (within) => {
 	cy.get(within)
-		.contains('label', 'Tokyo, Japan')
+		.contains('label', MOCK_LEGACY_CITIES.TOKYO.label)
 		.should('have.css', 'opacity', '0.6')
 		.click()
 	cy.get(within)
-		.contains('label', 'Tokyo, Japan')
+		.contains('label', MOCK_LEGACY_CITIES.TOKYO.label)
 		.find('input')
 		.should('be.disabled')
 		.and('not.be.checked')
 	cy.get(within)
-		.contains('label', 'Prague, Czechia')
+		.contains('label', MOCK_LEGACY_CITIES.PRAGUE.label)
 		.should('have.css', 'opacity', '1')
 		.find('input')
 		.should('be.enabled')
@@ -101,7 +104,9 @@ const height = ($element) => $element[0].getBoundingClientRect().height
 
 describe('<TravellerFilter />', () => {
 	describe('desktop, from 769px', () => {
-		beforeEach(() => cy.viewport(1280, 800))
+		beforeEach(() =>
+			cy.viewport(VIEWPORTS.DESKTOP.WIDTH, VIEWPORTS.DESKTOP.HEIGHT),
+		)
 
 		it('shows the row of pills and hides the trigger', () => {
 			cy.mount(<StatefulFilter />)
@@ -112,37 +117,39 @@ describe('<TravellerFilter />', () => {
 		})
 
 		// FilterSkeleton draws the same 72px: a 44px row, an 8px gap and the 20px status line
-		;[769, 1280].forEach((width) => {
-			it(`keeps every pill and Show all trips on one 44px row, 72px with the status, at ${width}px`, () => {
-				cy.viewport(width, 800)
-				cy.mount(
-					<StatefulFilter
-						filterOptions={many}
-						filterTags={tagOptions}
-					/>,
-				)
+		;[GLOBAL.BREAKPOINT.MOBILE + 1, VIEWPORTS.DESKTOP.WIDTH].forEach(
+			(width) => {
+				it(`keeps every pill and Show all trips on one 44px row, 72px with the status, at ${width}px`, () => {
+					cy.viewport(width, VIEWPORTS.DESKTOP.HEIGHT)
+					cy.mount(
+						<StatefulFilter
+							filterOptions={many}
+							filterTags={tagOptions}
+						/>,
+					)
 
-				cy.get(TRAVELLER_FILTER_SELECTORS.ROOT).should(($root) =>
-					expect(height($root)).to.equal(72),
-				)
-				cy.get(TRAVELLER_FILTER_SELECTORS.PILL)
-					.should('have.length', 4)
-					.then(($pills) => {
-						const top = $pills[0].getBoundingClientRect().top
-						;[...$pills].forEach((pill) =>
-							expect(pill.getBoundingClientRect().top).to.equal(
-								top,
-							),
-						)
-						cy.get(TRAVELLER_FILTER_SELECTORS.SHOW_ALL).should(
-							($showAll) =>
+					cy.get(TRAVELLER_FILTER_SELECTORS.ROOT).should(($root) =>
+						expect(height($root)).to.equal(72),
+					)
+					cy.get(TRAVELLER_FILTER_SELECTORS.PILL)
+						.should('have.length', 4)
+						.then(($pills) => {
+							const top = $pills[0].getBoundingClientRect().top
+							;[...$pills].forEach((pill) =>
 								expect(
-									$showAll[0].getBoundingClientRect().top,
+									pill.getBoundingClientRect().top,
 								).to.equal(top),
-						)
-					})
-			})
-		})
+							)
+							cy.get(TRAVELLER_FILTER_SELECTORS.SHOW_ALL).should(
+								($showAll) =>
+									expect(
+										$showAll[0].getBoundingClientRect().top,
+									).to.equal(top),
+							)
+						})
+				})
+			},
+		)
 
 		it('opens the City panel over the cards, without pushing them down', () => {
 			cy.mount(
@@ -168,8 +175,8 @@ describe('<TravellerFilter />', () => {
 			cy.mount(<StatefulFilter />)
 			openCity()
 
-			cy.contains('label', 'Tokyo, Japan').click()
-			cy.contains('label', 'Tokyo, Japan')
+			cy.contains('label', MOCK_LEGACY_CITIES.TOKYO.label).click()
+			cy.contains('label', MOCK_LEGACY_CITIES.TOKYO.label)
 				.should('have.css', 'background-color', 'rgb(44, 53, 35)')
 				.and('have.css', 'border-top-color', 'rgb(169, 201, 138)')
 		})
@@ -178,7 +185,7 @@ describe('<TravellerFilter />', () => {
 			cy.mount(
 				<StatefulFilter
 					filterOptions={atZero}
-					initialIds={['prague']}
+					initialIds={[MOCK_LEGACY_CITIES.PRAGUE.id]}
 				/>,
 			)
 			openCity()
@@ -194,7 +201,9 @@ describe('<TravellerFilter />', () => {
 				.first()
 				.invoke('outerHeight')
 				.should('be.at.least', 44)
-			checkbox('Prague, Czechia').focus().should('have.focus')
+			checkbox(MOCK_LEGACY_CITIES.PRAGUE.label)
+				.focus()
+				.should('have.focus')
 		})
 
 		it("keeps a chip's 5px focus ring (3px ring, 2px offset) inside the scrolling list", () => {
@@ -223,24 +232,25 @@ describe('<TravellerFilter />', () => {
 	})
 
 	describe('mobile, 768px and below', () => {
-		;[
-			[390, 844],
-			[768, 1024],
-		].forEach(([width, height]) => {
-			it(`shows a 44px trigger instead of the row of pills at ${width}px`, () => {
-				cy.viewport(width, height)
-				cy.mount(<StatefulFilter />)
+		;[VIEWPORTS.PHONE, VIEWPORTS.TABLET].forEach(
+			({ WIDTH: width, HEIGHT: height }) => {
+				it(`shows a 44px trigger instead of the row of pills at ${width}px`, () => {
+					cy.viewport(width, height)
+					cy.mount(<StatefulFilter />)
 
-				cy.get(TRAVELLER_FILTER_SELECTORS.ROOT).should('not.be.visible')
-				cy.get(TRAVELLER_FILTER_SELECTORS.TRIGGER)
-					.should('be.visible')
-					.invoke('outerHeight')
-					.should('be.at.least', 44)
-			})
-		})
+					cy.get(TRAVELLER_FILTER_SELECTORS.ROOT).should(
+						'not.be.visible',
+					)
+					cy.get(TRAVELLER_FILTER_SELECTORS.TRIGGER)
+						.should('be.visible')
+						.invoke('outerHeight')
+						.should('be.at.least', 44)
+				})
+			},
+		)
 
 		it('has no axe violations in the open sheet, and styles the trigger of an active filter', () => {
-			cy.viewport(390, 844)
+			cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 			cy.mount(<StatefulFilter />)
 
 			cy.get(TRAVELLER_FILTER_SELECTORS.TRIGGER).click()
@@ -248,7 +258,7 @@ describe('<TravellerFilter />', () => {
 			cy.checkA11y()
 
 			cy.get(TRAVELLER_FILTER_SELECTORS.SHEET)
-				.contains('label', 'Prague, Czechia')
+				.contains('label', MOCK_LEGACY_CITIES.PRAGUE.label)
 				.click()
 			cy.get(TRAVELLER_FILTER_SELECTORS.SHOW_MATCHES).click()
 			cy.get(TRAVELLER_FILTER_SELECTORS.SHEET).should('not.exist')
@@ -260,11 +270,11 @@ describe('<TravellerFilter />', () => {
 		})
 
 		it('greys out a city at 0 in the sheet, but not a ticked one', () => {
-			cy.viewport(390, 844)
+			cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 			cy.mount(
 				<StatefulFilter
 					filterOptions={atZero}
-					initialIds={['prague']}
+					initialIds={[MOCK_LEGACY_CITIES.PRAGUE.id]}
 				/>,
 			)
 			cy.get(TRAVELLER_FILTER_SELECTORS.TRIGGER).click()
@@ -274,7 +284,7 @@ describe('<TravellerFilter />', () => {
 		})
 
 		it('scrolls a long list inside the sheet, keeping the footer in view', () => {
-			cy.viewport(390, 844)
+			cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 			cy.mount(<StatefulFilter filterOptions={many} />)
 
 			cy.get(TRAVELLER_FILTER_SELECTORS.TRIGGER).click()
@@ -282,7 +292,7 @@ describe('<TravellerFilter />', () => {
 			cy.get(TRAVELLER_FILTER_SELECTORS.SHOW_MATCHES).should('be.visible')
 			cy.get(TRAVELLER_FILTER_SELECTORS.SHEET)
 				.invoke('outerHeight')
-				.should('be.at.most', 844)
+				.should('be.at.most', VIEWPORTS.PHONE.HEIGHT)
 		})
 	})
 })

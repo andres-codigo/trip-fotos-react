@@ -9,19 +9,24 @@ import {
 	COMMON_SELECTORS,
 	TRAVELLER_CARD_HEAD_SELECTORS,
 	TRAVELLER_DETAIL_SELECTORS,
+	MOCK_CITIES,
+	MOCK_LEGACY_CITIES,
+	MOCK_PEOPLE,
+	MOCK_SHORT_TRIP_DATES,
+	MOCK_TRIP_TEXT,
 } from '@/constants/test'
+import { TRAVELLER_DETAIL_CONFIG } from '@/constants/travellers'
+import { VIEWPORTS } from '@/constants/config'
+import { GLOBAL, PATHS } from '@/constants/ui'
 
 const traveller = {
-	firstName: 'Ada',
-	lastName: 'Lovelace',
-	title: 'Engines of Turin',
-	tripDescription: 'Loves analytical engines',
-	tripStart: '2024-03-05',
-	tripEnd: '2024-03-11',
-	cities: [
-		'tokyo',
-		{ id: 'p1', city: 'Paris', region: 'IDF', country: 'France' },
-	],
+	firstName: MOCK_PEOPLE.ADA.FIRST_NAME,
+	lastName: MOCK_PEOPLE.ADA.LAST_NAME,
+	title: MOCK_TRIP_TEXT.TITLE,
+	tripDescription: MOCK_TRIP_TEXT.DESCRIPTION,
+	tripStart: MOCK_SHORT_TRIP_DATES.START,
+	tripEnd: MOCK_SHORT_TRIP_DATES.END,
+	cities: [MOCK_LEGACY_CITIES.TOKYO.id, MOCK_CITIES.PARIS],
 	files: Array.from({ length: 7 }, (_, i) => `https://example.com/${i}.jpg`),
 }
 
@@ -52,12 +57,12 @@ describe('<TravellerDetail />', () => {
 		cy.mountWithProviders(
 			<Routes>
 				<Route
-					path="/travellers/:id"
+					path={PATHS.TRAVELLER_DETAIL}
 					element={<TravellerDetail />}
 				/>
 			</Routes>,
 			store,
-			{ initialEntries: [`/travellers/${id}${hash}`] },
+			{ initialEntries: [`${PATHS.TRAVELLERS}/${id}${hash}`] },
 		)
 	}
 
@@ -75,19 +80,19 @@ describe('<TravellerDetail />', () => {
 		}).as('slowTraveller')
 		mountPage()
 		cy.get(TRAVELLER_DETAIL_SELECTORS.TITLE)
-			.should('have.text', 'Traveller')
+			.should('have.text', TRAVELLER_DETAIL_CONFIG.FALLBACK_TITLE)
 			.and('have.css', 'width', '1px')
 		cy.wait('@slowTraveller')
 		cy.get(TRAVELLER_DETAIL_SELECTORS.PROFILE)
 			.parent()
 			.find(TRAVELLER_DETAIL_SELECTORS.TITLE)
-			.should('have.text', 'Engines of Turin')
+			.should('have.text', MOCK_TRIP_TEXT.TITLE)
 			.and('not.have.css', 'width', '1px')
 	})
 
 	it('brings the photos into view when opened from the see-all link', () => {
 		const viewportHeight = 200
-		cy.viewport(390, viewportHeight)
+		cy.viewport(VIEWPORTS.PHONE.WIDTH, viewportHeight)
 		mountPage({ hash: '#photos' })
 		// The profile card alone is taller than the viewport, so the heading is only on screen if the page scrolled to it
 		cy.get(TRAVELLER_DETAIL_SELECTORS.PHOTOS_HEADING).should(($heading) => {
@@ -108,14 +113,14 @@ describe('<TravellerDetail />', () => {
 	})
 
 	it('makes Message full width on phones and its own width above', () => {
-		cy.viewport(390, 800)
+		cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 		mountPage({ isTraveller: true })
 		cy.get(TRAVELLER_DETAIL_SELECTORS.MESSAGE).should(($message) => {
 			const width = $message[0].getBoundingClientRect().width
 			const column = $message[0].parentElement.getBoundingClientRect()
 			expect(width).to.equal(column.width)
 		})
-		cy.viewport(1280, 800)
+		cy.viewport(VIEWPORTS.DESKTOP.WIDTH, VIEWPORTS.DESKTOP.HEIGHT)
 		cy.get(TRAVELLER_DETAIL_SELECTORS.MESSAGE).should(($message) => {
 			const width = $message[0].getBoundingClientRect().width
 			const column = $message[0].parentElement.getBoundingClientRect()
@@ -124,7 +129,7 @@ describe('<TravellerDetail />', () => {
 	})
 
 	it('lines the back link up with the left edge of the card on desktop', () => {
-		cy.viewport(1280, 800)
+		cy.viewport(VIEWPORTS.DESKTOP.WIDTH, VIEWPORTS.DESKTOP.HEIGHT)
 		mountPage()
 		cy.get(TRAVELLER_DETAIL_SELECTORS.BACK_TO_TRAVELLERS).then(($back) => {
 			cy.get(TRAVELLER_DETAIL_SELECTORS.PROFILE)
@@ -177,7 +182,7 @@ describe('<TravellerDetail />', () => {
 				})
 
 		it('stacks the profile above the photos in the 640px column at 1023px', () => {
-			cy.viewport(1023, 900)
+			cy.viewport(GLOBAL.BREAKPOINT.TABLET - 1, VIEWPORTS.DESKTOP.HEIGHT)
 			mountPage()
 			rects().then(([profile, photos]) => {
 				expect(profile.width).to.be.closeTo(640, 1)
@@ -188,7 +193,7 @@ describe('<TravellerDetail />', () => {
 		})
 
 		it('puts the profile in a 380px left column beside the photos from 1024px, three across', () => {
-			cy.viewport(1024, 900)
+			cy.viewport(GLOBAL.BREAKPOINT.TABLET, VIEWPORTS.DESKTOP.HEIGHT)
 			mountPage()
 			rects().then(([profile, photos]) => {
 				expect(profile.width).to.be.closeTo(380, 1)
@@ -199,7 +204,7 @@ describe('<TravellerDetail />', () => {
 		})
 
 		it('widens to the 1160px grid with four photos across at 1280px', () => {
-			cy.viewport(1280, 900)
+			cy.viewport(VIEWPORTS.DESKTOP.WIDTH, VIEWPORTS.DESKTOP.HEIGHT)
 			mountPage()
 			cy.get(TRAVELLER_DETAIL_SELECTORS.LAYOUT)
 				.invoke('outerWidth')
@@ -212,7 +217,7 @@ describe('<TravellerDetail />', () => {
 		})
 
 		it('keeps not found in one 640px column at 1280px', () => {
-			cy.viewport(1280, 900)
+			cy.viewport(VIEWPORTS.DESKTOP.WIDTH, VIEWPORTS.DESKTOP.HEIGHT)
 			mountPage({ id: 'nope' })
 			cy.get(TRAVELLER_DETAIL_SELECTORS.NOT_FOUND).should('be.visible')
 			cy.get(TRAVELLER_DETAIL_SELECTORS.LAYOUT)
@@ -225,7 +230,7 @@ describe('<TravellerDetail />', () => {
 				body: traveller,
 				delay: 500,
 			})
-			cy.viewport(1280, 900)
+			cy.viewport(VIEWPORTS.DESKTOP.WIDTH, VIEWPORTS.DESKTOP.HEIGHT)
 			mountPage()
 			// The visible icon, not its full-width wrapper, starts where the card head will
 			cy.get(

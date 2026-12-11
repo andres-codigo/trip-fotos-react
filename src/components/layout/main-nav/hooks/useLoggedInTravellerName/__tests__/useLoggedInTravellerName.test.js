@@ -2,6 +2,7 @@ import { createElement } from 'react'
 import { renderHook, act } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
 import { Provider } from 'react-redux'
+import { MOCK_OTHER_USER, MOCK_USER } from '@/constants/test'
 import configureTestStore from '@/testUtils/configureTestStore'
 
 import travellersReducer, {
@@ -23,9 +24,9 @@ const renderWithName = (name) => {
 
 describe('useLoggedInTravellerName', () => {
 	it('starts from the traveller name in the store', () => {
-		const { result } = renderWithName('John Doe')
+		const { result } = renderWithName(MOCK_USER.FULL_NAME)
 
-		expect(result.current[0]).toBe('John Doe')
+		expect(result.current[0]).toBe(MOCK_USER.FULL_NAME)
 	})
 
 	it('starts empty when the store has no name', () => {
@@ -35,13 +36,13 @@ describe('useLoggedInTravellerName', () => {
 	})
 
 	it('updates the name through its setter', () => {
-		const { result } = renderWithName('John Doe')
+		const { result } = renderWithName(MOCK_USER.FULL_NAME)
 
 		act(() => {
-			result.current[1]('Jane Smith')
+			result.current[1](MOCK_OTHER_USER.FULL_NAME)
 		})
 
-		expect(result.current[0]).toBe('Jane Smith')
+		expect(result.current[0]).toBe(MOCK_OTHER_USER.FULL_NAME)
 	})
 
 	it('never reads the old localStorage name', () => {

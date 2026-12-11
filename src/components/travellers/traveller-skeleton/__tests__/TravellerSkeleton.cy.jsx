@@ -5,7 +5,12 @@ import TravellerCardHead from '@/components/travellers/traveller-card-head/Trave
 import {
 	TRAVELLER_CARD_HEAD_SELECTORS,
 	TRAVELLER_SKELETON_SELECTORS,
+	MOCK_PEOPLE,
+	MOCK_TRIP_DATES,
 } from '@/constants/test'
+import { TRAVELLER_ITEM_CONFIG } from '@/constants/travellers'
+import { VIEWPORTS } from '@/constants/config'
+import { GLOBAL } from '@/constants/ui'
 
 const mountCard = () =>
 	cy.mount(
@@ -45,10 +50,10 @@ describe('<TravellerSkeleton />', () => {
 				</ul>
 				<div className="grid">
 					<TravellerCardHead
-						name="Amara Okafor"
+						name={MOCK_PEOPLE.AMARA.FULL_NAME}
 						title="Old Prague"
-						tripStart="2025-03-12"
-						tripEnd="2025-03-19"
+						tripStart={MOCK_TRIP_DATES.START}
+						tripEnd={MOCK_TRIP_DATES.END}
 					/>
 				</div>
 			</div>,
@@ -95,7 +100,9 @@ describe('<TravellerSkeleton />', () => {
 					type="vienna"
 					title="Vienna"
 				/>
-				<BaseButton type="button">View trip</BaseButton>
+				<BaseButton type="button">
+					{TRAVELLER_ITEM_CONFIG.VIEW_LABEL}
+				</BaseButton>
 			</div>,
 		)
 		cy.get(TRAVELLER_SKELETON_SELECTORS.CHIP).then(($chip) => {
@@ -106,21 +113,25 @@ describe('<TravellerSkeleton />', () => {
 			)
 		})
 		cy.get(TRAVELLER_SKELETON_SELECTORS.BUTTON).then(($stub) => {
-			cy.contains('button', 'View trip').should(($button) =>
-				expect($stub[0].getBoundingClientRect().height).to.equal(
-					$button[0].getBoundingClientRect().height,
-				),
+			cy.contains('button', TRAVELLER_ITEM_CONFIG.VIEW_LABEL).should(
+				($button) =>
+					expect($stub[0].getBoundingClientRect().height).to.equal(
+						$button[0].getBoundingClientRect().height,
+					),
 			)
 		})
 	})
 
 	it('puts the signed-in photos two to a row at 480px and three above', () => {
-		cy.viewport(480, 800)
+		cy.viewport(GLOBAL.BREAKPOINT.PHOTOS_TWO_UP, VIEWPORTS.DESKTOP.HEIGHT)
 		mountCard()
 		tileWidths().should((widths) =>
 			widths.forEach((width) => expect(width).to.be.closeTo(0.48, 0.01)),
 		)
-		cy.viewport(481, 800)
+		cy.viewport(
+			GLOBAL.BREAKPOINT.PHOTOS_TWO_UP + 1,
+			VIEWPORTS.DESKTOP.HEIGHT,
+		)
 		tileWidths().should((widths) =>
 			widths.forEach((width) => expect(width).to.be.closeTo(0.32, 0.01)),
 		)

@@ -1,3 +1,4 @@
+import { REQUEST_STATUS } from '../api/status'
 import { ERROR_MESSAGES } from '../errors'
 
 export const FIREBASE_ERRORS = Object.freeze({
@@ -52,9 +53,9 @@ export const PASSWORD_RESET_CONFIG = Object.freeze({
 export const RESEND_COOLDOWN_SECONDS = 60
 
 export const VERIFY_EMAIL_STATUS = Object.freeze({
-	IDLE: 'idle',
-	SENDING: 'sending',
-	SENT: 'sent',
+	IDLE: REQUEST_STATUS.IDLE,
+	SENDING: REQUEST_STATUS.SENDING,
+	SENT: REQUEST_STATUS.SENT,
 	NOT_SENT: 'not-sent',
 	CHECKING: 'checking',
 	NOT_YET: 'not-yet',

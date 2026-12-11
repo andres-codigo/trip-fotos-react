@@ -1,6 +1,7 @@
 import { COMMON_SELECTORS } from '@/constants/test'
 
 import InlineAlert from '@/components/ui/inline-alert/InlineAlert'
+import { VIEWPORTS } from '@/constants/config'
 
 describe('<InlineAlert />', () => {
 	it('has no axe violations', () => {
@@ -11,7 +12,7 @@ describe('<InlineAlert />', () => {
 	})
 
 	it('wraps a long unbroken address inside the alert at a narrow width', () => {
-		cy.viewport(320, 640)
+		cy.viewport(VIEWPORTS.NARROW_PHONE.WIDTH, VIEWPORTS.NARROW_PHONE.HEIGHT)
 		cy.mount(
 			<InlineAlert>
 				Open the link we sent to

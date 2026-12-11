@@ -1,6 +1,7 @@
 import PropTypes from 'prop-types'
 
 import { cn } from '@/utils/cn'
+import { TEST_IDS } from '@/constants/test'
 
 const BaseCard = ({ id, ref, className, children }) => {
 	const combinedClassName = cn(
@@ -13,7 +14,7 @@ const BaseCard = ({ id, ref, className, children }) => {
 			id={id}
 			ref={ref}
 			className={combinedClassName}
-			data-cy="base-card">
+			data-cy={TEST_IDS.BASE_CARD}>
 			{children}
 		</div>
 	)

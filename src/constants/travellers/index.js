@@ -1,3 +1,5 @@
+import { REQUEST_STATUS } from '../api/status.js'
+
 // Legacy fixed cities: older records store these ids instead of { id, city, region, country }
 export const TRAVELLER_REGISTRATION_CITIES = [
 	{ id: 'tokyo', label: 'Tokyo, Japan' },
@@ -29,9 +31,30 @@ export const TRIP_DATES_CONFIG = Object.freeze({
 })
 
 export const TRAVELLER_REGISTRATION_TEXT = Object.freeze({
+	FORM_TITLE: 'Register as a traveller',
+	SUBMIT_LABEL: 'Register',
 	TRIP_DETAILS_HEADING: 'Trip details',
+	FIRST_NAME_LABEL: 'First name',
+	LAST_NAME_LABEL: 'Last name',
 	TITLE_LABEL: 'Trip title',
-	TITLE_HELP: 'A few words that head your trip’s card, up to 60 characters.',
+	TITLE_HELP: 'Shown on your trip’s card.',
+	TRIP_DESCRIPTION_LABEL: 'About your trip',
+})
+
+// Element ids the form's labels, hints and errors point at
+export const TRAVELLER_REGISTRATION_IDS = Object.freeze({
+	TITLE: 'traveller-registration-title',
+	TRIP_DATES_HINT: 'trip-dates-hint',
+	PHOTOS_HELP: 'photos-help',
+	PHOTOS_ERROR: 'photos-error',
+	REGISTER_BUTTON: 'register-button',
+	FIRST_NAME_ERROR: 'first-name-error',
+	LAST_NAME_ERROR: 'last-name-error',
+	TITLE_ERROR: 'title-error',
+	TRIP_DESCRIPTION_ERROR: 'trip-description-error',
+	TRIP_START_ERROR: 'trip-start-error-hidden',
+	TRIP_END_ERROR: 'trip-end-error-hidden',
+	CITIES_ERROR: 'cities-error-hidden',
 })
 
 export const TRIP_TAG_FIELDS = Object.freeze({
@@ -79,21 +102,83 @@ export const TRIP_TAG_OPTIONS = Object.freeze({
 
 export const TRIP_TAGS_CONFIG = Object.freeze({
 	GROUP_LEGEND: 'More about you and your trip',
-	OPTIONAL: '(optional)',
-	GROUP_HELP:
-		'None of these is required. They help travellers find trips like yours.',
-	MORE_DETAILS: '+ Add more details',
-	FEWER_DETAILS: '− Fewer details',
+	GROUP_HELP: 'Help fellow travellers find trips like yours.',
+	MORE_DETAILS: 'More details',
+	FEWER_DETAILS: 'Fewer details',
 	LEGENDS: Object.freeze({
 		[TRIP_TAG_FIELDS.WHO_WITH]: 'Who with',
 		[TRIP_TAG_FIELDS.TRIP_KINDS]: 'Trip kind',
 		[TRIP_TAG_FIELDS.BUDGET]: 'Budget',
 	}),
-	PICK_ONE: 'Pick one. Tap again to clear.',
+	PICK_ONE: 'Pick one.',
 	PICK_ANY: 'Pick any.',
 	TAGS_LABEL: 'Trip tags',
 	// Who with and the first Trip kind; Budget never shows on a card
 	CARD_MAX_TAGS: 2,
+})
+
+export const TRAVELLER_PROFILE_FIELDS = Object.freeze({
+	HOME_COUNTRY: 'homeCountry',
+	LANGUAGES: 'languages',
+})
+
+// ISO 3166-1 alpha-2 codes of every inhabited country and territory, plus Kosovo; names come from Intl.DisplayNames. Must match the homeCountry rule in firebase/database.rules.json (a test checks)
+export const HOME_COUNTRY_CODES = Object.freeze(
+	'AD AE AF AG AI AL AM AO AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU ID IE IL IM IN IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW'.split(
+		' ',
+	),
+)
+
+// ISO 639 codes of the languages a traveller can pick; names come from Intl.DisplayNames. Must match the languages rule in firebase/database.rules.json (a test checks)
+export const LANGUAGE_CODES = Object.freeze([
+	'ar',
+	'bn',
+	'cs',
+	'da',
+	'de',
+	'el',
+	'en',
+	'es',
+	'fi',
+	'fil',
+	'fr',
+	'he',
+	'hi',
+	'hu',
+	'id',
+	'it',
+	'ja',
+	'ko',
+	'ms',
+	'nl',
+	'no',
+	'pl',
+	'pt',
+	'ru',
+	'sv',
+	'th',
+	'tr',
+	'uk',
+	'vi',
+	'zh',
+])
+
+export const TRAVELLER_PROFILE_CONFIG = Object.freeze({
+	HOME_COUNTRY_LABEL: 'Home country',
+	HOME_COUNTRY_PLACEHOLDER: 'Search countries',
+	LANGUAGES_LABEL: 'Languages you speak',
+	LANGUAGES_PLACEHOLDER: 'Search languages',
+	SELECTED_LANGUAGES_LABEL: 'Selected languages',
+	NO_COUNTRIES: 'No matching countries.',
+	NO_LANGUAGES: 'No matching languages.',
+	COUNTRIES_FOUND: (count) =>
+		`${count} ${count === 1 ? 'country' : 'countries'} found. Use the up and down arrow keys to choose one.`,
+	LANGUAGES_FOUND: (count) =>
+		`${count} ${count === 1 ? 'language' : 'languages'} found. Use the up and down arrow keys to choose one.`,
+	REMOVE_LABEL: (name) => `Remove ${name}`,
+	FROM: (country) => `From ${country}`,
+	SPEAKS: (languages) => `Speaks ${languages.join(', ')}`,
+	SEPARATOR: ' · ',
 })
 
 export const TRAVELLER_REGISTRATION_SUCCESS_MESSAGE =
@@ -130,6 +215,8 @@ export const TRAVELLERS_LIST_CONFIG = Object.freeze({
 	REFRESHED_MESSAGE: 'Travellers refreshed',
 	NO_PUBLIC_TRIPS_TITLE: 'No trips to show yet.',
 	NO_PUBLIC_TRIPS_TEXT: 'Sign up and add the first one.',
+	NO_TRAVELLERS: 'No travellers listed.',
+	REGISTER: 'Register',
 })
 
 export const TRAVELLERS_WELCOME_CONFIG = Object.freeze({
@@ -222,7 +309,10 @@ export const DISCARD_CHANGES_CONFIG = Object.freeze({
 
 export const TRIP_PHOTOS_CONFIG = Object.freeze({
 	LEGEND: 'Photos',
-	HELP: 'JPEG, PNG, WebP or GIF, up to 5 MB each.',
+	// A trip with one city shows no city select, so its hint does not mention one
+	HELP: 'JPEG, PNG, WebP or GIF, up to 5 MB each. Description is optional.',
+	HELP_WITH_CITY:
+		'JPEG, PNG, WebP or GIF, up to 5 MB each. Description and city are optional.',
 	LIST_LABEL: 'Photos on this trip',
 	COUNT: (count) => `${count} ${count === 1 ? 'photo' : 'photos'}`,
 	COUNT_AFTER_SAVE: (total, removing, adding) =>
@@ -331,8 +421,8 @@ export const MESSAGES_CONFIG = Object.freeze({
 })
 
 export const CITY_SEARCH_STATUS = Object.freeze({
-	IDLE: 'idle',
-	LOADING: 'loading',
+	IDLE: REQUEST_STATUS.IDLE,
+	LOADING: REQUEST_STATUS.LOADING,
 	SUCCESS: 'success',
 	ERROR: 'error',
 })

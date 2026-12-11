@@ -5,7 +5,11 @@ import PublicTravellerItem from '@/components/travellers/public-traveller-item/P
 import {
 	COMMON_SELECTORS,
 	PUBLIC_TRAVELLER_ITEM_SELECTORS,
+	MOCK_LEGACY_CITIES,
+	MOCK_PEOPLE,
+	MOCK_SHORT_TRIP_DATES,
 } from '@/constants/test'
+import { VIEWPORTS } from '@/constants/config'
 
 const photo =
 	'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"></svg>'
@@ -22,13 +26,13 @@ const mountItem = (photos, width = 600, tripExcerpt) =>
 			<ul style={{ width }}>
 				<PublicTravellerItem
 					id="abc"
-					firstName="Amara"
+					firstName={MOCK_PEOPLE.AMARA.FIRST_NAME}
 					lastInitial="O"
 					title="Lanterns and temples"
 					tripExcerpt={tripExcerpt}
-					tripStart="2024-03-05"
-					tripEnd="2024-03-11"
-					cities={['tokyo']}
+					tripStart={MOCK_SHORT_TRIP_DATES.START}
+					tripEnd={MOCK_SHORT_TRIP_DATES.END}
+					cities={[MOCK_LEGACY_CITIES.TOKYO.id]}
 					photos={photos}
 				/>
 			</ul>
@@ -53,12 +57,12 @@ describe('<PublicTravellerItem />', () => {
 
 	// Signed-in tiles go two per row on phones; public photos stay one row of fixed-size tiles, so none sits alone
 	;[
-		['three photos', 1280, 600, 3],
-		['three photos at phone width', 390, 358, 3],
-		['a single photo', 1280, 600, 1],
+		['three photos', VIEWPORTS.DESKTOP.WIDTH, 600, 3],
+		['three photos at phone width', VIEWPORTS.PHONE.WIDTH, 358, 3],
+		['a single photo', VIEWPORTS.DESKTOP.WIDTH, 600, 1],
 	].forEach(([name, viewport, width, count]) => {
 		it(`shows ${name} as square gallery-sized tiles on one row`, () => {
-			cy.viewport(viewport, 800)
+			cy.viewport(viewport, VIEWPORTS.DESKTOP.HEIGHT)
 			mountItem(photos.slice(0, count), width)
 			cy.get(PUBLIC_TRAVELLER_ITEM_SELECTORS.PHOTOS).then(($list) => {
 				const list = $list[0].getBoundingClientRect()

@@ -1,12 +1,14 @@
 import FilterSkeleton from '@/components/travellers/filter-skeleton/FilterSkeleton'
 import { FILTER_SKELETON_SELECTORS } from '@/constants/test'
+import { VIEWPORTS } from '@/constants/config'
+import { GLOBAL } from '@/constants/ui'
 
 const height = ($element) => $element[0].getBoundingClientRect().height
 
 describe('<FilterSkeleton />', () => {
 	// 768px is the last width with the sheet trigger, as in TravellerFilter
 	it('shows the full-width 44px trigger bar at 768px and not the inline row', () => {
-		cy.viewport(768, 800)
+		cy.viewport(GLOBAL.BREAKPOINT.MOBILE, VIEWPORTS.DESKTOP.HEIGHT)
 		cy.mount(<FilterSkeleton />)
 		cy.get(FILTER_SKELETON_SELECTORS.INLINE).should('not.be.visible')
 		cy.get(FILTER_SKELETON_SELECTORS.TRIGGER)
@@ -22,7 +24,7 @@ describe('<FilterSkeleton />', () => {
 	// The loaded filter is one 44px row of pills and a 20px status line, logged in or out
 	;[false, true].forEach((isPublic) => {
 		it(`draws one row of 44px pill shapes from 769px, the same height ${isPublic ? 'logged out' : 'logged in'}`, () => {
-			cy.viewport(769, 800)
+			cy.viewport(GLOBAL.BREAKPOINT.MOBILE + 1, VIEWPORTS.DESKTOP.HEIGHT)
 			cy.mount(<FilterSkeleton isPublic={isPublic} />)
 			cy.get(FILTER_SKELETON_SELECTORS.TRIGGER).should('not.be.visible')
 			cy.get(FILTER_SKELETON_SELECTORS.INLINE)

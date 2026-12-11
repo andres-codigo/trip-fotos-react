@@ -1,13 +1,15 @@
-import { MESSAGE_BUBBLE_SELECTORS } from '@/constants/test'
+import { REQUEST_STATUS } from '@/constants/api'
+import { MESSAGE_BUBBLE_SELECTORS, MOCK_PEOPLE } from '@/constants/test'
 
 import MessageBubble from '@/components/messages/message-bubble/MessageBubble'
+import { VIEWPORTS } from '@/constants/config'
 
 const LONG_MESSAGE = 'Lisbon trams and miradouros at sunset. '.repeat(6)
 const CREATED_AT = new Date(2026, 10, 10, 9, 5).getTime()
 
 const bubbleProps = {
 	message: LONG_MESSAGE,
-	senderName: 'Ana Lopes',
+	senderName: MOCK_PEOPLE.ANA.FULL_NAME,
 	createdAt: CREATED_AT,
 	showTime: true,
 }
@@ -48,7 +50,7 @@ describe('<MessageBubble />', () => {
 	})
 
 	it('stops a long bubble at 34rem in a wide thread, about 70 characters a line', () => {
-		cy.viewport(1000, 600)
+		cy.viewport(VIEWPORTS.DESKTOP.WIDTH, VIEWPORTS.DESKTOP.HEIGHT)
 		// A div, as the global main rule would stretch a main to the viewport
 		cy.mount(
 			<div className="flex w-[760px] flex-col gap-1.5 bg-bg p-0">
@@ -114,7 +116,7 @@ describe('<MessageBubble />', () => {
 	})
 
 	it('dims a sending bubble and puts "Sending…" on the right', () => {
-		mountBubbles({ status: 'sending' })
+		mountBubbles({ status: REQUEST_STATUS.SENDING })
 
 		cy.get(MESSAGE_BUBBLE_SELECTORS.TEXT)
 			.last()
@@ -126,7 +128,7 @@ describe('<MessageBubble />', () => {
 	})
 
 	it('draws a failed bubble with a dashed danger border and a 44px Try again', () => {
-		mountBubbles({ status: 'failed' })
+		mountBubbles({ status: REQUEST_STATUS.FAILED })
 
 		cy.get(MESSAGE_BUBBLE_SELECTORS.TEXT)
 			.last()

@@ -4,7 +4,7 @@ import { Provider } from 'react-redux'
 import { createMemoryRouter, Link, RouterProvider } from 'react-router-dom'
 import configureTestStore from '@/testUtils/configureTestStore'
 
-import { DISCARD_CHANGES_DIALOG } from '@/constants/test'
+import { DISCARD_CHANGES_DIALOG, MOCK_USER } from '@/constants/test'
 import { DISCARD_CHANGES_CONFIG } from '@/constants/travellers'
 import { PATHS } from '@/constants/ui'
 
@@ -28,7 +28,7 @@ const createStore = (userId) => {
 	})
 }
 
-const renderGuard = ({ when = true, userId = 'traveller-uid' } = {}) => {
+const renderGuard = ({ when = true, userId = MOCK_USER.USER_ID } = {}) => {
 	const router = createMemoryRouter(
 		[
 			{

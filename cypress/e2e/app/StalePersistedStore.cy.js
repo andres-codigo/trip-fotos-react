@@ -7,6 +7,7 @@ import {
 } from '../../../src/constants/test/selectors/components'
 
 import { performLogin } from '../../support/utils/authHelpers'
+import { REQUEST_STATUS } from '../../../src/constants/api/status'
 
 const REQUEST_TIMEOUT = 10000
 
@@ -35,7 +36,7 @@ const seedStalePersistedStore = (win) => {
 				travellers: [STALE_TRAVELLER],
 				selectedTraveller: STALE_TRAVELLER,
 				lastFetch: Date.now(),
-				status: 'succeeded',
+				status: REQUEST_STATUS.SUCCEEDED,
 				error: null,
 				isTravellerCheckedFor: null,
 			}),

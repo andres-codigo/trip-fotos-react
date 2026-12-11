@@ -1,6 +1,8 @@
 import { API_DATABASE } from '../../../src/constants/api'
+import { AUTH_FORM_CONFIG } from '../../../src/constants/auth'
 import {
 	AUTHENTICATION_FORM_SELECTORS,
+	COMMON_SELECTORS,
 	HEADER_SELECTORS,
 	PUBLIC_TRAVELLER_ITEM_SELECTORS,
 	TRAVELLERS_LIST_SELECTORS,
@@ -13,7 +15,11 @@ import {
 import { PAGE_SELECTORS } from '../../../src/constants/test/selectors/pages'
 import { BASE_URL_CYPRESS, PATHS } from '../../../src/constants/ui/paths'
 
-import { MOCK_TRAVELLERS } from '../../../src/constants/test/mock-data/mock-travellers'
+import {
+	MOCK_TRAVELLERS,
+	MOCK_TRIP_DATES,
+	MOCK_LEGACY_CITIES,
+} from '../../../src/constants/test/mock-data/mock-travellers'
 import { TEST_USERS } from '../../../src/constants/config/users'
 import { VIEWPORTS } from '../../../src/constants/config/viewports'
 import {
@@ -131,6 +137,23 @@ describe('Travellers page > city filter', () => {
 		)
 	})
 
+	// The seed puts the first traveller's first photo in Prague; the card's thumbnail stays bare and only the viewer names the city
+	it("names a photo's city in the viewer opened from a card, with no caption under the thumbnail", () => {
+		openPill(TRAVELLER_FILTER_CONFIG.CITY_LABEL)
+		tick('Prague')
+		cy.get(TRAVELLERS_LIST_SELECTORS.TRAVELLER_ITEM).should(
+			'have.length',
+			1,
+		)
+
+		cy.get(COMMON_SELECTORS.BASE_IMAGE_CITY).should('not.exist')
+		cy.get(COMMON_SELECTORS.BASE_IMAGE_BUTTON).first().click()
+		cy.get(COMMON_SELECTORS.IMAGE_GALLERY_CITY).should(
+			'contain.text',
+			'Prague',
+		)
+	})
+
 	// The seed tags the first traveller's trip Couple, Road trip, Hiking and Mid-range, and the second's Solo
 	it('narrows to a trip tag, each with its trip count, and shows two tags on the card', () => {
 		openPill(TRIP_TAGS_CONFIG.LEGENDS.whoWith)
@@ -188,7 +211,7 @@ describe('Travellers page > city filter', () => {
 	})
 
 	it('on a phone, greys out the same cities in the sheet and closes it on a swipe down', () => {
-		cy.viewport(VIEWPORTS.MOBILE.WIDTH, VIEWPORTS.MOBILE.HEIGHT)
+		cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 		cy.get(TRAVELLER_FILTER_SELECTORS.TRIGGER).click()
 		cy.get(TRAVELLER_FILTER_SELECTORS.SHEET)
 			.contains(
@@ -265,7 +288,7 @@ describe('Travellers page > logged out', () => {
 	})
 
 	it('refreshes the list on a touch pull from the top of a phone screen, without reloading the page', () => {
-		cy.viewport(VIEWPORTS.MOBILE.WIDTH, VIEWPORTS.MOBILE.HEIGHT)
+		cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 		cy.intercept('GET', '**/publicTrips.json*').as('publicTrips')
 		// A full page reload would drop this marker
 		cy.window().then((win) => {
@@ -330,7 +353,7 @@ describe('Travellers page > logged out', () => {
 	it('opens the sign-up form from Sign up in the header', () => {
 		cy.get(HEADER_SELECTORS.SIGN_UP).click()
 		cy.location('pathname').should('eq', PATHS.AUTHENTICATION)
-		cy.get('h1').should('have.text', 'Create an account')
+		cy.get('h1').should('have.text', AUTH_FORM_CONFIG.SIGNUP_TITLE)
 	})
 })
 
@@ -368,7 +391,7 @@ describe('Public trips database rules', () => {
 		firstName: 'Rules',
 		lastInitial: 'T',
 		title: 'Rules test',
-		cities: ['tokyo'],
+		cities: [MOCK_LEGACY_CITIES.TOKYO.id],
 		...fields,
 	})
 
@@ -413,8 +436,8 @@ describe('Public trips database rules', () => {
 				method: API_DATABASE.PUT,
 				body: summary({
 					tripExcerpt: 'Eight slow days in Prague.',
-					tripStart: '2025-03-12',
-					tripEnd: '2025-03-19',
+					tripStart: MOCK_TRIP_DATES.START,
+					tripEnd: MOCK_TRIP_DATES.END,
 					photos: [1, 2, 3].map((n) => ({
 						url: `https://example.com/photo-${n}.jpg`,
 						alt: 'Tokyo',

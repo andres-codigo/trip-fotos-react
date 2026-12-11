@@ -4,6 +4,7 @@ import {
 	ACCOUNT_MENU_SELECTORS,
 	TOP_NAVIGATION_SELECTORS,
 	mockConversationSummary,
+	MOCK_PEOPLE,
 } from '@/constants/test'
 import { PATHS } from '@/constants/ui'
 
@@ -12,6 +13,7 @@ import travellersReducer from '@/store/slices/travellersSlice'
 import messagesReducer from '@/store/slices/messagesSlice'
 
 import MainNav from '@/components/layout/main-nav/MainNav'
+import { VIEWPORTS } from '@/constants/config'
 
 const USER_ID = 'ada-uid'
 
@@ -29,7 +31,7 @@ const createStore = () =>
 			},
 			travellers: {
 				...travellersReducer(undefined, { type: '@@init' }),
-				travellerName: 'Ada Lovelace',
+				travellerName: MOCK_PEOPLE.ADA.FULL_NAME,
 			},
 			messages: {
 				...messagesReducer(undefined, { type: '@@init' }),
@@ -55,7 +57,7 @@ const mountNav = () =>
 describe('<MainNav />', () => {
 	describe('Desktop', () => {
 		beforeEach(() => {
-			cy.viewport(1280, 800)
+			cy.viewport(VIEWPORTS.DESKTOP.WIDTH, VIEWPORTS.DESKTOP.HEIGHT)
 		})
 
 		it('fills the header height with the inline items, then the account button', () => {
@@ -83,7 +85,7 @@ describe('<MainNav />', () => {
 
 	describe('Mobile', () => {
 		beforeEach(() => {
-			cy.viewport(390, 844)
+			cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 		})
 
 		it('hides the inline nav and keeps the account button clear of the right edge', () => {
@@ -94,7 +96,7 @@ describe('<MainNav />', () => {
 			)
 			cy.get(ACCOUNT_MENU_SELECTORS.BUTTON).should(($button) => {
 				const { right, height } = $button[0].getBoundingClientRect()
-				expect(right).to.be.at.most(390 - 8)
+				expect(right).to.be.at.most(VIEWPORTS.PHONE.WIDTH - 8)
 				expect(height).to.be.at.least(44)
 			})
 		})
@@ -106,7 +108,7 @@ describe('<MainNav />', () => {
 			cy.get(ACCOUNT_MENU_SELECTORS.PANEL).then(($panel) => {
 				const { left, right } = $panel[0].getBoundingClientRect()
 				expect(left).to.be.at.least(0)
-				expect(right).to.be.at.most(390)
+				expect(right).to.be.at.most(VIEWPORTS.PHONE.WIDTH)
 			})
 			cy.checkA11y()
 		})

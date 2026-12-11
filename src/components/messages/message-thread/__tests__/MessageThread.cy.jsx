@@ -1,7 +1,10 @@
+import { REQUEST_STATUS } from '@/constants/api'
 import {
 	MESSAGE_BUBBLE_SELECTORS,
 	MESSAGE_THREAD_SELECTORS,
+	MOCK_PEOPLE,
 } from '@/constants/test'
+import { MESSAGES_CONFIG } from '@/constants/travellers'
 
 import MessageThread from '@/components/messages/message-thread/MessageThread'
 
@@ -14,7 +17,7 @@ const makeMessages = (count, start) =>
 		senderId: index % 3 === 0 ? 'me' : 'other',
 		message: `Message ${index} about the trip to Lisbon and the trams.`,
 		createdAt: start + index * 60 * 1000,
-		status: 'sent',
+		status: REQUEST_STATUS.SENT,
 	}))
 
 const mountThread = (props = {}) =>
@@ -23,8 +26,8 @@ const mountThread = (props = {}) =>
 			<MessageThread
 				messages={makeMessages(20, todayStart - 10 * 60 * 1000)}
 				userId="me"
-				otherName="Ana Lopes"
-				label="Conversation with Ana Lopes"
+				otherName={MOCK_PEOPLE.ANA.FULL_NAME}
+				label={MESSAGES_CONFIG.THREAD_LABEL(MOCK_PEOPLE.ANA.FULL_NAME)}
 				className="min-h-0 flex-1"
 				{...props}
 			/>
@@ -67,13 +70,15 @@ describe('<MessageThread />', () => {
 									senderId: 'me',
 									message: 'Just sent',
 									createdAt: now,
-									status: 'sending',
+									status: REQUEST_STATUS.SENDING,
 								},
 							]}
 							userId="me"
-							otherName="Ana Lopes"
+							otherName={MOCK_PEOPLE.ANA.FULL_NAME}
 							newFromId="m5"
-							label="Conversation with Ana Lopes"
+							label={MESSAGES_CONFIG.THREAD_LABEL(
+								MOCK_PEOPLE.ANA.FULL_NAME,
+							)}
 							className="min-h-0 flex-1"
 						/>
 					</main>,
@@ -103,15 +108,17 @@ describe('<MessageThread />', () => {
 				<MessageThread
 					messages={withLast(status)}
 					userId="me"
-					otherName="Ana Lopes"
-					label="Conversation with Ana Lopes"
+					otherName={MOCK_PEOPLE.ANA.FULL_NAME}
+					label={MESSAGES_CONFIG.THREAD_LABEL(
+						MOCK_PEOPLE.ANA.FULL_NAME,
+					)}
 					className="min-h-0 flex-1"
 				/>
 			</main>
 		)
-		cy.mount(thread('sending')).then(({ rerender }) => {
+		cy.mount(thread(REQUEST_STATUS.SENDING)).then(({ rerender }) => {
 			cy.get(MESSAGE_BUBBLE_SELECTORS.SENDING).should('exist')
-			cy.then(() => rerender(thread('failed')))
+			cy.then(() => rerender(thread(REQUEST_STATUS.FAILED)))
 		})
 
 		cy.get(MESSAGE_BUBBLE_SELECTORS.TRY_AGAIN).should('exist')
@@ -151,9 +158,11 @@ describe('<MessageThread />', () => {
 					<MessageThread
 						messages={makeMessages(20, todayStart - 10 * 60 * 1000)}
 						userId="me"
-						otherName="Ana Lopes"
+						otherName={MOCK_PEOPLE.ANA.FULL_NAME}
 						newFromId="m5"
-						label="Conversation with Ana Lopes"
+						label={MESSAGES_CONFIG.THREAD_LABEL(
+							MOCK_PEOPLE.ANA.FULL_NAME,
+						)}
 						className="min-h-0 flex-1"
 					/>
 				</main>

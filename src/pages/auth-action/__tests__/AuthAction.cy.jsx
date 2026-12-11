@@ -1,9 +1,11 @@
 import configureTestStore from '@/testUtils/configureTestStore'
 
-import { AUTH_ACTION_CONFIG } from '@/constants/auth'
+import { AUTH_ACTION_CONFIG, AUTH_ACTION_MODES } from '@/constants/auth'
 import {
 	AUTH_ACTION_PAGE_SELECTORS,
 	NEW_PASSWORD_FORM_SELECTORS,
+	MOCK_KEYS,
+	MOCK_PEOPLE,
 } from '@/constants/test'
 import { PATHS } from '@/constants/ui'
 
@@ -11,9 +13,10 @@ import authenticationReducer from '@/store/slices/authenticationSlice'
 import travellersReducer from '@/store/slices/travellersSlice'
 
 import AuthAction from '@/pages/auth-action/AuthAction'
+import { VIEWPORTS } from '@/constants/config'
 
 const CODE = 'one-time-code'
-const EMAIL = 'ada@example.com'
+const EMAIL = MOCK_PEOPLE.ADA.EMAIL
 const RESET_PASSWORD_URL = '**/accounts:resetPassword*'
 const APPLY_CODE_URL = '**/accounts:update*'
 
@@ -40,24 +43,24 @@ describe('<AuthAction />', () => {
 	// The one integration check: Vitest mocks the auth thunks, so this runs the real REST calls and their error mapping
 	describe('Integration through the real auth thunks', () => {
 		it('checks the reset code, saves the new password and shows the done card', () => {
-			cy.viewport(390, 800)
+			cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 			cy.intercept('POST', RESET_PASSWORD_URL, (req) => {
 				req.alias = req.body.newPassword ? 'save' : 'check'
 				req.reply({ email: EMAIL, requestType: 'PASSWORD_RESET' })
 			})
-			mountPage('resetPassword')
+			mountPage(AUTH_ACTION_MODES.RESET_PASSWORD)
 
 			cy.get(NEW_PASSWORD_FORM_SELECTORS.FOR).should(
 				'have.text',
 				AUTH_ACTION_CONFIG.RESET_FOR(EMAIL),
 			)
 			cy.get(NEW_PASSWORD_FORM_SELECTORS.PASSWORD_INPUT).type(
-				'secret-password',
+				MOCK_KEYS.PASSWORD,
 			)
 			cy.get(NEW_PASSWORD_FORM_SELECTORS.SAVE_PASSWORD).click()
 			cy.wait('@save').its('request.body').should('include', {
 				oobCode: CODE,
-				newPassword: 'secret-password',
+				newPassword: MOCK_KEYS.PASSWORD,
 			})
 
 			cy.get(AUTH_ACTION_PAGE_SELECTORS.TITLE).should(
@@ -91,10 +94,10 @@ describe('<AuthAction />', () => {
 				}
 				req.reply({ email: EMAIL, requestType: 'PASSWORD_RESET' })
 			})
-			mountPage('resetPassword')
+			mountPage(AUTH_ACTION_MODES.RESET_PASSWORD)
 
 			cy.get(NEW_PASSWORD_FORM_SELECTORS.PASSWORD_INPUT).type(
-				'secret-password',
+				MOCK_KEYS.PASSWORD,
 			)
 			cy.get(NEW_PASSWORD_FORM_SELECTORS.SAVE_PASSWORD).click()
 			cy.get(NEW_PASSWORD_FORM_SELECTORS.PASSWORD_ERROR).should(
@@ -108,7 +111,7 @@ describe('<AuthAction />', () => {
 				RESET_PASSWORD_URL,
 				firebaseError('EXPIRED_OOB_CODE'),
 			)
-			mountPage('resetPassword')
+			mountPage(AUTH_ACTION_MODES.RESET_PASSWORD)
 
 			cy.get(AUTH_ACTION_PAGE_SELECTORS.TITLE).should(
 				'have.text',
@@ -134,17 +137,17 @@ describe('<AuthAction />', () => {
 	;[
 		{
 			state: 'the new password form',
-			mode: 'resetPassword',
+			mode: AUTH_ACTION_MODES.RESET_PASSWORD,
 			stub: () => cy.intercept('POST', RESET_PASSWORD_URL, resetCheck),
 			ready: NEW_PASSWORD_FORM_SELECTORS.PASSWORD_INPUT,
 		},
 		{
 			state: 'the password reset done card',
-			mode: 'resetPassword',
+			mode: AUTH_ACTION_MODES.RESET_PASSWORD,
 			stub: () => cy.intercept('POST', RESET_PASSWORD_URL, resetCheck),
 			act: () => {
 				cy.get(NEW_PASSWORD_FORM_SELECTORS.PASSWORD_INPUT).type(
-					'secret-password',
+					MOCK_KEYS.PASSWORD,
 				)
 				cy.get(NEW_PASSWORD_FORM_SELECTORS.SAVE_PASSWORD).click()
 			},
@@ -152,7 +155,7 @@ describe('<AuthAction />', () => {
 		},
 		{
 			state: 'the expired reset link card',
-			mode: 'resetPassword',
+			mode: AUTH_ACTION_MODES.RESET_PASSWORD,
 			stub: () =>
 				cy.intercept(
 					'POST',
@@ -163,19 +166,19 @@ describe('<AuthAction />', () => {
 		},
 		{
 			state: 'the email changed card',
-			mode: 'verifyAndChangeEmail',
+			mode: AUTH_ACTION_MODES.VERIFY_AND_CHANGE_EMAIL,
 			stub: emailChange('VERIFY_AND_CHANGE_EMAIL', 'ada.new@example.org'),
 			ready: AUTH_ACTION_PAGE_SELECTORS.EMAIL,
 		},
 		{
 			state: 'the email recovered card',
-			mode: 'recoverEmail',
+			mode: AUTH_ACTION_MODES.RECOVER_EMAIL,
 			stub: emailChange('RECOVER_EMAIL', EMAIL),
 			ready: AUTH_ACTION_PAGE_SELECTORS.EMAIL,
 		},
 	].forEach(({ state, mode, stub, act, ready }) => {
 		it(`has no axe violations on ${state}`, () => {
-			cy.viewport(390, 800)
+			cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 			stub()
 			mountPage(mode)
 			act?.()

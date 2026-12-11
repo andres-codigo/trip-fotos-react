@@ -1,4 +1,4 @@
-import { useEffect, useRef, Suspense } from 'react'
+import { useEffect, Suspense } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import {
 	Routes,
@@ -21,6 +21,7 @@ import {
 	selectDeletingAccount,
 	selectEmailVerified,
 	selectIsAuthenticated,
+	selectLoggingOut,
 	selectSessionChecked,
 	selectUserId,
 	watchSession,
@@ -143,6 +144,7 @@ function AppRoutes() {
 	const awaitingVerification = useSelector(selectAwaitingVerification)
 	const emailVerified = useSelector(selectEmailVerified)
 	const deletingAccount = useSelector(selectDeletingAccount)
+	const loggingOut = useSelector(selectLoggingOut)
 
 	// Below 1024px the thread screen docks its reply box at the bottom edge, where the tab bar and footer would sit
 	const isThreadScreen = Boolean(
@@ -160,8 +162,6 @@ function AppRoutes() {
 	// Returns the unsubscribe, so the listener stops with the app
 	useEffect(() => dispatch(watchSession()), [dispatch])
 
-	const hadSession = useRef(false)
-
 	// Registration lives in the database, not the session, so a new device or cleared storage would otherwise count as a non-traveller
 	useEffect(() => {
 		if (userId) {
@@ -170,27 +170,6 @@ function AppRoutes() {
 	}, [userId, dispatch])
 
 	useEffect(prefetchNavPages, [])
-
-	// A session that ends without the Log out button (revoked, refused by the database, or logged out in another tab) still lands on the login page; a protected page is handled below, with its redirect back. The action page signs out itself after an email change and offers its own Log in
-	useEffect(() => {
-		if (userId) {
-			hadSession.current = true
-			return
-		}
-		if (!hadSession.current) return
-		hadSession.current = false
-
-		// A deleted account's page lands on Travellers itself
-		if (deletingAccount) return
-
-		if (
-			location.pathname !== PATHS.AUTHENTICATION &&
-			location.pathname !== PATHS.AUTH_ACTION &&
-			!isProtectedPath(location.pathname)
-		) {
-			navigate(PATHS.AUTHENTICATION)
-		}
-	}, [userId, deletingAccount, location.pathname, navigate])
 
 	// A signed-in user has no use for the login form, unless it shows Check your inbox: after sign-up, or for an unverified account that reloads (the login page swaps to it after this runs); the login page honours the same redirect target
 	useEffect(() => {
@@ -235,12 +214,20 @@ function AppRoutes() {
 		}
 	}, [deletingAccount, isLoggedIn, location.pathname, dispatch])
 
-	// Waits for the SDK to confirm or rule out a saved session, so a reload of a protected page does not send a signed-in traveller to log in
+	// The session clears before the router applies the Log out button's move, so the protected page renders signed out first
+	useEffect(() => {
+		if (loggingOut && !isProtectedPath(location.pathname)) {
+			dispatch(authActions.logoutEnded())
+		}
+	}, [loggingOut, location.pathname, dispatch])
+
+	// Waits for the SDK to confirm or rule out a saved session, so a reload of a protected page does not send a signed-in traveller to log in. A session that ends on a public page stays there, signed out
 	useEffect(() => {
 		if (
 			sessionChecked &&
 			!isLoggedIn &&
 			!deletingAccount &&
+			!loggingOut &&
 			isProtectedPath(location.pathname)
 		) {
 			// Logging in returns the visitor to the page they asked for, such as a trip from the public list
@@ -253,6 +240,7 @@ function AppRoutes() {
 		sessionChecked,
 		isLoggedIn,
 		deletingAccount,
+		loggingOut,
 		location.pathname,
 		navigate,
 	])

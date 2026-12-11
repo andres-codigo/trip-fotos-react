@@ -20,18 +20,27 @@ import {
 	EDIT_TRIP,
 	TRAVELLER_DETAIL,
 	VERIFY_EMAIL_NOTE,
+	MOCK_LEGACY_CITIES,
+	MOCK_NEW_YEAR_TRIP_DATES,
+	MOCK_PEOPLE,
 } from '@/constants/test'
 import { ERROR_MESSAGES } from '@/constants/errors'
-import { GLOBAL } from '@/constants/ui'
+import { GLOBAL, PATHS } from '@/constants/ui'
 import {
 	DISCARD_CHANGES_CONFIG,
 	EDIT_TRIP_CONFIG,
+	TRAVELLER_DETAIL_CONFIG,
+	TRAVELLER_REGISTRATION_TEXT,
+	TRIP_PHOTOS_CONFIG,
 } from '@/constants/travellers'
 
 import EditTrip from '@/pages/edit-trip/EditTrip'
 import authenticationReducer from '@/store/slices/authenticationSlice'
 import travellersReducer from '@/store/slices/travellersSlice'
 import { VERIFY_EMAIL_PROMPT_CONFIG } from '@/constants/auth'
+
+const MOCK_FORM_ID = 'mock-form'
+const PROBE_ID = 'probe'
 
 const { mockUpdate, mockDelete } = vi.hoisted(() => ({
 	mockUpdate: vi.fn(),
@@ -81,7 +90,7 @@ vi.mock(
 			}, [isDirty, onDirtyChange])
 			return (
 				<form
-					data-cy="mock-form"
+					data-cy={MOCK_FORM_ID}
 					data-loading={String(Boolean(isLoading))}
 					onSubmit={(event) => {
 						event.preventDefault()
@@ -90,7 +99,7 @@ vi.mock(
 					{backLink}
 					<h1>{title}</h1>
 					<label>
-						First name
+						{TRAVELLER_REGISTRATION_TEXT.FIRST_NAME_LABEL}
 						<input
 							value={firstName}
 							onChange={(event) =>
@@ -99,7 +108,7 @@ vi.mock(
 						/>
 					</label>
 					<label>
-						Photos
+						{TRIP_PHOTOS_CONFIG.LEGEND}
 						{/* The real form focuses its uploader the same way */}
 						<input
 							type="file"
@@ -115,12 +124,12 @@ vi.mock(
 )
 
 const traveller = {
-	firstName: 'Ada',
-	lastName: 'Lovelace',
+	firstName: MOCK_PEOPLE.ADA.FIRST_NAME,
+	lastName: MOCK_PEOPLE.ADA.LAST_NAME,
 	tripDescription: 'A long trip.',
-	tripStart: '2024-12-28',
-	tripEnd: '2025-01-03',
-	cities: ['tokyo'],
+	tripStart: MOCK_NEW_YEAR_TRIP_DATES.START,
+	tripEnd: MOCK_NEW_YEAR_TRIP_DATES.END,
+	cities: [MOCK_LEGACY_CITIES.TOKYO.id],
 	files: ['https://img/0.jpg', 'https://img/1.jpg'],
 	fileThumbnails: [{ url: 'https://img/0-t.jpg' }],
 }
@@ -134,7 +143,7 @@ const stubFetch = ({ data = traveller } = {}) =>
 const LocationProbe = () => {
 	const location = useLocation()
 	return (
-		<div data-cy="probe">
+		<div data-cy={PROBE_ID}>
 			{location.pathname}|{location.state?.alertMessage ?? ''}
 		</div>
 	)
@@ -165,11 +174,18 @@ const renderPage = ({
 			<RouterProvider
 				router={createMemoryRouter(
 					[
-						{ path: '/travellers/:id/edit', element: <EditTrip /> },
-						{ path: '/travellers/:id', element: <LocationProbe /> },
-						{ path: '/travellers', element: <LocationProbe /> },
+						{ path: PATHS.EDIT_TRAVELLER, element: <EditTrip /> },
+						{
+							path: PATHS.TRAVELLER_DETAIL,
+							element: <LocationProbe />,
+						},
+						{ path: PATHS.TRAVELLERS, element: <LocationProbe /> },
 					],
-					{ initialEntries: [`/travellers/${id}/edit${hash}`] },
+					{
+						initialEntries: [
+							`${PATHS.TRAVELLERS}/${id}/edit${hash}`,
+						],
+					},
 				)}
 			/>
 		</Provider>,
@@ -191,8 +207,8 @@ describe('<EditTrip />', () => {
 
 	it("redirects to the traveller's detail page for another user's id", async () => {
 		renderPage({ id: 'someone-else' })
-		expect(await screen.findByTestId('probe')).toHaveTextContent(
-			'/travellers/someone-else|',
+		expect(await screen.findByTestId(PROBE_ID)).toHaveTextContent(
+			`${PATHS.TRAVELLERS}/someone-else|`,
 		)
 		expect(fetch).not.toHaveBeenCalled()
 	})
@@ -204,7 +220,7 @@ describe('<EditTrip />', () => {
 		)
 		renderPage()
 		expect(screen.getByTestId(TRAVELLER_DETAIL.SPINNER)).toBeInTheDocument()
-		expect(screen.queryByTestId('mock-form')).not.toBeInTheDocument()
+		expect(screen.queryByTestId(MOCK_FORM_ID)).not.toBeInTheDocument()
 	})
 
 	it('shows the not-found card when the record is missing', async () => {
@@ -212,27 +228,33 @@ describe('<EditTrip />', () => {
 		renderPage()
 		expect(
 			await screen.findByTestId(TRAVELLER_DETAIL.NOT_FOUND),
-		).toHaveTextContent('Traveller not found.')
+		).toHaveTextContent(TRAVELLER_DETAIL_CONFIG.NOT_FOUND_MESSAGE)
 		expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
-		expect(screen.queryByTestId('mock-form')).not.toBeInTheDocument()
+		expect(screen.queryByTestId(MOCK_FORM_ID)).not.toBeInTheDocument()
 	})
 
 	it('prefills the form, links back to the trip and has one h1', async () => {
 		renderPage()
-		expect(await screen.findByLabelText('First name')).toHaveValue('Ada')
+		expect(
+			await screen.findByLabelText(
+				TRAVELLER_REGISTRATION_TEXT.FIRST_NAME_LABEL,
+			),
+		).toHaveValue(MOCK_PEOPLE.ADA.FIRST_NAME)
 		expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
 		expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
 			EDIT_TRIP_CONFIG.TITLE,
 		)
 		expect(screen.getByTestId(EDIT_TRIP.BACK_TO_TRIP)).toHaveAttribute(
 			'href',
-			'/travellers/me',
+			`${PATHS.TRAVELLERS}/me`,
 		)
 		expect(screen.getByTestId(EDIT_TRIP.CANCEL)).toHaveAttribute(
 			'href',
-			'/travellers/me',
+			`${PATHS.TRAVELLERS}/me`,
 		)
-		expect(screen.getByLabelText('Photos')).not.toHaveFocus()
+		expect(
+			screen.getByLabelText(TRIP_PHOTOS_CONFIG.LEGEND),
+		).not.toHaveFocus()
 		expect(screen.getByTestId(EDIT_TRIP.DELETE_SECTION)).toHaveTextContent(
 			EDIT_TRIP_CONFIG.DELETE_SUMMARY(2),
 		)
@@ -243,7 +265,7 @@ describe('<EditTrip />', () => {
 		expect(
 			await screen.findByTestId(VERIFY_EMAIL_NOTE.ROOT),
 		).toHaveTextContent(VERIFY_EMAIL_PROMPT_CONFIG.EDIT_NOTE)
-		expect(screen.queryByTestId('mock-form')).not.toBeInTheDocument()
+		expect(screen.queryByTestId(MOCK_FORM_ID)).not.toBeInTheDocument()
 		expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
 			EDIT_TRIP_CONFIG.TITLE,
 		)
@@ -252,7 +274,9 @@ describe('<EditTrip />', () => {
 
 	it('focuses the photos field for the photos anchor', async () => {
 		renderPage({ hash: '#photos' })
-		expect(await screen.findByLabelText('Photos')).toHaveFocus()
+		expect(
+			await screen.findByLabelText(TRIP_PHOTOS_CONFIG.LEGEND),
+		).toHaveFocus()
 	})
 
 	it('saves and returns to the trip with the saved alert', async () => {
@@ -263,9 +287,14 @@ describe('<EditTrip />', () => {
 			}),
 		)
 		renderPage()
-		fireEvent.change(await screen.findByLabelText('First name'), {
-			target: { value: 'Grace' },
-		})
+		fireEvent.change(
+			await screen.findByLabelText(
+				TRAVELLER_REGISTRATION_TEXT.FIRST_NAME_LABEL,
+			),
+			{
+				target: { value: MOCK_PEOPLE.GRACE.FIRST_NAME },
+			},
+		)
 		fireEvent.click(screen.getByText(EDIT_TRIP_CONFIG.SAVE_LABEL))
 
 		expect(
@@ -273,20 +302,31 @@ describe('<EditTrip />', () => {
 		).toHaveTextContent(
 			`${GLOBAL.SAVING_DIALOG.MESSAGE}${GLOBAL.SAVING_DIALOG.SAVING}`,
 		)
-		expect(mockUpdate).toHaveBeenCalledWith({ firstName: 'Grace' })
+		expect(mockUpdate).toHaveBeenCalledWith({
+			firstName: MOCK_PEOPLE.GRACE.FIRST_NAME,
+		})
 
-		resolve({ ...traveller, id: 'me', firstName: 'Grace' })
-		expect(await screen.findByTestId('probe')).toHaveTextContent(
-			`/travellers/me|${EDIT_TRIP_CONFIG.SAVED_MESSAGE}`,
+		resolve({
+			...traveller,
+			id: 'me',
+			firstName: MOCK_PEOPLE.GRACE.FIRST_NAME,
+		})
+		expect(await screen.findByTestId(PROBE_ID)).toHaveTextContent(
+			`${PATHS.TRAVELLERS}/me|${EDIT_TRIP_CONFIG.SAVED_MESSAGE}`,
 		)
 	})
 
 	it('shows the error dialog on a failed save and keeps the edits', async () => {
 		mockUpdate.mockRejectedValue('Upload failed.')
 		renderPage()
-		fireEvent.change(await screen.findByLabelText('First name'), {
-			target: { value: 'Grace' },
-		})
+		fireEvent.change(
+			await screen.findByLabelText(
+				TRAVELLER_REGISTRATION_TEXT.FIRST_NAME_LABEL,
+			),
+			{
+				target: { value: MOCK_PEOPLE.GRACE.FIRST_NAME },
+			},
+		)
 		fireEvent.click(screen.getByText(EDIT_TRIP_CONFIG.SAVE_LABEL))
 
 		expect(
@@ -295,7 +335,9 @@ describe('<EditTrip />', () => {
 		expect(
 			screen.queryByTestId(EDIT_TRIP.SAVING_DIALOG),
 		).not.toBeInTheDocument()
-		expect(screen.getByLabelText('First name')).toHaveValue('Grace')
+		expect(
+			screen.getByLabelText(TRAVELLER_REGISTRATION_TEXT.FIRST_NAME_LABEL),
+		).toHaveValue(MOCK_PEOPLE.GRACE.FIRST_NAME)
 	})
 
 	it('falls back to the save error message for an unknown failure', async () => {
@@ -339,9 +381,14 @@ describe('<EditTrip />', () => {
 			}),
 		)
 		renderPage()
-		fireEvent.change(await screen.findByLabelText('First name'), {
-			target: { value: 'Grace' },
-		})
+		fireEvent.change(
+			await screen.findByLabelText(
+				TRAVELLER_REGISTRATION_TEXT.FIRST_NAME_LABEL,
+			),
+			{
+				target: { value: MOCK_PEOPLE.GRACE.FIRST_NAME },
+			},
+		)
 		const dialog = await openDeleteDialog()
 		fireEvent.click(within(dialog).getByTestId(EDIT_TRIP.DELETE_CONFIRM))
 
@@ -355,8 +402,8 @@ describe('<EditTrip />', () => {
 		})
 
 		resolve('me')
-		expect(await screen.findByTestId('probe')).toHaveTextContent(
-			`/travellers|${EDIT_TRIP_CONFIG.DELETED_MESSAGE}`,
+		expect(await screen.findByTestId(PROBE_ID)).toHaveTextContent(
+			`${PATHS.TRAVELLERS}|${EDIT_TRIP_CONFIG.DELETED_MESSAGE}`,
 		)
 	})
 
@@ -364,9 +411,14 @@ describe('<EditTrip />', () => {
 		// The thunk rejects with its request message, which says nothing about the trip
 		mockDelete.mockRejectedValue(ERROR_MESSAGES.REQUEST_ERROR)
 		renderPage()
-		fireEvent.change(await screen.findByLabelText('First name'), {
-			target: { value: 'Grace' },
-		})
+		fireEvent.change(
+			await screen.findByLabelText(
+				TRAVELLER_REGISTRATION_TEXT.FIRST_NAME_LABEL,
+			),
+			{
+				target: { value: MOCK_PEOPLE.GRACE.FIRST_NAME },
+			},
+		)
 		const dialog = await openDeleteDialog()
 		fireEvent.click(within(dialog).getByTestId(EDIT_TRIP.DELETE_CONFIRM))
 
@@ -374,7 +426,9 @@ describe('<EditTrip />', () => {
 		expect(error).toHaveTextContent(ERROR_MESSAGES.FAILED_TO_DELETE_TRIP)
 		expect(error).not.toHaveTextContent(ERROR_MESSAGES.REQUEST_ERROR)
 		expect(screen.queryByTestId(EDIT_TRIP.DELETING)).not.toBeInTheDocument()
-		expect(screen.getByLabelText('First name')).toHaveValue('Grace')
+		expect(
+			screen.getByLabelText(TRAVELLER_REGISTRATION_TEXT.FIRST_NAME_LABEL),
+		).toHaveValue(MOCK_PEOPLE.GRACE.FIRST_NAME)
 
 		fireEvent.click(within(error).getByRole('button'))
 		await waitFor(() =>
@@ -393,11 +447,13 @@ describe('<EditTrip />', () => {
 
 		it('leaves at once when nothing has changed', async () => {
 			renderPage()
-			await screen.findByLabelText('First name')
+			await screen.findByLabelText(
+				TRAVELLER_REGISTRATION_TEXT.FIRST_NAME_LABEL,
+			)
 			leave()
 
-			expect(await screen.findByTestId('probe')).toHaveTextContent(
-				'/travellers/me|',
+			expect(await screen.findByTestId(PROBE_ID)).toHaveTextContent(
+				`${PATHS.TRAVELLERS}/me|`,
 			)
 			expect(
 				screen.queryByTestId(DISCARD_CHANGES_DIALOG.ROOT),
@@ -406,8 +462,12 @@ describe('<EditTrip />', () => {
 
 		it('asks before leaving with changes; Keep editing stays with them, Discard leaves', async () => {
 			renderPage()
-			const firstName = await screen.findByLabelText('First name')
-			fireEvent.change(firstName, { target: { value: 'Grace' } })
+			const firstName = await screen.findByLabelText(
+				TRAVELLER_REGISTRATION_TEXT.FIRST_NAME_LABEL,
+			)
+			fireEvent.change(firstName, {
+				target: { value: MOCK_PEOPLE.GRACE.FIRST_NAME },
+			})
 			leave()
 
 			const dialog = await screen.findByTestId(
@@ -428,28 +488,37 @@ describe('<EditTrip />', () => {
 					screen.queryByTestId(DISCARD_CHANGES_DIALOG.ROOT),
 				).not.toBeInTheDocument(),
 			)
-			expect(screen.getByLabelText('First name')).toHaveValue('Grace')
-			expect(screen.queryByTestId('probe')).not.toBeInTheDocument()
+			expect(
+				screen.getByLabelText(
+					TRAVELLER_REGISTRATION_TEXT.FIRST_NAME_LABEL,
+				),
+			).toHaveValue(MOCK_PEOPLE.GRACE.FIRST_NAME)
+			expect(screen.queryByTestId(PROBE_ID)).not.toBeInTheDocument()
 
 			leave()
 			fireEvent.click(
 				await screen.findByTestId(DISCARD_CHANGES_DIALOG.DISCARD),
 			)
-			expect(await screen.findByTestId('probe')).toHaveTextContent(
-				'/travellers/me|',
+			expect(await screen.findByTestId(PROBE_ID)).toHaveTextContent(
+				`${PATHS.TRAVELLERS}/me|`,
 			)
 		})
 
 		it('does not ask after a save', async () => {
 			mockUpdate.mockResolvedValue({ ...traveller, id: 'me' })
 			renderPage()
-			fireEvent.change(await screen.findByLabelText('First name'), {
-				target: { value: 'Grace' },
-			})
+			fireEvent.change(
+				await screen.findByLabelText(
+					TRAVELLER_REGISTRATION_TEXT.FIRST_NAME_LABEL,
+				),
+				{
+					target: { value: MOCK_PEOPLE.GRACE.FIRST_NAME },
+				},
+			)
 			fireEvent.click(screen.getByText(EDIT_TRIP_CONFIG.SAVE_LABEL))
 
-			expect(await screen.findByTestId('probe')).toHaveTextContent(
-				`/travellers/me|${EDIT_TRIP_CONFIG.SAVED_MESSAGE}`,
+			expect(await screen.findByTestId(PROBE_ID)).toHaveTextContent(
+				`${PATHS.TRAVELLERS}/me|${EDIT_TRIP_CONFIG.SAVED_MESSAGE}`,
 			)
 			expect(
 				screen.queryByTestId(DISCARD_CHANGES_DIALOG.ROOT),

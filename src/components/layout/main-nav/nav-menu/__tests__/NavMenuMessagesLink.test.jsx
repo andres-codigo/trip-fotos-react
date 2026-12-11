@@ -1,8 +1,9 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 
-import { TOP_NAVIGATION_SELECTORS } from '@/constants/test'
+import { TEST_IDS } from '@/constants/test'
+import { NAVIGATION, PATHS } from '@/constants/ui'
 
 import NavMenuMessagesLink from '@/components/layout/main-nav/nav-menu/NavMenuMessagesLink'
 
@@ -11,25 +12,23 @@ const renderLink = (props = {}) =>
 		<MemoryRouter>
 			<ul>
 				<NavMenuMessagesLink
-					to="/messages"
-					data-cy="nav-menu-item-messages"
+					to={PATHS.MESSAGES}
 					{...props}
 				/>
 			</ul>
 		</MemoryRouter>,
 	)
 
-const countSelector = TOP_NAVIGATION_SELECTORS.TOTAL_MESSAGES
+const COUNT_ID = TEST_IDS.TOP_NAVIGATION.TOTAL_MESSAGES
 
 describe('<NavMenuMessagesLink />', () => {
 	it('renders a list item with a Messages link', () => {
 		renderLink()
 
-		const link = screen.getByRole('link', { name: 'Messages' })
+		const link = screen.getByRole('link', { name: NAVIGATION.MESSAGES })
 		expect(link.closest('li')).toBeInTheDocument()
-		expect(link).toHaveAttribute('href', '/messages')
-		expect(link).toHaveAttribute('data-cy', 'nav-menu-item-messages')
-		expect(document.querySelector(countSelector)).toBeNull()
+		expect(link).toHaveAttribute('href', PATHS.MESSAGES)
+		expect(screen.queryByTestId(COUNT_ID)).toBeNull()
 	})
 
 	it('shows the unread count inside the link and in its name', () => {
@@ -38,21 +37,21 @@ describe('<NavMenuMessagesLink />', () => {
 		const link = screen.getByRole('link', {
 			name: 'Messages, 12 unread conversations',
 		})
-		expect(link.querySelector(countSelector)).toHaveTextContent('12')
+		expect(within(link).getByTestId(COUNT_ID)).toHaveTextContent('12')
 	})
 
 	it.each([
 		[1, 'Messages, 1 unread conversation', '1'],
-		[0, 'Messages', null],
-		[undefined, 'Messages', null],
+		[0, NAVIGATION.MESSAGES, null],
+		[undefined, NAVIGATION.MESSAGES, null],
 	])(
 		'names the link for %s unread and shows the count only when there is one',
 		(unreadMessages, name, count) => {
 			renderLink({ unreadMessages })
 
-			const badge = screen
-				.getByRole('link', { name })
-				.querySelector(countSelector)
+			const badge = within(
+				screen.getByRole('link', { name }),
+			).queryByTestId(COUNT_ID)
 			expect(badge?.textContent ?? null).toBe(count)
 		},
 	)

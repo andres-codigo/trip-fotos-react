@@ -1,6 +1,7 @@
 import { forwardRef, useState } from 'react'
 import PropTypes from 'prop-types'
 
+import { REQUEST_STATUS } from '@/constants/api'
 import { AUTH_FORM_CONFIG, PASSWORD_RESET_CONFIG } from '@/constants/auth'
 import { PASSWORD_RESET_FORM } from '@/constants/test'
 
@@ -51,7 +52,7 @@ const PasswordResetForm = forwardRef(
 	(
 		{
 			initialEmail = '',
-			status = 'idle',
+			status = REQUEST_STATUS.IDLE,
 			error = '',
 			sentTo = '',
 			onSubmit,
@@ -65,7 +66,7 @@ const PasswordResetForm = forwardRef(
 			message: '',
 		})
 
-		const isSending = status === 'sending'
+		const isSending = status === REQUEST_STATUS.SENDING
 
 		const validate = (value) => {
 			const { isValid, message } = validateEmail(value)
@@ -93,7 +94,7 @@ const PasswordResetForm = forwardRef(
 			onSubmit(trimmedEmail)
 		}
 
-		if (status === 'sent') {
+		if (status === REQUEST_STATUS.SENT) {
 			return (
 				<div
 					className={viewClasses}
@@ -191,7 +192,11 @@ PasswordResetForm.displayName = 'PasswordResetForm'
 
 PasswordResetForm.propTypes = {
 	initialEmail: PropTypes.string,
-	status: PropTypes.oneOf(['idle', 'sending', 'sent']),
+	status: PropTypes.oneOf([
+		REQUEST_STATUS.IDLE,
+		REQUEST_STATUS.SENDING,
+		REQUEST_STATUS.SENT,
+	]),
 	error: PropTypes.string,
 	sentTo: PropTypes.string,
 	onSubmit: PropTypes.func.isRequired,

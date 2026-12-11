@@ -1,6 +1,7 @@
 import Alerts from '@/components/ui/alerts/Alerts'
 
 const ALERT = '[role="alert"]'
+const MESSAGE = 'Hello'
 // Each type's token and its on-colour ink
 const TYPE_COLOURS = {
 	success: 'rgb(127, 196, 140)',
@@ -9,11 +10,11 @@ const TYPE_COLOURS = {
 }
 
 describe('<Alerts />', () => {
-	;['success', 'error', 'info'].forEach((type) => {
+	Object.keys(TYPE_COLOURS).forEach((type) => {
 		it(`draws the ${type} type with its token and on-colour ink`, () => {
 			cy.mount(
 				<Alerts
-					message="Hello"
+					message={MESSAGE}
 					type={type}
 				/>,
 			)
@@ -24,11 +25,11 @@ describe('<Alerts />', () => {
 		})
 	})
 
-	;['success', 'error', 'info'].forEach((type) => {
+	Object.keys(TYPE_COLOURS).forEach((type) => {
 		it(`has no axe violations for the ${type} type`, () => {
 			cy.mount(
 				<Alerts
-					message="Hello"
+					message={MESSAGE}
 					type={type}
 					duration={0}
 				/>,

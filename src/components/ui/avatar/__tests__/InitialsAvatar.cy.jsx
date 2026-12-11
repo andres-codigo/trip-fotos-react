@@ -2,9 +2,11 @@ import { AVATAR_SELECTORS } from '@/constants/test'
 
 import InitialsAvatar from '@/components/ui/avatar/InitialsAvatar'
 
+const NAME = 'Amara Okafor'
+
 describe('<InitialsAvatar />', () => {
 	it('renders a 40px circle', () => {
-		cy.mount(<InitialsAvatar name="Amara Okafor" />)
+		cy.mount(<InitialsAvatar name={NAME} />)
 		cy.get(AVATAR_SELECTORS.ROOT).then(($avatar) => {
 			const { width, height } = $avatar[0].getBoundingClientRect()
 			const radius = parseFloat($avatar.css('border-top-left-radius'))
@@ -16,7 +18,7 @@ describe('<InitialsAvatar />', () => {
 	})
 
 	it('has no axe violations', () => {
-		cy.mount(<InitialsAvatar name="Amara Okafor" />)
+		cy.mount(<InitialsAvatar name={NAME} />)
 		cy.get(AVATAR_SELECTORS.ROOT).should('exist')
 		cy.checkA11y()
 	})

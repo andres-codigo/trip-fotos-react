@@ -6,7 +6,11 @@ import {
 } from '@reduxjs/toolkit'
 
 import { MESSAGES_ACTION_TYPES } from '@/constants/redux'
-import { API_DATABASE, API_ERROR_MESSAGE } from '@/constants/api'
+import {
+	API_DATABASE,
+	API_ERROR_MESSAGE,
+	REQUEST_STATUS,
+} from '@/constants/api'
 import { ERROR_MESSAGES } from '@/constants/errors'
 import { MESSAGES_CONFIG, SENDER_STATUS } from '@/constants/travellers'
 
@@ -212,7 +216,7 @@ export const loadThread = createAsyncThunk(
 						senderId: item.senderId,
 						message: item.message,
 						createdAt: item.createdAt,
-						status: 'sent',
+						status: REQUEST_STATUS.SENT,
 					}))
 					.filter(({ createdAt }) => createdAt > (clearedAt ?? 0))
 					.sort((a, b) => a.createdAt - b.createdAt),
@@ -396,7 +400,8 @@ const messagesSlice = createSlice({
 			if (thread) {
 				thread.messages = thread.messages.filter(
 					(message) =>
-						message.id !== id || message.status !== 'failed',
+						message.id !== id ||
+						message.status !== REQUEST_STATUS.FAILED,
 				)
 			}
 		},
@@ -416,7 +421,7 @@ const messagesSlice = createSlice({
 				state.threads[action.meta.arg] = {
 					...thread,
 					messages: thread?.messages ?? [],
-					status: 'loading',
+					status: REQUEST_STATUS.LOADING,
 					error: null,
 				}
 			})
@@ -425,17 +430,18 @@ const messagesSlice = createSlice({
 				const ids = new Set(messages.map(({ id }) => id))
 				const unsent = state.threads[cid].messages.filter(
 					(message) =>
-						message.status !== 'sent' && !ids.has(message.id),
+						message.status !== REQUEST_STATUS.SENT &&
+						!ids.has(message.id),
 				)
 				state.threads[cid] = {
 					...other,
 					messages: [...messages, ...unsent],
-					status: 'succeeded',
+					status: REQUEST_STATUS.SUCCEEDED,
 					error: null,
 				}
 			})
 			.addCase(loadThread.rejected, (state, action) => {
-				state.threads[action.meta.arg].status = 'failed'
+				state.threads[action.meta.arg].status = REQUEST_STATUS.FAILED
 				state.threads[action.meta.arg].error = action.payload
 			})
 
@@ -448,7 +454,7 @@ const messagesSlice = createSlice({
 				state.threads[cid] ??= {
 					otherId: arg.otherId,
 					messages: [],
-					status: 'idle',
+					status: REQUEST_STATUS.IDLE,
 					error: null,
 				}
 				state.threads[cid].messages.push({
@@ -456,14 +462,14 @@ const messagesSlice = createSlice({
 					senderId: userId,
 					message: arg.message,
 					createdAt: sentAt,
-					status: 'sending',
+					status: REQUEST_STATUS.SENDING,
 				})
 			})
 			.addCase(sendMessage.fulfilled, (state, action) => {
 				const { cid, id } = action.payload
 				const sent = threadMessage(state, cid, id)
 				if (!sent) return
-				sent.status = 'sent'
+				sent.status = REQUEST_STATUS.SENT
 				state.lastSentAt = sent.createdAt
 				const conversation = state.conversations.find(
 					(item) => item.id === cid,
@@ -498,7 +504,7 @@ const messagesSlice = createSlice({
 					.flatMap((thread) => thread.messages)
 					.find((message) => message.id === action.meta.requestId)
 				if (!failed) return
-				failed.status = 'failed'
+				failed.status = REQUEST_STATUS.FAILED
 				if (action.payload === MESSAGES_CONFIG.NOT_SENT_TOO_SOON)
 					failed.notice = action.payload
 			})

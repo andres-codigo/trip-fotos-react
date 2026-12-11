@@ -1,6 +1,7 @@
 import { TOAST_SELECTORS } from '@/constants/test'
 
 import Toast from '@/components/ui/toast/Toast'
+import { VIEWPORTS } from '@/constants/config'
 
 const MESSAGE = 'Message deleted.'
 
@@ -17,7 +18,7 @@ const mountToast = (props = {}) =>
 
 describe('<Toast />', () => {
 	beforeEach(() => {
-		cy.viewport(390, 844)
+		cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 	})
 
 	describe('Rendering tests', () => {
@@ -31,14 +32,20 @@ describe('<Toast />', () => {
 			mountToast()
 			cy.get(TOAST_SELECTORS.ROOT).should(($toast) => {
 				const rect = $toast[0].getBoundingClientRect()
-				expect(rect.bottom).to.be.closeTo(844 - 61 - 16, 1)
-				expect(rect.left + rect.width / 2).to.be.closeTo(390 / 2, 1)
-				expect(rect.width).to.be.closeTo(390 - 32, 1)
+				expect(rect.bottom).to.be.closeTo(
+					VIEWPORTS.PHONE.HEIGHT - 61 - 16,
+					1,
+				)
+				expect(rect.left + rect.width / 2).to.be.closeTo(
+					VIEWPORTS.PHONE.WIDTH / 2,
+					1,
+				)
+				expect(rect.width).to.be.closeTo(VIEWPORTS.PHONE.WIDTH - 32, 1)
 			})
 		})
 
 		it('sits 16px above the bottom edge on desktop, where there is no tab bar', () => {
-			cy.viewport(1280, 800)
+			cy.viewport(VIEWPORTS.DESKTOP.WIDTH, VIEWPORTS.DESKTOP.HEIGHT)
 			mountToast()
 			cy.get(TOAST_SELECTORS.ROOT).should(($toast) => {
 				expect($toast[0].getBoundingClientRect().bottom).to.be.closeTo(

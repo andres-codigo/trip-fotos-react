@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import configureTestStore from '@/testUtils/configureTestStore'
 
-import { API_DATABASE } from '@/constants/api'
+import { API_DATABASE, REQUEST_STATUS } from '@/constants/api'
 import { MOCK_KEYS, MOCK_USER, MOCK_ERROR_MESSAGES } from '@/constants/test'
 
 import { API_ERROR_MESSAGE } from '@/constants/api'
@@ -23,6 +23,7 @@ import authenticationReducer, {
 	confirmPassword,
 	deleteAccount,
 	selectDeletingAccount,
+	selectLoggingOut,
 	resendEmailChange,
 	applyEmailChange,
 	logout,
@@ -92,11 +93,10 @@ vi.mock('@/constants/api', async (importOriginal) => {
 	return {
 		...actual,
 		API_DATABASE: {
+			...actual.API_DATABASE,
 			URL: 'https://mock-api-url.com/',
 			KEY: 'mock-api-key',
 			POST: 'POST',
-			AUTH_LOGIN_MODE: 'login',
-			AUTH_SIGNUP_MODE: 'signup',
 		},
 		COMMON_HEADERS: {
 			'Content-Type': 'application/json',
@@ -148,7 +148,8 @@ describe('authenticationSlice', () => {
 				sessionChecked: true,
 				signingIn: false,
 				deletingAccount: false,
-				status: 'idle',
+				loggingOut: false,
+				status: REQUEST_STATUS.IDLE,
 				error: null,
 			}
 
@@ -162,7 +163,7 @@ describe('authenticationSlice', () => {
 				userName: MOCK_USER.USER_NAME,
 				userEmail: MOCK_USER.USER_EMAIL,
 				sessionChecked: true,
-				status: 'succeeded',
+				status: REQUEST_STATUS.SUCCEEDED,
 				error: 'Test error message',
 			}
 
@@ -178,7 +179,7 @@ describe('authenticationSlice', () => {
 				awaitingVerification: false,
 				sessionChecked: true,
 				signingIn: false,
-				status: 'idle',
+				status: REQUEST_STATUS.IDLE,
 				error: null,
 			})
 		})
@@ -223,7 +224,7 @@ describe('authenticationSlice', () => {
 			})
 			state = authenticationReducer(state, {
 				type: login.rejected.type,
-				payload: 'failed',
+				payload: REQUEST_STATUS.FAILED,
 			})
 
 			state = authenticationReducer(
@@ -605,6 +606,14 @@ describe('authenticationSlice', () => {
 				expect(localStorage.removeItem).not.toHaveBeenCalled()
 			})
 
+			it('keeps the logging-out flag until the page has moved on', async () => {
+				await store.dispatch(logout())
+				expect(selectLoggingOut(store.getState())).toBe(true)
+
+				store.dispatch(authActions.logoutEnded())
+				expect(selectLoggingOut(store.getState())).toBe(false)
+			})
+
 			it('should handle logout failure and set error state', async () => {
 				signOut.mockRejectedValueOnce(
 					new Error(MOCK_ERROR_MESSAGES.LOCAL_STORAGE_ERROR),
@@ -614,7 +623,7 @@ describe('authenticationSlice', () => {
 
 				const state = store.getState().authentication
 				expect(state.userId).toBeNull()
-				expect(state.status).toBe('failed')
+				expect(state.status).toBe(REQUEST_STATUS.FAILED)
 				expect(state.error).toBe(
 					MOCK_ERROR_MESSAGES.LOCAL_STORAGE_ERROR,
 				)

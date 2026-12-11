@@ -17,6 +17,9 @@ import { middleware } from '../../src/store/middleware'
 import { MOCK_PHOTON_TOKYO_RESPONSE } from '../../src/constants/test/mock-data/mock-travellers'
 import { TEST_USERS } from '../../src/constants/config/users'
 import { VIEWPORTS } from '../../src/constants/config/viewports'
+import { GLOBAL } from '../../src/constants/ui/global'
+import { EMULATOR_OWNER_AUTH } from '../../src/constants/test/mock-data/mock-api'
+import { REQUEST_STATUS } from '../../src/constants/api/status'
 
 ////
 // HELPERS
@@ -43,7 +46,7 @@ Cypress.Commands.add('createMockStore', (signedIn = null) => {
 				isTraveller: false,
 				travellers: [],
 				lastFetch: null,
-				status: 'idle',
+				status: REQUEST_STATUS.IDLE,
 				error: null,
 			},
 			messages: {
@@ -112,7 +115,9 @@ Cypress.Commands.add(
 			{ method: 'GET', hostname: 'photon.komoot.io' },
 			{ statusCode: 200, body: response },
 		).as('citySearch')
-		cy.get(COMBOBOX_SELECTORS.INPUT).type(query)
+		cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.CITY_SEARCH)
+			.find(COMBOBOX_SELECTORS.INPUT)
+			.type(query)
 		cy.wait('@citySearch')
 		cy.get(COMBOBOX_SELECTORS.OPTION).first().click()
 		cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.SELECTED_CITY).should(
@@ -177,10 +182,10 @@ Cypress.Commands.add('assertTravellerPersisted', (uid, expected) => {
 	// The emulator's owner token reads past the rules, which keep traveller records behind sign-in
 	cy.request({
 		url: `${Cypress.expose('VITE_DATABASE_URL')}/travellers/${uid}.json?ns=${Cypress.expose('VITE_DATABASE_NAMESPACE')}`,
-		headers: { Authorization: 'Bearer owner' },
+		headers: { Authorization: EMULATOR_OWNER_AUTH },
 	})
 		.its('body')
-		.should('include', expected)
+		.should('deep.include', expected)
 })
 
 ////
@@ -188,13 +193,13 @@ Cypress.Commands.add('assertTravellerPersisted', (uid, expected) => {
 ////
 Cypress.Commands.add('setViewportToMobile', () => {
 	cy.window().then((win) => {
-		cy.viewport(VIEWPORTS.MOBILE.WIDTH, win.innerHeight)
+		cy.viewport(VIEWPORTS.PHONE.WIDTH, win.innerHeight)
 	})
 })
 
-Cypress.Commands.add('setViewportToTablet', () => {
+Cypress.Commands.add('setViewportToLaptop', () => {
 	cy.window().then((win) => {
-		cy.viewport(VIEWPORTS.TABLET.WIDTH, win.innerHeight)
+		cy.viewport(VIEWPORTS.LAPTOP.WIDTH, win.innerHeight)
 	})
 })
 
@@ -211,7 +216,7 @@ Cypress.Commands.add('assertHeaderTitleLink', () => {
 	cy.get(HEADER_SELECTORS.SITE_HEADER_TITLE_LINK)
 		.find('a')
 		.then(($siteHeaderTitleLink) => {
-			expect($siteHeaderTitleLink.text()).to.equal('Trip Fotos')
+			expect($siteHeaderTitleLink.text()).to.equal(GLOBAL.SITE_NAME)
 		})
 })
 

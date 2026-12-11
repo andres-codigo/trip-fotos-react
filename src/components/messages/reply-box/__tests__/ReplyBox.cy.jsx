@@ -1,4 +1,4 @@
-import { REPLY_BOX_SELECTORS } from '@/constants/test'
+import { REPLY_BOX_SELECTORS, MOCK_PEOPLE } from '@/constants/test'
 import { MESSAGES_CONFIG } from '@/constants/travellers'
 
 import ReplyBox from '@/components/messages/reply-box/ReplyBox'
@@ -7,7 +7,7 @@ const mountBox = () =>
 	cy.mount(
 		<main className="w-[390px]">
 			<ReplyBox
-				label={MESSAGES_CONFIG.REPLY_LABEL('Ana Lopes')}
+				label={MESSAGES_CONFIG.REPLY_LABEL(MOCK_PEOPLE.ANA.FULL_NAME)}
 				onSend={cy.stub()}
 			/>
 		</main>,
@@ -28,6 +28,17 @@ describe('<ReplyBox />', () => {
 			expect(rect.height).to.equal(44)
 		})
 		cy.checkA11y()
+	})
+
+	// iPhone Safari zooms into a field under 16px on focus and stays zoomed after the keyboard closes
+	it('keeps its text at 16px so a phone does not zoom in on focus', () => {
+		mountBox()
+
+		cy.get(REPLY_BOX_SELECTORS.INPUT).should(
+			'have.css',
+			'font-size',
+			'16px',
+		)
 	})
 
 	it('grows with each line up to five, then scrolls', () => {

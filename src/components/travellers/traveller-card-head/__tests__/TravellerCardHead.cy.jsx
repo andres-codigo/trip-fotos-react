@@ -2,23 +2,26 @@ import {
 	AVATAR_SELECTORS,
 	TRAVELLER_CARD_HEAD_SELECTORS,
 	YOU_TAG_SELECTORS,
+	MOCK_PEOPLE,
+	MOCK_TRIP_DATES,
 } from '@/constants/test'
 import { getByDataCy } from '@/testUtils/cypress/selectors'
 
 import TravellerCardHead from '@/components/travellers/traveller-card-head/TravellerCardHead'
 
-const NAME = getByDataCy('card-head-name-test')
+const NAME_ID = 'card-head-name-test'
+const NAME = getByDataCy(NAME_ID)
 const LONG_NAME = 'Maximiliana Konstantinopoulou-Vanderberg'
 
 const mountHead = (props = {}, width) =>
 	cy.mount(
 		<div style={width ? { width: `${width}px` } : undefined}>
 			<TravellerCardHead
-				name="Amara Okafor"
+				name={MOCK_PEOPLE.AMARA.FULL_NAME}
 				title="Old Prague, then Tokyo night markets"
-				tripStart="2025-03-12"
-				tripEnd="2025-03-19"
-				nameDataCy="card-head-name-test"
+				tripStart={MOCK_TRIP_DATES.START}
+				tripEnd={MOCK_TRIP_DATES.END}
+				nameDataCy={NAME_ID}
 				{...props}
 			/>
 		</div>,

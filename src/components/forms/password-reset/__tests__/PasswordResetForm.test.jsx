@@ -2,12 +2,14 @@ import { createRef } from 'react'
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 
+import { REQUEST_STATUS } from '@/constants/api'
+import { MOCK_KEYS } from '@/constants/test'
 import { AUTH_FORM_CONFIG, PASSWORD_RESET_CONFIG } from '@/constants/auth'
 import { VALIDATION_MESSAGES } from '@/constants/validation'
 
 import PasswordResetForm from '@/components/forms/password-reset/PasswordResetForm'
 
-const EMAIL = 'name@example.com'
+const EMAIL = MOCK_KEYS.EMAIL
 
 const renderForm = (props = {}) => {
 	const onSubmit = vi.fn()
@@ -87,7 +89,7 @@ describe('<PasswordResetForm />', () => {
 	})
 
 	it('shows the busy label, marks the form busy and disables the field while sending', () => {
-		renderForm({ initialEmail: EMAIL, status: 'sending' })
+		renderForm({ initialEmail: EMAIL, status: REQUEST_STATUS.SENDING })
 		const button = screen.getByRole('button', {
 			name: PASSWORD_RESET_CONFIG.BUSY,
 		})
@@ -119,7 +121,8 @@ describe('<PasswordResetForm />', () => {
 	})
 
 	describe('sent view', () => {
-		const renderSent = () => renderForm({ status: 'sent', sentTo: EMAIL })
+		const renderSent = () =>
+			renderForm({ status: REQUEST_STATUS.SENT, sentTo: EMAIL })
 
 		it('shows the sent message as a status', () => {
 			const { ref } = renderSent()

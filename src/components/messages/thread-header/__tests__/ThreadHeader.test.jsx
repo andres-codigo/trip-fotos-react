@@ -3,14 +3,14 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 
-import { THREAD_HEADER } from '@/constants/test'
+import { THREAD_HEADER, MOCK_PEOPLE } from '@/constants/test'
 import { MESSAGES_CONFIG, SENDER_STATUS } from '@/constants/travellers'
 import { PATHS } from '@/constants/ui'
 
 import ThreadHeader from '@/components/messages/thread-header/ThreadHeader'
 
 const headerProps = {
-	name: 'Ana Lopes',
+	name: MOCK_PEOPLE.ANA.FULL_NAME,
 	status: SENDER_STATUS.TRAVELLER,
 	otherId: 'traveller-1',
 	subtitle: MESSAGES_CONFIG.TRAVELLER_SUBTITLE('Lisbon'),
@@ -47,7 +47,7 @@ describe('<ThreadHeader />', () => {
 		expect(heading).toHaveAttribute('tabindex', '-1')
 		expect(headingRef.current).toBe(heading)
 		expect(screen.getByTestId(THREAD_HEADER.SUBTITLE)).toHaveTextContent(
-			'Traveller · Lisbon',
+			headerProps.subtitle,
 		)
 	})
 

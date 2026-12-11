@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { useSelector } from 'react-redux'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
@@ -8,7 +8,19 @@ import {
 	TRIP_TAGS,
 	TRIP_TAGS_CONFIG,
 } from '@/constants/travellers'
-import { BADGE, IMAGE, MOCK_TRIP_TAGS, TRAVELLER_ITEM } from '@/constants/test'
+import {
+	BADGE,
+	IMAGE,
+	MOCK_TRIP_TAGS,
+	TRAVELLER_ITEM,
+	MOCK_CITIES,
+	MOCK_CITY_LABELS,
+	MOCK_LEGACY_CITIES,
+	MOCK_PEOPLE,
+	MOCK_SHORT_TRIP_DATES,
+	MOCK_TRAVELLER_PROFILE,
+	MOCK_TRIP_TEXT,
+} from '@/constants/test'
 
 vi.mock('react-redux', async () => {
 	const { createReactReduxMock } =
@@ -25,19 +37,17 @@ vi.mock('@/store/slices/travellersSlice', () => ({
 }))
 
 import TravellerItem from '@/components/travellers/traveller-item/TravellerItem'
+import { GLOBAL, PATHS } from '@/constants/ui'
 
 const baseProps = {
 	id: 'abc',
-	firstName: 'Ada',
-	lastName: 'Lovelace',
-	title: 'Engines of Turin',
-	tripDescription: 'Loves analytical engines',
-	tripStart: '2024-03-05',
-	tripEnd: '2024-03-11',
-	cities: [
-		'tokyo',
-		{ id: 'p1', city: 'Paris', region: 'IDF', country: 'France' },
-	],
+	firstName: MOCK_PEOPLE.ADA.FIRST_NAME,
+	lastName: MOCK_PEOPLE.ADA.LAST_NAME,
+	title: MOCK_TRIP_TEXT.TITLE,
+	tripDescription: MOCK_TRIP_TEXT.DESCRIPTION,
+	tripStart: MOCK_SHORT_TRIP_DATES.START,
+	tripEnd: MOCK_SHORT_TRIP_DATES.END,
+	cities: [MOCK_LEGACY_CITIES.TOKYO.id, MOCK_CITIES.PARIS],
 	files: [],
 	registered: '2024-03-05T10:00:00.000Z',
 }
@@ -76,11 +86,11 @@ describe('<TravellerItem />', () => {
 			expect(
 				screen.getByRole('heading', {
 					level: 3,
-					name: 'Engines of Turin',
+					name: MOCK_TRIP_TEXT.TITLE,
 				}),
 			).toHaveAttribute('data-cy', TRAVELLER_ITEM.TITLE)
 			expect(screen.getByTestId(TRAVELLER_ITEM.NAME)).toHaveTextContent(
-				'Ada Lovelace',
+				MOCK_PEOPLE.ADA.FULL_NAME,
 			)
 			expect(screen.getByTestId(TRAVELLER_ITEM.TRIP)).toHaveTextContent(
 				'5–11 Mar 2024',
@@ -90,7 +100,7 @@ describe('<TravellerItem />', () => {
 			)
 			expect(
 				screen.getByTestId(TRAVELLER_ITEM.TRIP_DESCRIPTION),
-			).toHaveTextContent('Loves analytical engines')
+			).toHaveTextContent(MOCK_TRIP_TEXT.DESCRIPTION)
 		})
 
 		it('does not show the registration date', () => {
@@ -151,8 +161,8 @@ describe('<TravellerItem />', () => {
 			renderItem()
 			const badges = screen.getAllByTestId(BADGE.ID)
 			expect(badges).toHaveLength(2)
-			expect(badges[0]).toHaveTextContent('Tokyo, Japan')
-			expect(badges[1]).toHaveTextContent('Paris, France')
+			expect(badges[0]).toHaveTextContent(MOCK_LEGACY_CITIES.TOKYO.label)
+			expect(badges[1]).toHaveTextContent(MOCK_CITY_LABELS.PARIS)
 		})
 	})
 
@@ -177,6 +187,24 @@ describe('<TravellerItem />', () => {
 				screen.queryByRole('list', {
 					name: TRIP_TAGS_CONFIG.TAGS_LABEL,
 				}),
+			).not.toBeInTheDocument()
+		})
+	})
+
+	describe('Profile line', () => {
+		it('shows where the traveller is from and what they speak', () => {
+			renderItem(MOCK_TRAVELLER_PROFILE)
+
+			expect(
+				screen.getByTestId(TRAVELLER_ITEM.PROFILE_LINE),
+			).toHaveTextContent(/^From Spain · Speaks Spanish, English$/)
+		})
+
+		it('shows no profile line without a home country or languages', () => {
+			renderItem()
+
+			expect(
+				screen.queryByTestId(TRAVELLER_ITEM.PROFILE_LINE),
 			).not.toBeInTheDocument()
 		})
 	})
@@ -207,6 +235,46 @@ describe('<TravellerItem />', () => {
 			expect(tiles[1]).not.toHaveAttribute('srcset')
 		})
 
+		it("names a photo's city in the viewer, with no caption under the thumbnail", () => {
+			renderItem({
+				files: files(2),
+				fileCities: { 1: MOCK_CITIES.PARIS.id },
+			})
+			expect(screen.queryByTestId(IMAGE.CITY)).not.toBeInTheDocument()
+
+			fireEvent.click(
+				screen.getAllByRole('button', {
+					name: new RegExp(
+						GLOBAL.IMAGE_VIEW_LABEL(MOCK_PEOPLE.ADA.FULL_NAME),
+					),
+				})[1],
+			)
+			expect(screen.getByTestId(IMAGE.LIGHTBOX_CITY)).toHaveTextContent(
+				MOCK_CITY_LABELS.PARIS,
+			)
+		})
+
+		it('names no city in the viewer for a one-city trip', () => {
+			renderItem({
+				cities: [baseProps.cities[1]],
+				files: files(2),
+				fileCities: {
+					0: MOCK_CITIES.PARIS.id,
+					1: MOCK_CITIES.PARIS.id,
+				},
+			})
+			fireEvent.click(
+				screen.getAllByRole('button', {
+					name: new RegExp(
+						GLOBAL.IMAGE_VIEW_LABEL(MOCK_PEOPLE.ADA.FULL_NAME),
+					),
+				})[1],
+			)
+			expect(
+				screen.queryByTestId(IMAGE.LIGHTBOX_CITY),
+			).not.toBeInTheDocument()
+		})
+
 		it('shows all six images and no link for 6 files', () => {
 			renderItem({ files: files(6) })
 			expect(screen.getAllByTestId(IMAGE.ID)).toHaveLength(6)
@@ -229,7 +297,10 @@ describe('<TravellerItem />', () => {
 			expect(screen.getAllByTestId(IMAGE.ID)).toHaveLength(5)
 			const link = screen.getByRole('link', { name: 'See all 7 photos' })
 			expect(link).toHaveAttribute('data-cy', TRAVELLER_ITEM.SEE_ALL_LINK)
-			expect(link).toHaveAttribute('href', '/travellers/abc#photos')
+			expect(link).toHaveAttribute(
+				'href',
+				`${PATHS.TRAVELLERS}/abc#photos`,
+			)
 			expect(link).toHaveTextContent('+2See all 7')
 			expect(link.previousElementSibling).toHaveAttribute(
 				'src',
@@ -244,7 +315,7 @@ describe('<TravellerItem />', () => {
 			renderItem()
 			expect(
 				screen.getByTestId(TRAVELLER_ITEM.VIEW_TRIP),
-			).toHaveAttribute('href', '/travellers/abc')
+			).toHaveAttribute('href', `${PATHS.TRAVELLERS}/abc`)
 		})
 
 		it('links Message to the conversation with another traveller when registered', () => {
@@ -252,7 +323,7 @@ describe('<TravellerItem />', () => {
 			renderItem()
 			expect(screen.getByTestId(TRAVELLER_ITEM.MESSAGE)).toHaveAttribute(
 				'href',
-				'/messages/abc_me',
+				`${PATHS.MESSAGES}/abc_me`,
 			)
 		})
 
@@ -275,7 +346,7 @@ describe('<TravellerItem />', () => {
 			setup({ userId: 'abc', isTraveller: true })
 			renderItem()
 			const edit = screen.getByTestId(TRAVELLER_ITEM.EDIT)
-			expect(edit).toHaveAttribute('href', '/travellers/abc/edit')
+			expect(edit).toHaveAttribute('href', `${PATHS.TRAVELLERS}/abc/edit`)
 			expect(edit).toHaveTextContent(TRAVELLER_ITEM_CONFIG.EDIT_LABEL)
 			expect(
 				edit.compareDocumentPosition(

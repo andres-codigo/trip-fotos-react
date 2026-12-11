@@ -4,7 +4,8 @@ import { MemoryRouter } from 'react-router-dom'
 import configureTestStore from '@/testUtils/configureTestStore'
 import { describe, it, expect, vi, afterEach } from 'vitest'
 
-import { TEST_IDS } from '@/constants/test'
+import { TEST_IDS, MOCK_LEGACY_CITIES, MOCK_PEOPLE } from '@/constants/test'
+import { GLOBAL, PATHS } from '@/constants/ui'
 
 import Travellers from '@/pages/travellers/Travellers'
 import authenticationReducer from '@/store/slices/authenticationSlice'
@@ -12,16 +13,16 @@ import travellersReducer from '@/store/slices/travellersSlice'
 
 const SAMPLE_RECORDS = {
 	'traveller-1': {
-		firstName: 'Ada',
-		lastName: 'Lovelace',
+		firstName: MOCK_PEOPLE.ADA.FIRST_NAME,
+		lastName: MOCK_PEOPLE.ADA.LAST_NAME,
 		tripDescription: 'Paris in spring',
 		daysInCity: 4,
-		cities: ['tokyo'],
+		cities: [MOCK_LEGACY_CITIES.TOKYO.id],
 		files: [],
 		registered: '2024-01-01T00:00:00.000Z',
 	},
 	'traveller-2': {
-		firstName: 'Grace',
+		firstName: MOCK_PEOPLE.GRACE.FIRST_NAME,
 		lastName: 'Hopper',
 		tripDescription: 'A week in Lisbon',
 		daysInCity: 7,
@@ -53,8 +54,8 @@ const renderTravellers = (props = {}, locationState = null) => {
 	})
 
 	const initialEntries = locationState
-		? [{ pathname: '/travellers', state: locationState }]
-		: ['/travellers']
+		? [{ pathname: PATHS.TRAVELLERS, state: locationState }]
+		: [PATHS.TRAVELLERS]
 
 	return render(
 		<Provider store={store}>
@@ -107,7 +108,9 @@ describe('Travellers', () => {
 			replaceState.mockRestore()
 
 			await act(async () => {
-				fireEvent.click(screen.getByLabelText('Close message'))
+				fireEvent.click(
+					screen.getByLabelText(GLOBAL.CLOSE_MESSAGE_LABEL),
+				)
 			})
 			await act(async () => {
 				fireEvent.animationEnd(screen.getByRole('alert'))

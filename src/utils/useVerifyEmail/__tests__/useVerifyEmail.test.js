@@ -2,6 +2,7 @@ import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useDispatch, useSelector } from 'react-redux'
 
+import { MOCK_ACCOUNT_EMAILS } from '@/constants/test'
 import { RESEND_COOLDOWN_SECONDS, VERIFY_EMAIL_STATUS } from '@/constants/auth'
 
 import useVerifyEmail from '@/utils/useVerifyEmail'
@@ -29,7 +30,7 @@ vi.mock('@/store/slices/authenticationSlice', () => {
 	}
 })
 
-const EMAIL = 'traveller@example.com'
+const EMAIL = MOCK_ACCOUNT_EMAILS.TRAVELLER
 const COOLDOWN_MS = RESEND_COOLDOWN_SECONDS * 1000
 
 const deferred = () => {
@@ -106,8 +107,8 @@ describe('useVerifyEmail', () => {
 		})
 
 		it.each([
-			['sent', {}],
-			['not sent', { rejected: true }],
+			['the email was sent', {}],
+			['the email was not sent', { rejected: true }],
 		])(
 			'goes back to idle after the cooldown when %s',
 			async (_, outcome) => {
@@ -184,7 +185,7 @@ describe('useVerifyEmail', () => {
 
 	describe('while busy', () => {
 		it.each([
-			['sending', 'resend'],
+			['resending', 'resend'],
 			['checking', 'check'],
 		])('ignores both actions while %s', async (_, first) => {
 			const pending = deferred()

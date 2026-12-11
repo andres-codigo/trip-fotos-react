@@ -13,13 +13,18 @@ import { okJson, failing } from '@/testUtils/fetchResponses'
 import {
 	MOCK_USER,
 	MOCK_TRAVELLERS,
+	MOCK_TRAVELLER_PROFILE,
 	MOCK_TRIP_TAGS,
 	MOCK_TIME,
 	MOCK_API_RESPONSES,
+	MOCK_LEGACY_CITIES,
+	MOCK_PEOPLE,
+	MOCK_TRIP_DATES,
+	MOCK_ERROR_MESSAGES,
 } from '@/constants/test'
 
 import { ERROR_MESSAGES } from '@/constants/errors'
-import { API_ERROR_MESSAGE } from '@/constants/api'
+import { API_ERROR_MESSAGE, REQUEST_STATUS } from '@/constants/api'
 
 import {
 	authActions,
@@ -115,13 +120,17 @@ vi.mock('@/utils/errorHandler', () => ({
 // messagesSlice is imported via deleteTraveller and needs selectUserId and logout at load time
 vi.mock('./authenticationSlice', async () => {
 	const { createAction, createAsyncThunk } = await import('@reduxjs/toolkit')
+	const { AUTHENTICATION_ACTION_TYPES } = await import('@/constants/redux')
 	return {
 		authActions: {
 			clearUser: createAction('authentication/clearUser'),
 		},
 		getSessionToken: vi.fn(async () => MOCK_USER.TOKEN),
 		selectUserId: vi.fn(() => MOCK_USER.USER_ID),
-		logout: createAsyncThunk('authentication/logout', async () => {}),
+		logout: createAsyncThunk(
+			AUTHENTICATION_ACTION_TYPES.LOGOUT,
+			async () => {},
+		),
 	}
 })
 
@@ -164,7 +173,7 @@ describe('travellersSlice', () => {
 					publicTrips: [],
 					selectedTraveller: null,
 					lastFetch: null,
-					status: 'idle',
+					status: REQUEST_STATUS.IDLE,
 					error: null,
 					uploadProgress: null,
 				})
@@ -189,7 +198,7 @@ describe('travellersSlice', () => {
 					expect(fetch).not.toHaveBeenCalled()
 					const state = store.getState().travellers
 					expect(state.travellerName).toBe(MOCK_USER.FULL_NAME)
-					expect(state.status).toBe('succeeded')
+					expect(state.status).toBe(REQUEST_STATUS.SUCCEEDED)
 				})
 			})
 
@@ -208,7 +217,7 @@ describe('travellersSlice', () => {
 
 					const state = store.getState().travellers
 					expect(state.travellerName).toBe('')
-					expect(state.status).toBe('failed')
+					expect(state.status).toBe(REQUEST_STATUS.FAILED)
 				})
 
 				it('should pass the profile update error and traveller name to handleApiError', async () => {
@@ -278,6 +287,22 @@ describe('travellersSlice', () => {
 				expect(fetch.mock.calls[0][0]).toContain(
 					`/travellers.json?auth=${MOCK_USER.TOKEN}`,
 				)
+			})
+
+			// The signed-in cards show where each traveller is from and what they speak
+			it('should keep the home country and languages on each traveller', async () => {
+				fetch.mockResolvedValueOnce(
+					okJson({
+						user1: {
+							...MOCK_API_RESPONSES.TRAVELLERS_RESPONSE.user1,
+							...MOCK_TRAVELLER_PROFILE,
+						},
+					}),
+				)
+
+				const result = await store.dispatch(updateTravellers())
+
+				expect(result.payload[0]).toMatchObject(MOCK_TRAVELLER_PROFILE)
 			})
 
 			it('asks for the App Check token while the session token is still settling', async () => {
@@ -406,6 +431,7 @@ describe('travellersSlice', () => {
 					name: 'test.jpg',
 					file: new Blob(),
 					alt: 'Lake Burley Griffin',
+					cityId: MOCK_LEGACY_CITIES.CANBERRA.id,
 				},
 			],
 		}
@@ -437,6 +463,9 @@ describe('travellersSlice', () => {
 				// Trip length is worked out from the dates, so the old field is no longer written
 				const savedBody = savedRecord()
 				expect(savedBody.fileAlts).toEqual(['Lake Burley Griffin'])
+				expect(savedBody.fileCities).toEqual([
+					MOCK_LEGACY_CITIES.CANBERRA.id,
+				])
 				expect(savedBody).toMatchObject({
 					tripStart: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.tripStart,
 					tripEnd: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.tripEnd,
@@ -477,23 +506,31 @@ describe('travellersSlice', () => {
 				)
 			})
 
-			it('should save the trip tags on the trip, never on the public summary', async () => {
-				fetch.mockResolvedValueOnce(okJson({ name: MOCK_USER.USER_ID }))
+			it.each([
+				['trip tags', MOCK_TRIP_TAGS],
+				['home country and languages', MOCK_TRAVELLER_PROFILE],
+			])(
+				'should save the %s on the trip, never on the public summary',
+				async (_, picked) => {
+					fetch.mockResolvedValueOnce(
+						okJson({ name: MOCK_USER.USER_ID }),
+					)
 
-				await store.dispatch(
-					registerTraveller({
-						...mockRegistrationData,
-						...MOCK_TRIP_TAGS,
-					}),
-				)
+					await store.dispatch(
+						registerTraveller({
+							...mockRegistrationData,
+							...picked,
+						}),
+					)
 
-				expect(savedRecord()).toMatchObject(MOCK_TRIP_TAGS)
-				const summary =
-					savedUpdate()[`publicTrips/${MOCK_USER.USER_ID}`]
-				Object.keys(MOCK_TRIP_TAGS).forEach((field) =>
-					expect(summary).not.toHaveProperty(field),
-				)
-			})
+					expect(savedRecord()).toMatchObject(picked)
+					const summary =
+						savedUpdate()[`publicTrips/${MOCK_USER.USER_ID}`]
+					Object.keys(picked).forEach((field) =>
+						expect(summary).not.toHaveProperty(field),
+					)
+				},
+			)
 
 			it('should store the measured dimensions of each compressed file, aligned with files', async () => {
 				fetch.mockResolvedValueOnce(okJson({ name: MOCK_USER.USER_ID }))
@@ -866,7 +903,7 @@ describe('travellersSlice', () => {
 				)
 
 				const state = store.getState().travellers
-				expect(state.status).toBe('failed')
+				expect(state.status).toBe(REQUEST_STATUS.FAILED)
 				expect(state.isTraveller).toBe(false)
 				expect(state.travellers).toEqual([])
 			})
@@ -1003,7 +1040,7 @@ describe('travellersSlice', () => {
 				)
 
 				const state = store.getState().travellers
-				expect(state.status).toBe('failed')
+				expect(state.status).toBe(REQUEST_STATUS.FAILED)
 				expect(state.isTraveller).toBe(false)
 				expect(state.travellers).toEqual([])
 			})
@@ -1033,13 +1070,13 @@ describe('travellersSlice', () => {
 			files: [kept.url, removed.url],
 		}
 		const edit = {
-			firstName: 'Amara',
-			lastName: 'Okafor',
+			firstName: MOCK_PEOPLE.AMARA.FIRST_NAME,
+			lastName: MOCK_PEOPLE.AMARA.LAST_NAME,
 			title: 'Cherry blossom week',
 			tripDescription: 'Cherry blossom season.',
-			tripStart: '2025-03-12',
-			tripEnd: '2025-03-19',
-			cities: ['tokyo'],
+			tripStart: MOCK_TRIP_DATES.START,
+			tripEnd: MOCK_TRIP_DATES.END,
+			cities: [MOCK_LEGACY_CITIES.TOKYO.id],
 			files: [],
 			photos: [kept],
 			removedPhotos: [removed],
@@ -1055,7 +1092,7 @@ describe('travellersSlice', () => {
 						travellers: [existing, { id: 'someone-else' }],
 						selectedTraveller: existing,
 						lastFetch: null,
-						status: 'idle',
+						status: REQUEST_STATUS.IDLE,
 						error: null,
 						uploadProgress: null,
 					},
@@ -1097,35 +1134,38 @@ describe('travellersSlice', () => {
 					expect.objectContaining({ method: 'PATCH' }),
 				)
 				expect(savedBody()).toEqual({
-					firstName: 'Amara',
-					lastName: 'Okafor',
+					firstName: MOCK_PEOPLE.AMARA.FIRST_NAME,
+					lastName: MOCK_PEOPLE.AMARA.LAST_NAME,
 					title: 'Cherry blossom week',
 					tripDescription: 'Cherry blossom season.',
-					tripStart: '2025-03-12',
-					tripEnd: '2025-03-19',
+					tripStart: MOCK_TRIP_DATES.START,
+					tripEnd: MOCK_TRIP_DATES.END,
 					daysInCity: null,
-					cities: ['tokyo'],
-					// No trip tags picked: null removes any the trip had
+					cities: [MOCK_LEGACY_CITIES.TOKYO.id],
+					// No trip tags, home country or languages picked: null removes any the trip had
 					whoWith: null,
 					tripKinds: null,
 					budget: null,
+					homeCountry: null,
+					languages: null,
 					files: [kept.url],
 					fileDimensions: [kept.dimensions],
 					fileThumbnails: [kept.thumbnails],
 					fileAlts: [null],
+					fileCities: [null],
 				})
 				// registered is not part of an edit, so the stored date stays as it was
 				expect(savedBody()).not.toHaveProperty('registered')
 				expect(
 					savedUpdate()[`publicTrips/${MOCK_USER.USER_ID}`],
 				).toEqual({
-					firstName: 'Amara',
+					firstName: MOCK_PEOPLE.AMARA.FIRST_NAME,
 					lastInitial: 'O',
 					title: 'Cherry blossom week',
 					tripExcerpt: 'Cherry blossom season.',
-					cities: ['tokyo'],
-					tripStart: '2025-03-12',
-					tripEnd: '2025-03-19',
+					cities: [MOCK_LEGACY_CITIES.TOKYO.id],
+					tripStart: MOCK_TRIP_DATES.START,
+					tripEnd: MOCK_TRIP_DATES.END,
 					daysInCity: null,
 					photos: [
 						{
@@ -1181,6 +1221,7 @@ describe('travellersSlice', () => {
 					name: 'new.jpg',
 					file: new Blob(),
 					alt: 'Ueno Park',
+					cityId: MOCK_LEGACY_CITIES.TOKYO.id,
 				}
 
 				await testStore.dispatch(
@@ -1197,6 +1238,11 @@ describe('travellersSlice', () => {
 				const body = savedBody()
 				// Descriptions line up with the photos, trimmed
 				expect(body.fileAlts).toEqual(['Ueno Park', 'Shibuya crossing'])
+				// Cities line up the same way, a photo with none saved as null
+				expect(body.fileCities).toEqual([
+					MOCK_LEGACY_CITIES.TOKYO.id,
+					null,
+				])
 				expect(body.files).toEqual([
 					'https://mock-url.com/image.jpg',
 					kept.url,
@@ -1211,16 +1257,19 @@ describe('travellersSlice', () => {
 				expect(body.fileThumbnails[1]).toEqual(kept.thumbnails)
 			})
 
-			it('should save changed trip tags', async () => {
+			it.each([
+				['trip tags', MOCK_TRIP_TAGS],
+				['home country and languages', MOCK_TRAVELLER_PROFILE],
+			])('should save changed %s', async (_, picked) => {
 				const testStore = preloadStore()
 				fetch.mockResolvedValueOnce(okJson())
 
 				const result = await testStore.dispatch(
-					updateTraveller({ ...edit, ...MOCK_TRIP_TAGS }),
+					updateTraveller({ ...edit, ...picked }),
 				)
 
-				expect(savedBody()).toMatchObject(MOCK_TRIP_TAGS)
-				expect(result.payload).toMatchObject(MOCK_TRIP_TAGS)
+				expect(savedBody()).toMatchObject(picked)
+				expect(result.payload).toMatchObject(picked)
 			})
 
 			it('should update the selected traveller, the list entry and the name', async () => {
@@ -1241,13 +1290,13 @@ describe('travellersSlice', () => {
 					8,
 				)
 				expect(state.travellers[0]).toMatchObject({
-					firstName: 'Amara',
+					firstName: MOCK_PEOPLE.AMARA.FIRST_NAME,
 					files: [kept.url],
 				})
 				expect(state.travellers[1]).toEqual({ id: 'someone-else' })
-				expect(state.travellerName).toBe('Amara Okafor')
+				expect(state.travellerName).toBe(MOCK_PEOPLE.AMARA.FULL_NAME)
 				expect(updateProfile).toHaveBeenCalledWith(MOCK_AUTH_USER, {
-					displayName: 'Amara Okafor',
+					displayName: MOCK_PEOPLE.AMARA.FULL_NAME,
 				})
 			})
 		})
@@ -1303,7 +1352,7 @@ describe('travellersSlice', () => {
 					...mockTravellerData,
 					id: mockId,
 				})
-				expect(state.status).toBe('succeeded')
+				expect(state.status).toBe(REQUEST_STATUS.SUCCEEDED)
 			})
 		})
 
@@ -1316,7 +1365,9 @@ describe('travellersSlice', () => {
 				[
 					'a network error',
 					() =>
-						fetch.mockRejectedValueOnce(new Error('Network Error')),
+						fetch.mockRejectedValueOnce(
+							new Error(API_ERROR_MESSAGE.NETWORK_ERROR),
+						),
 				],
 			])('should reject on %s', async (_, arrange) => {
 				arrange()
@@ -1327,7 +1378,7 @@ describe('travellersSlice', () => {
 				expect(handleApiError).toHaveBeenCalled()
 
 				const state = store.getState().travellers
-				expect(state.status).toBe('failed')
+				expect(state.status).toBe(REQUEST_STATUS.FAILED)
 				expect(state.error).toContain(
 					`${API_ERROR_MESSAGE.LOAD_TRAVELLER_CATCH}${mockId}`,
 				)
@@ -1340,7 +1391,7 @@ describe('travellersSlice', () => {
 
 				expect(result.meta.requestStatus).toBe('rejected')
 				const state = store.getState().travellers
-				expect(state.status).toBe('failed')
+				expect(state.status).toBe(REQUEST_STATUS.FAILED)
 			})
 
 			it('should clear a persisted selected traveller that no longer exists', async () => {
@@ -1375,7 +1426,7 @@ describe('travellersSlice', () => {
 							isTraveller: false,
 							travellers: cachedTravellers,
 							lastFetch: recentTimestamp,
-							status: 'idle',
+							status: REQUEST_STATUS.IDLE,
 							error: null,
 						},
 					},
@@ -1408,7 +1459,7 @@ describe('travellersSlice', () => {
 							isTraveller: false,
 							travellers: cachedTravellers,
 							lastFetch: recentTimestamp,
-							status: 'idle',
+							status: REQUEST_STATUS.IDLE,
 							error: null,
 						},
 					},
@@ -1500,7 +1551,7 @@ describe('travellersSlice', () => {
 						],
 						selectedTraveller: { id: travellerId },
 						lastFetch: new Date().getTime(),
-						status: 'idle',
+						status: REQUEST_STATUS.IDLE,
 						error: null,
 					},
 				},
@@ -1570,7 +1621,7 @@ describe('travellersSlice', () => {
 				)
 
 				const state = testStore.getState().travellers
-				expect(state.status).toBe('succeeded')
+				expect(state.status).toBe(REQUEST_STATUS.SUCCEEDED)
 				expect(state.travellers.map(({ id }) => id)).toEqual([
 					remainingTraveller.id,
 				])
@@ -1582,12 +1633,12 @@ describe('travellersSlice', () => {
 					reducer: { travellers: travellersReducer },
 					preloadedState: {
 						travellers: {
-							travellerName: 'Amara Okafor',
+							travellerName: MOCK_PEOPLE.AMARA.FULL_NAME,
 							isTraveller: true,
 							travellers: [{ id: MOCK_USER.USER_ID, files }],
 							selectedTraveller: null,
 							lastFetch: new Date().getTime(),
-							status: 'idle',
+							status: REQUEST_STATUS.IDLE,
 							error: null,
 						},
 					},
@@ -1688,7 +1739,9 @@ describe('travellersSlice', () => {
 				[
 					'a network error',
 					() =>
-						fetch.mockRejectedValueOnce(new Error('Network Error')),
+						fetch.mockRejectedValueOnce(
+							new Error(API_ERROR_MESSAGE.NETWORK_ERROR),
+						),
 					() => expect(handleApiError).toHaveBeenCalled(),
 				],
 			])('should reject when %s', async (_, arrange, check) => {
@@ -1703,7 +1756,7 @@ describe('travellersSlice', () => {
 				check()
 
 				const state = testStore.getState().travellers
-				expect(state.status).toBe('failed')
+				expect(state.status).toBe(REQUEST_STATUS.FAILED)
 				expect(state.error).toContain(
 					`${API_ERROR_MESSAGE.DELETE_TRAVELLER_CATCH}${travellerId}`,
 				)
@@ -1795,8 +1848,8 @@ describe('travellersSlice', () => {
 				const json = (value) => okJson(value)
 				global.fetch
 					.mockResolvedValueOnce(json({ firstName: true }))
-					.mockResolvedValueOnce(json('Ada'))
-					.mockResolvedValueOnce(json('Lovelace'))
+					.mockResolvedValueOnce(json(MOCK_PEOPLE.ADA.FIRST_NAME))
+					.mockResolvedValueOnce(json(MOCK_PEOPLE.ADA.LAST_NAME))
 
 				await store.dispatch(checkIsTraveller(MOCK_USER.USER_ID))
 
@@ -1807,7 +1860,7 @@ describe('travellersSlice', () => {
 					expect.any(Object),
 				)
 				expect(store.getState().travellers.travellerName).toBe(
-					'Ada Lovelace',
+					MOCK_PEOPLE.ADA.FULL_NAME,
 				)
 			})
 
@@ -1882,7 +1935,7 @@ describe('travellersSlice', () => {
 			async (_, action) => {
 				store.dispatch(
 					loadTraveller.fulfilled(
-						{ id: 'other', firstName: 'Ada' },
+						{ id: 'other', firstName: MOCK_PEOPLE.ADA.FIRST_NAME },
 						'req',
 						'other',
 					),
@@ -1920,9 +1973,15 @@ describe('travellersSlice', () => {
 		it('should read the public summaries without a token, newest trip first', async () => {
 			fetch.mockResolvedValueOnce(
 				okJson({
-					older: { firstName: 'Kofi', tripStart: '2024-04-02' },
+					older: {
+						firstName: MOCK_PEOPLE.KOFI.FIRST_NAME,
+						tripStart: '2024-04-02',
+					},
 					undated: { firstName: 'Noor', daysInCity: 5 },
-					newer: { firstName: 'Amara', tripStart: '2025-03-12' },
+					newer: {
+						firstName: MOCK_PEOPLE.AMARA.FIRST_NAME,
+						tripStart: MOCK_TRIP_DATES.START,
+					},
 				}),
 			)
 
@@ -1950,14 +2009,12 @@ describe('travellersSlice', () => {
 
 		it('should reject with the handled error and keep the last list', async () => {
 			fetch.mockResolvedValueOnce(failing())
-			handleApiError.mockReturnValueOnce(
-				'Travellers could not be loaded.',
-			)
+			handleApiError.mockReturnValueOnce(MOCK_ERROR_MESSAGES.LOAD_FAILED)
 
 			const result = await store.dispatch(loadPublicTrips())
 
 			expect(result.meta.requestStatus).toBe('rejected')
-			expect(result.payload).toBe('Travellers could not be loaded.')
+			expect(result.payload).toBe(MOCK_ERROR_MESSAGES.LOAD_FAILED)
 			expect(selectPublicTrips(store.getState())).toEqual([])
 		})
 	})

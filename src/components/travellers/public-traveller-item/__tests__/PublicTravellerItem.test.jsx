@@ -2,9 +2,17 @@ import { render, screen, fireEvent, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, it, expect } from 'vitest'
 
-import { BADGE, IMAGE, PUBLIC_TRAVELLER_ITEM } from '@/constants/test'
+import {
+	BADGE,
+	IMAGE,
+	PUBLIC_TRAVELLER_ITEM,
+	MOCK_CITIES,
+	MOCK_LEGACY_CITIES,
+	MOCK_PEOPLE,
+	MOCK_SHORT_TRIP_DATES,
+} from '@/constants/test'
 import { TRAVELLER_ITEM_CONFIG } from '@/constants/travellers'
-import { GLOBAL } from '@/constants/ui'
+import { GLOBAL, PATHS } from '@/constants/ui'
 
 import PublicTravellerItem from '@/components/travellers/public-traveller-item/PublicTravellerItem'
 
@@ -27,16 +35,13 @@ const [cover] = photos
 
 const baseProps = {
 	id: 'abc',
-	firstName: 'Amara',
+	firstName: MOCK_PEOPLE.AMARA.FIRST_NAME,
 	lastInitial: 'O',
 	title: 'Lanterns and temples',
 	tripExcerpt: 'Eight slow days between Tokyo and Paris.',
-	tripStart: '2024-03-05',
-	tripEnd: '2024-03-11',
-	cities: [
-		'tokyo',
-		{ id: 'p1', city: 'Paris', region: 'IDF', country: 'France' },
-	],
+	tripStart: MOCK_SHORT_TRIP_DATES.START,
+	tripEnd: MOCK_SHORT_TRIP_DATES.END,
+	cities: [MOCK_LEGACY_CITIES.TOKYO.id, MOCK_CITIES.PARIS],
 	photos,
 }
 
@@ -100,8 +105,8 @@ describe('<PublicTravellerItem />', () => {
 			screen.getByTestId(PUBLIC_TRAVELLER_ITEM.BADGES),
 		).getAllByTestId(BADGE.ID)
 		expect(badges).toHaveLength(2)
-		expect(badges[0]).toHaveTextContent(/tokyo/i)
-		expect(badges[1]).toHaveTextContent('Paris')
+		expect(badges[0]).toHaveTextContent(MOCK_LEGACY_CITIES.TOKYO.label)
+		expect(badges[1]).toHaveTextContent(MOCK_CITIES.PARIS.city)
 	})
 
 	it('shows each photo as a plain image with its alt text and thumbnails, in order', () => {
@@ -130,7 +135,9 @@ describe('<PublicTravellerItem />', () => {
 
 	it('names a photo after the traveller when it has no alt text', () => {
 		renderItem({ photos: [{ ...cover, alt: null }] })
-		expect(screen.getByAltText("Amara O.'s photo")).toBeInTheDocument()
+		expect(
+			screen.getByAltText(GLOBAL.IMAGE_ALT('Amara O.')),
+		).toBeInTheDocument()
 	})
 
 	it.each([
@@ -163,7 +170,7 @@ describe('<PublicTravellerItem />', () => {
 		})
 		expect(link).toHaveAttribute(
 			'href',
-			'/authentication?redirect=%2Ftravellers%2Fabc',
+			`${PATHS.AUTHENTICATION}?redirect=${encodeURIComponent(`${PATHS.TRAVELLERS}/abc`)}`,
 		)
 	})
 })

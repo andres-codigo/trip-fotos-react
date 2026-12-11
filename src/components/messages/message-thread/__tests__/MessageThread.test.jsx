@@ -1,10 +1,12 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { REQUEST_STATUS } from '@/constants/api'
 import {
 	CONVERSATION_SKELETON,
 	MESSAGE_BUBBLE,
 	MESSAGE_THREAD,
+	MOCK_PEOPLE,
 } from '@/constants/test'
 import { MESSAGES_CONFIG } from '@/constants/travellers'
 
@@ -51,8 +53,8 @@ const renderThread = (props = {}) =>
 		<MessageThread
 			messages={messages}
 			userId="me"
-			otherName="Ana Lopes"
-			label={MESSAGES_CONFIG.THREAD_LABEL('Ana Lopes')}
+			otherName={MOCK_PEOPLE.ANA.FULL_NAME}
+			label={MESSAGES_CONFIG.THREAD_LABEL(MOCK_PEOPLE.ANA.FULL_NAME)}
 			{...props}
 		/>,
 	)
@@ -71,7 +73,7 @@ describe('<MessageThread />', () => {
 		renderThread()
 
 		const region = screen.getByRole('region', {
-			name: 'Conversation with Ana Lopes',
+			name: MESSAGES_CONFIG.THREAD_LABEL(MOCK_PEOPLE.ANA.FULL_NAME),
 		})
 		expect(region.tagName).toBe('SECTION')
 		expect(region).toHaveAttribute('tabindex', '0')
@@ -128,7 +130,7 @@ describe('<MessageThread />', () => {
 		renderThread({ messages: [] })
 
 		expect(screen.getByTestId(MESSAGE_THREAD.HELLO)).toHaveTextContent(
-			MESSAGES_CONFIG.SAY_HELLO('Ana Lopes'),
+			MESSAGES_CONFIG.SAY_HELLO(MOCK_PEOPLE.ANA.FULL_NAME),
 		)
 	})
 
@@ -150,7 +152,7 @@ describe('<MessageThread />', () => {
 	it('retries a failed message by id', () => {
 		const onRetry = vi.fn()
 		renderThread({
-			messages: [{ ...messages[2], status: 'failed' }],
+			messages: [{ ...messages[2], status: REQUEST_STATUS.FAILED }],
 			onRetry,
 		})
 

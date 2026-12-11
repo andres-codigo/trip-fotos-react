@@ -7,11 +7,12 @@ import {
 	REPLY_BOX_SELECTORS,
 	THREAD_HEADER_SELECTORS,
 } from '@/constants/test'
-import { PATHS } from '@/constants/ui'
+import { GLOBAL, PATHS } from '@/constants/ui'
 
 import Messages from '@/pages/messages/Messages'
 import authenticationReducer from '@/store/slices/authenticationSlice'
 import messagesReducer from '@/store/slices/messagesSlice'
+import { VIEWPORTS } from '@/constants/config'
 
 const CID = 'me_other'
 const NOW = Date.now()
@@ -82,7 +83,7 @@ describe('<Messages />', () => {
 
 	describe('on a phone', () => {
 		beforeEach(() => {
-			cy.viewport(390, 844)
+			cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 		})
 
 		it('docks the reply box to the bottom edge, full width, below the thread', () => {
@@ -92,9 +93,9 @@ describe('<Messages />', () => {
 
 			cy.get(REPLY_BOX_SELECTORS.ROOT).should(($box) => {
 				const box = $box[0].getBoundingClientRect()
-				expect(box.bottom).to.be.closeTo(844, 1)
+				expect(box.bottom).to.be.closeTo(VIEWPORTS.PHONE.HEIGHT, 1)
 				expect(box.left).to.be.closeTo(0, 1)
-				expect(box.width).to.be.closeTo(390, 1)
+				expect(box.width).to.be.closeTo(VIEWPORTS.PHONE.WIDTH, 1)
 			})
 			cy.get(THREAD_HEADER_SELECTORS.BACK).should('be.visible')
 			cy.get(MESSAGE_BUBBLE_SELECTORS.TEXT)
@@ -111,7 +112,7 @@ describe('<Messages />', () => {
 
 	describe('on a tablet', () => {
 		it('keeps the thread, header and reply box to the list’s 640px column, centred', () => {
-			cy.viewport(1023, 900)
+			cy.viewport(GLOBAL.BREAKPOINT.TABLET - 1, VIEWPORTS.DESKTOP.HEIGHT)
 			mountPage(`${PATHS.MESSAGES}/${CID}`)
 			cy.get(MESSAGE_BUBBLE_SELECTORS.ROOT).should('have.length', 2)
 
@@ -123,12 +124,15 @@ describe('<Messages />', () => {
 				cy.get(selector).should(($element) => {
 					const box = $element[0].getBoundingClientRect()
 					expect(box.width).to.be.closeTo(640, 1)
-					expect(box.left).to.be.closeTo((1023 - 640) / 2, 1)
+					expect(box.left).to.be.closeTo(
+						(GLOBAL.BREAKPOINT.TABLET - 1 - 640) / 2,
+						1,
+					)
 				}),
 			)
 			cy.get(REPLY_BOX_SELECTORS.ROOT).should(($box) => {
 				expect($box[0].getBoundingClientRect().bottom).to.be.closeTo(
-					900,
+					VIEWPORTS.DESKTOP.HEIGHT,
 					1,
 				)
 			})
@@ -137,7 +141,7 @@ describe('<Messages />', () => {
 
 	describe('from 1024px', () => {
 		beforeEach(() => {
-			cy.viewport(1280, 900)
+			cy.viewport(VIEWPORTS.DESKTOP.WIDTH, VIEWPORTS.DESKTOP.HEIGHT)
 		})
 
 		it('shows the list beside the open thread, with no back arrow', () => {

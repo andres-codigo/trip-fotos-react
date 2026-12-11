@@ -21,8 +21,19 @@ export const FILTER_PILL = Object.freeze({
 	CLEAR: 'filter-pill-clear',
 })
 
+export const REMOVABLE_PILL = Object.freeze({
+	ROOT: 'removable-pill',
+	REMOVE: 'removable-pill-remove',
+})
+
 export const TRIP_TAGS_GROUP = Object.freeze({
 	ROOT: 'trip-tag-fields',
+})
+
+export const TRAVELLER_PROFILE_GROUP = Object.freeze({
+	COUNTRY_PILL: 'traveller-profile-country-pill',
+	LANGUAGE_PILL: 'traveller-profile-language-pill',
+	PILL_REMOVE: 'traveller-profile-pill-remove',
 })
 
 export const BUTTON = Object.freeze({
@@ -77,6 +88,7 @@ export const FILE_PREVIEW = Object.freeze({
 	THUMBNAIL: 'file-preview-thumbnail',
 	NAME: 'file-preview-name',
 	ALT_INPUT: 'file-preview-alt',
+	CITY_SELECT: 'file-preview-city',
 })
 
 export const IMAGE = Object.freeze({
@@ -91,6 +103,8 @@ export const IMAGE = Object.freeze({
 	TRACK: 'image-gallery-track',
 	STAGE: 'image-gallery-stage',
 	CAPTION: 'image-caption',
+	CITY: 'base-image-city',
+	LIGHTBOX_CITY: 'image-gallery-city',
 })
 
 export const INPUT = Object.freeze({
@@ -110,6 +124,10 @@ export const PROGRESS = Object.freeze({
 
 export const REQUIRED_LEGEND = Object.freeze({
 	ROOT: 'required-legend',
+})
+
+export const SELECT = Object.freeze({
+	ID: 'test-select',
 })
 
 export const SHEET = Object.freeze({
@@ -136,24 +154,13 @@ export const TOAST = Object.freeze({
 	DISMISS: 'toast-dismiss',
 })
 
-export const UI_TEXT = {
-	TRAVELLERS: {
-		NO_TRAVELLERS_MESSAGE: 'No travellers listed.',
-		REGISTER_AS_TRAVELLER: 'Register',
-		REFRESH_BUTTON: 'Refresh travellers',
-	},
-	FORMS: {
-		REGISTER_AS_TRAVELLER: 'Register as a traveller',
-		CITIES_VISITED: 'Cities visited',
-	},
-}
-
 export const TRAVELLER_ITEM = Object.freeze({
 	ROOT: 'traveller-item',
 	NAME: 'traveller-item-name',
 	TITLE: 'traveller-item-title',
 	TRIP_DESCRIPTION: 'traveller-item-trip-description',
 	TRIP: 'traveller-item-trip',
+	PROFILE_LINE: 'traveller-item-profile-line',
 	BADGES: 'traveller-item-badges',
 	TRIP_TAGS: 'traveller-item-trip-tags',
 	IMAGES_LIST: 'traveller-item-images',
@@ -246,6 +253,7 @@ export const TRAVELLER_DETAIL = Object.freeze({
 	PROFILE: 'traveller-detail-profile',
 	TRIP_DESCRIPTION: 'traveller-detail-trip-description',
 	TRIP: 'traveller-detail-trip',
+	PROFILE_LINE: 'traveller-detail-profile-line',
 	BADGES: 'traveller-detail-badges',
 	TRIP_TAGS: 'traveller-detail-trip-tags',
 	IMAGES_LIST: 'traveller-detail-images',
@@ -269,6 +277,27 @@ export const EDIT_TRIP = Object.freeze({
 	DELETING: 'edit-trip-deleting',
 })
 
+export const TRAVELLER_REGISTRATION_FORM = Object.freeze({
+	ROOT: 'traveller-registration-form',
+	TITLE: 'traveller-registration-form-title',
+	FIRST_NAME_INPUT: 'first-name-input',
+	LAST_NAME_INPUT: 'last-name-input',
+	TITLE_INPUT: 'title-input',
+	TRIP_DESCRIPTION_INPUT: 'trip-description-input',
+	TRIP_DETAILS: 'trip-details',
+	TRIP_START_INPUT: 'trip-start-input',
+	TRIP_END_INPUT: 'trip-end-input',
+	TRIP_LENGTH: 'trip-length',
+	CITY_SEARCH: 'city-search',
+	SELECTED_CITY: 'selected-city',
+	SELECTED_CITY_REMOVE: 'selected-city-remove',
+	PHOTOS_SECTION: 'traveller-photos-section',
+	PHOTOS: 'traveller-photos',
+	PHOTOS_ERROR: 'photos-error',
+	ACTIONS: 'traveller-registration-actions',
+	REGISTER_BUTTON: 'register-button',
+})
+
 export const TRIP_PHOTOS = Object.freeze({
 	ROOT: 'trip-photos',
 	COUNT: 'trip-photos-count',
@@ -278,6 +307,7 @@ export const TRIP_PHOTOS = Object.freeze({
 	UNDO: 'trip-photos-undo',
 	LAST_PHOTO_HINT: 'trip-photos-last-photo-hint',
 	ALT_INPUT: 'trip-photos-alt',
+	CITY_SELECT: 'trip-photos-city',
 	COVER: 'trip-photos-cover',
 })
 

@@ -2,8 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useDispatch, useSelector, useStore } from 'react-redux'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 
+import { REQUEST_STATUS } from '@/constants/api'
 import { ERROR_MESSAGES } from '@/constants/errors'
-import { MESSAGES_PAGE } from '@/constants/test'
+import { MESSAGES_PAGE, TEST_IDS } from '@/constants/test'
 import { MESSAGES_CONFIG, SENDER_STATUS } from '@/constants/travellers'
 import { ACCESSIBILITY, GLOBAL, PAGE_LAYOUT, PATHS } from '@/constants/ui'
 
@@ -427,13 +428,13 @@ const Messages = () => {
 	const canReply =
 		!isLegacyOpen &&
 		threadStatus !== SENDER_STATUS.FORMER &&
-		(threadStatus !== null || thread?.status === 'failed')
+		(threadStatus !== null || thread?.status === REQUEST_STATUS.FAILED)
 	const isThreadLoading =
 		!isLegacyOpen &&
 		(isLoading ||
 			!thread ||
-			(thread.status === 'loading' &&
-				thread.status !== 'succeeded' &&
+			(thread.status === REQUEST_STATUS.LOADING &&
+				thread.status !== REQUEST_STATUS.SUCCEEDED &&
 				thread.messages.length === 0))
 
 	const legacyMessage =
@@ -444,7 +445,7 @@ const Messages = () => {
 						senderId: null,
 						message: openRow.lastMessage,
 						createdAt: null,
-						status: 'sent',
+						status: REQUEST_STATUS.SENT,
 					},
 				]
 			: null
@@ -485,7 +486,7 @@ const Messages = () => {
 				) : (
 					<ConversationSkeleton variant="header" />
 				)}
-				{thread?.status === 'failed' && (
+				{thread?.status === REQUEST_STATUS.FAILED && (
 					<div
 						role="alert"
 						className="mx-3 mt-2 flex flex-wrap items-center gap-2.5 rounded-sm border border-danger bg-danger-surface px-3 py-2 text-sm"
@@ -517,7 +518,7 @@ const Messages = () => {
 							: null
 					}
 					isLoading={isThreadLoading}
-					canSayHello={thread?.status !== 'failed'}
+					canSayHello={thread?.status !== REQUEST_STATUS.FAILED}
 					onRetry={handleRetry}
 					label={MESSAGES_CONFIG.TITLE}
 					className="min-h-0 flex-1"
@@ -557,8 +558,8 @@ const Messages = () => {
 			id={ACCESSIBILITY.MAIN_CONTENT_ID}
 			tabIndex={-1}
 			className="mainContainer cardPage text-left"
-			data-cy="main-container"
-			data-cy-alt="messages-main-container">
+			data-cy={TEST_IDS.MAIN_CONTAINER}
+			data-cy-alt={TEST_IDS.MESSAGES.CONTAINER}>
 			<title>{`${MESSAGES_CONFIG.TITLE} · ${GLOBAL.SITE_NAME}`}</title>
 			{error && (
 				<BaseDialog

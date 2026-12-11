@@ -1,5 +1,47 @@
 # Changelog
 
+## [0.34.18](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.17...v0.34.18) (2026-12-11)
+
+
+### Bug Fixes
+
+* log out from a trip page to a plain login page ([#966](https://github.com/andres-codigo/trip-fotos-react/issues/966)) ([0b37ae0](https://github.com/andres-codigo/trip-fotos-react/commit/0b37ae00f5a867596d24d92288d93590713df21b))
+
+## [0.34.17](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.16...v0.34.17) (2026-12-11)
+
+
+### Enhancements
+
+* profile line on Travellers cards, smaller chips, details toggle, You tag and back link ([#964](https://github.com/andres-codigo/trip-fotos-react/issues/964)) ([282e634](https://github.com/andres-codigo/trip-fotos-react/commit/282e634b9022e55406ee84143d33b7888adf234b))
+
+## [0.34.16](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.15...v0.34.16) (2026-12-10)
+
+
+### Enhancements
+
+* home country and languages on the traveller's detail page ([#939](https://github.com/andres-codigo/trip-fotos-react/issues/939)) ([dd93797](https://github.com/andres-codigo/trip-fotos-react/commit/dd93797835bbcb7a31ad8cca6585bf84b98f7b35))
+
+## [0.34.15](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.14...v0.34.15) (2026-12-10)
+
+
+### Bug Fixes
+
+* npm run dev prints an xdg-open error in the dev container ([#937](https://github.com/andres-codigo/trip-fotos-react/issues/937)) ([50b918b](https://github.com/andres-codigo/trip-fotos-react/commit/50b918b1c61818bbc6ad3ed73d31744ec8e46bb7))
+
+## [0.34.14](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.13...v0.34.14) (2026-12-10)
+
+
+### Enhancements
+
+* a city for each photo, shown as a caption on the detail page ([#933](https://github.com/andres-codigo/trip-fotos-react/issues/933)) ([63b693a](https://github.com/andres-codigo/trip-fotos-react/commit/63b693aae6e7c46fbea31a6d13d62c3ab497dbeb))
+
+## [0.34.13](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.12...v0.34.13) (2026-12-09)
+
+
+### Enhancements
+
+* faster first load of the travellers list (App Check wait, upload code) ([#929](https://github.com/andres-codigo/trip-fotos-react/issues/929)) ([09a0ffd](https://github.com/andres-codigo/trip-fotos-react/commit/09a0ffdcb7d210b7e1534bd50ce9cf064ee67f4f))
+
 ## [0.34.12](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.11...v0.34.12) (2026-12-08)
 
 

@@ -4,6 +4,7 @@ import { GLOBAL } from '@/constants/ui'
 
 import SpinnerIcon from '@/components/ui/spinner/SpinnerIcon'
 import { cn } from '@/utils/cn'
+import { TEST_IDS } from '@/constants/test'
 
 const { REFRESHING_HEIGHT, LABEL } = GLOBAL.PULL_TO_REFRESH
 
@@ -25,7 +26,7 @@ const PullToRefreshIndicator = ({
 	return (
 		<div
 			aria-hidden="true"
-			data-cy="pull-to-refresh-indicator"
+			data-cy={TEST_IDS.PULL_TO_REFRESH_INDICATOR.ROOT}
 			style={{ height: `${height}px` }}
 			className={cn(
 				'box-border flex items-center justify-center gap-2 overflow-hidden bg-surface-sunken text-[0.9375rem] text-text-muted',

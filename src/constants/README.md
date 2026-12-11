@@ -29,7 +29,8 @@ src/constants/
 │   ├── index.js
 │   ├── endpoints.js           # API_DATABASE, SDK_METHOD_TYPE_URLS, CITY_SEARCH (Photon)
 │   ├── headers.js
-│   └── messages.js
+│   ├── messages.js
+│   └── status.js              # REQUEST_STATUS (thunk, message send and form send status)
 ├── auth/
 │   └── index.js               # FIREBASE_ERRORS (Auth SDK code → ERROR_MESSAGES text)
 ├── config/

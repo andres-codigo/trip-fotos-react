@@ -1,6 +1,10 @@
 import configureTestStore from '@/testUtils/configureTestStore'
 
-import { TAB_BAR_SELECTORS, mockConversationSummary } from '@/constants/test'
+import {
+	TAB_BAR_SELECTORS,
+	mockConversationSummary,
+	MOCK_USER,
+} from '@/constants/test'
 import { PATHS } from '@/constants/ui'
 
 import authenticationReducer from '@/store/slices/authenticationSlice'
@@ -8,8 +12,9 @@ import travellersReducer from '@/store/slices/travellersSlice'
 import messagesReducer from '@/store/slices/messagesSlice'
 
 import TabBar from '@/components/layout/tab-bar/TabBar'
+import { VIEWPORTS } from '@/constants/config'
 
-const USER_ID = 'traveller-uid'
+const USER_ID = MOCK_USER.USER_ID
 const ACCENT_TEXT = 'rgb(169, 201, 138)'
 const FOCUS = 'rgb(255, 243, 196)'
 
@@ -48,10 +53,10 @@ describe('<TabBar />', () => {
 	describe('Rendering tests', () => {
 		// The bar covers the mobile range up to 768px inclusive
 		;[
-			[390, 844, true],
-			[768, 1024, true],
-			[1280, 800, false],
-		].forEach(([width, height, shown]) => {
+			[VIEWPORTS.PHONE, true],
+			[VIEWPORTS.TABLET, true],
+			[VIEWPORTS.DESKTOP, false],
+		].forEach(([{ WIDTH: width, HEIGHT: height }, shown]) => {
 			it(`is ${shown ? 'docked to the bottom edge' : 'hidden'} at ${width}px`, () => {
 				cy.viewport(width, height)
 				mountTabBar()
@@ -75,7 +80,7 @@ describe('<TabBar />', () => {
 		})
 
 		it('holds a space in the page flow as tall as the bar, so the content above scrolls clear', () => {
-			cy.viewport(390, 844)
+			cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 			mountTabBar()
 
 			cy.get(TAB_BAR_SELECTORS.ROOT).then(($bar) => {
@@ -87,7 +92,7 @@ describe('<TabBar />', () => {
 		})
 
 		it('gives every item an equal column and a 56px height', () => {
-			cy.viewport(390, 844)
+			cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 			mountTabBar()
 
 			cy.get(`${TAB_BAR_SELECTORS.ROOT} a`)
@@ -95,12 +100,15 @@ describe('<TabBar />', () => {
 				.each(($link) => {
 					const rect = $link[0].getBoundingClientRect()
 					expect(rect.height).to.equal(56)
-					expect(rect.width).to.be.closeTo((390 - 8) / 3, 0.5)
+					expect(rect.width).to.be.closeTo(
+						(VIEWPORTS.PHONE.WIDTH - 8) / 3,
+						0.5,
+					)
 				})
 		})
 
 		it('marks the current item with the accent colour and a top bar', () => {
-			cy.viewport(390, 844)
+			cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 			mountTabBar({ path: PATHS.MESSAGES })
 
 			cy.get(TAB_BAR_SELECTORS.MESSAGES)
@@ -129,7 +137,7 @@ describe('<TabBar />', () => {
 		})
 
 		it('places the unread pill at the top right of the Messages icon, with no axe violations', () => {
-			cy.viewport(390, 844)
+			cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 			mountTabBar({
 				messages: [
 					mockConversationSummary('m1', true),
@@ -157,7 +165,7 @@ describe('<TabBar />', () => {
 
 	describe('Behaviour tests', () => {
 		beforeEach(() => {
-			cy.viewport(390, 844)
+			cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 		})
 
 		it('moves through the items with Tab and draws the ring inside each', () => {

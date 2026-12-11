@@ -1,7 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
-import { MESSAGE_BUBBLE } from '@/constants/test'
+import { REQUEST_STATUS } from '@/constants/api'
+import { MESSAGE_BUBBLE, MOCK_PEOPLE } from '@/constants/test'
 import { MESSAGES_CONFIG } from '@/constants/travellers'
 
 import MessageBubble from '@/components/messages/message-bubble/MessageBubble'
@@ -14,7 +15,7 @@ const renderBubble = (props = {}) =>
 		<MessageBubble
 			message={'Hello\nfrom Lisbon'}
 			isMine={false}
-			senderName="Ana Lopes"
+			senderName={MOCK_PEOPLE.ANA.FULL_NAME}
 			createdAt={CREATED_AT}
 			{...props}
 		/>,
@@ -56,7 +57,11 @@ describe('<MessageBubble />', () => {
 	})
 
 	it('shows "Sending…" instead of the time while sending', () => {
-		renderBubble({ isMine: true, status: 'sending', showTime: true })
+		renderBubble({
+			isMine: true,
+			status: REQUEST_STATUS.SENDING,
+			showTime: true,
+		})
 
 		expect(screen.getByTestId(MESSAGE_BUBBLE.SENDING)).toHaveTextContent(
 			MESSAGES_CONFIG.SENDING,
@@ -70,7 +75,7 @@ describe('<MessageBubble />', () => {
 		const onRetry = vi.fn()
 		renderBubble({
 			isMine: true,
-			status: 'failed',
+			status: REQUEST_STATUS.FAILED,
 			showTime: true,
 			onRetry,
 		})
@@ -92,7 +97,7 @@ describe('<MessageBubble />', () => {
 	it('gives the reason in place of "Not sent." when there is one', () => {
 		renderBubble({
 			isMine: true,
-			status: 'failed',
+			status: REQUEST_STATUS.FAILED,
 			notice: MESSAGES_CONFIG.NOT_SENT_TOO_SOON,
 		})
 

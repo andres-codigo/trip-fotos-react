@@ -14,6 +14,7 @@ import { ACCESSIBILITY, GLOBAL, PAGE_LAYOUT, PATHS } from '@/constants/ui'
 import {
 	DISCARD_CHANGES_CONFIG,
 	TRAVELLER_REGISTRATION_SUCCESS_MESSAGE,
+	TRAVELLER_REGISTRATION_TEXT,
 } from '@/constants/travellers'
 
 import BaseCard from '@/components/ui/card/BaseCard'
@@ -24,8 +25,9 @@ import BaseSpinner from '@/components/ui/spinner/BaseSpinner'
 import UnsavedChangesGuard from '@/components/forms/unsaved-changes-guard/UnsavedChangesGuard'
 import TravellerRegistrationForm from '@/components/forms/traveller-registration/TravellerRegistrationForm'
 import VerifyEmailNote from '@/components/forms/verify-email-note/VerifyEmailNote'
+import { TEST_IDS } from '@/constants/test'
 
-const TITLE = 'Register as a traveller'
+const TITLE = TRAVELLER_REGISTRATION_TEXT.FORM_TITLE
 
 const Register = () => {
 	const dispatch = useDispatch()
@@ -69,8 +71,8 @@ const Register = () => {
 			id={ACCESSIBILITY.MAIN_CONTENT_ID}
 			tabIndex={-1}
 			className={'mainContainer cardPage text-left'}
-			data-cy="main-container"
-			data-cy-alt="register-main-container">
+			data-cy={TEST_IDS.MAIN_CONTAINER}
+			data-cy-alt={TEST_IDS.REGISTER.CONTAINER}>
 			<title>{`${TITLE} · ${GLOBAL.SITE_NAME}`}</title>
 			{/* Off while registering, so the move to Travellers after a save goes through */}
 			<UnsavedChangesGuard
@@ -83,7 +85,7 @@ const Register = () => {
 					isError={true}
 					title={GLOBAL.ERROR_DIALOG_TITLE}
 					onClose={handleCloseError}
-					data-cy="invalid-traveller-registration-dialog">
+					data-cy={TEST_IDS.REGISTER.ERROR_DIALOG}>
 					{error}
 				</BaseDialog>
 			)}
@@ -92,7 +94,7 @@ const Register = () => {
 					show={true}
 					title={GLOBAL.SAVING_DIALOG.REGISTERING_TITLE}
 					fixed
-					data-cy="registering-dialog">
+					data-cy={TEST_IDS.REGISTER.REGISTERING_DIALOG}>
 					<div className="flex flex-col gap-4">
 						<span>{GLOBAL.SAVING_DIALOG.MESSAGE}</span>
 						{/* The record is still saving once the uploads reach 100%, so the spinner comes back for it */}

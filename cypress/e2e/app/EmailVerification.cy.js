@@ -15,6 +15,8 @@ import {
 	signUp,
 	verifyByLink,
 } from '../../support/utils/authHelpers'
+import { MOCK_LEGACY_CITIES } from '../../../src/constants/test/mock-data/mock-travellers'
+import { EMULATOR_OWNER_AUTH } from '../../../src/constants/test/mock-data/mock-api'
 
 const REQUEST_TIMEOUT = 10000
 const PROJECT = () => Cypress.expose('FIREBASE_PROJECT_ID')
@@ -30,7 +32,7 @@ const markUnverified = (uid) =>
 	cy.request({
 		method: 'POST',
 		url: `${AUTH_EMULATOR()}/identitytoolkit.googleapis.com/v1/projects/${PROJECT()}/accounts:update`,
-		headers: { Authorization: 'Bearer owner' },
+		headers: { Authorization: EMULATOR_OWNER_AUTH },
 		body: { localId: uid, emailVerified: false },
 	})
 
@@ -72,7 +74,7 @@ describe('Verified email rules', () => {
 		lastName: 'Test',
 		title: 'Rules test',
 		tripDescription: 'Checking the verified email rules.',
-		cities: ['tokyo'],
+		cities: [MOCK_LEGACY_CITIES.TOKYO.id],
 		files: ['https://example.com/photo.jpg'],
 	}
 	const PUSH_ID = '-ORulesTest000000002'
@@ -187,7 +189,7 @@ describe('Unverified traveller', () => {
 		cy.get(VERIFY_EMAIL_NOTE_SELECTORS.ROOT, {
 			timeout: REQUEST_TIMEOUT,
 		}).should('be.visible')
-		cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.FORM).should('not.exist')
+		cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.ROOT).should('not.exist')
 	})
 })
 
@@ -206,7 +208,7 @@ describe('Register before and after verifying', () => {
 			timeout: REQUEST_TIMEOUT,
 		}).should('contain', email)
 		cy.get(VERIFY_EMAIL_STRIP_SELECTORS.ROOT).should('not.exist')
-		cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.FORM).should('not.exist')
+		cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.ROOT).should('not.exist')
 		cy.checkA11y()
 
 		cy.get(VERIFY_EMAIL_NOTE_SELECTORS.CHECK).click()
@@ -215,7 +217,7 @@ describe('Register before and after verifying', () => {
 		verifyByLink(email)
 		cy.get(VERIFY_EMAIL_NOTE_SELECTORS.CHECK).click()
 
-		cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.FORM, {
+		cy.get(TRAVELLER_REGISTRATION_FORM_SELECTORS.ROOT, {
 			timeout: REQUEST_TIMEOUT,
 		}).should('be.visible')
 		cy.get(VERIFY_EMAIL_NOTE_SELECTORS.ROOT).should('not.exist')

@@ -5,7 +5,7 @@ import { VERIFY_EMAIL_NOTE_SELECTORS } from '@/constants/test'
 import VerifyEmailNote from '@/components/forms/verify-email-note/VerifyEmailNote'
 
 const SIZES = [
-	['mobile', VIEWPORTS.MOBILE],
+	['phone', VIEWPORTS.PHONE],
 	['desktop', VIEWPORTS.DESKTOP],
 ]
 

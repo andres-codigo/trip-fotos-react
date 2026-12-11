@@ -6,6 +6,7 @@ import {
 import { TEST_USERS } from '../../../src/constants/config/users'
 
 import { hasSdkSession, performLogin } from '../../support/utils/authHelpers'
+import { EMULATOR_OWNER_AUTH } from '../../../src/constants/test/mock-data/mock-api'
 
 const REQUEST_TIMEOUT = 10000
 
@@ -59,7 +60,7 @@ describe('Staying signed in', () => {
 		cy.request({
 			method: 'POST',
 			url: `${AUTH_EMULATOR}/identitytoolkit.googleapis.com/v1/projects/${PROJECT}/accounts:update`,
-			headers: { Authorization: 'Bearer owner' },
+			headers: { Authorization: EMULATOR_OWNER_AUTH },
 			body,
 		})
 

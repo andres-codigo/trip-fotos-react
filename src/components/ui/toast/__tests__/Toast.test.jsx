@@ -1,11 +1,13 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 
 import { TOAST } from '@/constants/test'
+import { GLOBAL } from '@/constants/ui'
 
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import Toast from '@/components/ui/toast/Toast'
 
 const MESSAGE = 'Message deleted.'
+const ACTION_LABEL = 'Undo'
 
 const renderToast = (props = {}) => {
 	const onClose = vi.fn()
@@ -13,7 +15,7 @@ const renderToast = (props = {}) => {
 	const utils = render(
 		<Toast
 			message={MESSAGE}
-			actionLabel="Undo"
+			actionLabel={ACTION_LABEL}
 			onAction={onAction}
 			onClose={onClose}
 			duration={8000}
@@ -47,10 +49,10 @@ describe('<Toast />', () => {
 		it('renders the action and the Dismiss button', () => {
 			renderToast()
 			expect(
-				screen.getByRole('button', { name: 'Undo' }),
+				screen.getByRole('button', { name: ACTION_LABEL }),
 			).toBeInTheDocument()
 			expect(
-				screen.getByRole('button', { name: 'Dismiss' }),
+				screen.getByRole('button', { name: GLOBAL.DISMISS_LABEL }),
 			).toBeInTheDocument()
 		})
 
@@ -102,8 +104,10 @@ describe('<Toast />', () => {
 		it('pauses while focus is inside and resumes when it leaves', () => {
 			const { onClose } = renderToast()
 			advance(2000)
-			const undo = screen.getByRole('button', { name: 'Undo' })
-			const dismiss = screen.getByRole('button', { name: 'Dismiss' })
+			const undo = screen.getByRole('button', { name: ACTION_LABEL })
+			const dismiss = screen.getByRole('button', {
+				name: GLOBAL.DISMISS_LABEL,
+			})
 			act(() => undo.focus())
 			advance(20000)
 			// Moving between the toast's own buttons keeps it paused
@@ -120,7 +124,11 @@ describe('<Toast />', () => {
 		it('stays paused while focused even when the pointer leaves', () => {
 			const { onClose } = renderToast()
 			const card = screen.getByRole('status').parentElement
-			act(() => screen.getByRole('button', { name: 'Dismiss' }).focus())
+			act(() =>
+				screen
+					.getByRole('button', { name: GLOBAL.DISMISS_LABEL })
+					.focus(),
+			)
 			fireEvent.pointerEnter(card)
 			fireEvent.pointerLeave(card)
 			advance(20000)
@@ -152,8 +160,12 @@ describe('<Toast />', () => {
 	describe('Behaviour tests', () => {
 		it('calls onClose once when Dismiss is pressed', () => {
 			const { onClose, onAction } = renderToast()
-			fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }))
-			fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }))
+			fireEvent.click(
+				screen.getByRole('button', { name: GLOBAL.DISMISS_LABEL }),
+			)
+			fireEvent.click(
+				screen.getByRole('button', { name: GLOBAL.DISMISS_LABEL }),
+			)
 			advance(20000)
 			expect(onClose).toHaveBeenCalledTimes(1)
 			expect(onAction).not.toHaveBeenCalled()
@@ -161,7 +173,7 @@ describe('<Toast />', () => {
 
 		it('calls onAction and not onClose when the action is pressed', () => {
 			const { onClose, onAction } = renderToast()
-			fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+			fireEvent.click(screen.getByRole('button', { name: ACTION_LABEL }))
 			advance(20000)
 			expect(onAction).toHaveBeenCalledTimes(1)
 			expect(onClose).not.toHaveBeenCalled()

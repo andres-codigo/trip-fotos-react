@@ -2,7 +2,13 @@ import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import TravellerCardHead from '@/components/travellers/traveller-card-head/TravellerCardHead'
-import { AVATAR, TRAVELLER_CARD_HEAD, YOU_TAG } from '@/constants/test'
+import {
+	AVATAR,
+	TRAVELLER_CARD_HEAD,
+	YOU_TAG,
+	MOCK_PEOPLE,
+	MOCK_TRIP_DATES,
+} from '@/constants/test'
 
 const NAME_ID = 'card-head-name-test'
 const TRIP_ID = 'card-head-trip-test'
@@ -10,10 +16,10 @@ const TRIP_ID = 'card-head-trip-test'
 const renderHead = (props = {}) =>
 	render(
 		<TravellerCardHead
-			name="Amara Okafor"
+			name={MOCK_PEOPLE.AMARA.FULL_NAME}
 			title="Old Prague, then Tokyo night markets"
-			tripStart="2025-03-12"
-			tripEnd="2025-03-19"
+			tripStart={MOCK_TRIP_DATES.START}
+			tripEnd={MOCK_TRIP_DATES.END}
 			nameDataCy={NAME_ID}
 			tripDataCy={TRIP_ID}
 			{...props}
@@ -22,7 +28,7 @@ const renderHead = (props = {}) =>
 
 describe('<TravellerCardHead />', () => {
 	it.each([
-		['a full name', 'Amara Okafor'],
+		['a full name', MOCK_PEOPLE.AMARA.FULL_NAME],
 		['a public short name', 'Amara O.'],
 	])('shows the initials and byline for %s', (_, name) => {
 		renderHead({ name })
@@ -52,7 +58,7 @@ describe('<TravellerCardHead />', () => {
 
 		rerender(
 			<TravellerCardHead
-				name="Amara Okafor"
+				name={MOCK_PEOPLE.AMARA.FULL_NAME}
 				title="Old Prague, then Tokyo night markets"
 				isOwn
 			/>,

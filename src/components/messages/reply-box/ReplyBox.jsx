@@ -91,7 +91,7 @@ function ReplyBox({ label, onSend, inputRef, className }) {
 				value={text}
 				maxLength={MESSAGES_CONFIG.MAX_LENGTH}
 				placeholder={MESSAGES_CONFIG.REPLY_PLACEHOLDER}
-				className="m-0 min-h-11 flex-1 resize-none rounded-[1.375rem] border border-solid border-border-strong bg-surface px-4 py-2.5 font-sans text-[0.9375rem] leading-[1.375rem] text-text placeholder:text-text-muted"
+				className="m-0 min-h-11 flex-1 resize-none rounded-[1.375rem] border border-solid border-border-strong bg-surface px-4 py-2.5 font-sans text-base leading-[1.375rem] text-text placeholder:text-text-muted"
 				data-cy={REPLY_BOX.INPUT}
 				onChange={(event) => setText(event.target.value)}
 				onKeyDown={handleKeyDown}

@@ -13,33 +13,45 @@ import {
 	ERROR_SUMMARY,
 	FILE_DROP,
 	MOCK_CITIES,
+	MOCK_TRAVELLER_PROFILE,
+	MOCK_TRAVELLERS,
 	PHOTO_REORDER,
 	REQUIRED_LEGEND,
+	TRAVELLER_PROFILE_GROUP,
+	TRAVELLER_REGISTRATION_FORM,
 	TRIP_PHOTOS,
-	UI_TEXT,
+	MOCK_CITY_LABELS,
+	MOCK_PEOPLE,
+	MOCK_PHOTO_ALTS,
 } from '@/constants/test'
-import { COLUMNS_MEDIA_QUERY, GLOBAL } from '@/constants/ui'
+import { COLUMNS_MEDIA_QUERY, GLOBAL, PATHS } from '@/constants/ui'
 import {
+	CITY_SEARCH_STATUS,
+	EDIT_TRIP_CONFIG,
+	TRAVELLER_ITEM_CONFIG,
+	TRAVELLER_PROFILE_CONFIG,
+	TRAVELLER_PROFILE_FIELDS,
+	TRAVELLER_REGISTRATION_CITIES,
 	TRAVELLER_REGISTRATION_FIELDS,
+	TRAVELLER_REGISTRATION_IDS,
 	TRAVELLER_REGISTRATION_TEXT,
 	TRIP_DATES_CONFIG,
 	TRIP_PHOTOS_CONFIG,
+	TRIP_TAG_FIELDS,
 	TRIP_TAGS,
+	TRIP_TAGS_CONFIG,
 } from '@/constants/travellers'
 import { TRIP_LIMITS, VALIDATION_MESSAGES } from '@/constants/validation'
 
-// Test selector constants
-const FORM_SELECTORS = {
-	FORM: 'traveller-registration-form',
-	FIRST_NAME_INPUT: 'first-name-input',
-	LAST_NAME_INPUT: 'last-name-input',
-	TITLE_INPUT: 'title-input',
-	TRIP_DESCRIPTION_INPUT: 'trip-description-input',
-	TRIP_START_INPUT: 'trip-start-input',
-	TRIP_END_INPUT: 'trip-end-input',
-	TRIP_LENGTH: 'trip-length',
-	REGISTER_BUTTON: 'register-button',
-}
+const FORM_SELECTORS = TRAVELLER_REGISTRATION_FORM
+const IDS = TRAVELLER_REGISTRATION_IDS
+const FIELDS = TRAVELLER_REGISTRATION_FIELDS
+const TRAVELLER = MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE
+const { tripStart: TRIP_START, tripEnd: TRIP_END } = TRAVELLER
+// The first legacy city, stored as a bare id on older records
+const [LEGACY_CITY] = TRAVELLER_REGISTRATION_CITIES
+const NEW_FILE = Object.freeze({ id: 'new', name: 'new.jpg', alt: '' })
+const photoUrl = (n) => `https://img/${n}.jpg`
 
 // Mock the hook to control form state in tests
 vi.mock(
@@ -52,7 +64,10 @@ vi.mock(
 vi.mock(
 	'@/components/forms/traveller-registration/hooks/useCitySearch',
 	() => ({
-		default: vi.fn(() => ({ results: [], status: 'idle' })),
+		default: vi.fn(() => ({
+			results: [],
+			status: CITY_SEARCH_STATUS.IDLE,
+		})),
 	}),
 )
 
@@ -86,12 +101,14 @@ describe('<TravellerRegistrationForm />', () => {
 		},
 		files: [],
 		tripTagValues: { whoWith: null, tripKinds: [], budget: null },
+		profileValues: { homeCountry: null, languages: [] },
 		handleInputChange: vi.fn(),
 		handleInputBlur: vi.fn(),
 		handleCityAdd: vi.fn(),
 		handleCityRemove: vi.fn(),
 		handleFilesUpdated: vi.fn(),
 		handleTripTagsChange: vi.fn(),
+		handleProfileChange: vi.fn(),
 		submitHandler:
 			(onSuccess, { isExtraValid = true, onInvalid } = {}) =>
 			(e) => {
@@ -131,16 +148,13 @@ describe('<TravellerRegistrationForm />', () => {
 		it('renders a titled, idle form whose fields are all required', () => {
 			render(<TravellerRegistrationForm onSubmit={mockOnSubmit} />)
 
-			const form = screen.getByTestId(FORM_SELECTORS.FORM)
+			const form = screen.getByTestId(FORM_SELECTORS.ROOT)
 			expect(form).toHaveAttribute('novalidate')
 			expect(form).toHaveAttribute('aria-busy', 'false')
-			expect(form).toHaveAttribute(
-				'aria-labelledby',
-				'traveller-registration-title',
+			expect(form).toHaveAttribute('aria-labelledby', IDS.TITLE)
+			expect(screen.getByTestId(FORM_SELECTORS.TITLE)).toHaveTextContent(
+				TRAVELLER_REGISTRATION_TEXT.FORM_TITLE,
 			)
-			expect(
-				screen.getByTestId('traveller-registration-form-title'),
-			).toHaveTextContent(UI_TEXT.FORMS.REGISTER_AS_TRAVELLER)
 			FIELDS.forEach((field) =>
 				expect(screen.getByTestId(field)).toHaveAttribute('required'),
 			)
@@ -158,7 +172,7 @@ describe('<TravellerRegistrationForm />', () => {
 			)
 			expect(
 				screen.getByRole('combobox', {
-					name: UI_TEXT.FORMS.CITIES_VISITED,
+					name: GLOBAL.CITY_SEARCH_TEXT.LABEL,
 				}),
 			).toHaveAttribute('aria-required', 'true')
 			expect(
@@ -180,7 +194,7 @@ describe('<TravellerRegistrationForm />', () => {
 			expect(
 				screen.getByTestId(FORM_SELECTORS.REGISTER_BUTTON),
 			).toBeDisabled()
-			expect(screen.getByTestId(FORM_SELECTORS.FORM)).toHaveAttribute(
+			expect(screen.getByTestId(FORM_SELECTORS.ROOT)).toHaveAttribute(
 				'aria-busy',
 				'true',
 			)
@@ -212,7 +226,9 @@ describe('<TravellerRegistrationForm />', () => {
 			const firstNameInput = screen.getByTestId(
 				FORM_SELECTORS.FIRST_NAME_INPUT,
 			)
-			fireEvent.change(firstNameInput, { target: { value: 'John' } })
+			fireEvent.change(firstNameInput, {
+				target: { value: TRAVELLER.firstName },
+			})
 
 			expect(mockHandleInputChange).toHaveBeenCalled()
 		})
@@ -225,7 +241,7 @@ describe('<TravellerRegistrationForm />', () => {
 			})
 			useCitySearch.mockReturnValue({
 				results: [MOCK_CITIES.TOKYO],
-				status: 'success',
+				status: CITY_SEARCH_STATUS.SUCCESS,
 			})
 
 			render(<TravellerRegistrationForm onSubmit={mockOnSubmit} />)
@@ -238,17 +254,20 @@ describe('<TravellerRegistrationForm />', () => {
 				screen.getByText(GLOBAL.CITY_SEARCH_TEXT.RESULTS(1)),
 			).toBeInTheDocument()
 			fireEvent.click(
-				screen.getByRole('option', { name: 'Tokyo, Japan' }),
+				screen.getByRole('option', { name: MOCK_CITY_LABELS.TOKYO }),
 			)
 
 			expect(mockHandleCityAdd).toHaveBeenCalledWith(MOCK_CITIES.TOKYO)
-			useCitySearch.mockReturnValue({ results: [], status: 'idle' })
+			useCitySearch.mockReturnValue({
+				results: [],
+				status: CITY_SEARCH_STATUS.IDLE,
+			})
 		})
 
 		it.each([
-			['loading', GLOBAL.CITY_SEARCH_TEXT.LOADING],
-			['error', GLOBAL.CITY_SEARCH_TEXT.ERROR],
-			['success', GLOBAL.CITY_SEARCH_TEXT.NO_RESULTS],
+			[CITY_SEARCH_STATUS.LOADING, GLOBAL.CITY_SEARCH_TEXT.LOADING],
+			[CITY_SEARCH_STATUS.ERROR, GLOBAL.CITY_SEARCH_TEXT.ERROR],
+			[CITY_SEARCH_STATUS.SUCCESS, GLOBAL.CITY_SEARCH_TEXT.NO_RESULTS],
 		])('shows the %s search status', (status, message) => {
 			useCitySearch.mockReturnValue({ results: [], status })
 
@@ -259,7 +278,10 @@ describe('<TravellerRegistrationForm />', () => {
 					.getAllByRole('status')
 					.some((region) => region.textContent.includes(message)),
 			).toBe(true)
-			useCitySearch.mockReturnValue({ results: [], status: 'idle' })
+			useCitySearch.mockReturnValue({
+				results: [],
+				status: CITY_SEARCH_STATUS.IDLE,
+			})
 		})
 
 		it('calls onSubmit when form is submitted', () => {
@@ -267,20 +289,13 @@ describe('<TravellerRegistrationForm />', () => {
 				...mockHookReturnValue,
 				submitHandler: (onSuccess) => (e) => {
 					e.preventDefault()
-					onSuccess?.({
-						firstName: 'John',
-						tripDescription: 'Test',
-						tripStart: '2025-03-12',
-						tripEnd: '2025-03-16',
-						cities: ['Tokyo'],
-						files: [],
-					})
+					onSuccess?.(TRAVELLER)
 				},
 			})
 
 			render(<TravellerRegistrationForm onSubmit={mockOnSubmit} />)
 
-			const form = screen.getByTestId(FORM_SELECTORS.FORM)
+			const form = screen.getByTestId(FORM_SELECTORS.ROOT)
 			fireEvent.submit(form)
 
 			expect(mockOnSubmit).toHaveBeenCalled()
@@ -340,16 +355,22 @@ describe('<TravellerRegistrationForm />', () => {
 			render(<TravellerRegistrationForm onSubmit={mockOnSubmit} />)
 			vi.useRealTimers()
 
-			const group = screen.getByRole('group', { name: /Trip dates/ })
-			const from = within(group).getByLabelText(/^From/)
-			const to = within(group).getByLabelText(/^To/)
+			const group = screen.getByRole('group', {
+				name: new RegExp(TRIP_DATES_CONFIG.LEGEND),
+			})
+			const from = within(group).getByLabelText(
+				new RegExp(`^${TRIP_DATES_CONFIG.START_LABEL}`),
+			)
+			const to = within(group).getByLabelText(
+				new RegExp(`^${TRIP_DATES_CONFIG.END_LABEL}`),
+			)
 
 			for (const input of [from, to]) {
 				expect(input).toHaveAttribute('type', 'date')
 				expect(input).toHaveAttribute('max', '2026-11-11')
 				expect(input).toHaveAttribute(
 					'aria-describedby',
-					'trip-dates-hint',
+					IDS.TRIP_DATES_HINT,
 				)
 			}
 			expect(
@@ -365,12 +386,12 @@ describe('<TravellerRegistrationForm />', () => {
 				formData: {
 					...mockHookReturnValue.formData,
 					tripStart: {
-						value: '2025-03-12',
+						value: TRIP_START,
 						message: '',
 						isValid: true,
 					},
 					tripEnd: {
-						value: '2025-03-19',
+						value: TRIP_END,
 						message: '',
 						isValid: true,
 					},
@@ -379,13 +400,19 @@ describe('<TravellerRegistrationForm />', () => {
 			render(<TravellerRegistrationForm onSubmit={mockOnSubmit} />)
 			vi.useRealTimers()
 
-			const group = screen.getByRole('group', { name: /Trip dates/ })
-			const from = within(group).getByLabelText(/^From/)
-			const to = within(group).getByLabelText(/^To/)
+			const group = screen.getByRole('group', {
+				name: new RegExp(TRIP_DATES_CONFIG.LEGEND),
+			})
+			const from = within(group).getByLabelText(
+				new RegExp(`^${TRIP_DATES_CONFIG.START_LABEL}`),
+			)
+			const to = within(group).getByLabelText(
+				new RegExp(`^${TRIP_DATES_CONFIG.END_LABEL}`),
+			)
 
-			expect(from).toHaveAttribute('max', '2025-03-19')
+			expect(from).toHaveAttribute('max', TRIP_END)
 			expect(from).not.toHaveAttribute('min')
-			expect(to).toHaveAttribute('min', '2025-03-12')
+			expect(to).toHaveAttribute('min', TRIP_START)
 			expect(to).toHaveAttribute('max', '2026-11-11')
 		})
 
@@ -395,12 +422,12 @@ describe('<TravellerRegistrationForm />', () => {
 				formData: {
 					...mockHookReturnValue.formData,
 					tripStart: {
-						value: '2025-03-12',
+						value: TRIP_START,
 						message: '',
 						isValid: true,
 					},
 					tripEnd: {
-						value: '2025-03-19',
+						value: TRIP_END,
 						message: '',
 						isValid: true,
 					},
@@ -420,12 +447,12 @@ describe('<TravellerRegistrationForm />', () => {
 				formData: {
 					...mockHookReturnValue.formData,
 					tripStart: {
-						value: '2025-03-19',
+						value: TRIP_END,
 						message: '',
 						isValid: true,
 					},
 					tripEnd: {
-						value: '2025-03-12',
+						value: TRIP_START,
 						message: VALIDATION_MESSAGES.TRIP_END_BEFORE_START,
 						isValid: false,
 					},
@@ -441,19 +468,23 @@ describe('<TravellerRegistrationForm />', () => {
 			expect(to).toHaveAttribute('aria-invalid', 'true')
 			expect(to).toHaveAttribute(
 				'aria-describedby',
-				'trip-dates-hint tripEnd-error',
+				`${IDS.TRIP_DATES_HINT} ${FIELDS.TRIP_END}-error`,
 			)
-			expect(document.getElementById('tripEnd-error')).toHaveTextContent(
-				VALIDATION_MESSAGES.TRIP_END_BEFORE_START,
-			)
+			expect(
+				document.getElementById(`${FIELDS.TRIP_END}-error`),
+			).toHaveTextContent(VALIDATION_MESSAGES.TRIP_END_BEFORE_START)
 		})
 
 		it('labels the trip description textarea "About your trip"', () => {
 			render(<TravellerRegistrationForm onSubmit={mockOnSubmit} />)
 
-			expect(screen.getByLabelText(/About your trip/)).toBe(
-				screen.getByTestId(FORM_SELECTORS.TRIP_DESCRIPTION_INPUT),
-			)
+			expect(
+				screen.getByLabelText(
+					new RegExp(
+						TRAVELLER_REGISTRATION_TEXT.TRIP_DESCRIPTION_LABEL,
+					),
+				),
+			).toBe(screen.getByTestId(FORM_SELECTORS.TRIP_DESCRIPTION_INPUT))
 		})
 	})
 
@@ -464,7 +495,7 @@ describe('<TravellerRegistrationForm />', () => {
 				formData: {
 					firstName: {
 						value: '',
-						message: 'First name is required',
+						message: VALIDATION_MESSAGES.FIRST_NAME_REQUIRED,
 						isValid: false,
 					},
 					lastName: { value: '', message: '', isValid: true },
@@ -481,7 +512,7 @@ describe('<TravellerRegistrationForm />', () => {
 			)
 
 			const errorElement = container.querySelector(
-				'[id="first-name-error"]',
+				`[id="${IDS.FIRST_NAME_ERROR}"]`,
 			)
 			expect(errorElement).toBeInTheDocument()
 		})
@@ -498,7 +529,7 @@ describe('<TravellerRegistrationForm />', () => {
 					tripEnd: { value: '', message: '', isValid: true },
 					cities: {
 						value: [],
-						message: 'Select at least one city',
+						message: VALIDATION_MESSAGES.CITIES_REQUIRED,
 						isValid: false,
 					},
 				},
@@ -509,15 +540,17 @@ describe('<TravellerRegistrationForm />', () => {
 			)
 
 			// Check for visible error message
-			const visibleError = container.querySelector('[id="cities-error"]')
+			const visibleError = container.querySelector(
+				`[id="${FIELDS.CITIES}-error"]`,
+			)
 			expect(visibleError).toBeInTheDocument()
 			expect(visibleError?.textContent).toContain(
-				'Select at least one city',
+				VALIDATION_MESSAGES.CITIES_REQUIRED,
 			)
 
 			// Check for visually hidden error
 			const hiddenError = container.querySelector(
-				'[id="cities-error-hidden"]',
+				`[id="${IDS.CITIES_ERROR}"]`,
 			)
 			expect(hiddenError).toBeInTheDocument()
 		})
@@ -532,7 +565,7 @@ describe('<TravellerRegistrationForm />', () => {
 				formData: {
 					...mockHookReturnValue.formData,
 					cities: {
-						value: ['tokyo', MOCK_CITIES.PRAGUE],
+						value: [LEGACY_CITY.id, MOCK_CITIES.PRAGUE],
 						message: '',
 						isValid: true,
 					},
@@ -544,19 +577,19 @@ describe('<TravellerRegistrationForm />', () => {
 			const list = screen.getByRole('list', {
 				name: GLOBAL.CITY_SEARCH_TEXT.SELECTED_LABEL,
 			})
-			expect(list).toHaveTextContent('Tokyo, Japan')
-			expect(list).toHaveTextContent('Prague, Czechia')
+			expect(list).toHaveTextContent(LEGACY_CITY.label)
+			expect(list).toHaveTextContent(MOCK_CITY_LABELS.PRAGUE)
 
 			fireEvent.click(
 				screen.getByRole('button', {
-					name: GLOBAL.REMOVE_CITY_LABEL('Tokyo, Japan'),
+					name: GLOBAL.REMOVE_CITY_LABEL(LEGACY_CITY.label),
 				}),
 			)
-			expect(mockHandleCityRemove).toHaveBeenCalledWith('tokyo')
+			expect(mockHandleCityRemove).toHaveBeenCalledWith(LEGACY_CITY.id)
 
 			fireEvent.click(
 				screen.getByRole('button', {
-					name: GLOBAL.REMOVE_CITY_LABEL('Prague, Czechia'),
+					name: GLOBAL.REMOVE_CITY_LABEL(MOCK_CITY_LABELS.PRAGUE),
 				}),
 			)
 			expect(mockHandleCityRemove).toHaveBeenCalledWith(
@@ -580,7 +613,7 @@ describe('<TravellerRegistrationForm />', () => {
 					...mockHookReturnValue.formData,
 					cities: {
 						value: [],
-						message: 'Select at least one city',
+						message: VALIDATION_MESSAGES.CITIES_REQUIRED,
 						isValid: false,
 					},
 				},
@@ -591,7 +624,7 @@ describe('<TravellerRegistrationForm />', () => {
 			const combobox = screen.getByRole('combobox')
 			expect(combobox).toHaveAttribute('aria-invalid', 'true')
 			expect(combobox.getAttribute('aria-describedby')).toContain(
-				'cities-error',
+				`${FIELDS.CITIES}-error`,
 			)
 		})
 	})
@@ -600,7 +633,7 @@ describe('<TravellerRegistrationForm />', () => {
 		it('prevents default form submission', () => {
 			render(<TravellerRegistrationForm onSubmit={mockOnSubmit} />)
 
-			const form = screen.getByTestId('traveller-registration-form')
+			const form = screen.getByTestId(FORM_SELECTORS.ROOT)
 			const submitEvent = new Event('submit', { bubbles: true })
 			const preventDefaultSpy = vi.spyOn(submitEvent, 'preventDefault')
 
@@ -653,7 +686,7 @@ describe('<TravellerRegistrationForm />', () => {
 		})
 		render(<TravellerRegistrationForm onSubmit={mockOnSubmit} />)
 
-		fireEvent.submit(screen.getByTestId(FORM_SELECTORS.FORM))
+		fireEvent.submit(screen.getByTestId(FORM_SELECTORS.ROOT))
 
 		const summary = screen.getByTestId(ERROR_SUMMARY.ROOT)
 		expect(summary).toHaveFocus()
@@ -662,10 +695,10 @@ describe('<TravellerRegistrationForm />', () => {
 				.getAllByRole('link')
 				.map((link) => [link.textContent, link.getAttribute('href')]),
 		).toEqual([
-			[VALIDATION_MESSAGES.FIRST_NAME_REQUIRED, '#firstName'],
-			[VALIDATION_MESSAGES.TITLE_REQUIRED, '#title'],
-			[VALIDATION_MESSAGES.CITIES_REQUIRED, '#cities'],
-			[VALIDATION_MESSAGES.PHOTOS_REQUIRED, '#files'],
+			[VALIDATION_MESSAGES.FIRST_NAME_REQUIRED, `#${FIELDS.FIRST_NAME}`],
+			[VALIDATION_MESSAGES.TITLE_REQUIRED, `#${FIELDS.TITLE}`],
+			[VALIDATION_MESSAGES.CITIES_REQUIRED, `#${FIELDS.CITIES}`],
+			[VALIDATION_MESSAGES.PHOTOS_REQUIRED, `#${FIELDS.FILES}`],
 		])
 		expect(screen.getByTestId(FILE_DROP.INPUT)).toHaveAttribute(
 			'aria-invalid',
@@ -676,24 +709,27 @@ describe('<TravellerRegistrationForm />', () => {
 
 	it('keeps the submit button last in tab order', () => {
 		render(<TravellerRegistrationForm onSubmit={mockOnSubmit} />)
-		const form = screen.getByTestId(FORM_SELECTORS.FORM)
+		const form = screen.getByTestId(FORM_SELECTORS.ROOT)
 		const focusable = form.querySelectorAll(
 			'input, button, textarea, select, a[href]',
 		)
 		expect(focusable[focusable.length - 1]).toBe(
-			screen.getByRole('button', { name: 'Register' }),
+			screen.getByRole('button', {
+				name: TRAVELLER_REGISTRATION_TEXT.SUBMIT_LABEL,
+			}),
 		)
 	})
 
 	describe('Editing a trip', () => {
 		const photo = (n, alt = '') => ({
-			url: `https://img/${n}.jpg`,
+			url: photoUrl(n),
 			dimensions: { width: 4, height: 3 },
 			thumbnails: null,
 			alt,
+			cityId: null,
 		})
 		const traveller = (count) => ({
-			firstName: 'Amara',
+			firstName: TRAVELLER.firstName,
 			files: Array.from({ length: count }, (_, i) => photo(i).url),
 			fileDimensions: Array.from(
 				{ length: count },
@@ -701,7 +737,7 @@ describe('<TravellerRegistrationForm />', () => {
 			),
 		})
 		const fields = {
-			firstName: 'Amara',
+			firstName: TRAVELLER.firstName,
 			lastName: '',
 			title: '',
 			tripDescription: '',
@@ -719,14 +755,18 @@ describe('<TravellerRegistrationForm />', () => {
 				<TravellerRegistrationForm
 					onSubmit={mockOnSubmit}
 					initialTraveller={traveller(3)}
-					title="Edit your trip"
-					submitLabel="Save changes"
-					actions={<a href="/travellers/me">Cancel</a>}
+					title={EDIT_TRIP_CONFIG.TITLE}
+					submitLabel={EDIT_TRIP_CONFIG.SAVE_LABEL}
+					actions={
+						<a href={`${PATHS.TRAVELLERS}/me`}>
+							{EDIT_TRIP_CONFIG.CANCEL_LABEL}
+						</a>
+					}
 					{...props}
 				/>,
 			)
 		const submit = () =>
-			fireEvent.submit(screen.getByTestId(FORM_SELECTORS.FORM))
+			fireEvent.submit(screen.getByTestId(FORM_SELECTORS.ROOT))
 
 		beforeEach(() => {
 			useTravellerRegistration.mockReturnValue(withFiles([]))
@@ -735,7 +775,7 @@ describe('<TravellerRegistrationForm />', () => {
 		it('starts the hook from the traveller', () => {
 			renderEdit()
 			expect(useTravellerRegistration).toHaveBeenCalledWith(
-				expect.objectContaining({ firstName: 'Amara' }),
+				expect.objectContaining({ firstName: TRAVELLER.firstName }),
 			)
 		})
 
@@ -744,14 +784,16 @@ describe('<TravellerRegistrationForm />', () => {
 			expect(
 				screen.getByRole('heading', {
 					level: 1,
-					name: 'Edit your trip',
+					name: EDIT_TRIP_CONFIG.TITLE,
 				}),
 			).toBeInTheDocument()
 			expect(
 				screen.getByTestId(FORM_SELECTORS.REGISTER_BUTTON),
-			).toHaveTextContent('Save changes')
+			).toHaveTextContent(EDIT_TRIP_CONFIG.SAVE_LABEL)
 			expect(
-				screen.getByRole('link', { name: 'Cancel' }),
+				screen.getByRole('link', {
+					name: EDIT_TRIP_CONFIG.CANCEL_LABEL,
+				}),
 			).toBeInTheDocument()
 		})
 
@@ -762,8 +804,8 @@ describe('<TravellerRegistrationForm />', () => {
 			})
 			// The anchor is the section card, so a scroll shows its top edge
 			expect(
-				screen.getByTestId('traveller-photos-section'),
-			).toHaveAttribute('id', 'photos')
+				screen.getByTestId(FORM_SELECTORS.PHOTOS_SECTION),
+			).toHaveAttribute('id', TRAVELLER_ITEM_CONFIG.PHOTOS_ANCHOR)
 			expect(
 				within(fieldset).getAllByTestId(TRIP_PHOTOS.TILE),
 			).toHaveLength(3)
@@ -785,6 +827,151 @@ describe('<TravellerRegistrationForm />', () => {
 			})
 		})
 
+		describe('City per photo', () => {
+			const { PRAGUE, TOKYO } = MOCK_CITIES
+			const cityIdOf = (city) =>
+				typeof city === 'string' ? city : city.id
+			const withCities = (cities, files = []) =>
+				useTravellerRegistration.mockReturnValue({
+					...withFiles(files),
+					formData: {
+						...mockHookReturnValue.formData,
+						cities: { value: cities, message: '', isValid: true },
+					},
+				})
+			const selects = () =>
+				screen.queryAllByTestId(TRIP_PHOTOS.CITY_SELECT)
+
+			it('offers the trip cities in the order added, and saves the pick', () => {
+				withCities([PRAGUE, TOKYO])
+				renderEdit()
+
+				const options = within(selects()[1])
+					.getAllByRole('option')
+					.map((option) => option.textContent)
+				expect(options).toEqual([
+					GLOBAL.PHOTO_CITY.PLACEHOLDER,
+					MOCK_CITY_LABELS.PRAGUE,
+					MOCK_CITY_LABELS.TOKYO,
+				])
+
+				fireEvent.change(selects()[1], {
+					target: { value: cityIdOf(PRAGUE) },
+				})
+				submit()
+
+				expect(mockOnSubmit.mock.calls[0][0].photos).toEqual([
+					photo(0),
+					{ ...photo(1), cityId: cityIdOf(PRAGUE) },
+					photo(2),
+				])
+			})
+
+			it.each([
+				['one city', [PRAGUE], TRIP_PHOTOS_CONFIG.HELP],
+				[
+					'two cities',
+					[PRAGUE, TOKYO],
+					TRIP_PHOTOS_CONFIG.HELP_WITH_CITY,
+				],
+			])(
+				'gives the uploader the hint for a trip with %s',
+				(_, cities, help) => {
+					withCities(cities)
+					renderEdit()
+					expect(
+						screen.getByTestId(FILE_DROP.INPUT),
+					).toHaveAccessibleDescription(help)
+				},
+			)
+
+			it('shows no select for a trip with one city and gives every photo that city', () => {
+				withCities([PRAGUE])
+				renderEdit()
+				expect(selects()).toHaveLength(0)
+				submit()
+
+				expect(
+					mockOnSubmit.mock.calls[0][0].photos.map(
+						({ cityId }) => cityId,
+					),
+				).toEqual([
+					cityIdOf(PRAGUE),
+					cityIdOf(PRAGUE),
+					cityIdOf(PRAGUE),
+				])
+			})
+
+			it('clears the city on a photo when the trip loses it, for good', () => {
+				const handleCityRemove = vi.fn()
+				const initialTraveller = {
+					...traveller(1),
+					fileCities: [cityIdOf(PRAGUE)],
+				}
+				const tripWith = (cities) => ({
+					...withFiles([]),
+					handleCityRemove,
+					formData: {
+						...mockHookReturnValue.formData,
+						cities: { value: cities, message: '', isValid: true },
+					},
+				})
+				useTravellerRegistration.mockReturnValue(
+					tripWith([PRAGUE, TOKYO]),
+				)
+				const { rerender } = renderEdit({ initialTraveller })
+				expect(selects()[0]).toHaveValue(cityIdOf(PRAGUE))
+
+				fireEvent.click(
+					screen.getByRole('button', {
+						name: GLOBAL.REMOVE_CITY_LABEL(MOCK_CITY_LABELS.PRAGUE),
+					}),
+				)
+				expect(handleCityRemove).toHaveBeenCalledWith(cityIdOf(PRAGUE))
+
+				// Added back later, the photo does not take it up again
+				rerender(
+					<TravellerRegistrationForm
+						onSubmit={mockOnSubmit}
+						initialTraveller={initialTraveller}
+					/>,
+				)
+				expect(selects()[0]).toHaveValue('')
+			})
+
+			it("keeps each photo's city when the photos are reordered", () => {
+				withCities([PRAGUE, TOKYO])
+				renderEdit({
+					initialTraveller: {
+						...traveller(2),
+						fileCities: [cityIdOf(PRAGUE), cityIdOf(TOKYO)],
+					},
+				})
+				reorder([[PHOTO_REORDER.MOVE_LATER, 0]])
+				submit()
+
+				expect(
+					mockOnSubmit.mock.calls[0][0].photos.map(
+						({ url, cityId }) => [url, cityId],
+					),
+				).toEqual([
+					[photo(1).url, cityIdOf(TOKYO)],
+					[photo(0).url, cityIdOf(PRAGUE)],
+				])
+			})
+
+			it('counts a changed city as an unsaved change', () => {
+				const onDirtyChange = vi.fn()
+				withCities([PRAGUE, TOKYO])
+				renderEdit({ onDirtyChange })
+				fireEvent.change(selects()[0], {
+					target: { value: cityIdOf(TOKYO) },
+				})
+
+				expect(onDirtyChange).toHaveBeenLastCalledWith(true)
+			})
+		})
+
 		it('puts a removed photo back on Undo', () => {
 			renderEdit()
 			fireEvent.click(screen.getAllByTestId(TRIP_PHOTOS.REMOVE)[0])
@@ -801,17 +988,15 @@ describe('<TravellerRegistrationForm />', () => {
 
 		it('refuses to save a trip left with no photos', () => {
 			// One new file lets the last photo go; the file is then gone by submit
-			useTravellerRegistration.mockReturnValueOnce(
-				withFiles([{ id: 'new', name: 'new.jpg', alt: '' }]),
-			)
+			useTravellerRegistration.mockReturnValueOnce(withFiles([NEW_FILE]))
 			renderEdit({ initialTraveller: traveller(1) })
 			fireEvent.click(screen.getByTestId(TRIP_PHOTOS.REMOVE))
 			submit()
 
 			expect(mockOnSubmit).not.toHaveBeenCalled()
-			expect(screen.getByTestId('photos-error')).toHaveTextContent(
-				VALIDATION_MESSAGES.PHOTOS_REQUIRED,
-			)
+			expect(
+				screen.getByTestId(FORM_SELECTORS.PHOTOS_ERROR),
+			).toHaveTextContent(VALIDATION_MESSAGES.PHOTOS_REQUIRED)
 		})
 
 		it('refuses to save an older trip with more photos than the limit', () => {
@@ -821,13 +1006,17 @@ describe('<TravellerRegistrationForm />', () => {
 			submit()
 
 			expect(mockOnSubmit).not.toHaveBeenCalled()
-			expect(screen.getByTestId('photos-error')).toHaveTextContent(
+			expect(
+				screen.getByTestId(FORM_SELECTORS.PHOTOS_ERROR),
+			).toHaveTextContent(
 				VALIDATION_MESSAGES.PHOTOS_TOO_MANY(TRIP_LIMITS.MAX_PHOTOS),
 			)
 		})
 
 		it('asks an older trip that never had photos for one before it saves', () => {
-			renderEdit({ initialTraveller: { firstName: 'Kofi' } })
+			renderEdit({
+				initialTraveller: { firstName: MOCK_PEOPLE.KOFI.FIRST_NAME },
+			})
 			submit()
 
 			expect(mockOnSubmit).not.toHaveBeenCalled()
@@ -839,13 +1028,17 @@ describe('<TravellerRegistrationForm />', () => {
 		it('saves the description written for a photo on the trip', () => {
 			renderEdit()
 			fireEvent.change(screen.getAllByTestId(TRIP_PHOTOS.ALT_INPUT)[1], {
-				target: { value: 'Old Town Square' },
+				target: { value: MOCK_PHOTO_ALTS.OLD_TOWN_SQUARE },
 			})
 			submit()
 
 			expect(mockOnSubmit).toHaveBeenCalledWith(
 				expect.objectContaining({
-					photos: [photo(0), photo(1, 'Old Town Square'), photo(2)],
+					photos: [
+						photo(0),
+						photo(1, MOCK_PHOTO_ALTS.OLD_TOWN_SQUARE),
+						photo(2),
+					],
 				}),
 			)
 		})
@@ -855,6 +1048,7 @@ describe('<TravellerRegistrationForm />', () => {
 			name: 'Tram 22.jpg',
 			alt: '',
 			url: 'blob:new',
+			cityId: null,
 		}
 		const reorder = (moves) => {
 			fireEvent.click(screen.getByTestId(PHOTO_REORDER.BUTTON))
@@ -964,7 +1158,7 @@ describe('<TravellerRegistrationForm />', () => {
 		it('submits Register data unchanged, with no photo lists', () => {
 			useTravellerRegistration.mockReturnValue({
 				...mockHookReturnValue,
-				files: [{ id: 'new', name: 'new.jpg', alt: '' }],
+				files: [NEW_FILE],
 			})
 			render(<TravellerRegistrationForm onSubmit={mockOnSubmit} />)
 			submit()
@@ -977,10 +1171,11 @@ describe('<TravellerRegistrationForm />', () => {
 		it('puts the optional group in the Trip details card and passes picks to the hook', () => {
 			render(<TravellerRegistrationForm onSubmit={mockOnSubmit} />)
 
-			const group = within(screen.getByTestId('trip-details')).getByRole(
-				TRIP_TAGS.GROUP.id,
-				{ name: /More about you and your trip/ },
-			)
+			const group = within(
+				screen.getByTestId(FORM_SELECTORS.TRIP_DETAILS),
+			).getByRole(TRIP_TAGS.GROUP.id, {
+				name: new RegExp(TRIP_TAGS_CONFIG.GROUP_LEGEND),
+			})
 			fireEvent.click(
 				within(group).getByRole('radio', {
 					name: TRIP_TAGS.SOLO.label,
@@ -989,7 +1184,74 @@ describe('<TravellerRegistrationForm />', () => {
 
 			expect(
 				mockHookReturnValue.handleTripTagsChange,
-			).toHaveBeenCalledWith('whoWith', TRIP_TAGS.SOLO.id)
+			).toHaveBeenCalledWith(TRIP_TAG_FIELDS.WHO_WITH, TRIP_TAGS.SOLO.id)
+		})
+	})
+
+	describe('Home country and languages', () => {
+		const moreButton = () =>
+			screen.getByRole('button', {
+				name: (name) =>
+					[
+						TRIP_TAGS_CONFIG.MORE_DETAILS,
+						TRIP_TAGS_CONFIG.FEWER_DETAILS,
+					].includes(name),
+			})
+
+		it('sits in the folded part of the group, closed on Register, and passes picks to the hook', () => {
+			render(<TravellerRegistrationForm onSubmit={mockOnSubmit} />)
+			expect(moreButton()).toHaveAttribute('aria-expanded', 'false')
+
+			fireEvent.click(moreButton())
+			const languages = screen.getByRole('combobox', {
+				name: TRAVELLER_PROFILE_CONFIG.LANGUAGES_LABEL,
+			})
+			fireEvent.change(languages, { target: { value: 'Spa' } })
+			fireEvent.click(screen.getByRole('option', { name: 'Spanish' }))
+
+			expect(
+				mockHookReturnValue.handleProfileChange,
+			).toHaveBeenCalledWith(TRAVELLER_PROFILE_FIELDS.LANGUAGES, ['es'])
+		})
+
+		it('starts open on Edit when the trip has a home country or languages', () => {
+			useTravellerRegistration.mockReturnValue({
+				...mockHookReturnValue,
+				profileValues: MOCK_TRAVELLER_PROFILE,
+			})
+			render(
+				<TravellerRegistrationForm
+					onSubmit={mockOnSubmit}
+					initialTraveller={{
+						...TRAVELLER,
+						...MOCK_TRAVELLER_PROFILE,
+					}}
+				/>,
+			)
+
+			expect(moreButton()).toHaveAttribute('aria-expanded', 'true')
+			expect(
+				screen.getByTestId(TRAVELLER_PROFILE_GROUP.COUNTRY_PILL),
+			).toBeVisible()
+		})
+
+		it('reports a picked home country as a change', () => {
+			const onDirtyChange = vi.fn()
+			useTravellerRegistration.mockReturnValue({
+				...mockHookReturnValue,
+				profileValues: {
+					homeCountry: MOCK_TRAVELLER_PROFILE.homeCountry,
+					languages: [],
+				},
+			})
+			render(
+				<TravellerRegistrationForm
+					onSubmit={mockOnSubmit}
+					onDirtyChange={onDirtyChange}
+				/>,
+			)
+
+			expect(onDirtyChange.mock.lastCall[0]).toBe(true)
 		})
 	})
 
@@ -1014,7 +1276,7 @@ describe('<TravellerRegistrationForm />', () => {
 			expect(lastDirty(onDirtyChange)).toBe(false)
 
 			useTravellerRegistration.mockReturnValue(
-				withField('firstName', 'Amara'),
+				withField(FIELDS.FIRST_NAME, TRAVELLER.firstName),
 			)
 			rerender(
 				<TravellerRegistrationForm
@@ -1025,7 +1287,7 @@ describe('<TravellerRegistrationForm />', () => {
 			expect(lastDirty(onDirtyChange)).toBe(true)
 
 			useTravellerRegistration.mockReturnValue(
-				withField('title', 'A week in Lisbon'),
+				withField(FIELDS.TITLE, 'A week in Lisbon'),
 			)
 			rerender(
 				<TravellerRegistrationForm
@@ -1037,7 +1299,7 @@ describe('<TravellerRegistrationForm />', () => {
 
 			useTravellerRegistration.mockReturnValue({
 				...mockHookReturnValue,
-				files: [{ id: 'new', name: 'new.jpg', alt: '' }],
+				files: [NEW_FILE],
 			})
 			rerender(
 				<TravellerRegistrationForm
@@ -1071,14 +1333,15 @@ describe('<TravellerRegistrationForm />', () => {
 		it('compares an edited trip with the saved one, photos and cities included', () => {
 			const city = MOCK_CITIES.TOKYO
 			const saved = {
-				firstName: 'Amara',
+				firstName: TRAVELLER.firstName,
 				cities: [city],
-				files: ['https://img/0.jpg', 'https://img/1.jpg'],
+				files: [photoUrl(0), photoUrl(1)],
 			}
 			useTravellerRegistration.mockReturnValue({
-				...withField('firstName', 'Amara'),
+				...withField(FIELDS.FIRST_NAME, TRAVELLER.firstName),
 				formData: {
-					...withField('firstName', 'Amara').formData,
+					...withField(FIELDS.FIRST_NAME, TRAVELLER.firstName)
+						.formData,
 					cities: { value: [city], message: '', isValid: true },
 				},
 			})
@@ -1107,16 +1370,16 @@ describe('<TravellerRegistrationForm />', () => {
 
 		it('counts a removed city as a change', () => {
 			useTravellerRegistration.mockReturnValue(
-				withField('firstName', 'Amara'),
+				withField(FIELDS.FIRST_NAME, TRAVELLER.firstName),
 			)
 			const onDirtyChange = vi.fn()
 			render(
 				<TravellerRegistrationForm
 					onSubmit={mockOnSubmit}
 					initialTraveller={{
-						firstName: 'Amara',
+						firstName: TRAVELLER.firstName,
 						cities: [MOCK_CITIES.TOKYO],
-						files: ['https://img/0.jpg'],
+						files: [photoUrl(0)],
 					}}
 					onDirtyChange={onDirtyChange}
 				/>,

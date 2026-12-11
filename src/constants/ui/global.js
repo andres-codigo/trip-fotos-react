@@ -16,8 +16,15 @@ export const GLOBAL = Object.freeze({
 		APPLIED: (address) => `Email changed to ${address}`,
 	}),
 
+	// HEADER
+	SITE_HEADER_LABEL: 'Site header',
+	HOME_LINK_LABEL: 'Trip Fotos Home',
+
 	// DIALOG
 	ERROR_DIALOG_TITLE: 'An error occurred',
+	CLOSE_LABEL: 'Close',
+	CLOSE_MESSAGE_LABEL: 'Close message',
+	DISMISS_LABEL: 'Dismiss',
 
 	// IMAGE UPLOAD
 	REMOVE_FILE_LABEL: (name) => `Remove ${name}`,
@@ -30,13 +37,19 @@ export const GLOBAL = Object.freeze({
 	}),
 	FILE_LIST_LABEL: 'Selected files',
 	PHOTO_ALT: Object.freeze({
-		LABEL: 'Description of this photo (optional)',
-		// The tile shows "Description (optional)"; the hidden words keep the accessible name in the same order (WCAG 2.5.3)
-		LABEL_FOR: (position) => `Description of photo ${position} (optional)`,
+		LABEL: 'Description',
+		// The tile shows "Description"; the hidden words keep the accessible name in the same order (WCAG 2.5.3)
+		LABEL_FOR: (position) => `Description of photo ${position}`,
 		LABEL_FOR_VISIBLE: 'Description',
 		LABEL_FOR_HIDDEN: (position) => ` of photo ${position}`,
-		LABEL_FOR_OPTIONAL: ' (optional)',
 		HELP: 'For people who can’t see it, e.g. Charles Bridge at sunrise.',
+	}),
+
+	PHOTO_CITY: Object.freeze({
+		LABEL: 'City',
+		LABEL_FOR_VISIBLE: 'City',
+		LABEL_FOR_HIDDEN: (position) => ` of photo ${position}`,
+		PLACEHOLDER: 'Choose a city',
 	}),
 
 	// CITY SEARCH
@@ -54,6 +67,18 @@ export const GLOBAL = Object.freeze({
 
 	// IMAGE
 	IMAGE_UNAVAILABLE: 'Photo unavailable',
+	IMAGE_UNAVAILABLE_LABEL: (alt) => `${alt} is unavailable`,
+	IMAGE_ALT: (name) => `${name}'s photo`,
+	IMAGE_ALT_NUMBERED: (name, position) => `${name}'s photo ${position}`,
+	IMAGE_VIEW_LABEL: (name, description) =>
+		description
+			? `View ${name}'s photo: ${description}`
+			: `View ${name}'s photo`,
+	IMAGE_GALLERY: Object.freeze({
+		THUMBNAILS_LABEL: 'Photos',
+		PREVIOUS_PHOTO: 'Previous photo',
+		NEXT_PHOTO: 'Next photo',
+	}),
 	// Shortest side of each thumbnail made on upload, so a square tile is filled at 1x and 2x+ screens
 	IMAGE_THUMBNAIL_WIDTHS: Object.freeze([320, 640]),
 	// Tiles are 48% of the list on phones and 32% above that, in a page card capped at 40rem
@@ -104,9 +129,14 @@ export const GLOBAL = Object.freeze({
 
 	// BREAKPOINTS
 	BREAKPOINT: {
+		// Photo grids go two to a row at this width and below (the max-width:480px classes in LAYOUT_CLASSES and TravellerDetail)
+		PHOTOS_TWO_UP: 480,
+		// The sm token in tailwind.css
+		SMALL: 640,
+		// The md token, and the mobile variant: the mobile layout includes 768px itself
 		MOBILE: 768,
+		// The lg token, where the desktop layout starts
 		TABLET: 1024,
-		DESKTOP: 1200,
 	},
 
 	// CLASSES

@@ -1,7 +1,16 @@
 import { renderHook, act } from '@testing-library/react'
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
 
-import { MOCK_CITIES, MOCK_TRAVELLERS, MOCK_TRIP_TAGS } from '@/constants/test'
+import {
+	MOCK_CITIES,
+	MOCK_TRAVELLER_PROFILE,
+	MOCK_TRAVELLERS,
+	MOCK_TRIP_TAGS,
+	MOCK_LEGACY_CITIES,
+	MOCK_PEOPLE,
+	MOCK_TRIP_DATES,
+	MOCK_TRIP_TEXT,
+} from '@/constants/test'
 import { TRIP_LIMITS, VALIDATION_MESSAGES } from '@/constants/validation'
 
 import useTravellerRegistration from '@/components/forms/traveller-registration/hooks/useTravellerRegistration'
@@ -26,19 +35,27 @@ describe('useTravellerRegistration', () => {
 		const city = MOCK_CITIES.TOKYO
 		const { result } = renderHook(() =>
 			useTravellerRegistration({
-				firstName: 'Amara',
-				lastName: 'Okafor',
+				firstName: MOCK_PEOPLE.AMARA.FIRST_NAME,
+				lastName: MOCK_PEOPLE.AMARA.LAST_NAME,
 				title: 'Cherry blossom week',
 				tripDescription: 'Cherry blossom season.',
-				tripStart: '2025-03-12',
-				tripEnd: '2025-03-19',
-				cities: [city, 'prague'],
+				tripStart: MOCK_TRIP_DATES.START,
+				tripEnd: MOCK_TRIP_DATES.END,
+				cities: [city, MOCK_LEGACY_CITIES.PRAGUE.id],
 			}),
 		)
 
 		expect(result.current.formData).toEqual({
-			firstName: { value: 'Amara', message: '', isValid: true },
-			lastName: { value: 'Okafor', message: '', isValid: true },
+			firstName: {
+				value: MOCK_PEOPLE.AMARA.FIRST_NAME,
+				message: '',
+				isValid: true,
+			},
+			lastName: {
+				value: MOCK_PEOPLE.AMARA.LAST_NAME,
+				message: '',
+				isValid: true,
+			},
 			title: {
 				value: 'Cherry blossom week',
 				message: '',
@@ -49,15 +66,26 @@ describe('useTravellerRegistration', () => {
 				message: '',
 				isValid: true,
 			},
-			tripStart: { value: '2025-03-12', message: '', isValid: true },
-			tripEnd: { value: '2025-03-19', message: '', isValid: true },
-			cities: { value: [city, 'prague'], message: '', isValid: true },
+			tripStart: {
+				value: MOCK_TRIP_DATES.START,
+				message: '',
+				isValid: true,
+			},
+			tripEnd: { value: MOCK_TRIP_DATES.END, message: '', isValid: true },
+			cities: {
+				value: [city, MOCK_LEGACY_CITIES.PRAGUE.id],
+				message: '',
+				isValid: true,
+			},
 		})
 	})
 
 	it('leaves the trip dates empty for an older traveller who has none', () => {
 		const { result } = renderHook(() =>
-			useTravellerRegistration({ firstName: 'Kofi', cities: ['prague'] }),
+			useTravellerRegistration({
+				firstName: MOCK_PEOPLE.KOFI.FIRST_NAME,
+				cities: [MOCK_LEGACY_CITIES.PRAGUE.id],
+			}),
 		)
 
 		expect(result.current.formData.tripStart.value).toBe('')
@@ -294,6 +322,8 @@ describe('useTravellerRegistration', () => {
 			whoWith: null,
 			tripKinds: [],
 			budget: null,
+			homeCountry: null,
+			languages: [],
 			files: [],
 		})
 
@@ -427,6 +457,53 @@ describe('useTravellerRegistration', () => {
 		})
 	})
 
+	describe('Home country and languages', () => {
+		it('starts from the trip being edited, or empty', () => {
+			const { result: edited } = renderHook(() =>
+				useTravellerRegistration({ ...MOCK_TRAVELLER_PROFILE }),
+			)
+			const { result: blank } = renderHook(() =>
+				useTravellerRegistration(),
+			)
+
+			expect(edited.current.profileValues).toEqual(MOCK_TRAVELLER_PROFILE)
+			expect(blank.current.profileValues).toEqual({
+				homeCountry: null,
+				languages: [],
+			})
+		})
+
+		it('submits what was picked', () => {
+			const { result } = renderHook(() =>
+				useTravellerRegistration({
+					...MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE,
+					cities: [MOCK_CITIES.TOKYO],
+				}),
+			)
+			const onSuccess = vi.fn()
+
+			act(() => {
+				result.current.handleProfileChange(
+					'homeCountry',
+					MOCK_TRAVELLER_PROFILE.homeCountry,
+				)
+				result.current.handleProfileChange(
+					'languages',
+					MOCK_TRAVELLER_PROFILE.languages,
+				)
+			})
+			act(() => {
+				result.current.submitHandler(onSuccess)({
+					preventDefault: vi.fn(),
+				})
+			})
+
+			expect(onSuccess).toHaveBeenCalledWith(
+				expect.objectContaining(MOCK_TRAVELLER_PROFILE),
+			)
+		})
+	})
+
 	it('submits the files reported by the uploader', () => {
 		const { result } = renderHook(() => useTravellerRegistration())
 		const files = [{ id: 'a', name: 'a.png', file: {} }]
@@ -434,19 +511,19 @@ describe('useTravellerRegistration', () => {
 
 		act(() => {
 			result.current.handleInputChange({
-				target: { id: 'firstName', value: 'Ada' },
+				target: { id: 'firstName', value: MOCK_PEOPLE.ADA.FIRST_NAME },
 			})
 			result.current.handleInputChange({
-				target: { id: 'lastName', value: 'Lovelace' },
+				target: { id: 'lastName', value: MOCK_PEOPLE.ADA.LAST_NAME },
 			})
 			result.current.handleInputChange({
-				target: { id: 'title', value: 'Engines of Turin' },
+				target: { id: 'title', value: MOCK_TRIP_TEXT.TITLE },
 			})
 			result.current.handleInputChange({
 				target: { id: 'tripDescription', value: 'Hi' },
 			})
 			result.current.handleInputChange({
-				target: { id: 'tripStart', value: '2025-03-12' },
+				target: { id: 'tripStart', value: MOCK_TRIP_DATES.START },
 			})
 			result.current.handleInputChange({
 				target: { id: 'tripEnd', value: '2025-03-14' },
@@ -498,8 +575,8 @@ describe('useTravellerRegistration', () => {
 		it('flags an end date before the start date on the end date', () => {
 			const { result } = renderHook(() => useTravellerRegistration())
 
-			change(result, 'tripStart', '2025-03-19')
-			change(result, 'tripEnd', '2025-03-12')
+			change(result, 'tripStart', MOCK_TRIP_DATES.END)
+			change(result, 'tripEnd', MOCK_TRIP_DATES.START)
 
 			expect(result.current.formData.tripStart.isValid).toBe(true)
 			expect(result.current.formData.tripEnd.message).toBe(
@@ -510,8 +587,8 @@ describe('useTravellerRegistration', () => {
 		it('rechecks the end date when the start date changes', () => {
 			const { result } = renderHook(() => useTravellerRegistration())
 
-			change(result, 'tripStart', '2025-03-19')
-			change(result, 'tripEnd', '2025-03-12')
+			change(result, 'tripStart', MOCK_TRIP_DATES.END)
+			change(result, 'tripEnd', MOCK_TRIP_DATES.START)
 			change(result, 'tripStart', '2025-03-10')
 
 			expect(result.current.formData.tripEnd.isValid).toBe(true)
@@ -559,23 +636,27 @@ describe('useTravellerRegistration', () => {
 			it('never overwrites an end date the traveller set', () => {
 				const { result } = renderHook(() => useTravellerRegistration())
 
-				pick(result, 'tripEnd', '2025-03-19')
+				pick(result, 'tripEnd', MOCK_TRIP_DATES.END)
 				pick(result, 'tripStart', '2025-03-10')
 
-				expect(result.current.formData.tripEnd.value).toBe('2025-03-19')
+				expect(result.current.formData.tripEnd.value).toBe(
+					MOCK_TRIP_DATES.END,
+				)
 			})
 
 			it('never overwrites the saved end date of a trip being edited', () => {
 				const { result } = renderHook(() =>
 					useTravellerRegistration({
-						tripStart: '2025-03-12',
-						tripEnd: '2025-03-19',
+						tripStart: MOCK_TRIP_DATES.START,
+						tripEnd: MOCK_TRIP_DATES.END,
 					}),
 				)
 
 				pick(result, 'tripStart', '2025-03-10')
 
-				expect(result.current.formData.tripEnd.value).toBe('2025-03-19')
+				expect(result.current.formData.tripEnd.value).toBe(
+					MOCK_TRIP_DATES.END,
+				)
 			})
 
 			it('leaves the end date alone when the start date is cleared', () => {

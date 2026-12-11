@@ -1,10 +1,11 @@
 import { MemoryRouter } from 'react-router-dom'
 
-import { ACCOUNT_MENU_SELECTORS } from '@/constants/test'
+import { ACCOUNT_MENU_SELECTORS, MOCK_PEOPLE } from '@/constants/test'
 
 import AccountMenu from '@/components/layout/main-nav/account-menu/AccountMenu'
+import { VIEWPORTS } from '@/constants/config'
 
-const NAME = 'Ada Lovelace'
+const NAME = MOCK_PEOPLE.ADA.FULL_NAME
 
 const mountMenu = (props = {}) =>
 	cy.mount(
@@ -12,7 +13,7 @@ const mountMenu = (props = {}) =>
 			<div className="flex justify-end bg-header p-4">
 				<AccountMenu
 					name={NAME}
-					email="ada@example.com"
+					email={MOCK_PEOPLE.ADA.EMAIL}
 					onLogOut={cy.stub().as('onLogOut')}
 					{...props}
 				/>
@@ -42,7 +43,7 @@ describe('<AccountMenu />', () => {
 	describe('Rendering tests', () => {
 		describe('Mobile (390px)', () => {
 			beforeEach(() => {
-				cy.viewport(390, 844)
+				cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 			})
 
 			it('shows a 44px borderless icon button with the initials only', () => {
@@ -60,7 +61,7 @@ describe('<AccountMenu />', () => {
 						expect(rect.height).to.be.closeTo(44, 0.5)
 					})
 				cy.get(ACCOUNT_MENU_SELECTORS.BUTTON)
-					.contains('span', 'Ada')
+					.contains('span', MOCK_PEOPLE.ADA.FIRST_NAME)
 					.should('not.be.visible')
 			})
 
@@ -75,7 +76,7 @@ describe('<AccountMenu />', () => {
 
 		describe('Desktop (1280px)', () => {
 			beforeEach(() => {
-				cy.viewport(1280, 800)
+				cy.viewport(VIEWPORTS.DESKTOP.WIDTH, VIEWPORTS.DESKTOP.HEIGHT)
 			})
 
 			it('shows a bordered pill with the initials, first name and chevron', () => {
@@ -86,7 +87,7 @@ describe('<AccountMenu />', () => {
 					.should('be.visible')
 				assertInitials('AL')
 				cy.get(ACCOUNT_MENU_SELECTORS.BUTTON)
-					.should('contain', 'Ada')
+					.should('contain', MOCK_PEOPLE.ADA.FIRST_NAME)
 					.and('have.css', 'border-top-width', '1px')
 					.and(($button) => {
 						expect(
@@ -122,7 +123,7 @@ describe('<AccountMenu />', () => {
 
 	describe('Behaviour tests', () => {
 		beforeEach(() => {
-			cy.viewport(1280, 800)
+			cy.viewport(VIEWPORTS.DESKTOP.WIDTH, VIEWPORTS.DESKTOP.HEIGHT)
 		})
 
 		it('draws the focus ring inside the button', () => {

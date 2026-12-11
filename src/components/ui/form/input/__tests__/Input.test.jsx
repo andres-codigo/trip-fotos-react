@@ -3,40 +3,50 @@ import { describe, it, expect, vi } from 'vitest'
 
 import Input from '@/components/ui/form/input/Input'
 
+const VALUE = 'abc'
+const FULL_ID = 'full-input'
+const FULL_LABEL = 'Full Label'
+const EMAIL_ERROR = 'Invalid email'
+const PASSWORD_ID = 'pw'
+const PASSWORD_LABEL = 'Password'
+const HELP_TEXT = 'At least 6 characters.'
+const PASSWORD_ERROR = 'Enter your password.'
+
 describe('<Input />', () => {
 	describe('Rendering tests', () => {
 		it('renders with minimal required props', () => {
 			render(
 				<Input
 					id="test-input"
-					value="abc"
+					value={VALUE}
 					onChange={() => {}}
 				/>,
 			)
 			const input = screen.getByRole('textbox')
 			expect(input).toBeInTheDocument()
-			expect(input).toHaveValue('abc')
+			expect(input).toHaveValue(VALUE)
 		})
 
 		it('renders with all props', () => {
 			render(
 				<Input
-					id="full-input"
-					label="Full Label"
+					id={FULL_ID}
+					label={FULL_LABEL}
 					type="email"
 					value="test@example.com"
 					onChange={() => {}}
 					onBlur={() => {}}
 					isValid={false}
-					message="Invalid email"
+					message={EMAIL_ERROR}
 					disabled={true}
 					required={true}
 					showRequiredMark={true}
-					data-cy-error="cy-error"
 				/>,
 			)
-			const input = screen.getByRole('textbox', { name: /Full Label/ })
-			expect(input).toHaveAttribute('id', 'full-input')
+			const input = screen.getByRole('textbox', {
+				name: new RegExp(FULL_LABEL),
+			})
+			expect(input).toHaveAttribute('id', FULL_ID)
 			expect(input).toHaveAttribute('type', 'email')
 			expect(input).toBeDisabled()
 			expect(input).toBeRequired()
@@ -46,9 +56,9 @@ describe('<Input />', () => {
 				'aria-describedby',
 				'full-input-error',
 			)
-			expect(screen.getByText('Full Label')).toBeInTheDocument()
+			expect(screen.getByText(FULL_LABEL)).toBeInTheDocument()
 			expect(screen.getByText('*')).toBeInTheDocument()
-			expect(screen.getByText('Invalid email')).toBeInTheDocument()
+			expect(screen.getByText(EMAIL_ERROR)).toBeInTheDocument()
 		})
 
 		it('does not render label if not provided', () => {
@@ -97,18 +107,19 @@ describe('<Input />', () => {
 		it('reads the helper text before the error, and hides the asterisk from screen readers', () => {
 			render(
 				<Input
-					id="pw"
-					label="Password"
+					id={PASSWORD_ID}
+					label={PASSWORD_LABEL}
 					value=""
 					onChange={() => {}}
-					helpText="At least 6 characters."
+					helpText={HELP_TEXT}
 					isValid={false}
-					message="Enter your password."
+					message={PASSWORD_ERROR}
 					required
 				/>,
 			)
-			const input = screen.getByLabelText(/^Password/, {
+			const input = screen.getByLabelText(PASSWORD_LABEL, {
 				selector: 'input',
+				exact: false,
 			})
 
 			expect(input).toHaveAttribute(
@@ -121,21 +132,25 @@ describe('<Input />', () => {
 		it('puts the error under the label and helper text, before the field, with a hidden "!" icon', () => {
 			render(
 				<Input
-					id="pw"
-					label="Password"
+					id={PASSWORD_ID}
+					label={PASSWORD_LABEL}
 					type="password"
 					value=""
 					onChange={() => {}}
-					helpText="At least 6 characters."
+					helpText={HELP_TEXT}
 					isValid={false}
-					message="Enter your password."
+					message={PASSWORD_ERROR}
 				/>,
 			)
-			const label = screen.getByText(/^Password/, { selector: 'label' })
-			const help = screen.getByText('At least 6 characters.')
+			const label = screen.getByText(PASSWORD_LABEL, {
+				selector: 'label',
+				exact: false,
+			})
+			const help = screen.getByText(HELP_TEXT)
 			const error = screen.getByRole('alert')
-			const input = screen.getByLabelText(/^Password/, {
+			const input = screen.getByLabelText(PASSWORD_LABEL, {
 				selector: 'input',
+				exact: false,
 			})
 
 			const follows = (a, b) =>
@@ -153,15 +168,16 @@ describe('<Input />', () => {
 		it('shows and hides a password, naming the button after what it does', () => {
 			render(
 				<Input
-					id="pw"
-					label="Password"
+					id={PASSWORD_ID}
+					label={PASSWORD_LABEL}
 					type="password"
 					value="secret12"
 					onChange={() => {}}
 				/>,
 			)
-			const input = screen.getByLabelText(/^Password/, {
+			const input = screen.getByLabelText(PASSWORD_LABEL, {
 				selector: 'input',
+				exact: false,
 			})
 			expect(input).toHaveAttribute('type', 'password')
 

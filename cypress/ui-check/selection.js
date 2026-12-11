@@ -1,4 +1,6 @@
-export const DEFAULT_WIDTHS = [390, 1280]
+import { VIEWPORTS } from '../../src/constants/config/viewports.js'
+
+export const DEFAULT_WIDTHS = [VIEWPORTS.PHONE.WIDTH, VIEWPORTS.DESKTOP.WIDTH]
 
 // UI_CHECK_ONLY: comma-separated parts of capture ids or titles, case-insensitive; empty runs every capture
 export const parseOnly = (only) =>

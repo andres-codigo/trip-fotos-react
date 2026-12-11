@@ -3,12 +3,15 @@ import { act, render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { Provider } from 'react-redux'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import configureTestStore from '@/testUtils/configureTestStore'
+import { okJson } from '@/testUtils/fetchResponses'
 
+import { MOCK_PEOPLE } from '@/constants/test'
 import {
 	ACCOUNT_SETTINGS_CONFIG,
 	CHANGE_EMAIL_CONFIG,
 	CHANGE_PASSWORD_CONFIG,
 	VERIFIED_CHIP_CONFIG,
+	VERIFY_EMAIL_CONFIG,
 	VERIFY_EMAIL_PROMPT_CONFIG,
 } from '@/constants/auth'
 import { ERROR_MESSAGES } from '@/constants/errors'
@@ -82,7 +85,7 @@ vi.mock('@/store/slices/authenticationSlice', async (importOriginal) => {
 	}
 })
 
-const EMAIL = 'ada@example.com'
+const EMAIL = MOCK_PEOPLE.ADA.EMAIL
 const CURRENT = 'old-secret'
 const NEW = 'new-secret'
 const NEW_EMAIL = 'ada.new@example.org'
@@ -372,12 +375,16 @@ describe('Account', () => {
 			fillAndSend()
 
 			fireEvent.click(
-				await screen.findByRole('button', { name: /send it again/ }),
+				await screen.findByRole('button', {
+					name: VERIFY_EMAIL_CONFIG.SEND_AGAIN,
+				}),
 			)
 
 			await waitFor(() =>
 				expect(
-					screen.queryByRole('button', { name: /send it again/ }),
+					screen.queryByRole('button', {
+						name: VERIFY_EMAIL_CONFIG.SEND_AGAIN,
+					}),
 				).not.toBeInTheDocument(),
 			)
 			expect(thunks.resendChange).toHaveBeenCalledWith(NEW_EMAIL)
@@ -394,7 +401,9 @@ describe('Account', () => {
 			fillAndSend()
 
 			fireEvent.click(
-				await screen.findByRole('button', { name: /send it again/ }),
+				await screen.findByRole('button', {
+					name: VERIFY_EMAIL_CONFIG.SEND_AGAIN,
+				}),
 			)
 
 			expect(
@@ -413,7 +422,9 @@ describe('Account', () => {
 			fillAndSend()
 
 			fireEvent.click(
-				await screen.findByRole('button', { name: /send it again/ }),
+				await screen.findByRole('button', {
+					name: VERIFY_EMAIL_CONFIG.SEND_AGAIN,
+				}),
 			)
 
 			expect(
@@ -436,6 +447,12 @@ describe('Account', () => {
 			const { state } = useLocation()
 			return <p>{`Travellers: ${state?.alertMessage}`}</p>
 		}
+
+		// Only the trip read carries photos: an inbox read answered with them would list a conversation with no other member
+		const answerTripWith = (files) =>
+			vi.fn(async (url) =>
+				okJson(String(url).includes('/travellers/') ? { files } : null),
+			)
 
 		const renderWithRoutes = ({ isTraveller = false } = {}) => {
 			const reducer = {
@@ -500,10 +517,7 @@ describe('Account', () => {
 		])(
 			'opens the dialog with only what a traveller %s holds',
 			(isTraveller, listed) => {
-				globalThis.fetch = vi.fn(async () => ({
-					ok: true,
-					json: async () => ({ files: ['a', 'b'] }),
-				}))
+				globalThis.fetch = answerTripWith(['a', 'b'])
 				renderWithRoutes({ isTraveller })
 
 				fireEvent.click(
@@ -517,10 +531,7 @@ describe('Account', () => {
 		)
 
 		it('counts the photos when the trip check lands after the dialog opens', async () => {
-			globalThis.fetch = vi.fn(async () => ({
-				ok: true,
-				json: async () => ({ files: ['a', 'b'] }),
-			}))
+			globalThis.fetch = answerTripWith(['a', 'b'])
 			const store = renderWithRoutes()
 
 			fireEvent.click(

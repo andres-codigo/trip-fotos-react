@@ -4,14 +4,17 @@ import { Provider } from 'react-redux'
 import { BrowserRouter } from 'react-router-dom'
 import configureTestStore from '@/testUtils/configureTestStore'
 
+import { MOCK_USER } from '@/constants/test'
 import { AUTH_FORM_CONFIG } from '@/constants/auth'
-import { PATHS } from '@/constants/ui'
+import { GLOBAL, NAVIGATION, PATHS } from '@/constants/ui'
 
 import Header from '@/components/layout/header/Header'
 
 vi.mock('@/components/layout/main-nav/MainNav', () => ({
 	default: ({ isLoggedIn }) =>
-		isLoggedIn ? <nav aria-label="Main">places</nav> : null,
+		isLoggedIn ? (
+			<nav aria-label={NAVIGATION.MAIN_LABEL}>places</nav>
+		) : null,
 }))
 
 const createMockStore = (
@@ -51,7 +54,7 @@ describe('<Header />', () => {
 			falsyValues.forEach((falsyValue) => {
 				const { unmount } = renderWithProviders(falsyValue)
 				const link = screen.getByRole('link', {
-					name: 'Trip Fotos Home',
+					name: GLOBAL.HOME_LINK_LABEL,
 				})
 				expect(link).toHaveAttribute('href', PATHS.TRAVELLERS)
 				unmount()
@@ -62,7 +65,9 @@ describe('<Header />', () => {
 			renderWithProviders(null)
 
 			expect(
-				screen.getByRole('link', { name: 'Log in' }),
+				screen.getByRole('link', {
+					name: AUTH_FORM_CONFIG.LOGIN_TITLE,
+				}),
 			).toHaveAttribute('href', PATHS.AUTHENTICATION)
 		})
 
@@ -81,7 +86,9 @@ describe('<Header />', () => {
 				renderWithProviders(null)
 
 				expect(
-					screen.queryByRole('link', { name: 'Log in' }),
+					screen.queryByRole('link', {
+						name: AUTH_FORM_CONFIG.LOGIN_TITLE,
+					}),
 				).not.toBeInTheDocument()
 				expect(
 					screen.queryByRole('link', {
@@ -96,7 +103,9 @@ describe('<Header />', () => {
 			renderWithProviders(null, false, false)
 
 			expect(
-				screen.queryByRole('link', { name: 'Log in' }),
+				screen.queryByRole('link', {
+					name: AUTH_FORM_CONFIG.LOGIN_TITLE,
+				}),
 			).not.toBeInTheDocument()
 			expect(
 				screen.queryByRole('link', { name: AUTH_FORM_CONFIG.SIGN_UP }),
@@ -104,10 +113,12 @@ describe('<Header />', () => {
 		})
 
 		it('hides Log in and Sign up once signed in', () => {
-			renderWithProviders('traveller-uid')
+			renderWithProviders(MOCK_USER.USER_ID)
 
 			expect(
-				screen.queryByRole('link', { name: 'Log in' }),
+				screen.queryByRole('link', {
+					name: AUTH_FORM_CONFIG.LOGIN_TITLE,
+				}),
 			).not.toBeInTheDocument()
 			expect(
 				screen.queryByRole('link', { name: AUTH_FORM_CONFIG.SIGN_UP }),
@@ -115,12 +126,12 @@ describe('<Header />', () => {
 		})
 
 		it('routes to Travellers when signed in', () => {
-			const truthyValues = ['traveller-uid', 'any-string']
+			const truthyValues = [MOCK_USER.USER_ID, 'any-string']
 
 			truthyValues.forEach((truthyValue) => {
 				const { unmount } = renderWithProviders(truthyValue)
 				const link = screen.getByRole('link', {
-					name: 'Trip Fotos Home',
+					name: GLOBAL.HOME_LINK_LABEL,
 				})
 				expect(link).toHaveAttribute('href', PATHS.TRAVELLERS)
 				unmount()
@@ -130,15 +141,15 @@ describe('<Header />', () => {
 
 	it('shows no places while a new account is on Check your inbox', async () => {
 		window.history.pushState({}, '', PATHS.AUTHENTICATION)
-		renderWithProviders('traveller-uid', true)
+		renderWithProviders(MOCK_USER.USER_ID, true)
 
-		await screen.findByRole('link', { name: 'Trip Fotos Home' })
+		await screen.findByRole('link', { name: GLOBAL.HOME_LINK_LABEL })
 		await new Promise((resolve) => setTimeout(resolve, 0))
 		expect(
-			screen.queryByRole('navigation', { name: 'Main' }),
+			screen.queryByRole('navigation', { name: NAVIGATION.MAIN_LABEL }),
 		).not.toBeInTheDocument()
 		expect(
-			screen.queryByRole('link', { name: 'Log in' }),
+			screen.queryByRole('link', { name: AUTH_FORM_CONFIG.LOGIN_TITLE }),
 		).not.toBeInTheDocument()
 		window.history.pushState({}, '', '/')
 	})

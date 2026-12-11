@@ -5,11 +5,15 @@ import BaseImage from '@/components/ui/image/BaseImage'
 const url =
 	'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"></svg>'
 
+const NAME = 'Ada'
+const SLOW_URL = '/slow-photo.svg'
+const HELD_URL = '/held-photo.svg'
+
 const mountImage = (src = url, onOpen = () => {}) =>
 	cy.mount(
 		<ul>
 			<BaseImage
-				title="Ada"
+				title={NAME}
 				url={src}
 				onOpen={onOpen}
 			/>
@@ -18,7 +22,7 @@ const mountImage = (src = url, onOpen = () => {}) =>
 
 describe('<BaseImage />', () => {
 	it('reserves its height before the image loads and keeps it after', () => {
-		cy.intercept('/slow-photo.svg', (req) =>
+		cy.intercept(SLOW_URL, (req) =>
 			req.reply({
 				delay: 1000,
 				headers: { 'content-type': 'image/svg+xml' },
@@ -28,8 +32,8 @@ describe('<BaseImage />', () => {
 		cy.mount(
 			<ul style={{ width: 600 }}>
 				<BaseImage
-					title="Ada"
-					url="/slow-photo.svg"
+					title={NAME}
+					url={SLOW_URL}
 					dimensions={{ width: 200, height: 100 }}
 					onOpen={() => {}}
 				/>
@@ -50,10 +54,8 @@ describe('<BaseImage />', () => {
 
 	// Faded towards the surface card, a loading tile read as a flat dark square
 	it('brightens a loading tile to skeleton-high at mid-pulse, never fading it', () => {
-		cy.intercept('/held-photo.svg', (req) =>
-			req.reply({ delay: 10000, body: '' }),
-		)
-		mountImage('/held-photo.svg')
+		cy.intercept(HELD_URL, (req) => req.reply({ delay: 10000, body: '' }))
+		mountImage(HELD_URL)
 		cy.get(COMMON_SELECTORS.BASE_IMAGE)
 			.should('have.css', 'animation-name', 'tile-pulse')
 			.then(($tile) => {

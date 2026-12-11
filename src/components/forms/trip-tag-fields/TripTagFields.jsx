@@ -60,13 +60,20 @@ const TripTagFields = ({
 	onChange,
 	disabled = false,
 	idPrefix = 'trip-tags',
+	moreFields = null,
+	hasMoreValues = false,
 	className,
 }) => {
-	// Open at first render for a trip saved with a budget, so its pick is in view
-	const [isMoreOpen, setIsMoreOpen] = useState(Boolean(value[BUDGET]))
+	// Open at first render for a trip saved with anything in the fold, so it is in view
+	const [isMoreOpen, setIsMoreOpen] = useState(
+		Boolean(value[BUDGET]) || hasMoreValues,
+	)
 
 	const helpId = `${idPrefix}-help`
 	const moreId = `${idPrefix}-more`
+	const toggleLabel = isMoreOpen
+		? TRIP_TAGS_CONFIG.FEWER_DETAILS
+		: TRIP_TAGS_CONFIG.MORE_DETAILS
 
 	const pickOne = (field) => (id, checked) =>
 		onChange(field, checked ? id : null)
@@ -90,14 +97,12 @@ const TripTagFields = ({
 			)}
 			aria-describedby={helpId}
 			data-cy={TRIP_TAGS_GROUP.ROOT}>
-			{/* "(optional)" leads the help, as beside the legend it wraps at phone widths and the border runs through it */}
 			<legend className="-ml-1.5 px-1.5 text-[1.0625rem] font-bold">
 				{TRIP_TAGS_CONFIG.GROUP_LEGEND}
 			</legend>
 			<p
 				id={helpId}
 				className={cn(helpTextClasses, 'mb-0')}>
-				<span className="block">{TRIP_TAGS_CONFIG.OPTIONAL}</span>{' '}
 				{TRIP_TAGS_CONFIG.GROUP_HELP}
 			</p>
 			<ChoiceGroup
@@ -112,27 +117,45 @@ const TripTagFields = ({
 				onPick={toggleKind}
 				{...groupProps}
 			/>
-			<BaseButton
-				type="button"
-				modeType="outline"
-				className="self-start"
-				aria-expanded={isMoreOpen}
-				aria-controls={moreId}
-				isDisabled={disabled}
-				onClick={() => setIsMoreOpen((open) => !open)}>
-				{isMoreOpen
-					? TRIP_TAGS_CONFIG.FEWER_DETAILS
-					: TRIP_TAGS_CONFIG.MORE_DETAILS}
-			</BaseButton>
+			{/* A text disclosure under a divider, so it reads as opening a section rather than one more chip */}
+			<div className="border-t border-border pt-1">
+				<BaseButton
+					type="button"
+					modeType="text"
+					className="min-h-11 gap-1.5 font-medium text-accent-text underline-offset-4 hover:underline"
+					ariaLabel={toggleLabel}
+					aria-expanded={isMoreOpen}
+					aria-controls={moreId}
+					isDisabled={disabled}
+					onClick={() => setIsMoreOpen((open) => !open)}>
+					{toggleLabel}
+					<svg
+						aria-hidden="true"
+						width="16"
+						height="16"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						strokeWidth="2"
+						strokeLinecap="round"
+						strokeLinejoin="round">
+						<path
+							d={isMoreOpen ? 'm18 15-6-6-6 6' : 'm6 9 6 6 6-6'}
+						/>
+					</svg>
+				</BaseButton>
+			</div>
 			<div
 				id={moreId}
-				hidden={!isMoreOpen}>
+				hidden={!isMoreOpen}
+				className={cn(isMoreOpen && 'flex flex-col gap-4')}>
 				<ChoiceGroup
 					field={BUDGET}
 					selectedIds={value[BUDGET] ? [value[BUDGET]] : []}
 					onPick={pickOne(BUDGET)}
 					{...groupProps}
 				/>
+				{moreFields}
 			</div>
 		</fieldset>
 	)
@@ -147,6 +170,8 @@ TripTagFields.propTypes = {
 	onChange: PropTypes.func.isRequired,
 	disabled: PropTypes.bool,
 	idPrefix: PropTypes.string,
+	moreFields: PropTypes.node,
+	hasMoreValues: PropTypes.bool,
 	className: PropTypes.string,
 }
 

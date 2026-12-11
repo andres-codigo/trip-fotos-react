@@ -18,6 +18,8 @@ import {
 
 import { formatCity, getCityId } from '@/utils/formatCity'
 import { conversationId } from '@/utils/conversationId'
+import { toPhotoCityNames } from '@/utils/tripPhotos'
+import { formatProfileLine } from '@/utils/travellerProfile'
 import { getTripTags } from '@/utils/tripTags'
 
 import { selectUserId } from '@/store/slices/authenticationSlice'
@@ -96,8 +98,11 @@ const TravellerDetail = () => {
 		: TRAVELLER_DETAIL_CONFIG.FALLBACK_TITLE
 	const isOwnRecord = id === userId
 	const canContact = !isOwnRecord && isTraveller
+	// My trip from the nav is a top-level page; from a card or a deep link it still leads back
+	const showBackLink = !(isOwnRecord && locationState?.fromNav)
 	const cities = traveller?.cities ?? []
 	const files = traveller?.files ?? []
+	const photoCities = toPhotoCityNames(files, traveller?.fileCities, cities)
 	const editLink = `${PATHS.TRAVELLERS}/${id}${TRAVELLER_ITEM_CONFIG.EDIT_PATH_SEGMENT}`
 	const addPhotosLink = `${editLink}#${TRAVELLER_ITEM_CONFIG.PHOTOS_ANCHOR}`
 
@@ -147,7 +152,7 @@ const TravellerDetail = () => {
 						/>
 					</div>
 				)}
-				{!isLoading && (
+				{!isLoading && showBackLink && (
 					<div className="mb-2">
 						<BaseButton
 							isLink
@@ -208,9 +213,11 @@ const TravellerDetail = () => {
 								tripStart={traveller.tripStart}
 								tripEnd={traveller.tripEnd}
 								daysInCity={traveller.daysInCity}
+								profileLine={formatProfileLine(traveller)}
 								nameDataCy={TRAVELLER_DETAIL.NAME}
 								titleDataCy={TRAVELLER_DETAIL.TITLE}
 								tripDataCy={TRAVELLER_DETAIL.TRIP}
+								profileDataCy={TRAVELLER_DETAIL.PROFILE_LINE}
 							/>
 							<section data-cy={TRAVELLER_DETAIL.PROFILE}>
 								<p
@@ -337,6 +344,7 @@ const TravellerDetail = () => {
 										dimensions={traveller?.fileDimensions}
 										thumbnails={traveller?.fileThumbnails}
 										alts={traveller?.fileAlts}
+										cities={photoCities}
 										urlParam={
 											TRAVELLER_DETAIL_CONFIG.PHOTO_PARAM
 										}

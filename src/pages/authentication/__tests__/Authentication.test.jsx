@@ -11,15 +11,15 @@ import {
 	VERIFY_EMAIL_CONFIG,
 } from '@/constants/auth'
 
-import { ACCESSIBILITY, GLOBAL } from '@/constants/ui'
+import { ACCESSIBILITY, GLOBAL, PATHS } from '@/constants/ui'
 import {
 	DIALOG,
 	MOCK_KEYS,
 	MOCK_LOGIN_PAYLOAD,
 	TEST_IDS,
+	MOCK_PEOPLE,
 } from '@/constants/test'
 
-import { PATHS } from '@/constants/ui'
 import { VALIDATION_MESSAGES } from '@/constants/validation'
 
 import { validateEmail, validatePassword } from '@/utils/validation'
@@ -189,7 +189,9 @@ describe('<Authentication />', () => {
 		it('sets the document title', () => {
 			renderWithProviders(<Authentication />)
 
-			expect(document.title).toBe(`Log in · ${GLOBAL.SITE_NAME}`)
+			expect(document.title).toBe(
+				`${AUTH_FORM_CONFIG.LOGIN_TITLE} · ${GLOBAL.SITE_NAME}`,
+			)
 		})
 	})
 
@@ -553,33 +555,38 @@ describe('<Authentication />', () => {
 
 	describe('arriving from the public list', () => {
 		const notice = () =>
-			screen.queryByTestId('user-authentication-form-notice')
+			screen.queryByTestId(TEST_IDS.USER_AUTH_FORM.NOTICE)
 		const visit = (search) =>
 			window.history.pushState({}, '', `${PATHS.AUTHENTICATION}${search}`)
 
 		it('names the trip the visitor wanted when it is in the public list', () => {
 			mockState = {
 				travellers: {
-					publicTrips: [{ id: 'amara', firstName: 'Amara' }],
+					publicTrips: [
+						{
+							id: 'amara',
+							firstName: MOCK_PEOPLE.AMARA.FIRST_NAME,
+						},
+					],
 				},
 			}
-			visit(`?redirect=${encodeURIComponent('/travellers/amara')}`)
+			visit(
+				`?redirect=${encodeURIComponent(`${PATHS.TRAVELLERS}/amara`)}`,
+			)
 
 			renderWithProviders(<Authentication />)
 
 			expect(notice()).toHaveTextContent(
-				"Log in or create an account to see Amara's trip.",
+				AUTH_FORM_CONFIG.TRIP_NOTICE(MOCK_PEOPLE.AMARA.FIRST_NAME),
 			)
 		})
 
 		it('says "this trip" for a trip link opened directly', () => {
-			visit(`?redirect=${encodeURIComponent('/travellers/kofi')}`)
+			visit(`?redirect=${encodeURIComponent(`${PATHS.TRAVELLERS}/kofi`)}`)
 
 			renderWithProviders(<Authentication />)
 
-			expect(notice()).toHaveTextContent(
-				'Log in or create an account to see this trip.',
-			)
+			expect(notice()).toHaveTextContent(AUTH_FORM_CONFIG.TRIP_NOTICE())
 		})
 
 		it('shows no notice for any other redirect or none', () => {

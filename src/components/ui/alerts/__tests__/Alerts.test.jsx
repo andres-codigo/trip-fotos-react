@@ -1,10 +1,15 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
+
+import { GLOBAL } from '@/constants/ui'
+
 import Alerts from '@/components/ui/alerts/Alerts'
+
+const MESSAGE = 'Test Alert Message'
 
 describe('Alerts Component', () => {
 	const defaultProps = {
-		message: 'Test Alert Message',
+		message: MESSAGE,
 		onClose: vi.fn(),
 	}
 
@@ -21,9 +26,7 @@ describe('Alerts Component', () => {
 	it('renders the message in an alert', () => {
 		render(<Alerts {...defaultProps} />)
 
-		expect(screen.getByRole('alert')).toHaveTextContent(
-			'Test Alert Message',
-		)
+		expect(screen.getByRole('alert')).toHaveTextContent(MESSAGE)
 	})
 
 	it('takes focus when it shows', () => {
@@ -41,7 +44,7 @@ describe('Alerts Component', () => {
 			</main>,
 		)
 
-		fireEvent.click(screen.getByLabelText('Close message'))
+		fireEvent.click(screen.getByLabelText(GLOBAL.CLOSE_MESSAGE_LABEL))
 		act(() => {
 			fireEvent.animationEnd(screen.getByRole('alert'))
 		})
@@ -52,7 +55,7 @@ describe('Alerts Component', () => {
 	it('starts fade-out on close button click and unmounts after animation ends', () => {
 		render(<Alerts {...defaultProps} />)
 
-		const closeButton = screen.getByLabelText('Close message')
+		const closeButton = screen.getByLabelText(GLOBAL.CLOSE_MESSAGE_LABEL)
 		fireEvent.click(closeButton)
 
 		const alert = screen.getByRole('alert')
@@ -131,7 +134,7 @@ describe('Alerts Component', () => {
 			/>,
 		)
 
-		const closeButton = screen.getByLabelText('Close message')
+		const closeButton = screen.getByLabelText(GLOBAL.CLOSE_MESSAGE_LABEL)
 
 		// Should not throw error and should still unmount after the fade-out animation
 		fireEvent.click(closeButton)

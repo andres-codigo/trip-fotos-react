@@ -3,10 +3,18 @@ import { describe, it, expect, vi } from 'vitest'
 
 import Textarea from '@/components/ui/form/textarea/Textarea'
 
+const ID = 'notes'
+const VALUE = 'hello'
+const LABEL = 'Description'
+const PLACEHOLDER = 'Write here'
+const ERROR = 'Message must not be empty.'
+const ERROR_DATA_CY = 'cy-notes-error'
+const HELP_TEXT = 'A line or two.'
+
 const renderTextarea = (props = {}) =>
 	render(
 		<Textarea
-			id="notes"
+			id={ID}
 			value=""
 			onChange={() => {}}
 			{...props}
@@ -16,11 +24,11 @@ const renderTextarea = (props = {}) =>
 describe('<Textarea />', () => {
 	describe('Rendering tests', () => {
 		it('renders with minimal required props', () => {
-			renderTextarea({ value: 'hello' })
+			renderTextarea({ value: VALUE })
 
 			const textarea = screen.getByRole('textbox')
-			expect(textarea).toHaveValue('hello')
-			expect(textarea).toHaveAttribute('id', 'notes')
+			expect(textarea).toHaveValue(VALUE)
+			expect(textarea).toHaveAttribute('id', ID)
 		})
 
 		it('defaults to three rows and accepts a custom number', () => {
@@ -33,9 +41,9 @@ describe('<Textarea />', () => {
 		})
 
 		it('renders the label tied to the textarea', () => {
-			renderTextarea({ label: 'Description' })
+			renderTextarea({ label: LABEL })
 
-			expect(screen.getByLabelText('Description')).toBe(
+			expect(screen.getByLabelText(LABEL)).toBe(
 				screen.getByRole('textbox'),
 			)
 		})
@@ -51,23 +59,23 @@ describe('<Textarea />', () => {
 			['required', { required: true }],
 			['showRequiredMark', { showRequiredMark: true }],
 		])('shows the required mark when %s is set', (_, props) => {
-			renderTextarea({ label: 'Description', ...props })
+			renderTextarea({ label: LABEL, ...props })
 
 			expect(screen.getByText('*')).toBeInTheDocument()
 		})
 
 		it('hides the required mark by default', () => {
-			renderTextarea({ label: 'Description' })
+			renderTextarea({ label: LABEL })
 
 			expect(screen.queryByText('*')).not.toBeInTheDocument()
 		})
 
 		it('passes other props through', () => {
-			renderTextarea({ placeholder: 'Write here' })
+			renderTextarea({ placeholder: PLACEHOLDER })
 
 			expect(screen.getByRole('textbox')).toHaveAttribute(
 				'placeholder',
-				'Write here',
+				PLACEHOLDER,
 			)
 		})
 	})
@@ -85,8 +93,8 @@ describe('<Textarea />', () => {
 		it('shows the message as an alert and links it when invalid', () => {
 			renderTextarea({
 				isValid: false,
-				message: 'Message must not be empty.',
-				'data-cy-error': 'cy-notes-error',
+				message: ERROR,
+				'data-cy-error': ERROR_DATA_CY,
 			})
 
 			const textarea = screen.getByRole('textbox')
@@ -94,21 +102,22 @@ describe('<Textarea />', () => {
 			expect(textarea).toHaveAttribute('aria-invalid', 'true')
 			expect(textarea).toHaveAttribute('aria-describedby', 'notes-error')
 			expect(alert).toHaveAttribute('id', 'notes-error')
-			expect(alert).toHaveTextContent('Message must not be empty.')
-			expect(alert).toHaveAttribute('data-cy-error', 'cy-notes-error')
+			expect(alert).toHaveTextContent(ERROR)
+			expect(alert).toHaveAttribute('data-cy-error', ERROR_DATA_CY)
 		})
 
 		it('puts the error under the label and helper text, before the textarea, with a hidden "!" icon', () => {
 			renderTextarea({
-				label: 'About your trip',
-				helpText: 'A line or two.',
+				label: LABEL,
+				helpText: HELP_TEXT,
 				isValid: false,
 				message: 'Tell other travellers about your trip.',
 			})
-			const label = screen.getByText(/^About your trip/, {
+			const label = screen.getByText(LABEL, {
 				selector: 'label',
+				exact: false,
 			})
-			const help = screen.getByText('A line or two.')
+			const help = screen.getByText(HELP_TEXT)
 			const error = screen.getByRole('alert')
 			const textarea = screen.getByRole('textbox')
 

@@ -20,6 +20,7 @@ import usePrimaryNavItems from './hooks/usePrimaryNavItems'
 import AccountMenu from './account-menu/AccountMenu'
 import NavMenuButtonLink from './nav-menu/NavMenuButtonLink'
 import NavMenuMessagesLink from './nav-menu/NavMenuMessagesLink'
+import { TEST_IDS } from '@/constants/test'
 
 function MainNav({
 	isLoggedIn,
@@ -64,11 +65,11 @@ function MainNav({
 		<div className="flex h-full items-center gap-2 pr-4 mobile:pr-2">
 			<nav
 				className="h-full mobile:hidden"
-				data-cy="nav-menu-container"
+				data-cy={TEST_IDS.TOP_NAVIGATION.NAV_MENU_CONTAINER}
 				aria-label={NAVIGATION.MAIN_LABEL}>
 				<ul
 					className="m-0 flex h-full list-none items-stretch p-0"
-					data-cy="nav-menu-items-container">
+					data-cy={TEST_IDS.TOP_NAVIGATION.NAV_MENU_ITEMS_CONTAINER}>
 					{navItems.map((item) =>
 						item.key === 'messages' ? (
 							<NavMenuMessagesLink
@@ -76,7 +77,9 @@ function MainNav({
 								to={item.to}
 								isActive={item.isActive}
 								unreadMessages={unreadMessages}
-								data-cy="nav-menu-item-messages"
+								data-cy={TEST_IDS.TOP_NAVIGATION.NAV_MENU_ITEM(
+									'messages',
+								)}
 							/>
 						) : (
 							<li
@@ -84,8 +87,11 @@ function MainNav({
 								className="flex">
 								<NavMenuButtonLink
 									to={item.to}
+									state={item.state}
 									isActive={item.isActive}
-									data-cy={`nav-menu-item-${item.key}`}>
+									data-cy={TEST_IDS.TOP_NAVIGATION.NAV_MENU_ITEM(
+										item.key,
+									)}>
 									{item.label}
 								</NavMenuButtonLink>
 							</li>

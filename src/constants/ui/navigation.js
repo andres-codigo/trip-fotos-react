@@ -3,6 +3,8 @@ export const NAVIGATION = Object.freeze({
 	TRAVELLERS: 'Travellers',
 	MESSAGES: 'Messages',
 	MY_TRIP: 'My trip',
+	// Route state the My trip links set, so the trip page can drop its back link
+	MY_TRIP_STATE: Object.freeze({ fromNav: true }),
 	REGISTER: 'Register',
 	ACCOUNT_LABEL: (name) => (name ? `Account, ${name}` : 'Account'),
 	ACCOUNT_FALLBACK: 'Account',
@@ -12,9 +14,14 @@ export const NAVIGATION = Object.freeze({
 })
 
 export const PAGE_NOT_FOUND_CONFIG = Object.freeze({
+	DOCUMENT_TITLE: 'Page not found',
 	TITLE: 'This page is not available.',
 	TEXT: 'The link may be old, or the trip may have been removed.',
 	TRAVELLERS_LABEL: 'Go to Travellers',
+})
+
+export const PRIVACY_CONFIG = Object.freeze({
+	TITLE: 'Privacy policy',
 })
 
 export const APP_ERROR_CONFIG = Object.freeze({

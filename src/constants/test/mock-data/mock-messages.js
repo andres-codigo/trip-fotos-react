@@ -1,3 +1,6 @@
+import { SENDER_STATUS } from '../../travellers/index.js'
+import { MOCK_OTHER_USER } from './mock-user.js'
+
 const MINUTE = 60 * 1000
 const HOUR = 60 * MINUTE
 
@@ -43,16 +46,22 @@ export const MOCK_THREADS = Object.freeze({
 	}),
 })
 
+// The text of a short message, for the list, thread and note tests
+export const MOCK_MESSAGE_TEXT = 'Hello'
+
+// The email an older message was sent from, before senders needed an account
+export const MOCK_LEGACY_SENDER_EMAIL = 'old.friend@example.com'
+
 // A conversation summary as the list holds it; unread when the other member wrote after it was read
 export const mockConversationSummary = (id, isUnread = false) =>
 	Object.freeze({
 		id,
 		otherId: MOCK_THREADS.OTHER_ID,
-		otherName: 'Jane Smith',
-		otherStatus: 'traveller',
+		otherName: MOCK_OTHER_USER.FULL_NAME,
+		otherStatus: SENDER_STATUS.TRAVELLER,
 		otherPlace: null,
 		lastId: `${id}-last`,
-		lastMessage: 'Hello',
+		lastMessage: MOCK_MESSAGE_TEXT,
 		lastSenderId: MOCK_THREADS.OTHER_ID,
 		lastAt: 2,
 		readAt: isUnread ? null : 3,
