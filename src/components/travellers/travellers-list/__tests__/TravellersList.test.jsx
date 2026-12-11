@@ -50,7 +50,6 @@ vi.mock('@/store/slices/travellersSlice', () => ({
 	selectTravellers: vi.fn(),
 	selectIsTraveller: vi.fn(),
 	selectIsTravellerKnown: vi.fn(),
-	selectLastFetch: vi.fn(),
 }))
 
 vi.mock('@/store/slices/authenticationSlice', () => ({
@@ -163,7 +162,6 @@ describe('<TravellersList />', () => {
 		vi.mocked(authenticationSlice.selectUserName).mockReturnValue(null)
 		vi.mocked(authenticationSlice.selectUserEmail).mockReturnValue(null)
 		vi.mocked(travellersSlice.selectIsTravellerKnown).mockReturnValue(true)
-		vi.mocked(travellersSlice.selectLastFetch).mockReturnValue(1)
 	})
 
 	const setupMocksForHasTravellers = () => {
@@ -477,23 +475,19 @@ describe('<TravellersList />', () => {
 		})
 
 		describe('component lifecycle', () => {
-			it('should load behind the spinner when the cached travellers have not been fetched this page load', async () => {
-				setupMocksForHasTravellers()
-				vi.mocked(travellersSlice.selectLastFetch).mockReturnValue(null)
+			it('should load behind the spinner when there are no saved travellers', async () => {
+				setupMocksForNoTravellers()
 
 				renderTravellersList()
 
 				expect(
 					screen.getByRole(SPINNER.ROLE_STATUS),
 				).toBeInTheDocument()
-				expect(
-					screen.queryByTestId(TEST_IDS.TRAVELLERS_LIST.LIST),
-				).not.toBeInTheDocument()
 
 				await act(async () => {})
 			})
 
-			it('should revalidate cached travellers on mount without showing the spinner', async () => {
+			it('should paint saved travellers at once and revalidate them without the spinner', async () => {
 				setupMocksForHasTravellers()
 
 				let mockDispatch
@@ -505,6 +499,9 @@ describe('<TravellersList />', () => {
 				expect(travellersSlice.loadTravellers).toHaveBeenCalledWith({
 					forceRefresh: false,
 				})
+				expect(
+					screen.getByTestId(TEST_IDS.TRAVELLERS_LIST.LIST),
+				).toBeInTheDocument()
 				expect(
 					screen.queryByRole(SPINNER.ROLE_STATUS),
 				).not.toBeInTheDocument()

@@ -50,20 +50,16 @@ describe('Stale persisted store', () => {
 		performLogin()
 	})
 
-	it('does not show a traveller that is no longer in the database', () => {
+	it('drops a traveller that is no longer in the database once the saved list is revalidated', () => {
+		cy.intercept('GET', '**/travellers.json*').as('travellers')
 		cy.visit(BASE_URL_CYPRESS + PATHS.TRAVELLERS, {
 			onBeforeLoad: seedStalePersistedStore,
 		})
 
-		cy.url().should('include', PATHS.TRAVELLERS)
-		// The cached list must never be shown as current, so it is checked while loading as well as afterwards
-		cy.get(TRAVELLERS_LIST_SELECTORS.LOADING).should('exist')
-		cy.contains(STALE_NAME).should('not.exist')
-
-		cy.get(TRAVELLERS_LIST_SELECTORS.LOADING, {
-			timeout: REQUEST_TIMEOUT,
-		}).should('not.exist')
+		// The saved list paints at once and is revalidated quietly, so the stale card goes when the request returns
+		cy.wait('@travellers', { timeout: REQUEST_TIMEOUT })
 		cy.get(PAGE_SELECTORS.TRAVELLERS_MAIN_CONTAINER).should('exist')
+		cy.get(TRAVELLERS_LIST_SELECTORS.LOADING).should('not.exist')
 		cy.contains(STALE_NAME).should('not.exist')
 	})
 
