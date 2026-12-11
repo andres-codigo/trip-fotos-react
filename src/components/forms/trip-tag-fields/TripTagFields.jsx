@@ -71,6 +71,9 @@ const TripTagFields = ({
 
 	const helpId = `${idPrefix}-help`
 	const moreId = `${idPrefix}-more`
+	const toggleLabel = isMoreOpen
+		? TRIP_TAGS_CONFIG.FEWER_DETAILS
+		: TRIP_TAGS_CONFIG.MORE_DETAILS
 
 	const pickOne = (field) => (id, checked) =>
 		onChange(field, checked ? id : null)
@@ -114,18 +117,34 @@ const TripTagFields = ({
 				onPick={toggleKind}
 				{...groupProps}
 			/>
-			<BaseButton
-				type="button"
-				modeType="outline"
-				className="self-start"
-				aria-expanded={isMoreOpen}
-				aria-controls={moreId}
-				isDisabled={disabled}
-				onClick={() => setIsMoreOpen((open) => !open)}>
-				{isMoreOpen
-					? TRIP_TAGS_CONFIG.FEWER_DETAILS
-					: TRIP_TAGS_CONFIG.MORE_DETAILS}
-			</BaseButton>
+			{/* A text disclosure under a divider, so it reads as opening a section rather than one more chip */}
+			<div className="border-t border-border pt-1">
+				<BaseButton
+					type="button"
+					modeType="text"
+					className="min-h-11 gap-1.5 font-medium text-accent-text underline-offset-4 hover:underline"
+					ariaLabel={toggleLabel}
+					aria-expanded={isMoreOpen}
+					aria-controls={moreId}
+					isDisabled={disabled}
+					onClick={() => setIsMoreOpen((open) => !open)}>
+					{toggleLabel}
+					<svg
+						aria-hidden="true"
+						width="16"
+						height="16"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						strokeWidth="2"
+						strokeLinecap="round"
+						strokeLinejoin="round">
+						<path
+							d={isMoreOpen ? 'm18 15-6-6-6 6' : 'm6 9 6 6 6-6'}
+						/>
+					</svg>
+				</BaseButton>
+			</div>
 			<div
 				id={moreId}
 				hidden={!isMoreOpen}

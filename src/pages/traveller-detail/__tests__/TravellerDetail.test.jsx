@@ -7,7 +7,7 @@ import {
 	within,
 } from '@testing-library/react'
 import { API_ERROR_MESSAGE } from '@/constants/api'
-import { COLUMNS_MEDIA_QUERY, GLOBAL, PATHS } from '@/constants/ui'
+import { COLUMNS_MEDIA_QUERY, GLOBAL, NAVIGATION, PATHS } from '@/constants/ui'
 import { Provider } from 'react-redux'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import configureTestStore from '@/testUtils/configureTestStore'
@@ -464,6 +464,23 @@ describe('<TravellerDetail />', () => {
 			back.compareDocumentPosition(profile) &
 				Node.DOCUMENT_POSITION_FOLLOWING,
 		).toBeTruthy()
+	})
+
+	it.each([
+		['your own trip from My trip', 'abc', NAVIGATION.MY_TRIP_STATE, false],
+		['your own trip from your card', 'abc', null, true],
+		[
+			"someone else's trip with the nav flag",
+			'me',
+			NAVIGATION.MY_TRIP_STATE,
+			true,
+		],
+	])('on %s, shows the back link: %s', async (_, userId, state, shown) => {
+		renderPage({ userId, state })
+		await screen.findByTestId(TRAVELLER_DETAIL.PROFILE)
+		expect(
+			screen.queryByTestId(TRAVELLER_DETAIL.BACK_TO_TRAVELLERS) !== null,
+		).toBe(shown)
 	})
 
 	it('shows no back link while loading', async () => {

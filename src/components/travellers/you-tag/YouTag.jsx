@@ -8,7 +8,7 @@ import { cn } from '@/utils/cn'
 const YouTag = ({ className }) => (
 	<span
 		className={cn(
-			'inline-flex shrink-0 items-center rounded-pill border border-accent-text bg-transparent px-[0.5625rem] py-px text-xs leading-[1.2] font-medium text-accent-text',
+			'inline-flex shrink-0 items-center text-xs leading-[1.2] font-medium text-accent-text',
 			className,
 		)}
 		data-cy={YOU_TAG.ROOT}>

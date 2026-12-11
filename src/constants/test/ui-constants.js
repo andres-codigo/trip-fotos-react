@@ -160,6 +160,7 @@ export const TRAVELLER_ITEM = Object.freeze({
 	TITLE: 'traveller-item-title',
 	TRIP_DESCRIPTION: 'traveller-item-trip-description',
 	TRIP: 'traveller-item-trip',
+	PROFILE_LINE: 'traveller-item-profile-line',
 	BADGES: 'traveller-item-badges',
 	TRIP_TAGS: 'traveller-item-trip-tags',
 	IMAGES_LIST: 'traveller-item-images',

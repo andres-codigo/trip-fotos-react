@@ -13,6 +13,7 @@ const activeClasses =
 const NavMenuButtonLink = ({
 	children,
 	to,
+	state,
 	isActive = false,
 	ariaLabel,
 	className,
@@ -20,6 +21,7 @@ const NavMenuButtonLink = ({
 }) => (
 	<Link
 		to={to}
+		state={state}
 		className={cn(linkClasses, isActive && activeClasses, className)}
 		aria-current={isActive ? 'page' : undefined}
 		onClick={isActive ? scrollToTop : undefined}
@@ -32,6 +34,7 @@ const NavMenuButtonLink = ({
 NavMenuButtonLink.propTypes = {
 	children: PropTypes.node.isRequired,
 	to: PropTypes.string.isRequired,
+	state: PropTypes.object,
 	isActive: PropTypes.bool,
 	ariaLabel: PropTypes.string,
 	className: PropTypes.string,

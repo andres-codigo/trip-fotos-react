@@ -492,6 +492,8 @@ export const updateTravellers = createAsyncThunk(
 				whoWith: responseData[key].whoWith,
 				tripKinds: responseData[key].tripKinds,
 				budget: responseData[key].budget,
+				homeCountry: responseData[key].homeCountry,
+				languages: responseData[key].languages,
 				files: responseData[key].files,
 				fileDimensions: responseData[key].fileDimensions,
 				fileThumbnails: responseData[key].fileThumbnails,

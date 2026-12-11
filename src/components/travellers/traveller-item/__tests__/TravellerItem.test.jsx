@@ -18,6 +18,7 @@ import {
 	MOCK_LEGACY_CITIES,
 	MOCK_PEOPLE,
 	MOCK_SHORT_TRIP_DATES,
+	MOCK_TRAVELLER_PROFILE,
 	MOCK_TRIP_TEXT,
 } from '@/constants/test'
 
@@ -186,6 +187,24 @@ describe('<TravellerItem />', () => {
 				screen.queryByRole('list', {
 					name: TRIP_TAGS_CONFIG.TAGS_LABEL,
 				}),
+			).not.toBeInTheDocument()
+		})
+	})
+
+	describe('Profile line', () => {
+		it('shows where the traveller is from and what they speak', () => {
+			renderItem(MOCK_TRAVELLER_PROFILE)
+
+			expect(
+				screen.getByTestId(TRAVELLER_ITEM.PROFILE_LINE),
+			).toHaveTextContent(/^From Spain · Speaks Spanish, English$/)
+		})
+
+		it('shows no profile line without a home country or languages', () => {
+			renderItem()
+
+			expect(
+				screen.queryByTestId(TRAVELLER_ITEM.PROFILE_LINE),
 			).not.toBeInTheDocument()
 		})
 	})

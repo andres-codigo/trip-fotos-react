@@ -16,15 +16,16 @@ const RemovablePill = ({
 	<li
 		// Important: the global li reset is unlayered, so it beats utilities. The gap clears the focus ring drawn 5px outside the remove button
 		className={cn(
-			'inline-flex items-center gap-2 rounded-pill bg-surface-accent py-0! pr-0! pl-3! text-accent-text',
+			'inline-flex h-8 items-center gap-2 rounded-pill bg-surface-accent py-0! pr-0! pl-3! text-accent-text',
 			className,
 		)}
 		data-cy={dataCy}>
 		<span>{name}</span>
+		{/* Drawn at 32px; the ::after reaches 6px past it, so the tap area stays 44px */}
 		<button
 			id={id}
 			type="button"
-			className="size-11 cursor-pointer rounded-full border-0 bg-transparent text-[1.25rem] leading-none text-inherit hover:bg-surface"
+			className="relative size-8 cursor-pointer rounded-full border-0 bg-transparent text-[1.125rem] leading-none text-inherit after:absolute after:-inset-1.5 hover:bg-surface"
 			aria-label={removeLabel}
 			onClick={onRemove}
 			disabled={disabled}

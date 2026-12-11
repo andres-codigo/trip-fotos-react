@@ -289,6 +289,22 @@ describe('travellersSlice', () => {
 				)
 			})
 
+			// The signed-in cards show where each traveller is from and what they speak
+			it('should keep the home country and languages on each traveller', async () => {
+				fetch.mockResolvedValueOnce(
+					okJson({
+						user1: {
+							...MOCK_API_RESPONSES.TRAVELLERS_RESPONSE.user1,
+							...MOCK_TRAVELLER_PROFILE,
+						},
+					}),
+				)
+
+				const result = await store.dispatch(updateTravellers())
+
+				expect(result.payload[0]).toMatchObject(MOCK_TRAVELLER_PROFILE)
+			})
+
 			it('asks for the App Check token while the session token is still settling', async () => {
 				let settleSession
 				getSessionToken.mockReturnValueOnce(

@@ -3,6 +3,8 @@ export const NAVIGATION = Object.freeze({
 	TRAVELLERS: 'Travellers',
 	MESSAGES: 'Messages',
 	MY_TRIP: 'My trip',
+	// Route state the My trip links set, so the trip page can drop its back link
+	MY_TRIP_STATE: Object.freeze({ fromNav: true }),
 	REGISTER: 'Register',
 	ACCOUNT_LABEL: (name) => (name ? `Account, ${name}` : 'Account'),
 	ACCOUNT_FALLBACK: 'Account',

@@ -74,6 +74,7 @@ describe('usePrimaryNavItems', () => {
 					key: 'my-trip',
 					label: NAVIGATION.MY_TRIP,
 					to: OWN_DETAIL_PATH,
+					state: NAVIGATION.MY_TRIP_STATE,
 					isActive: false,
 				},
 			])
