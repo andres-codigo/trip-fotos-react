@@ -69,12 +69,20 @@ import {
 import { PATHS } from '../../src/constants/ui/paths'
 import { GLOBAL } from '../../src/constants/ui/global'
 import { VIEWPORTS } from '../../src/constants/config/viewports'
-import { APP_ERROR_CONFIG } from '../../src/constants/ui/navigation'
+import {
+	APP_ERROR_CONFIG,
+	PAGE_NOT_FOUND_CONFIG,
+} from '../../src/constants/ui/navigation'
 import { sdkSessionOf } from '../support/utils/authHelpers'
 import { TEST_USERS } from '../../src/constants/config/users'
 import {
 	ACCOUNT_SETTINGS_CONFIG,
+	AUTH_ACTION_CONFIG,
+	AUTH_ACTION_MODES,
 	DELETE_ACCOUNT_CONFIG,
+	VERIFIED_CHIP_CONFIG,
+	VERIFY_EMAIL_CONFIG,
+	VERIFY_EMAIL_PROMPT_CONFIG,
 } from '../../src/constants/auth'
 import {
 	TRIP_LIMITS,
@@ -85,6 +93,7 @@ import {
 	MESSAGES_CONFIG,
 	TRAVELLER_PROFILE_CONFIG,
 	TRAVELLER_REGISTRATION_SUCCESS_MESSAGE,
+	TRAVELLERS_LIST_CONFIG,
 	TRIP_PHOTOS_CONFIG,
 	TRIP_TAGS_CONFIG,
 } from '../../src/constants/travellers'
@@ -854,7 +863,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				cy.get(PASSWORD_INPUT).type(NEW_PASSWORD)
 				cy.get(LOGIN_SIGNUP_SUBMIT_BUTTON).click()
 				cy.get(INBOX.ROOT, { timeout: TIMEOUT }).should('be.visible')
-				cy.focused().should('have.text', 'Check your inbox')
+				cy.focused().should('have.text', VERIFY_EMAIL_CONFIG.TITLE)
 				freezeAnimation()
 				shot(`sent-${width}`)
 
@@ -1004,7 +1013,7 @@ describe(`UI check capture (${LABEL})`, () => {
 					}).click()
 					cy.get(VERIFY_EMAIL_STRIP_SELECTORS.MESSAGE).should(
 						'contain',
-						'Not sent.',
+						VERIFY_EMAIL_PROMPT_CONFIG.NOT_SENT,
 					)
 					settledShot(`strip-not-sent-${width}`)
 
@@ -1016,7 +1025,7 @@ describe(`UI check capture (${LABEL})`, () => {
 					})
 					cy.get(VERIFY_EMAIL_STRIP_SELECTORS.MESSAGE).should(
 						'contain',
-						'Not verified yet',
+						VERIFY_EMAIL_PROMPT_CONFIG.NOT_YET,
 					)
 					settledShot(`strip-not-yet-${width}`)
 
@@ -1039,7 +1048,7 @@ describe(`UI check capture (${LABEL})`, () => {
 					cy.get(VERIFY_EMAIL_NOTE_SELECTORS.CHECK).click()
 					cy.get(VERIFY_EMAIL_NOTE_SELECTORS.MESSAGE).should(
 						'contain',
-						'Not verified yet',
+						VERIFY_EMAIL_PROMPT_CONFIG.NOT_YET,
 					)
 					settledShot(`register-not-yet-${width}`)
 
@@ -1050,7 +1059,7 @@ describe(`UI check capture (${LABEL})`, () => {
 					visit(`${PATHS.MESSAGES}/${cid}`)
 					cy.get(NOTE, { timeout: TIMEOUT }).should(
 						'contain',
-						'Verify your email to reply.',
+						VERIFY_EMAIL_PROMPT_CONFIG.REPLY_NOTE_TITLE,
 					)
 					cy.get(MESSAGE_BUBBLE_SELECTORS.ROOT).should('be.visible')
 					settledShot(`thread-${width}`)
@@ -1104,7 +1113,7 @@ describe(`UI check capture (${LABEL})`, () => {
 					cy.get(ACCOUNT_MENU_SELECTORS.BUTTON).click()
 					cy.get(ACCOUNT_MENU_SELECTORS.PANEL).should(
 						'contain',
-						'Not verified',
+						VERIFIED_CHIP_CONFIG.NOT_VERIFIED,
 					)
 					forcePseudo(
 						ACCOUNT_MENU_SELECTORS.ACCOUNT_SETTINGS,
@@ -1367,8 +1376,11 @@ describe(`UI check capture (${LABEL})`, () => {
 					latestOobCode(email, 'VERIFY_AND_CHANGE_EMAIL').then(
 						(code) =>
 							actionShot(
-								actionPath('verifyAndChangeEmail', code),
-								'Your email has changed',
+								actionPath(
+									AUTH_ACTION_MODES.VERIFY_AND_CHANGE_EMAIL,
+									code,
+								),
+								AUTH_ACTION_CONFIG.EMAIL_CHANGED_TITLE,
 								`changed-${width}`,
 							),
 					)
@@ -1387,8 +1399,11 @@ describe(`UI check capture (${LABEL})`, () => {
 						email,
 					})
 					actionShot(
-						actionPath('recoverEmail', 'capture-recover'),
-						'Your email has been changed back',
+						actionPath(
+							AUTH_ACTION_MODES.RECOVER_EMAIL,
+							'capture-recover',
+						),
+						AUTH_ACTION_CONFIG.EMAIL_RECOVERED_TITLE,
 						`recovered-${width}`,
 					)
 				})
@@ -1406,13 +1421,19 @@ describe(`UI check capture (${LABEL})`, () => {
 					latestOobCode(account.email, 'VERIFY_EMAIL').then(
 						(code) => {
 							actionShot(
-								actionPath('verifyEmail', code),
-								'Your email is verified',
+								actionPath(
+									AUTH_ACTION_MODES.VERIFY_EMAIL,
+									code,
+								),
+								AUTH_ACTION_CONFIG.VERIFIED_TITLE,
 								`verified-${width}`,
 							)
 							actionShot(
-								actionPath('verifyEmail', code),
-								'Your email is already verified',
+								actionPath(
+									AUTH_ACTION_MODES.VERIFY_EMAIL,
+									code,
+								),
+								AUTH_ACTION_CONFIG.ALREADY_TITLE,
 								`already-verified-${width}`,
 							)
 						},
@@ -1427,10 +1448,15 @@ describe(`UI check capture (${LABEL})`, () => {
 						body: {},
 						delay: 60000,
 					})
-					visit(actionPath('verifyEmail', 'capture-loading'))
+					visit(
+						actionPath(
+							AUTH_ACTION_MODES.VERIFY_EMAIL,
+							'capture-loading',
+						),
+					)
 					cy.contains(
 						AUTH_ACTION_PAGE_SELECTORS.VIEW,
-						'Checking your link',
+						AUTH_ACTION_CONFIG.NETWORK_TITLE,
 						{
 							timeout: TIMEOUT,
 						},
@@ -1439,13 +1465,19 @@ describe(`UI check capture (${LABEL})`, () => {
 					shot(`loading-${width}`)
 
 					networkShot(
-						actionPath('verifyEmail', 'capture-network'),
+						actionPath(
+							AUTH_ACTION_MODES.VERIFY_EMAIL,
+							'capture-network',
+						),
 						`network-${width}`,
 					)
 
 					actionShot(
-						actionPath('verifyEmail', 'capture-expired'),
-						'This link has expired',
+						actionPath(
+							AUTH_ACTION_MODES.VERIFY_EMAIL,
+							'capture-expired',
+						),
+						AUTH_ACTION_CONFIG.EXPIRED_TITLE,
 						`expired-${width}`,
 					)
 					interceptOnce(
@@ -1478,19 +1510,22 @@ describe(`UI check capture (${LABEL})`, () => {
 					cy.clearLocalStorage()
 					latestOobCode(account.email, 'VERIFY_EMAIL').then((code) =>
 						actionShot(
-							actionPath('verifyEmail', code),
-							'Your email is verified',
+							actionPath(AUTH_ACTION_MODES.VERIFY_EMAIL, code),
+							AUTH_ACTION_CONFIG.VERIFIED_TITLE,
 							`verified-signed-out-${width}`,
 						),
 					)
 					actionShot(
-						actionPath('verifyEmail', 'capture-expired'),
-						'This link has expired',
+						actionPath(
+							AUTH_ACTION_MODES.VERIFY_EMAIL,
+							'capture-expired',
+						),
+						AUTH_ACTION_CONFIG.EXPIRED_TITLE,
 						`expired-signed-out-${width}`,
 					)
 					actionShot(
 						PATHS.AUTH_ACTION,
-						'This link is not valid',
+						AUTH_ACTION_CONFIG.INVALID_TITLE,
 						`invalid-${width}`,
 					)
 				})
@@ -1503,8 +1538,8 @@ describe(`UI check capture (${LABEL})`, () => {
 					})
 					latestOobCode(email, 'PASSWORD_RESET').then((code) => {
 						actionShot(
-							actionPath('resetPassword', code),
-							'Choose a new password',
+							actionPath(AUTH_ACTION_MODES.RESET_PASSWORD, code),
+							AUTH_ACTION_CONFIG.RESET_TITLE,
 							`reset-form-${width}`,
 						)
 						cy.get(
@@ -1533,8 +1568,8 @@ describe(`UI check capture (${LABEL})`, () => {
 						shot(`reset-saving-${width}`)
 
 						actionShot(
-							actionPath('resetPassword', code),
-							'Choose a new password',
+							actionPath(AUTH_ACTION_MODES.RESET_PASSWORD, code),
+							AUTH_ACTION_CONFIG.RESET_TITLE,
 							`reset-form-again-${width}`,
 						)
 						cy.get(NEW_PASSWORD_FORM_SELECTORS.PASSWORD_INPUT).type(
@@ -1545,17 +1580,23 @@ describe(`UI check capture (${LABEL})`, () => {
 						).click()
 						cy.get(ACTION_TITLE, { timeout: TIMEOUT }).should(
 							'have.text',
-							'Your password has been changed',
+							AUTH_ACTION_CONFIG.RESET_DONE_TITLE,
 						)
 						shot(`reset-done-${width}`)
 					})
 					actionShot(
-						actionPath('resetPassword', 'capture-expired'),
-						'This reset link has expired',
+						actionPath(
+							AUTH_ACTION_MODES.RESET_PASSWORD,
+							'capture-expired',
+						),
+						AUTH_ACTION_CONFIG.RESET_EXPIRED_TITLE,
 						`reset-expired-${width}`,
 					)
 					networkShot(
-						actionPath('resetPassword', 'capture-network'),
+						actionPath(
+							AUTH_ACTION_MODES.RESET_PASSWORD,
+							'capture-network',
+						),
 						`reset-network-${width}`,
 					)
 				})
@@ -2254,7 +2295,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				// The held photo has no thumbnail, so its place is a skeleton block with the loading status
 				next(3)
 				settleOn(4)
-				cy.contains('[role="dialog"]', 'Loading photo…')
+				cy.contains('[role="dialog"]', GLOBAL.SPINNER_LABEL.PHOTO)
 				freezeAnimation()
 				shot(`photo-states-lightbox-loading-${width}`, VIEWPORT_SHOT)
 
@@ -2291,7 +2332,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				settleOn(6)
 				cy.get(COMMON_SELECTORS.BASE_IMAGE_FALLBACK).should(
 					'contain.text',
-					'Photo unavailable',
+					GLOBAL.IMAGE_UNAVAILABLE,
 				)
 				cy.get(COMMON_SELECTORS.IMAGE_GALLERY_NEXT).should(
 					'be.disabled',
@@ -2519,13 +2560,13 @@ describe(`UI check capture (${LABEL})`, () => {
 				pullTo(80)
 				cy.get(STRIP)
 					.should('have.css', 'height', '40px')
-					.and('contain.text', 'Pull to refresh')
+					.and('contain.text', GLOBAL.PULL_TO_REFRESH.LABEL.PULL)
 				shot(`pulling-${width}`)
 				touchAt('touchcancel', 80)
 				pullTo(200)
 				cy.get(STRIP)
 					.should('have.css', 'height', '100px')
-					.and('contain.text', 'Release to refresh')
+					.and('contain.text', GLOBAL.PULL_TO_REFRESH.LABEL.READY)
 				shot(`ready-${width}`)
 				cy.intercept(
 					{ method: 'GET', url: '**/travellers.json*', times: 1 },
@@ -2536,14 +2577,17 @@ describe(`UI check capture (${LABEL})`, () => {
 				touchAt('touchend', 200)
 				cy.get(STRIP)
 					.should('have.css', 'height', '48px')
-					.and('contain.text', 'Refreshing…')
+					.and(
+						'contain.text',
+						GLOBAL.PULL_TO_REFRESH.LABEL.REFRESHING,
+					)
 				cy.get(TRAVELLERS_LIST_SELECTORS.TRAVELLER_ITEM).should('exist')
 				shot(`refreshing-${width}`)
 				cy.wait('@slowRefresh')
 				cy.get(STRIP).should('have.css', 'height', '0px')
 				cy.get(TRAVELLERS_LIST_SELECTORS.REFRESH_STATUS).should(
 					'have.text',
-					'Travellers refreshed',
+					TRAVELLERS_LIST_CONFIG.REFRESHED_MESSAGE,
 				)
 				shot(`refreshed-${width}`)
 			})
@@ -3158,7 +3202,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				visit(PATHS.MESSAGES)
 				cy.contains(
 					CONVERSATION_ROW_SELECTORS.LINK,
-					'A former traveller',
+					MESSAGES_CONFIG.FORMER_TRAVELLER,
 				).click()
 				cy.get(THREAD_NOTE_SELECTORS.ROOT).should('be.visible')
 				assertSettled()
@@ -3395,7 +3439,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				cy.visit(PATHS.NON_EXISTENT_PATH, { failOnStatusCode: false })
 				cy.get(PAGE_NOT_FOUND_SELECTORS.ACTION).should(
 					'have.text',
-					'Go to Travellers',
+					PAGE_NOT_FOUND_CONFIG.TRAVELLERS_LABEL,
 				)
 				// The page renders before the restored session puts the account button in the header
 				cy.get(ACCOUNT_MENU_SELECTORS.BUTTON, {

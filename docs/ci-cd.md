@@ -138,7 +138,7 @@ Order within an epic:
 
 ### Writing an issue
 
-An issue body has a **Scope** checklist and a **Done when** list. When the work removes, renames or replaces something (a component, constant, selector, action type, persisted key, helper or doc), its Scope also lists every reference to the old thing, found by searching `src`, `cypress`, `scripts`, `config`, `.github` and `docs` (following aliases and destructures of the object it sits in), and its Done when gains a line that searching for the old names finds nothing. The same sweep runs again before review (`/finish-pr`).
+An issue body has a **Scope** checklist and a **Done when** list. When the work removes, renames or replaces something (a component, constant, selector, action type, persisted key, helper or doc), its Scope also lists every reference to the old thing, found by searching `src`, `cypress`, `scripts`, `config`, `.github` and `docs` (following aliases and destructures of the object it sits in), and its Done when gains a line that searching for the old names finds nothing. The same sweep runs again before review (`/finish-pr`). Its checks line reads "`/verify` passes": `/verify` already picks the gates the diff can affect, E2E included for routing, pages, the store, Firebase services and the E2E specs. Add `all` or `e2e` only when the change needs a gate that plan would skip, and say why.
 
 ### Findings batches
 
