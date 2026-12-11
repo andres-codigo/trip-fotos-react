@@ -68,7 +68,7 @@ Feature parity with the original Vue app is complete (epic [#274](https://github
 - Travellers filter: on wider screens the city and tag filters sit in one row of dropdown pills, so the trips start right below them
 - Smoother after updates: a page left open across a release reloads onto the new version instead of showing an error, content no longer lands under the header on phones, and Delete my trip says what it deletes
 - Filter counts and swipe to close: each filter option counts the travellers it would show with your other picks and greys out at none, bottom sheets close with a swipe down, and the header has a visible edge
-- Faster first load: the travellers list no longer waits on the App Check check, and photo upload code loads only when you upload or delete, so the first screen appears sooner
+- Faster first load: the travellers list no longer waits on the App Check check, a returning signed-in visit shows the saved list at once while it refreshes, and photo upload code loads only when you upload or delete, so the first screen appears sooner
 - Developer tooling: issue-to-PR automation, faster scoped CI and local checks, an unused-code check, a leaner repo and test suite with one set of test screen sizes, a dev container that works outside VS Code, keeps the service-account key across rebuilds and starts the dev server without a browser error, steadier visual checks, Firebase rules deployed before the merge that needs them, and AI guidance with drift checks for the code and the design system; the code is now MIT-licensed
 
 **Blocked**
