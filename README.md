@@ -63,7 +63,7 @@ Feature parity with the original Vue app is complete (epic [#274](https://github
 
 **Recently shipped**
 
-- Cleaner log out: logging out from a trip page lands on a plain login page, and logging back in goes to Travellers
+- Consistent sign-out: Log out always lands on a plain login page and logging back in goes to Travellers, while a session that ends on its own keeps a public page open, signed out
 - Lighter trip cards and forms: Travellers cards show where each traveller is from and the languages they speak, the "You" tag is plain text, picked cities and languages are smaller chips, the extra trip details open from a "More details" link, and your own trip opened from My trip drops its back link
 - Travellers filter: on wider screens the city and tag filters sit in one row of dropdown pills, so the trips start right below them
 - Smoother after updates: a page left open across a release reloads onto the new version instead of showing an error, content no longer lands under the header on phones, and Delete my trip says what it deletes

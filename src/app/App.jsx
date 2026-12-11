@@ -1,4 +1,4 @@
-import { useEffect, useRef, Suspense } from 'react'
+import { useEffect, Suspense } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import {
 	Routes,
@@ -162,8 +162,6 @@ function AppRoutes() {
 	// Returns the unsubscribe, so the listener stops with the app
 	useEffect(() => dispatch(watchSession()), [dispatch])
 
-	const hadSession = useRef(false)
-
 	// Registration lives in the database, not the session, so a new device or cleared storage would otherwise count as a non-traveller
 	useEffect(() => {
 		if (userId) {
@@ -172,27 +170,6 @@ function AppRoutes() {
 	}, [userId, dispatch])
 
 	useEffect(prefetchNavPages, [])
-
-	// A session that ends without the Log out button (revoked, refused by the database, or logged out in another tab) still lands on the login page; a protected page is handled below, with its redirect back. The action page signs out itself after an email change and offers its own Log in
-	useEffect(() => {
-		if (userId) {
-			hadSession.current = true
-			return
-		}
-		if (!hadSession.current) return
-		hadSession.current = false
-
-		// A deleted account's page lands on Travellers itself, and the Log out button on the login page
-		if (deletingAccount || loggingOut) return
-
-		if (
-			location.pathname !== PATHS.AUTHENTICATION &&
-			location.pathname !== PATHS.AUTH_ACTION &&
-			!isProtectedPath(location.pathname)
-		) {
-			navigate(PATHS.AUTHENTICATION)
-		}
-	}, [userId, deletingAccount, loggingOut, location.pathname, navigate])
 
 	// A signed-in user has no use for the login form, unless it shows Check your inbox: after sign-up, or for an unverified account that reloads (the login page swaps to it after this runs); the login page honours the same redirect target
 	useEffect(() => {
@@ -244,7 +221,7 @@ function AppRoutes() {
 		}
 	}, [loggingOut, location.pathname, dispatch])
 
-	// Waits for the SDK to confirm or rule out a saved session, so a reload of a protected page does not send a signed-in traveller to log in
+	// Waits for the SDK to confirm or rule out a saved session, so a reload of a protected page does not send a signed-in traveller to log in. A session that ends on a public page stays there, signed out
 	useEffect(() => {
 		if (
 			sessionChecked &&
