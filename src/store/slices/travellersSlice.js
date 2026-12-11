@@ -14,6 +14,7 @@ import {
 import { TRAVELLERS_ACTION_TYPES } from '@/constants/redux'
 import {
 	API_DATABASE,
+	DATABASE_PATHS,
 	API_ERROR_MESSAGE,
 	REQUEST_STATUS,
 } from '@/constants/api'
@@ -44,7 +45,7 @@ const thumbnailUrls = (fileThumbnails) =>
 
 // One multi-path update, so the public summary can never disagree with the trip it comes from
 const saveTrip = (updates) =>
-	databaseRequest('/', {
+	databaseRequest(DATABASE_PATHS.ROOT, {
 		method: API_DATABASE.PATCH,
 		token: getSessionToken(),
 		body: updates,
@@ -327,8 +328,9 @@ export const registerTraveller = createAsyncThunk(
 
 			try {
 				await saveTrip({
-					[`travellers/${userId}`]: travellerData,
-					[`publicTrips/${userId}`]: toPublicTrip(travellerData),
+					[DATABASE_PATHS.TRAVELLER(userId)]: travellerData,
+					[DATABASE_PATHS.PUBLIC_TRIP(userId)]:
+						toPublicTrip(travellerData),
 				})
 			} catch {
 				// A bad status and a dropped connection both mean the record was not saved, which is what the user needs to hear
@@ -411,11 +413,11 @@ export const updateTraveller = createAsyncThunk(
 				await saveTrip({
 					...Object.fromEntries(
 						Object.entries(changes).map(([field, value]) => [
-							`travellers/${userId}/${field}`,
+							DATABASE_PATHS.TRAVELLER_FIELD(userId, field),
 							value,
 						]),
 					),
-					[`publicTrips/${userId}`]: toPublicTrip(changes),
+					[DATABASE_PATHS.PUBLIC_TRIP(userId)]: toPublicTrip(changes),
 				})
 			} catch {
 				throw new Error(ERROR_MESSAGES.FAILED_TO_SAVE_TRIP)
@@ -464,7 +466,7 @@ export const updateTravellers = createAsyncThunk(
 	TRAVELLERS_ACTION_TYPES.UPDATE_TRAVELLERS,
 	async (_, { getState, rejectWithValue, dispatch }) => {
 		try {
-			const response = await databaseRequest('/travellers', {
+			const response = await databaseRequest(DATABASE_PATHS.TRAVELLERS, {
 				token: getSessionToken(),
 			})
 
@@ -550,7 +552,7 @@ export const loadTraveller = createAsyncThunk(
 	async (travellerId, { rejectWithValue }) => {
 		try {
 			const response = await databaseRequest(
-				`/travellers/${travellerId}`,
+				DATABASE_PATHS.TRAVELLER(travellerId),
 				{
 					token: getSessionToken(),
 				},
@@ -584,9 +586,12 @@ const loadOwnName = async (userId, token, dispatch) => {
 		const [firstName, lastName] = await Promise.all(
 			['firstName', 'lastName'].map(async (field) =>
 				(
-					await databaseRequest(`/travellers/${userId}/${field}`, {
-						token,
-					})
+					await databaseRequest(
+						DATABASE_PATHS.TRAVELLER_FIELD(userId, field),
+						{
+							token,
+						},
+					)
 				).json(),
 			),
 		)
@@ -604,10 +609,13 @@ export const checkIsTraveller = createAsyncThunk(
 		try {
 			const token = getSessionToken()
 			// shallow avoids downloading the whole record just to test it exists
-			const response = await databaseRequest(`/travellers/${userId}`, {
-				token,
-				params: { shallow: true },
-			})
+			const response = await databaseRequest(
+				DATABASE_PATHS.TRAVELLER(userId),
+				{
+					token,
+					params: { shallow: true },
+				},
+			)
 
 			const responseData = await response.json()
 
@@ -655,7 +663,7 @@ export const loadPublicTrips = createAsyncThunk(
 	TRAVELLERS_ACTION_TYPES.LOAD_PUBLIC_TRIPS,
 	async (_, { rejectWithValue }) => {
 		try {
-			const response = await databaseRequest('/publicTrips')
+			const response = await databaseRequest(DATABASE_PATHS.PUBLIC_TRIPS)
 			const responseData = await response.json()
 
 			return Object.entries(responseData ?? {})
@@ -680,8 +688,8 @@ export const deleteTraveller = createAsyncThunk(
 	) => {
 		try {
 			await saveTrip({
-				[`travellers/${travellerId}`]: null,
-				[`publicTrips/${travellerId}`]: null,
+				[DATABASE_PATHS.TRAVELLER(travellerId)]: null,
+				[DATABASE_PATHS.PUBLIC_TRIP(travellerId)]: null,
 			})
 
 			const { deleteObject, ref, storage } = await loadStorage()
@@ -729,8 +737,8 @@ export const deleteAccountTrip = createAsyncThunk(
 		const userId = selectUserId(getState())
 		try {
 			await saveTrip({
-				[`travellers/${userId}`]: null,
-				[`publicTrips/${userId}`]: null,
+				[DATABASE_PATHS.TRAVELLER(userId)]: null,
+				[DATABASE_PATHS.PUBLIC_TRIP(userId)]: null,
 			})
 
 			const { deleteObject, listAll, ref, storage } = await loadStorage()

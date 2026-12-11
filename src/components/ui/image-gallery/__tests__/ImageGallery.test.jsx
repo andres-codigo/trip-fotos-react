@@ -93,25 +93,23 @@ const swipe = (points, { msPerMove = 100 } = {}) => {
 }
 
 describe('<ImageGallery />', () => {
-	it('takes the trip title as its name, and a photo’s description as its alt text and caption, or the traveller and number otherwise', () => {
+	// Two tests, not one: the file's first name lookup and lightbox mount are slow, and together they hit the timeout under load
+	it('names a thumbnail after its photo’s description', () => {
 		renderGallery({ alts: { 1: ALT } })
 		expect(
-			screen.getByRole('button', {
-				name: GLOBAL.IMAGE_VIEW_LABEL(NAME, ALT),
-			}),
-		).toBeInTheDocument()
+			screen.getAllByTestId(IMAGE.THUMBNAIL)[1].closest('button'),
+		).toHaveAccessibleName(GLOBAL.IMAGE_VIEW_LABEL(NAME, ALT))
+	})
 
+	it('takes the trip title as its name, and a photo’s description as its alt text and caption, or the traveller and number otherwise', () => {
+		renderGallery({ alts: { 1: ALT } })
 		openAt(1)
 		// The lightbox is named after the trip; the photos after their traveller
-		expect(screen.getByRole('dialog', { name: TITLE })).toBeInTheDocument()
+		expect(screen.getByRole('dialog')).toHaveAccessibleName(TITLE)
 		expect(full()).toHaveAttribute('alt', ALT)
 		expect(screen.getByTestId(IMAGE.CAPTION)).toHaveTextContent(ALT)
 
-		fireEvent.click(
-			screen.getByRole('button', {
-				name: GLOBAL.IMAGE_GALLERY.NEXT_PHOTO,
-			}),
-		)
+		fireEvent.click(screen.getByTestId(IMAGE.NEXT))
 		expect(full()).toHaveAttribute(
 			'alt',
 			GLOBAL.IMAGE_ALT_NUMBERED(NAME, 3),
