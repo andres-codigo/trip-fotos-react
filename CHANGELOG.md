@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.34.19](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.18...v0.34.19) (2026-12-11)
+
+
+### Bug Fixes
+
+* paint the signed-in travellers list from saved state ([#932](https://github.com/andres-codigo/trip-fotos-react/issues/932)) ([3842059](https://github.com/andres-codigo/trip-fotos-react/commit/3842059bc2e7b118cb4f56f288e8376295f18199))
+
 ## [0.34.18](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.17...v0.34.18) (2026-12-11)
 
 
