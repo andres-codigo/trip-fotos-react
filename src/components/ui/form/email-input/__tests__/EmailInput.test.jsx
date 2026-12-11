@@ -8,13 +8,16 @@ import { GLOBAL } from '@/constants/ui'
 import EmailInput from '@/components/ui/form/email-input/EmailInput'
 
 const HINT = GLOBAL.EMAIL_TYPO_HINT
+const LABEL = 'Email'
+const TYPO = 'x@icloud.co'
+const FIXED = 'x@icloud.com'
 
 const Controlled = ({ onChange = () => {}, ...props }) => {
 	const [value, setValue] = useState('')
 	return (
 		<EmailInput
 			id="email"
-			label="Email"
+			label={LABEL}
 			value={value}
 			onChange={(e) => {
 				onChange(e)
@@ -27,7 +30,7 @@ const Controlled = ({ onChange = () => {}, ...props }) => {
 
 const renderField = (props) => {
 	render(<Controlled {...props} />)
-	return screen.getByLabelText('Email')
+	return screen.getByLabelText(LABEL)
 }
 
 const typeAndLeave = (input, value) => {
@@ -38,7 +41,7 @@ const typeAndLeave = (input, value) => {
 describe('<EmailInput />', () => {
 	it('shows no hint while typing', () => {
 		const input = renderField()
-		fireEvent.change(input, { target: { value: 'x@icloud.co' } })
+		fireEvent.change(input, { target: { value: TYPO } })
 
 		expect(input).toHaveAttribute('type', 'email')
 		expect(screen.queryByRole('button')).not.toBeInTheDocument()
@@ -46,16 +49,16 @@ describe('<EmailInput />', () => {
 
 	it('offers the fixed address, with the fix in bold, once the field is left', () => {
 		const input = renderField()
-		typeAndLeave(input, 'x@icloud.co')
+		typeAndLeave(input, TYPO)
 
 		const bold = screen.getByText('om')
 		expect(bold.tagName).toBe('B')
 		expect(bold.closest(EMAIL_INPUT_SELECTORS.HINT)).toHaveTextContent(
-			`${HINT.PROMPT} x@icloud.com?`,
+			`${HINT.PROMPT} ${FIXED}?`,
 		)
 		expect(
 			screen.getByRole('button', {
-				name: HINT.USE_LABEL('x@icloud.com'),
+				name: HINT.USE_LABEL(FIXED),
 			}),
 		).toHaveTextContent(HINT.USE)
 		expect(input).toHaveAttribute('aria-invalid', 'false')
@@ -63,8 +66,8 @@ describe('<EmailInput />', () => {
 
 	it.each([
 		['an unknown domain', 'x@example.org', {}],
-		['a listed provider', 'x@icloud.com', {}],
-		['a field with an error', 'x@icloud.co', { isValid: false }],
+		['a listed provider', FIXED, {}],
+		['a field with an error', TYPO, { isValid: false }],
 	])('shows no hint for %s', (_, value, props) => {
 		const input = renderField(props)
 		typeAndLeave(input, value)
@@ -74,7 +77,7 @@ describe('<EmailInput />', () => {
 
 	it('hides the hint once the value changes', () => {
 		const input = renderField()
-		typeAndLeave(input, 'x@icloud.co')
+		typeAndLeave(input, TYPO)
 		fireEvent.change(input, { target: { value: 'x@icloud.c' } })
 
 		expect(screen.queryByRole('button')).not.toBeInTheDocument()
@@ -83,31 +86,27 @@ describe('<EmailInput />', () => {
 	it('uses the fixed address, returns focus to the field and announces the change', () => {
 		const onChange = vi.fn()
 		const input = renderField({ onChange })
-		typeAndLeave(input, 'x@icloud.co')
+		typeAndLeave(input, TYPO)
 		onChange.mockClear()
 
 		fireEvent.click(
 			screen.getByRole('button', {
-				name: HINT.USE_LABEL('x@icloud.com'),
+				name: HINT.USE_LABEL(FIXED),
 			}),
 		)
 
 		expect(onChange).toHaveBeenCalledWith({
-			target: { value: 'x@icloud.com' },
+			target: { value: FIXED },
 		})
-		expect(input).toHaveValue('x@icloud.com')
+		expect(input).toHaveValue(FIXED)
 		expect(input).toHaveFocus()
 		expect(screen.queryByRole('button')).not.toBeInTheDocument()
 		expect(
-			screen
-				.getByText(HINT.APPLIED('x@icloud.com'))
-				.closest('[aria-live]'),
+			screen.getByText(HINT.APPLIED(FIXED)).closest('[aria-live]'),
 		).toHaveAttribute('aria-live', 'polite')
 
 		fireEvent.change(input, { target: { value: 'y@icloud.com' } })
-		expect(
-			screen.queryByText(HINT.APPLIED('x@icloud.com')),
-		).not.toBeInTheDocument()
+		expect(screen.queryByText(HINT.APPLIED(FIXED))).not.toBeInTheDocument()
 	})
 
 	it("still calls the caller's onBlur", () => {

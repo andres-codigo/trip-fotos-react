@@ -11,6 +11,13 @@ const BUTTON_ID = 'button'
 const LINK_ID = 'link'
 const DEFAULT_LINK_ID = 'default-link'
 const DISABLED_LINK_ID = 'disabled-link'
+const TO = '/test'
+const CUSTOM_ID = 'custom-id'
+const LINK_ATTRIBUTES = { target: '_blank', rel: 'noopener' }
+const SPAN_ATTRIBUTES = { id: 'disabled-span', title: 'Tip' }
+const CUSTOM_LABEL = 'Custom'
+const LABEL = 'Log in'
+const BUSY_LABEL = 'Logging in…'
 
 const renderWithRouter = (component) => {
 	return render(<MemoryRouter>{component}</MemoryRouter>)
@@ -45,7 +52,7 @@ describe('<BaseButton />', () => {
 					</BaseButton>
 					<BaseButton
 						isLink
-						to="/test"
+						to={TO}
 						data-cy={LINK_ID}>
 						Link
 					</BaseButton>
@@ -57,7 +64,7 @@ describe('<BaseButton />', () => {
 					<BaseButton
 						isLink
 						isDisabled
-						to="/test"
+						to={TO}
 						data-cy={DISABLED_LINK_ID}>
 						Disabled
 					</BaseButton>
@@ -66,7 +73,7 @@ describe('<BaseButton />', () => {
 
 			expect(screen.getByTestId(BUTTON_ID).tagName).toBe('BUTTON')
 			expect(screen.getByTestId(BUTTON_ID)).toBeDisabled()
-			expect(screen.getByTestId(LINK_ID)).toHaveAttribute('href', '/test')
+			expect(screen.getByTestId(LINK_ID)).toHaveAttribute('href', TO)
 			expect(screen.getByTestId(LINK_ID)).not.toHaveAttribute(
 				'aria-disabled',
 			)
@@ -84,19 +91,11 @@ describe('<BaseButton />', () => {
 		it.each([
 			[
 				'button',
-				{ id: 'custom-id', tabIndex: 2 },
-				{ id: 'custom-id', tabindex: '2' },
+				{ id: CUSTOM_ID, tabIndex: 2 },
+				{ id: CUSTOM_ID, tabindex: '2' },
 			],
-			[
-				'link',
-				{ target: '_blank', rel: 'noopener' },
-				{ target: '_blank', rel: 'noopener' },
-			],
-			[
-				'disabled link',
-				{ id: 'disabled-span', title: 'Tip' },
-				{ id: 'disabled-span', title: 'Tip' },
-			],
+			['link', LINK_ATTRIBUTES, LINK_ATTRIBUTES],
+			['disabled link', SPAN_ATTRIBUTES, SPAN_ATTRIBUTES],
 		])('spreads additional props to the %s', (kind, props, attributes) => {
 			renderElement(kind, { ...props, onClick: () => {} }, 'Label')
 
@@ -140,11 +139,15 @@ describe('<BaseButton />', () => {
 		it.each(Object.keys(ELEMENTS))(
 			'uses a custom aria-label on a %s with non-string children',
 			(kind) => {
-				renderElement(kind, { ariaLabel: 'Custom' }, <span>🔥</span>)
+				renderElement(
+					kind,
+					{ ariaLabel: CUSTOM_LABEL },
+					<span>🔥</span>,
+				)
 
 				expect(screen.getByTestId(SUBJECT_ID)).toHaveAttribute(
 					'aria-label',
-					'Custom',
+					CUSTOM_LABEL,
 				)
 			},
 		)
@@ -166,21 +169,21 @@ describe('<BaseButton />', () => {
 			renderWithRouter(
 				<BaseButton
 					type="submit"
-					busyLabel="Logging in…">
-					Log in
+					busyLabel={BUSY_LABEL}>
+					{LABEL}
 				</BaseButton>,
 			)
-			const button = screen.getByRole('button', { name: 'Logging in…' })
+			const button = screen.getByRole('button', { name: BUSY_LABEL })
 
 			expect(button).toBeDisabled()
 			expect(button).toHaveAttribute('aria-busy', 'true')
 		})
 
 		it('is not busy without a busy label', () => {
-			renderWithRouter(<BaseButton type="submit">Log in</BaseButton>)
+			renderWithRouter(<BaseButton type="submit">{LABEL}</BaseButton>)
 
 			expect(
-				screen.getByRole('button', { name: 'Log in' }),
+				screen.getByRole('button', { name: LABEL }),
 			).not.toHaveAttribute('aria-busy')
 		})
 	})

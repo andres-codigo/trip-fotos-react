@@ -2,12 +2,14 @@ import { TEXTAREA } from '@/constants/test'
 
 import Textarea from '@/components/ui/form/textarea/Textarea'
 
+const LABEL = 'Test Label'
+
 describe('<Textarea />', () => {
 	it('has no axe violations when valid and when showing an error', () => {
 		cy.mount(
 			<Textarea
 				id={TEXTAREA.ID}
-				label="Test Label"
+				label={LABEL}
 				value=""
 				onChange={() => {}}
 			/>,
@@ -17,7 +19,7 @@ describe('<Textarea />', () => {
 		cy.mount(
 			<Textarea
 				id={TEXTAREA.ID}
-				label="Test Label"
+				label={LABEL}
 				value=""
 				onChange={() => {}}
 				isValid={false}

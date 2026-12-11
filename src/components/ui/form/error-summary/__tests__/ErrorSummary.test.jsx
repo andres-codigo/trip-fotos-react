@@ -9,6 +9,8 @@ const ERRORS = [
 	{ id: 'first-name', message: 'Enter your first name' },
 	{ id: 'last-name', message: 'Enter your last name' },
 ]
+const TITLE = 'Check your trip'
+const OTHER_LABEL = 'Other'
 
 const getSummary = () =>
 	screen.getByRole('heading', { name: GLOBAL.ERROR_SUMMARY_TITLE })
@@ -41,27 +43,25 @@ describe('<ErrorSummary />', () => {
 		render(
 			<ErrorSummary
 				errors={ERRORS}
-				title="Check your trip"
+				title={TITLE}
 			/>,
 		)
-		expect(
-			screen.getByRole('heading', { name: 'Check your trip' }),
-		).toBeInTheDocument()
+		expect(screen.getByRole('heading', { name: TITLE })).toBeInTheDocument()
 	})
 
 	it('moves focus to the field when its link is clicked', () => {
 		render(
 			<>
 				<ErrorSummary errors={ERRORS} />
-				<input id="first-name" />
-				<input id="last-name" />
+				<input id={ERRORS[0].id} />
+				<input id={ERRORS[1].id} />
 			</>,
 		)
-		const field = document.getElementById('last-name')
+		const field = document.getElementById(ERRORS[1].id)
 		field.scrollIntoView = vi.fn()
 
 		const event = fireEvent.click(
-			screen.getByRole('link', { name: 'Enter your last name' }),
+			screen.getByRole('link', { name: ERRORS[1].message }),
 		)
 
 		expect(event).toBe(false)
@@ -81,10 +81,10 @@ describe('<ErrorSummary />', () => {
 					errors={ERRORS}
 					focusKey={0}
 				/>
-				<input aria-label="Other" />
+				<input aria-label={OTHER_LABEL} />
 			</>,
 		)
-		const other = screen.getByRole('textbox', { name: 'Other' })
+		const other = screen.getByRole('textbox', { name: OTHER_LABEL })
 
 		rerender(
 			<>
@@ -92,7 +92,7 @@ describe('<ErrorSummary />', () => {
 					errors={ERRORS}
 					focusKey={1}
 				/>
-				<input aria-label="Other" />
+				<input aria-label={OTHER_LABEL} />
 			</>,
 		)
 		expect(getSummary()).toHaveFocus()
@@ -104,7 +104,7 @@ describe('<ErrorSummary />', () => {
 					errors={ERRORS.slice(1)}
 					focusKey={1}
 				/>
-				<input aria-label="Other" />
+				<input aria-label={OTHER_LABEL} />
 			</>,
 		)
 		expect(other).toHaveFocus()
@@ -115,7 +115,7 @@ describe('<ErrorSummary />', () => {
 					errors={ERRORS.slice(1)}
 					focusKey={2}
 				/>
-				<input aria-label="Other" />
+				<input aria-label={OTHER_LABEL} />
 			</>,
 		)
 		expect(getSummary()).toHaveFocus()

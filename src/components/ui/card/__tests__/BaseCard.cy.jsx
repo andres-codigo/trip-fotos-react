@@ -2,9 +2,11 @@ import { COMMON_SELECTORS } from '@/constants/test'
 
 import BaseCard from '@/components/ui/card/BaseCard'
 
+const CONTENT = 'Content'
+
 describe('<BaseCard />', () => {
 	it('is a padded, rounded, shadowed box', () => {
-		cy.mount(<BaseCard>Content</BaseCard>)
+		cy.mount(<BaseCard>{CONTENT}</BaseCard>)
 
 		cy.get(COMMON_SELECTORS.BASE_CARD)
 			.should('have.css', 'border-top-left-radius', '12px')
@@ -13,7 +15,7 @@ describe('<BaseCard />', () => {
 	})
 
 	it('has no axe violations', () => {
-		cy.mount(<BaseCard>Content</BaseCard>)
+		cy.mount(<BaseCard>{CONTENT}</BaseCard>)
 
 		cy.get(COMMON_SELECTORS.BASE_CARD).should('exist')
 		cy.checkA11y()

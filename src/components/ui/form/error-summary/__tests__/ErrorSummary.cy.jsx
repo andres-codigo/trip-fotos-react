@@ -10,10 +10,10 @@ const ERRORS = [
 const Form = () => (
 	<form className="flex flex-col gap-4">
 		<ErrorSummary errors={ERRORS} />
-		<label htmlFor="first-name">First name</label>
-		<input id="first-name" />
-		<label htmlFor="last-name">Last name</label>
-		<input id="last-name" />
+		<label htmlFor={ERRORS[0].id}>First name</label>
+		<input id={ERRORS[0].id} />
+		<label htmlFor={ERRORS[1].id}>Last name</label>
+		<input id={ERRORS[1].id} />
 	</form>
 )
 

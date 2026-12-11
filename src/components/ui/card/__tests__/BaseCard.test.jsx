@@ -5,6 +5,8 @@ import { describe, it, expect } from 'vitest'
 import BaseCard from '@/components/ui/card/BaseCard'
 
 const BASE_CARD_SELECTOR = 'base-card'
+const CONTENT = 'Content'
+const ANCHOR_ID = 'photos'
 
 describe('<BaseCard />', () => {
 	it('renders its children', () => {
@@ -21,7 +23,7 @@ describe('<BaseCard />', () => {
 	})
 
 	it('does not spread arbitrary props onto the div', () => {
-		render(<BaseCard role="region">Content</BaseCard>)
+		render(<BaseCard role="region">{CONTENT}</BaseCard>)
 
 		expect(screen.getByTestId(BASE_CARD_SELECTOR)).not.toHaveAttribute(
 			'role',
@@ -33,14 +35,14 @@ describe('<BaseCard />', () => {
 		const ref = createRef()
 		render(
 			<BaseCard
-				id="photos"
+				id={ANCHOR_ID}
 				ref={ref}>
-				Content
+				{CONTENT}
 			</BaseCard>,
 		)
 
 		const card = screen.getByTestId(BASE_CARD_SELECTOR)
-		expect(card).toHaveAttribute('id', 'photos')
+		expect(card).toHaveAttribute('id', ANCHOR_ID)
 		expect(ref.current).toBe(card)
 	})
 })

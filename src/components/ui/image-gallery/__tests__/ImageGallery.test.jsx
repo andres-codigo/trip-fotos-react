@@ -22,6 +22,12 @@ vi.mock('react-dom', async () => {
 })
 
 const urls = ['/a.jpg', '/b.jpg', '/c.jpg']
+const [FIRST_URL, SECOND_URL, THIRD_URL] = urls
+const THUMBNAIL_URL = '/a-320w.jpg'
+const TITLE = 'Turin by train'
+const ALT = 'Charles Bridge at sunrise'
+const URL_PARAM = 'photo'
+const CITY = 'Prague, Czechia'
 
 const SEARCH_ID = 'search'
 
@@ -40,7 +46,7 @@ const renderGallery = ({
 		<MemoryRouter initialEntries={[initialEntry]}>
 			<ul>
 				<ImageGallery
-					title="Turin by train"
+					title={TITLE}
 					name={NAME}
 					urls={galleryUrls}
 					dimensions={dimensions}
@@ -88,25 +94,18 @@ const swipe = (points, { msPerMove = 100 } = {}) => {
 
 describe('<ImageGallery />', () => {
 	it('takes the trip title as its name, and a photo’s description as its alt text and caption, or the traveller and number otherwise', () => {
-		renderGallery({ alts: { 1: 'Charles Bridge at sunrise' } })
+		renderGallery({ alts: { 1: ALT } })
 		expect(
 			screen.getByRole('button', {
-				name: GLOBAL.IMAGE_VIEW_LABEL(
-					NAME,
-					'Charles Bridge at sunrise',
-				),
+				name: GLOBAL.IMAGE_VIEW_LABEL(NAME, ALT),
 			}),
 		).toBeInTheDocument()
 
 		openAt(1)
 		// The lightbox is named after the trip; the photos after their traveller
-		expect(
-			screen.getByRole('dialog', { name: 'Turin by train' }),
-		).toBeInTheDocument()
-		expect(full()).toHaveAttribute('alt', 'Charles Bridge at sunrise')
-		expect(screen.getByTestId(IMAGE.CAPTION)).toHaveTextContent(
-			'Charles Bridge at sunrise',
-		)
+		expect(screen.getByRole('dialog', { name: TITLE })).toBeInTheDocument()
+		expect(full()).toHaveAttribute('alt', ALT)
+		expect(screen.getByTestId(IMAGE.CAPTION)).toHaveTextContent(ALT)
 
 		fireEvent.click(
 			screen.getByRole('button', {
@@ -153,18 +152,18 @@ describe('<ImageGallery />', () => {
 			thumbnails: { 1: [{ width: 320, url: '/b-320w.jpg' }] },
 		})
 		const tiles = screen.getAllByTestId(IMAGE.THUMBNAIL)
-		expect(tiles[0]).toHaveAttribute('src', '/a.jpg')
+		expect(tiles[0]).toHaveAttribute('src', FIRST_URL)
 		expect(tiles[0]).not.toHaveAttribute('srcset')
 		expect(tiles[1]).toHaveAttribute('srcset', '/b-320w.jpg 320w')
 		openAt(1)
-		expect(full()).toHaveAttribute('src', '/b.jpg')
+		expect(full()).toHaveAttribute('src', SECOND_URL)
 		expect(full()).not.toHaveAttribute('srcset')
 	})
 
 	it('opens the clicked photo with its position', () => {
 		renderGallery()
 		openAt(1)
-		expect(full()).toHaveAttribute('src', '/b.jpg')
+		expect(full()).toHaveAttribute('src', SECOND_URL)
 		expect(screen.getByTestId(IMAGE.COUNTER)).toHaveTextContent('2 of 3')
 	})
 
@@ -172,9 +171,9 @@ describe('<ImageGallery />', () => {
 		renderGallery()
 		openAt(0)
 		fireEvent.click(screen.getByTestId(IMAGE.NEXT))
-		expect(full()).toHaveAttribute('src', '/b.jpg')
+		expect(full()).toHaveAttribute('src', SECOND_URL)
 		fireEvent.click(screen.getByTestId(IMAGE.PREVIOUS))
-		expect(full()).toHaveAttribute('src', '/a.jpg')
+		expect(full()).toHaveAttribute('src', FIRST_URL)
 	})
 
 	it('disables previous on the first photo and next on the last', () => {
@@ -191,13 +190,13 @@ describe('<ImageGallery />', () => {
 		renderGallery()
 		openAt(0)
 		fireEvent.keyDown(window, { key: 'ArrowLeft' })
-		expect(full()).toHaveAttribute('src', '/a.jpg')
+		expect(full()).toHaveAttribute('src', FIRST_URL)
 		fireEvent.keyDown(window, { key: 'ArrowRight' })
 		fireEvent.keyDown(window, { key: 'ArrowRight' })
 		fireEvent.keyDown(window, { key: 'ArrowRight' })
-		expect(full()).toHaveAttribute('src', '/c.jpg')
+		expect(full()).toHaveAttribute('src', THIRD_URL)
 		fireEvent.keyDown(window, { key: 'ArrowLeft' })
-		expect(full()).toHaveAttribute('src', '/b.jpg')
+		expect(full()).toHaveAttribute('src', SECOND_URL)
 	})
 
 	it('closes the dialog when Escape is pressed', async () => {
@@ -233,18 +232,20 @@ describe('<ImageGallery />', () => {
 		const sources = [
 			...screen.getByRole('dialog').querySelectorAll('img'),
 		].map((img) => img.getAttribute('src'))
-		expect(sources).toEqual(['/a.jpg', '/b.jpg'])
+		expect(sources).toEqual([FIRST_URL, SECOND_URL])
 	})
 
 	it('shows the tile’s thumbnail until the full photo loads', () => {
 		renderGallery({
-			thumbnails: { 0: [{ width: 320, url: '/a-320w.jpg' }] },
+			thumbnails: { 0: [{ width: 320, url: THUMBNAIL_URL }] },
 		})
 		openAt(0)
 		const dialog = screen.getByRole('dialog')
-		expect(dialog.querySelector('img[src="/a-320w.jpg"]')).not.toBeNull()
+		expect(
+			dialog.querySelector(`img[src="${THUMBNAIL_URL}"]`),
+		).not.toBeNull()
 		fireEvent.load(full())
-		expect(dialog.querySelector('img[src="/a-320w.jpg"]')).toBeNull()
+		expect(dialog.querySelector(`img[src="${THUMBNAIL_URL}"]`)).toBeNull()
 	})
 
 	it('holds a legacy photo’s place with a block in its shape', () => {
@@ -279,9 +280,9 @@ describe('<ImageGallery />', () => {
 	})
 
 	it('shows no arrows or counter for a single photo', () => {
-		renderGallery({ galleryUrls: ['/a.jpg'] })
+		renderGallery({ galleryUrls: [FIRST_URL] })
 		openAt(0)
-		expect(full()).toHaveAttribute('src', '/a.jpg')
+		expect(full()).toHaveAttribute('src', FIRST_URL)
 		expect(screen.queryByTestId(IMAGE.PREVIOUS)).not.toBeInTheDocument()
 		expect(screen.queryByTestId(IMAGE.NEXT)).not.toBeInTheDocument()
 		expect(screen.queryByTestId(IMAGE.COUNTER)).not.toBeInTheDocument()
@@ -407,7 +408,7 @@ describe('<ImageGallery />', () => {
 		it('opens the photo a swipe settles on', () => {
 			vi.useFakeTimers()
 			try {
-				renderGallery({ urlParam: 'photo' })
+				renderGallery({ urlParam: URL_PARAM })
 				openAt(0)
 				const track = screen.getByTestId(IMAGE.TRACK)
 				Object.defineProperty(track, 'clientWidth', { value: 390 })
@@ -420,7 +421,7 @@ describe('<ImageGallery />', () => {
 				expect(screen.getByTestId(SEARCH_ID)).toHaveTextContent(
 					'?photo=3',
 				)
-				expect(full()).toHaveAttribute('src', '/c.jpg')
+				expect(full()).toHaveAttribute('src', THIRD_URL)
 			} finally {
 				vi.useRealTimers()
 			}
@@ -429,7 +430,7 @@ describe('<ImageGallery />', () => {
 		it('keeps a stepped-to photo when a swipe check from the last scroll lands before the track moves', () => {
 			vi.useFakeTimers()
 			try {
-				renderGallery({ urlParam: 'photo' })
+				renderGallery({ urlParam: URL_PARAM })
 				openAt(0)
 				const track = screen.getByTestId(IMAGE.TRACK)
 				Object.defineProperty(track, 'clientWidth', { value: 390 })
@@ -447,7 +448,7 @@ describe('<ImageGallery />', () => {
 		})
 
 		it('writes the 1-based photo number to the URL as it opens and steps', () => {
-			renderGallery({ urlParam: 'photo' })
+			renderGallery({ urlParam: URL_PARAM })
 			expect(screen.getByTestId(SEARCH_ID)).toHaveTextContent('')
 			openAt(0)
 			expect(screen.getByTestId(SEARCH_ID)).toHaveTextContent('?photo=1')
@@ -456,15 +457,15 @@ describe('<ImageGallery />', () => {
 		})
 
 		it('opens the photo named in the URL', () => {
-			renderGallery({ urlParam: 'photo', initialEntry: '/?photo=3' })
-			expect(full()).toHaveAttribute('src', '/c.jpg')
+			renderGallery({ urlParam: URL_PARAM, initialEntry: '/?photo=3' })
+			expect(full()).toHaveAttribute('src', THIRD_URL)
 		})
 
 		it.each(['0', '4', 'abc', ''])(
 			'ignores an invalid photo of %j',
 			(value) => {
 				renderGallery({
-					urlParam: 'photo',
+					urlParam: URL_PARAM,
 					initialEntry: `/?photo=${value}`,
 				})
 				expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
@@ -472,21 +473,24 @@ describe('<ImageGallery />', () => {
 		)
 
 		it('removes the param, keeping other params, when closed', async () => {
-			renderGallery({ urlParam: 'photo', initialEntry: '/?a=1&photo=2' })
+			renderGallery({
+				urlParam: URL_PARAM,
+				initialEntry: '/?a=1&photo=2',
+			})
 			fireEvent.click(screen.getByRole('button', { name: /close/i }))
 			await waitFor(() =>
 				expect(screen.getByTestId(SEARCH_ID)).toHaveTextContent('?a=1'),
 			)
-			expect(screen.getByTestId(SEARCH_ID)).not.toHaveTextContent('photo')
+			expect(screen.getByTestId(SEARCH_ID)).not.toHaveTextContent(
+				URL_PARAM,
+			)
 		})
 	})
 
 	it("shows the photo's city on its own line, leaving the counter alone", () => {
-		renderGallery({ cities: ['Prague, Czechia', '', 'Rome, Italy'] })
+		renderGallery({ cities: [CITY, '', 'Rome, Italy'] })
 		openAt(0)
-		expect(screen.getByTestId(IMAGE.LIGHTBOX_CITY)).toHaveTextContent(
-			'Prague, Czechia',
-		)
+		expect(screen.getByTestId(IMAGE.LIGHTBOX_CITY)).toHaveTextContent(CITY)
 		expect(screen.getByTestId(IMAGE.COUNTER)).toHaveTextContent(/^1 of 3$/)
 
 		fireEvent.click(screen.getByTestId(IMAGE.NEXT))
@@ -497,11 +501,9 @@ describe('<ImageGallery />', () => {
 	})
 
 	it("shows a single photo's city, with no counter", () => {
-		renderGallery({ galleryUrls: ['/a.jpg'], cities: ['Prague, Czechia'] })
+		renderGallery({ galleryUrls: [FIRST_URL], cities: [CITY] })
 		openAt(0)
-		expect(screen.getByTestId(IMAGE.LIGHTBOX_CITY)).toHaveTextContent(
-			'Prague, Czechia',
-		)
+		expect(screen.getByTestId(IMAGE.LIGHTBOX_CITY)).toHaveTextContent(CITY)
 		expect(screen.queryByTestId(IMAGE.COUNTER)).not.toBeInTheDocument()
 	})
 })

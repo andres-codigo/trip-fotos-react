@@ -5,24 +5,29 @@ import { FILTER_PILL } from '@/constants/test'
 
 import FilterPill from '@/components/ui/filter-pill/FilterPill'
 
+const LABEL = 'Who with'
+const FIRST_CHOICE = 'Solo'
+const SECOND_CHOICE = 'Family'
+const OUTSIDE = 'Outside'
+
 const renderPill = (props = {}) => {
 	const onClear = vi.fn()
 	render(
 		<>
 			<FilterPill
-				label="Who with"
+				label={LABEL}
 				onClear={onClear}
 				{...props}>
 				<label>
 					<input type="checkbox" />
-					Solo
+					{FIRST_CHOICE}
 				</label>
 				<label>
 					<input type="checkbox" />
-					Family
+					{SECOND_CHOICE}
 				</label>
 			</FilterPill>
-			<p>Outside</p>
+			<p>{OUTSIDE}</p>
 		</>,
 	)
 	return { onClear }
@@ -44,9 +49,11 @@ describe('<FilterPill />', () => {
 		fireEvent.click(pillButton())
 
 		expect(pillButton()).toHaveAttribute('aria-expanded', 'true')
-		const panel = screen.getByRole('group', { name: 'Who with' })
+		const panel = screen.getByRole('group', { name: LABEL })
 		expect(pillButton()).toHaveAttribute('aria-controls', panel.id)
-		expect(screen.getByRole('checkbox', { name: 'Solo' })).toHaveFocus()
+		expect(
+			screen.getByRole('checkbox', { name: FIRST_CHOICE }),
+		).toHaveFocus()
 	})
 
 	it('focuses the first chip, not a scroll box ahead of it', () => {
@@ -78,7 +85,10 @@ describe('<FilterPill />', () => {
 	})
 
 	it.each([
-		['the panel', () => screen.getByRole('checkbox', { name: 'Family' })],
+		[
+			'the panel',
+			() => screen.getByRole('checkbox', { name: SECOND_CHOICE }),
+		],
 		['the button', pillButton],
 	])(
 		'closes on Escape from %s and returns focus to the button',
@@ -96,9 +106,9 @@ describe('<FilterPill />', () => {
 	it('closes on a pointerdown outside without moving focus', () => {
 		renderPill()
 		fireEvent.click(pillButton())
-		const checkbox = screen.getByRole('checkbox', { name: 'Solo' })
+		const checkbox = screen.getByRole('checkbox', { name: FIRST_CHOICE })
 
-		fireEvent.pointerDown(screen.getByText('Outside'))
+		fireEvent.pointerDown(screen.getByText(OUTSIDE))
 
 		expect(screen.queryByRole('group')).not.toBeInTheDocument()
 		expect(checkbox).not.toBeInTheDocument()
@@ -109,7 +119,9 @@ describe('<FilterPill />', () => {
 		renderPill()
 		fireEvent.click(pillButton())
 
-		fireEvent.pointerDown(screen.getByRole('checkbox', { name: 'Family' }))
+		fireEvent.pointerDown(
+			screen.getByRole('checkbox', { name: SECOND_CHOICE }),
+		)
 
 		expect(screen.getByRole('group')).toBeInTheDocument()
 	})
@@ -126,9 +138,7 @@ describe('<FilterPill />', () => {
 	it('shows no count with no picks', () => {
 		renderPill()
 
-		expect(
-			screen.getByRole('button', { name: 'Who with' }),
-		).toBeInTheDocument()
+		expect(screen.getByRole('button', { name: LABEL })).toBeInTheDocument()
 	})
 
 	it('clears the picks and stays open', () => {

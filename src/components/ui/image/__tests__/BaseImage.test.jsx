@@ -9,6 +9,7 @@ import BaseImage from '@/components/ui/image/BaseImage'
 const NAME = MOCK_PEOPLE.ADA.FIRST_NAME
 const ALT = GLOBAL.IMAGE_ALT(NAME)
 const url = 'https://example.com/ada.jpg'
+const CITY = 'Prague, Czechia'
 
 const thumbnails = [
 	{ width: 640, url: 'https://example.com/ada-640w.jpg' },
@@ -48,7 +49,7 @@ describe('<BaseImage />', () => {
 	it('serves the thumbnails as a srcset, smallest first, with the tile sizes', () => {
 		renderImage(vi.fn(), undefined, thumbnails)
 		const img = screen.getByAltText(ALT)
-		expect(img).toHaveAttribute('src', 'https://example.com/ada-320w.jpg')
+		expect(img).toHaveAttribute('src', thumbnails[1].url)
 		expect(img).toHaveAttribute(
 			'srcset',
 			'https://example.com/ada-320w.jpg 320w, https://example.com/ada-640w.jpg 640w',
@@ -170,13 +171,11 @@ describe('<BaseImage />', () => {
 				<BaseImage
 					title={NAME}
 					url={url}
-					city="Prague, Czechia"
+					city={CITY}
 				/>
 			</ul>,
 		)
-		expect(screen.getByTestId(IMAGE.CITY)).toHaveTextContent(
-			'Prague, Czechia',
-		)
+		expect(screen.getByTestId(IMAGE.CITY)).toHaveTextContent(CITY)
 
 		rerender(
 			<ul>
