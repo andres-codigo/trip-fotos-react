@@ -1,5 +1,6 @@
 import {
 	ACCOUNT_MENU_SELECTORS,
+	AUTHENTICATION_FORM_SELECTORS,
 	COMMON_SELECTORS,
 	HEADER_SELECTORS,
 	TAB_BAR_SELECTORS,
@@ -13,6 +14,8 @@ import { TEST_USERS } from '../../../src/constants/config/users'
 import { VIEWPORTS } from '../../../src/constants/config/viewports'
 
 import { performLogin } from '../../support/utils/authHelpers'
+
+const LOGIN_TIMEOUT = 10000
 
 describe('Not logged in > Navigation', () => {
 	beforeEach(() => {
@@ -127,6 +130,24 @@ describe('Logged in as a traveller > Navigation', () => {
 		cy.url().should('include', PATHS.AUTHENTICATION)
 		cy.visit(PATHS.MESSAGES)
 		cy.url().should('include', PATHS.AUTHENTICATION)
+	})
+
+	it('logs out from a trip to a plain login page, which leads back to Travellers', () => {
+		cy.setViewportToDesktop()
+		cy.visit(`${PATHS.TRAVELLERS}/${TEST_USERS.TRAVELLER.ID}`)
+
+		cy.get(ACCOUNT_MENU_SELECTORS.BUTTON).click()
+		cy.get(ACCOUNT_MENU_SELECTORS.LOG_OUT).click()
+
+		cy.location('pathname').should('eq', PATHS.AUTHENTICATION)
+		cy.location('search').should('eq', '')
+		cy.get(AUTHENTICATION_FORM_SELECTORS.NOTICE).should('not.exist')
+
+		cy.login(TEST_USERS.TRAVELLER.EMAIL, TEST_USERS.TRAVELLER.PASSWORD)
+		cy.location('pathname', { timeout: LOGIN_TIMEOUT }).should(
+			'eq',
+			PATHS.TRAVELLERS,
+		)
 	})
 })
 

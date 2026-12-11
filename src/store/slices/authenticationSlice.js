@@ -462,6 +462,8 @@ const signedOut = {
 	signingIn: false,
 	// Set while an account is deleted and until its page moves on, so the signed-out redirects leave that to the page
 	deletingAccount: false,
+	// Set by the Log out button until the page has left a protected path, as the router applies the move to the login page after the session clears
+	loggingOut: false,
 	status: REQUEST_STATUS.IDLE,
 	error: null,
 }
@@ -489,6 +491,9 @@ const authSlice = createSlice({
 		},
 		accountDeletionEnded(state) {
 			state.deletingAccount = false
+		},
+		logoutEnded(state) {
+			state.loggingOut = false
 		},
 		setSession(state, action) {
 			if (state.signingIn) return
@@ -538,6 +543,7 @@ const authSlice = createSlice({
 			// LOGOUT async thunk handlers
 			.addCase(logout.pending, (state) => {
 				state.status = REQUEST_STATUS.LOADING
+				state.loggingOut = true
 			})
 			.addCase(logout.fulfilled, (state) => {
 				state.status = REQUEST_STATUS.SUCCEEDED
@@ -590,6 +596,11 @@ export const selectAwaitingVerification = createSelector(
 export const selectDeletingAccount = createSelector(
 	[selectAuthenticationState],
 	(authentication) => authentication.deletingAccount,
+)
+
+export const selectLoggingOut = createSelector(
+	[selectAuthenticationState],
+	(authentication) => authentication.loggingOut,
 )
 
 export const authActions = authSlice.actions

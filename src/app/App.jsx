@@ -21,6 +21,7 @@ import {
 	selectDeletingAccount,
 	selectEmailVerified,
 	selectIsAuthenticated,
+	selectLoggingOut,
 	selectSessionChecked,
 	selectUserId,
 	watchSession,
@@ -143,6 +144,7 @@ function AppRoutes() {
 	const awaitingVerification = useSelector(selectAwaitingVerification)
 	const emailVerified = useSelector(selectEmailVerified)
 	const deletingAccount = useSelector(selectDeletingAccount)
+	const loggingOut = useSelector(selectLoggingOut)
 
 	// Below 1024px the thread screen docks its reply box at the bottom edge, where the tab bar and footer would sit
 	const isThreadScreen = Boolean(
@@ -180,8 +182,8 @@ function AppRoutes() {
 		if (!hadSession.current) return
 		hadSession.current = false
 
-		// A deleted account's page lands on Travellers itself
-		if (deletingAccount) return
+		// A deleted account's page lands on Travellers itself, and the Log out button on the login page
+		if (deletingAccount || loggingOut) return
 
 		if (
 			location.pathname !== PATHS.AUTHENTICATION &&
@@ -190,7 +192,7 @@ function AppRoutes() {
 		) {
 			navigate(PATHS.AUTHENTICATION)
 		}
-	}, [userId, deletingAccount, location.pathname, navigate])
+	}, [userId, deletingAccount, loggingOut, location.pathname, navigate])
 
 	// A signed-in user has no use for the login form, unless it shows Check your inbox: after sign-up, or for an unverified account that reloads (the login page swaps to it after this runs); the login page honours the same redirect target
 	useEffect(() => {
@@ -235,12 +237,20 @@ function AppRoutes() {
 		}
 	}, [deletingAccount, isLoggedIn, location.pathname, dispatch])
 
+	// The session clears before the router applies the Log out button's move, so the protected page renders signed out first
+	useEffect(() => {
+		if (loggingOut && !isProtectedPath(location.pathname)) {
+			dispatch(authActions.logoutEnded())
+		}
+	}, [loggingOut, location.pathname, dispatch])
+
 	// Waits for the SDK to confirm or rule out a saved session, so a reload of a protected page does not send a signed-in traveller to log in
 	useEffect(() => {
 		if (
 			sessionChecked &&
 			!isLoggedIn &&
 			!deletingAccount &&
+			!loggingOut &&
 			isProtectedPath(location.pathname)
 		) {
 			// Logging in returns the visitor to the page they asked for, such as a trip from the public list
@@ -253,6 +263,7 @@ function AppRoutes() {
 		sessionChecked,
 		isLoggedIn,
 		deletingAccount,
+		loggingOut,
 		location.pathname,
 		navigate,
 	])

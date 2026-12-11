@@ -39,6 +39,7 @@ vi.mock('@/store/slices/authenticationSlice', () => ({
 		accountDeletionEnded: () => ({
 			type: 'authentication/accountDeletionEnded',
 		}),
+		logoutEnded: () => ({ type: 'authentication/logoutEnded' }),
 	},
 	selectUserId: (state) => state.authentication.userId,
 	selectIsAuthenticated: (state) => Boolean(state.authentication.userId),
@@ -47,6 +48,7 @@ vi.mock('@/store/slices/authenticationSlice', () => ({
 		state.authentication.awaitingVerification,
 	selectEmailVerified: (state) => state.authentication.emailVerified,
 	selectDeletingAccount: (state) => state.authentication.deletingAccount,
+	selectLoggingOut: (state) => state.authentication.loggingOut,
 }))
 
 vi.mock('@/store/slices/travellersSlice', () => ({
@@ -141,6 +143,7 @@ describe('App', () => {
 		emailVerified = true,
 		sessionChecked = true,
 		deletingAccount = false,
+		loggingOut = false,
 	} = {}) {
 		authState = {
 			userId,
@@ -148,6 +151,7 @@ describe('App', () => {
 			emailVerified,
 			sessionChecked,
 			deletingAccount,
+			loggingOut,
 		}
 		useSelectorMock.mockImplementation((fn) =>
 			fn({ authentication: authState }),
@@ -546,6 +550,48 @@ describe('App', () => {
 				})
 			})
 			expect(navigateMock).not.toHaveBeenCalled()
+		})
+
+		// The router applies the Log out button's move to the login page after the session clears
+		it.each([`${PATHS.TRAVELLERS}/abc123`, PATHS.TRAVELLERS])(
+			'leaves the move from %s to the Log out button, with no redirect back',
+			async (path) => {
+				useDispatchMock.mockReturnValue(vi.fn())
+				setAuthState({ userId: 'user-1' })
+				vi.spyOn(router, 'useLocation').mockReturnValue({
+					pathname: path,
+				})
+
+				const { rerender } = renderWithRoute(path)
+
+				setAuthState({ loggingOut: true })
+				rerender(
+					<router.MemoryRouter initialEntries={[path]}>
+						<App />
+					</router.MemoryRouter>,
+				)
+
+				await act(async () => {})
+				expect(navigateMock).not.toHaveBeenCalled()
+			},
+		)
+
+		it.each([
+			[PATHS.AUTHENTICATION, true],
+			[`${PATHS.TRAVELLERS}/abc123`, false],
+		])('ends the logout on %s: %s', async (path, ended) => {
+			const dispatch = vi.fn()
+			useDispatchMock.mockReturnValue(dispatch)
+			setAuthState({ loggingOut: true })
+
+			renderAt(path)
+
+			await act(async () => {})
+			expect(
+				dispatch.mock.calls.some(
+					([action]) => action.type === 'authentication/logoutEnded',
+				),
+			).toBe(ended)
 		})
 
 		it('waits for the SDK before sending a visitor from a protected page to log in', async () => {
