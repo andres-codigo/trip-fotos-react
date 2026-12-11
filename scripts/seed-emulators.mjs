@@ -7,6 +7,7 @@ import { getDatabase } from 'firebase-admin/database'
 import { getStorage } from 'firebase-admin/storage'
 
 import {
+	MOCK_LEGACY_CITIES,
 	MOCK_TRAVELLER_PROFILE,
 	MOCK_TRAVELLERS,
 	MOCK_TRIP_TAGS,
@@ -39,16 +40,28 @@ export const SEED_PASSWORD = PASSWORD
 // No account or card: a traveller who has since deleted their profile
 export const SEED_FORMER_ID = 'seed-former'
 
+// Legacy city ids: the app's own from the mock data, the rest ids an older record could hold, which formatCity capitalises
+const CITY = Object.freeze({
+	PRAGUE: MOCK_LEGACY_CITIES.PRAGUE.id,
+	TOKYO: MOCK_LEGACY_CITIES.TOKYO.id,
+	VIENNA: 'vienna',
+	KRAKOW: 'krakow',
+	PARIS: 'paris',
+	LISBON: 'lisbon',
+	ROME: 'rome',
+	OSLO: 'oslo',
+})
+
 // One city per badge tone (see getToneIndex), so every tone renders
 const CITIES_ALL_TONES = [
-	'vienna',
-	'prague',
-	'krakow',
-	'paris',
-	'lisbon',
-	'rome',
-	'tokyo',
-	'oslo',
+	CITY.VIENNA,
+	CITY.PRAGUE,
+	CITY.KRAKOW,
+	CITY.PARIS,
+	CITY.LISBON,
+	CITY.ROME,
+	CITY.TOKYO,
+	CITY.OSLO,
 ]
 
 const WIDTH = 640
@@ -64,7 +77,7 @@ const PHOTO_ALTS = [
 	'Trevi Fountain at night',
 ]
 // The city each description is in, by position, so the detail captions and the Edit selects have something to show
-const PHOTO_CITIES = ['prague', 'vienna', 'lisbon', 'rome']
+const PHOTO_CITIES = [CITY.PRAGUE, CITY.VIENNA, CITY.LISBON, CITY.ROME]
 
 // A solid-colour PNG, so the seeded photos are real Storage objects that delete and edit like uploaded ones
 export const solidPng = (hex, width, height) => {
@@ -164,7 +177,7 @@ export const buildTravellers = () => {
 			tripDescription:
 				MOCK_TRAVELLERS.SAMPLE_TRAVELLER_TWO.tripDescription,
 			daysInCity: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_TWO.daysInCity,
-			cities: ['tokyo'],
+			cities: [CITY.TOKYO],
 			...MOCK_TRIP_TAGS_SOLO,
 			registered: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_TWO.registered,
 		},

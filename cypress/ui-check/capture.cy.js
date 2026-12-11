@@ -135,6 +135,8 @@ const WINDOW_HEIGHT = 720
 const BROKEN_IMAGE_ID = 'ui-check-broken-image'
 const BROKEN_IMAGE_URL = 'http://localhost:1/unreachable.png'
 const TIMEOUT = 10000
+// Longer than TIMEOUT: a held code request fails at the command timeout, and the shot taken while it waits can take 10s under load
+const HOLD_TIMEOUT = 30000
 const PHOTOS_ID = 'ui-check-photo-states'
 const PHOTO_HOST = 'http://ui-check.invalid'
 const SLOW_PHOTO_URL = `${PHOTO_HOST}/slow-photo.svg`
@@ -597,7 +599,7 @@ const PAGE_SKELETON = {
 const fallbackThenLoading = ({ path, chunk, data, loading, name }) => {
 	// Requests for the page's code wait here until the shot of the fallback is taken; a held request fails at the command timeout, so it is raised for the capture
 	const commandTimeout = Cypress.config('defaultCommandTimeout')
-	Cypress.config('defaultCommandTimeout', TIMEOUT)
+	Cypress.config('defaultCommandTimeout', HOLD_TIMEOUT)
 	const waiting = []
 	let isHolding = true
 	cy.intercept('GET', `**/assets/${chunk}-*.js`, () =>
@@ -3252,6 +3254,11 @@ describe(`UI check capture (${LABEL})`, () => {
 				cy.get(CONVERSATION_SKELETON_SELECTORS.THREAD).should(
 					'be.visible',
 				)
+				// The reload brings the list back too; below 1024px it is hidden behind the thread, so its rows exist rather than show
+				cy.get(CONVERSATION_ROW_SELECTORS.LINK, {
+					timeout: TIMEOUT,
+				}).should('exist')
+				cy.get(CONVERSATION_SKELETON_SELECTORS.LIST).should('not.exist')
 				freezeAnimation()
 				shot(`thread-loading-${width}`)
 				cy.intercept(

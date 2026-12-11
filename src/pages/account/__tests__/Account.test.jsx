@@ -3,6 +3,7 @@ import { act, render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { Provider } from 'react-redux'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import configureTestStore from '@/testUtils/configureTestStore'
+import { okJson } from '@/testUtils/fetchResponses'
 
 import { MOCK_PEOPLE } from '@/constants/test'
 import {
@@ -447,6 +448,12 @@ describe('Account', () => {
 			return <p>{`Travellers: ${state?.alertMessage}`}</p>
 		}
 
+		// Only the trip read carries photos: an inbox read answered with them would list a conversation with no other member
+		const answerTripWith = (files) =>
+			vi.fn(async (url) =>
+				okJson(String(url).includes('/travellers/') ? { files } : null),
+			)
+
 		const renderWithRoutes = ({ isTraveller = false } = {}) => {
 			const reducer = {
 				authentication: authenticationReducer,
@@ -510,10 +517,7 @@ describe('Account', () => {
 		])(
 			'opens the dialog with only what a traveller %s holds',
 			(isTraveller, listed) => {
-				globalThis.fetch = vi.fn(async () => ({
-					ok: true,
-					json: async () => ({ files: ['a', 'b'] }),
-				}))
+				globalThis.fetch = answerTripWith(['a', 'b'])
 				renderWithRoutes({ isTraveller })
 
 				fireEvent.click(
@@ -527,10 +531,7 @@ describe('Account', () => {
 		)
 
 		it('counts the photos when the trip check lands after the dialog opens', async () => {
-			globalThis.fetch = vi.fn(async () => ({
-				ok: true,
-				json: async () => ({ files: ['a', 'b'] }),
-			}))
+			globalThis.fetch = answerTripWith(['a', 'b'])
 			const store = renderWithRoutes()
 
 			fireEvent.click(
