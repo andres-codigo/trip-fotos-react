@@ -1,4 +1,5 @@
 import { API_DATABASE } from '../../../src/constants/api'
+import { AUTH_FORM_CONFIG } from '../../../src/constants/auth'
 import {
 	AUTHENTICATION_FORM_SELECTORS,
 	COMMON_SELECTORS,
@@ -352,7 +353,7 @@ describe('Travellers page > logged out', () => {
 	it('opens the sign-up form from Sign up in the header', () => {
 		cy.get(HEADER_SELECTORS.SIGN_UP).click()
 		cy.location('pathname').should('eq', PATHS.AUTHENTICATION)
-		cy.get('h1').should('have.text', 'Create an account')
+		cy.get('h1').should('have.text', AUTH_FORM_CONFIG.SIGNUP_TITLE)
 	})
 })
 

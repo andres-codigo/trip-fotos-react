@@ -17,6 +17,7 @@ import { middleware } from '../../src/store/middleware'
 import { MOCK_PHOTON_TOKYO_RESPONSE } from '../../src/constants/test/mock-data/mock-travellers'
 import { TEST_USERS } from '../../src/constants/config/users'
 import { VIEWPORTS } from '../../src/constants/config/viewports'
+import { GLOBAL } from '../../src/constants/ui/global'
 import { EMULATOR_OWNER_AUTH } from '../../src/constants/test/mock-data/mock-api'
 import { REQUEST_STATUS } from '../../src/constants/api/status'
 
@@ -215,7 +216,7 @@ Cypress.Commands.add('assertHeaderTitleLink', () => {
 	cy.get(HEADER_SELECTORS.SITE_HEADER_TITLE_LINK)
 		.find('a')
 		.then(($siteHeaderTitleLink) => {
-			expect($siteHeaderTitleLink.text()).to.equal('Trip Fotos')
+			expect($siteHeaderTitleLink.text()).to.equal(GLOBAL.SITE_NAME)
 		})
 })
 
