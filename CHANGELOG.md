@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.34.18](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.17...v0.34.18) (2026-12-11)
+
+
+### Bug Fixes
+
+* log out from a trip page to a plain login page ([#966](https://github.com/andres-codigo/trip-fotos-react/issues/966)) ([0b37ae0](https://github.com/andres-codigo/trip-fotos-react/commit/0b37ae00f5a867596d24d92288d93590713df21b))
+
 ## [0.34.17](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.16...v0.34.17) (2026-12-11)
 
 
