@@ -23,6 +23,7 @@ import authenticationReducer, {
 	confirmPassword,
 	deleteAccount,
 	selectDeletingAccount,
+	selectLoggingOut,
 	resendEmailChange,
 	applyEmailChange,
 	logout,
@@ -147,6 +148,7 @@ describe('authenticationSlice', () => {
 				sessionChecked: true,
 				signingIn: false,
 				deletingAccount: false,
+				loggingOut: false,
 				status: REQUEST_STATUS.IDLE,
 				error: null,
 			}
@@ -602,6 +604,14 @@ describe('authenticationSlice', () => {
 				expect(state.userEmail).toBeNull()
 				expect(signOut).toHaveBeenCalledWith(firebaseAuth)
 				expect(localStorage.removeItem).not.toHaveBeenCalled()
+			})
+
+			it('keeps the logging-out flag until the page has moved on', async () => {
+				await store.dispatch(logout())
+				expect(selectLoggingOut(store.getState())).toBe(true)
+
+				store.dispatch(authActions.logoutEnded())
+				expect(selectLoggingOut(store.getState())).toBe(false)
 			})
 
 			it('should handle logout failure and set error state', async () => {
