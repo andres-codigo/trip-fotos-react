@@ -47,7 +47,7 @@ Worth highlighting:
 - **Verified email to post** — an unverified account can browse, but the database and Storage rules refuse a trip, photos or a message until its email is verified.
 - **Trip registration** — one form for the trip's title, dates, description, cities (a type-ahead search with [Photon](https://photon.komoot.io), OpenStreetMap data), optional trip tags (who with, trip kind, budget), an optional home country and the languages you speak, and photos, added by drag-and-drop or file picker with previews, optional alt text and an optional city for each photo (one of the trip's), put in order (the first is the cover), then compressed and uploaded to Cloud Storage with a progress bar.
 - **Public preview** — logged-out visitors browse a summary of every trip; the full trip, every photo and messaging need sign-in.
-- **Travellers** — a card grid with a filter by city and trip tag (each option counts the travellers it would show with the other picks, and greys out at none; on phones it opens in a bottom sheet that a swipe down closes) and paging, refreshed by pulling down on phones and tablets, each card headed by its trip's title with the traveller as a byline, and a details page per traveller showing where they are from and the languages they speak, with a full-screen, swipeable photo viewer, each photo captioned with its city when the trip has more than one.
+- **Travellers** — a card grid with a filter by city and trip tag (each option counts the travellers it would show with the other picks, and greys out at none; on phones it opens in a bottom sheet that a swipe down closes) and paging, refreshed by pulling down on phones and tablets, each card headed by its trip's title with the traveller as a byline and where they are from and the languages they speak, and a details page per traveller with a full-screen, swipeable photo viewer, each photo captioned with its city when the trip has more than one.
 - **Editing your trip** — change any part of your trip, add, remove (with Undo) or reorder photos, or delete your trip (the account stays). Leaving Register or Edit your trip with unsaved changes asks before discarding them.
 - **Messaging** — travellers message each other in conversation threads, like a phone text thread, with unread counts and delete with Undo; no email is shared.
 - **Navigation** — header links on desktop and a bottom tab bar on phones, with Log out in an account menu.
@@ -63,12 +63,12 @@ Feature parity with the original Vue app is complete (epic [#274](https://github
 
 **Recently shipped**
 
+- Lighter trip cards and forms: Travellers cards show where each traveller is from and the languages they speak, the "You" tag is plain text, picked cities and languages are smaller chips, the extra trip details open from a "More details" link, and your own trip opened from My trip drops its back link
 - Travellers filter: on wider screens the city and tag filters sit in one row of dropdown pills, so the trips start right below them
 - Smoother after updates: a page left open across a release reloads onto the new version instead of showing an error, content no longer lands under the header on phones, and Delete my trip says what it deletes
 - Filter counts and swipe to close: each filter option counts the travellers it would show with your other picks and greys out at none, bottom sheets close with a swipe down, and the header has a visible edge
 - Faster first load: the travellers list no longer waits on the App Check check, and photo upload code loads only when you upload or delete, so the first screen appears sooner
 - City for each photo: pick which of your trip's cities each photo was taken in, and see it as a caption under the photo on the trip and in the full-screen viewer
-- Home country and languages: say where you are from and which languages you speak, shown on your trip's details page; a one-city trip no longer repeats its city under every photo
 - Developer tooling: issue-to-PR automation, faster scoped CI and local checks, an unused-code check, a leaner repo and test suite with one set of test screen sizes, a dev container that works outside VS Code, keeps the service-account key across rebuilds and starts the dev server without a browser error, steadier visual checks, Firebase rules deployed before the merge that needs them, and AI guidance with drift checks for the code and the design system; the code is now MIT-licensed
 
 **Blocked**
