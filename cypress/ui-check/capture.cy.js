@@ -10,7 +10,7 @@
 //   UI_CHECK_ONLY    comma-separated parts of capture ids or titles to run (for
 //                    example `city-filter`); cypress/impact.js names each capture.
 //                    It keeps the label's other captures and retakes its own
-import { API_DATABASE } from '../../src/constants/api'
+import { API_DATABASE, DATABASE_PATHS } from '../../src/constants/api'
 import { MOCK_THREADS } from '../../src/constants/test/mock-data/mock-messages'
 import { conversationId } from '../../src/utils/conversationId'
 import {
@@ -461,7 +461,7 @@ const isSplit = (width) => width >= GLOBAL.BREAKPOINT.TABLET
 const markUnread = () =>
 	cy.request({
 		method: 'PATCH',
-		url: emulatorDatabase(`userConversations/${ME}/${OTHER_CID}`),
+		url: emulatorDatabase(DATABASE_PATHS.USER_CONVERSATION(ME, OTHER_CID)),
 		headers: OWNER,
 		body: { readAt: null },
 	})
@@ -478,7 +478,7 @@ const assertSignedInName = () =>
 		const uid = sdkSessionOf(win).userId
 		if (!uid) return
 		cy.request({
-			url: emulatorDatabase(`travellers/${uid}`),
+			url: emulatorDatabase(DATABASE_PATHS.TRAVELLER(uid)),
 			headers: OWNER,
 			log: false,
 		}).then(({ body }) => {
@@ -524,7 +524,7 @@ const assertUnreadBadge = () =>
 		const uid = sdkSessionOf(win).userId
 		if (!uid || win.location.pathname.startsWith(PATHS.MESSAGES)) return
 		cy.request({
-			url: emulatorDatabase(`userConversations/${uid}`),
+			url: emulatorDatabase(DATABASE_PATHS.USER_CONVERSATIONS(uid)),
 			headers: OWNER,
 			log: false,
 		}).then(({ body }) => {
@@ -596,7 +596,14 @@ const PAGE_SKELETON = {
 	travellers: TRAVELLERS_PAGE_SKELETON_SELECTORS.ROOT,
 	messages: MESSAGES_PAGE_SKELETON_SELECTORS.ROOT,
 }
-const fallbackThenLoading = ({ path, chunk, data, loading, name }) => {
+const fallbackThenLoading = ({
+	path,
+	chunk,
+	data,
+	loading,
+	name,
+	isTraveller = false,
+}) => {
 	// Requests for the page's code wait here until the shot of the fallback is taken; a held request fails at the command timeout, so it is raised for the capture
 	const commandTimeout = Cypress.config('defaultCommandTimeout')
 	Cypress.config('defaultCommandTimeout', HOLD_TIMEOUT)
@@ -623,6 +630,8 @@ const fallbackThenLoading = ({ path, chunk, data, loading, name }) => {
 			}
 		})
 		assertSignedInName()
+		// The tab bar shows Register until the traveller check answers, so a traveller's shot waits for their tabs
+		if (isTraveller) cy.get(TAB_BAR_SELECTORS.MESSAGES).should('exist')
 		freezeAnimation()
 		shot(`${name}-fallback-${width}`)
 		cy.then(() => {
@@ -928,7 +937,7 @@ describe(`UI check capture (${LABEL})`, () => {
 						url: emulatorDatabase(''),
 						headers: OWNER,
 						body: {
-							[`travellers/${localId}`]: {
+							[DATABASE_PATHS.TRAVELLER(localId)]: {
 								firstName: MOCK_PEOPLE.AMARA.FIRST_NAME,
 								lastName: MOCK_PEOPLE.AMARA.LAST_NAME,
 								title: 'Tiles and trams in Lisbon',
@@ -938,14 +947,16 @@ describe(`UI check capture (${LABEL})`, () => {
 								daysInCity: 3,
 								registered: NOW,
 							},
-							[`conversations/${cid}/messages/-OGate000000000001`]:
-								{
-									senderId: OTHER,
-									message:
-										'Hi Amara, loved your Lisbon photos! Where was the sunset one?',
-									createdAt: NOW - 60 * 60 * 1000,
-								},
-							[`userConversations/${localId}/${cid}`]: {
+							[DATABASE_PATHS.CONVERSATION_MESSAGE(
+								cid,
+								'-OGate000000000001',
+							)]: {
+								senderId: OTHER,
+								message:
+									'Hi Amara, loved your Lisbon photos! Where was the sunset one?',
+								createdAt: NOW - 60 * 60 * 1000,
+							},
+							[DATABASE_PATHS.USER_CONVERSATION(localId, cid)]: {
 								otherId: OTHER,
 								lastId: '-OGate000000000001',
 								lastMessage:
@@ -1661,10 +1672,10 @@ describe(`UI check capture (${LABEL})`, () => {
 			const card = PUBLIC_TRAVELLER_ITEM_SELECTORS.ROOT
 			const viewTrip = PUBLIC_TRAVELLER_ITEM_SELECTORS.VIEW_TRIP
 			const welcomeLine = TRAVELLERS_WELCOME_SELECTORS.ROOT
-			const publicTrips = '**/publicTrips.json*'
+			const publicTrips = `**/${DATABASE_PATHS.PUBLIC_TRIPS}.json*`
 			const seeded = () =>
 				cy
-					.request(emulatorDatabase('publicTrips'))
+					.request(emulatorDatabase(DATABASE_PATHS.PUBLIC_TRIPS))
 					.then(({ body }) => Object.values(body))
 
 			// Every load while it is set, not just the first: a second load once auth settles would replace the error or empty state with the list
@@ -1858,7 +1869,7 @@ describe(`UI check capture (${LABEL})`, () => {
 			fallbackThenLoading({
 				path: PATHS.TRAVELLERS,
 				chunk: 'Travellers',
-				data: '**/publicTrips.json*',
+				data: `**/${DATABASE_PATHS.PUBLIC_TRIPS}.json*`,
 				loading: TRAVELLERS_LIST_SELECTORS.SKELETON_LIST,
 				name: 'travellers',
 			})
@@ -1873,7 +1884,9 @@ describe(`UI check capture (${LABEL})`, () => {
 		capture('travellers-detail', () => {
 			cy.request({
 				method: 'PUT',
-				url: emulatorDatabase(`travellers/${BROKEN_IMAGE_ID}`),
+				url: emulatorDatabase(
+					DATABASE_PATHS.TRAVELLER(BROKEN_IMAGE_ID),
+				),
 				headers: { Authorization: EMULATOR_OWNER_AUTH },
 				body: {
 					firstName: 'Broken',
@@ -1941,7 +1954,9 @@ describe(`UI check capture (${LABEL})`, () => {
 				cy.request({
 					method: 'PUT',
 					url: emulatorDatabase(
-						`travellers/ui-check-many-cities-${index}`,
+						DATABASE_PATHS.TRAVELLER(
+							`ui-check-many-cities-${index}`,
+						),
 					),
 					headers: { Authorization: EMULATOR_OWNER_AUTH },
 					body: {
@@ -2106,7 +2121,7 @@ describe(`UI check capture (${LABEL})`, () => {
 		capture('photo-states', () => {
 			cy.request({
 				method: 'PUT',
-				url: emulatorDatabase(`travellers/${PHOTOS_ID}`),
+				url: emulatorDatabase(DATABASE_PATHS.TRAVELLER(PHOTOS_ID)),
 				headers: { Authorization: EMULATOR_OWNER_AUTH },
 				body: {
 					firstName: 'Photo',
@@ -2346,7 +2361,7 @@ describe(`UI check capture (${LABEL})`, () => {
 
 				cy.request({
 					method: 'PATCH',
-					url: emulatorDatabase(`travellers/${PHOTOS_ID}`),
+					url: emulatorDatabase(DATABASE_PATHS.TRAVELLER(PHOTOS_ID)),
 					body: {
 						files: [landscape.file],
 						fileThumbnails: [landscape.thumbnails],
@@ -2362,7 +2377,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				shot(`photo-states-lightbox-one-photo-${width}`, VIEWPORT_SHOT)
 				cy.request({
 					method: 'PATCH',
-					url: emulatorDatabase(`travellers/${PHOTOS_ID}`),
+					url: emulatorDatabase(DATABASE_PATHS.TRAVELLER(PHOTOS_ID)),
 					body: PHOTO_STATES,
 				})
 			}
@@ -2394,7 +2409,7 @@ describe(`UI check capture (${LABEL})`, () => {
 			fallbackThenLoading({
 				path: PATHS.TRAVELLERS,
 				chunk: 'Travellers',
-				data: '**/travellers.json*',
+				data: `**/${DATABASE_PATHS.TRAVELLERS}.json*`,
 				loading: TRAVELLERS_LIST_SELECTORS.SKELETON_LIST,
 				name: 'travellers',
 			})
@@ -2402,11 +2417,15 @@ describe(`UI check capture (${LABEL})`, () => {
 
 		capture('travellers-loading', () => {
 			// Held open so the skeleton cards, and the disabled Refresh and Register, stay on screen
-			cy.intercept('GET', '**/travellers.json*', (request) => {
-				request.on('response', (response) => {
-					response.setDelay(60000)
-				})
-			})
+			cy.intercept(
+				'GET',
+				`**/${DATABASE_PATHS.TRAVELLERS}.json*`,
+				(request) => {
+					request.on('response', (response) => {
+						response.setDelay(60000)
+					})
+				},
+			)
 			eachWidth((width) => {
 				visit(PATHS.TRAVELLERS)
 				cy.get(TRAVELLERS_LIST_SELECTORS.LOADING).should('exist')
@@ -2428,20 +2447,26 @@ describe(`UI check capture (${LABEL})`, () => {
 
 		capture('travellers-paging', () => {
 			// Real seeded records cloned to 30, so the cards keep their photos and badges
-			cy.request(emulatorDatabase('travellers')).then(({ body }) => {
-				const records = Object.values(body)
-				const many = Object.fromEntries(
-					Array.from({ length: 30 }, (_, index) => [
-						`ui-check-paged-${String(index).padStart(2, '0')}`,
-						{
-							...records[index % records.length],
-							firstName: 'Paged',
-							lastName: `Traveller ${index + 1}`,
-						},
-					]),
-				)
-				cy.intercept('GET', '**/travellers.json*', { body: many })
-			})
+			cy.request(emulatorDatabase(DATABASE_PATHS.TRAVELLERS)).then(
+				({ body }) => {
+					const records = Object.values(body)
+					const many = Object.fromEntries(
+						Array.from({ length: 30 }, (_, index) => [
+							`ui-check-paged-${String(index).padStart(2, '0')}`,
+							{
+								...records[index % records.length],
+								firstName: 'Paged',
+								lastName: `Traveller ${index + 1}`,
+							},
+						]),
+					)
+					cy.intercept(
+						'GET',
+						`**/${DATABASE_PATHS.TRAVELLERS}.json*`,
+						{ body: many },
+					)
+				},
+			)
 
 			eachWidth((width) => {
 				visit(PATHS.TRAVELLERS)
@@ -2462,6 +2487,7 @@ describe(`UI check capture (${LABEL})`, () => {
 					.should('have.length', 24)
 					.eq(12)
 					.should('have.focus')
+				assertImagesLoaded()
 				// A mouse click does not match :focus-visible, so the ring a keyboard user sees is forced
 				const newCard = `${TRAVELLERS_LIST_SELECTORS.TRAVELLER_ITEM}[tabindex="-1"]`
 				forcePseudo(newCard, ['focus', 'focus-visible'])
@@ -2484,6 +2510,7 @@ describe(`UI check capture (${LABEL})`, () => {
 					'have.text',
 					'All 30 travellers shown',
 				)
+				assertImagesLoaded()
 				freezeAnimation()
 				shot(`paging-last-${width}`)
 			})
@@ -2491,6 +2518,12 @@ describe(`UI check capture (${LABEL})`, () => {
 			cy.viewport(VIEWPORTS.DESKTOP.WIDTH, HEIGHT)
 			visit(PATHS.TRAVELLERS)
 			assertSettled()
+			// The saved cards paint before the load answers, so the photos are waited for once the page shows the loaded list
+			cy.get(TRAVELLERS_LIST_SELECTORS.PAGE_STATUS).should(
+				'have.text',
+				'Showing 12 of 30 travellers',
+			)
+			assertImagesLoaded()
 			forcePseudo(TRAVELLERS_LIST_SELECTORS.SHOW_MORE, ['hover'])
 			shot('hover-show-more')
 			forcePseudo(TRAVELLERS_LIST_SELECTORS.SHOW_MORE, [
@@ -2508,7 +2541,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				cy.get(TRAVELLERS_LIST_SELECTORS.TRAVELLER_ITEM).should('exist')
 				assertSettled()
 				// Every load fails, not just the first: a second load after sign-in settles would replace the error with the list
-				cy.intercept('GET', '**/travellers.json*', {
+				cy.intercept('GET', `**/${DATABASE_PATHS.TRAVELLERS}.json*`, {
 					statusCode: 500,
 					body: {},
 				})
@@ -2528,7 +2561,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				visit(PATHS.TRAVELLERS)
 				cy.get(TRAVELLERS_LIST_SELECTORS.TRAVELLER_ITEM).should('exist')
 				assertSettled()
-				interceptOnce('GET', '**/travellers.json*', {
+				interceptOnce('GET', `**/${DATABASE_PATHS.TRAVELLERS}.json*`, {
 					statusCode: 500,
 					body: {},
 				}).as('failedRefresh')
@@ -2575,7 +2608,11 @@ describe(`UI check capture (${LABEL})`, () => {
 					.and('contain.text', GLOBAL.PULL_TO_REFRESH.LABEL.READY)
 				shot(`ready-${width}`)
 				cy.intercept(
-					{ method: 'GET', url: '**/travellers.json*', times: 1 },
+					{
+						method: 'GET',
+						url: `**/${DATABASE_PATHS.TRAVELLERS}.json*`,
+						times: 1,
+					},
 					(req) => {
 						req.on('response', (res) => res.setDelay(4000))
 					},
@@ -3078,9 +3115,10 @@ describe(`UI check capture (${LABEL})`, () => {
 			fallbackThenLoading({
 				path: PATHS.MESSAGES,
 				chunk: 'Messages',
-				data: '**/userConversations/*.json*',
+				data: `**/${DATABASE_PATHS.USER_CONVERSATIONS('*')}.json*`,
 				loading: MESSAGES_PAGE_SELECTORS.LOADING,
 				name: 'messages',
+				isTraveller: true,
 			})
 		})
 
@@ -3091,19 +3129,23 @@ describe(`UI check capture (${LABEL})`, () => {
 				url: emulatorDatabase(''),
 				headers: OWNER,
 				body: {
-					[`conversations/${OTHER_CID}/messages/-OCapture0000000001`]:
-						{
-							senderId: OTHER,
-							message: LONG_MESSAGE,
-							createdAt: NOW - 3 * 24 * 60 * 60 * 1000,
-						},
-					[`conversations/${UNKNOWN_CID}/messages/-OCapture0000000002`]:
-						{
-							senderId: UNKNOWN_ID,
-							message: 'Is the Porto walk free?',
-							createdAt: NOW - 20 * 60 * 60 * 1000,
-						},
-					[`userConversations/${ME}/${UNKNOWN_CID}`]: {
+					[DATABASE_PATHS.CONVERSATION_MESSAGE(
+						OTHER_CID,
+						'-OCapture0000000001',
+					)]: {
+						senderId: OTHER,
+						message: LONG_MESSAGE,
+						createdAt: NOW - 3 * 24 * 60 * 60 * 1000,
+					},
+					[DATABASE_PATHS.CONVERSATION_MESSAGE(
+						UNKNOWN_CID,
+						'-OCapture0000000002',
+					)]: {
+						senderId: UNKNOWN_ID,
+						message: 'Is the Porto walk free?',
+						createdAt: NOW - 20 * 60 * 60 * 1000,
+					},
+					[DATABASE_PATHS.USER_CONVERSATION(ME, UNKNOWN_CID)]: {
 						otherId: UNKNOWN_ID,
 						lastId: '-OCapture0000000002',
 						lastMessage: 'Is the Porto walk free?',
@@ -3115,7 +3157,7 @@ describe(`UI check capture (${LABEL})`, () => {
 			})
 			cy.intercept(
 				API_DATABASE.GET,
-				`**/travellers/${UNKNOWN_ID}.json*`,
+				`**/${DATABASE_PATHS.TRAVELLER(UNKNOWN_ID)}.json*`,
 				{ statusCode: 500, body: {} },
 			)
 
@@ -3237,7 +3279,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				// The thread failing to load, with Try again
 				interceptOnce(
 					API_DATABASE.GET,
-					`**/conversations/${OTHER_CID}/messages.json*`,
+					`**/${DATABASE_PATHS.CONVERSATION_MESSAGES(OTHER_CID)}.json*`,
 					{ statusCode: 500, body: {} },
 				)
 				openThread(OTHER_CID)
@@ -3251,7 +3293,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				// The thread loading: its header from the list, skeleton bubbles below
 				cy.intercept(
 					API_DATABASE.GET,
-					`**/conversations/${OTHER_CID}/messages.json*`,
+					`**/${DATABASE_PATHS.CONVERSATION_MESSAGES(OTHER_CID)}.json*`,
 					(req) => req.on('response', (res) => res.setDelay(60000)),
 				)
 				openThread(OTHER_CID)
@@ -3267,14 +3309,14 @@ describe(`UI check capture (${LABEL})`, () => {
 				shot(`thread-loading-${width}`)
 				cy.intercept(
 					API_DATABASE.GET,
-					`**/conversations/${OTHER_CID}/messages.json*`,
+					`**/${DATABASE_PATHS.CONVERSATION_MESSAGES(OTHER_CID)}.json*`,
 					(req) => req.continue(),
 				)
 
 				// The list loading, every request held until the shot
 				cy.intercept(
 					API_DATABASE.GET,
-					'**/userConversations/*.json*',
+					`**/${DATABASE_PATHS.USER_CONVERSATIONS('*')}.json*`,
 					(req) => req.on('response', (res) => res.setDelay(60000)),
 				)
 				visit(PATHS.MESSAGES)
@@ -3284,7 +3326,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				shot(`messages-loading-${width}`)
 				cy.intercept(
 					API_DATABASE.GET,
-					'**/userConversations/*.json*',
+					`**/${DATABASE_PATHS.USER_CONVERSATIONS('*')}.json*`,
 					(req) => req.continue(),
 				)
 
@@ -3354,13 +3396,17 @@ describe(`UI check capture (${LABEL})`, () => {
 		capture('messages-empty', () => {
 			cy.intercept(
 				API_DATABASE.GET,
-				'**/userConversations/*.json*',
+				`**/${DATABASE_PATHS.USER_CONVERSATIONS('*')}.json*`,
 				'null',
 			)
-			cy.intercept(API_DATABASE.GET, '**/legacyMessages/*.json*', 'null')
 			cy.intercept(
 				API_DATABASE.GET,
-				'**/conversations/*/messages.json*',
+				`**/${DATABASE_PATHS.LEGACY_MESSAGES('*')}.json*`,
+				'null',
+			)
+			cy.intercept(
+				API_DATABASE.GET,
+				`**/${DATABASE_PATHS.CONVERSATION_MESSAGES('*')}.json*`,
 				'null',
 			)
 			eachWidth((width) => {
@@ -3463,7 +3509,9 @@ describe(`UI check capture (${LABEL})`, () => {
 		})
 
 		capture('photo-text-states', () => {
-			const travellerPath = `travellers/${TEST_USERS.TRAVELLER.ID}`
+			const travellerPath = DATABASE_PATHS.TRAVELLER(
+				TEST_USERS.TRAVELLER.ID,
+			)
 			cy.request({
 				method: 'PATCH',
 				url: emulatorDatabase(travellerPath),
@@ -3520,7 +3568,9 @@ describe(`UI check capture (${LABEL})`, () => {
 		capture('edit-city-limit', () => {
 			cy.request({
 				method: 'PATCH',
-				url: emulatorDatabase(`travellers/${TEST_USERS.TRAVELLER.ID}`),
+				url: emulatorDatabase(
+					DATABASE_PATHS.TRAVELLER(TEST_USERS.TRAVELLER.ID),
+				),
 				headers: OWNER,
 				body: {
 					cities: Array.from(
@@ -3751,14 +3801,16 @@ describe(`UI check capture (${LABEL})`, () => {
 
 		capture('edit-photo-count', () => {
 			cy.request({
-				url: emulatorDatabase(`travellers/${TEST_USERS.TRAVELLER.ID}`),
+				url: emulatorDatabase(
+					DATABASE_PATHS.TRAVELLER(TEST_USERS.TRAVELLER.ID),
+				),
 				headers: OWNER,
 			}).then(({ body: seeded }) => {
 				const setPhotos = (files) =>
 					cy.request({
 						method: 'PATCH',
 						url: emulatorDatabase(
-							`travellers/${TEST_USERS.TRAVELLER.ID}`,
+							DATABASE_PATHS.TRAVELLER(TEST_USERS.TRAVELLER.ID),
 						),
 						headers: OWNER,
 						body: {
@@ -3802,7 +3854,7 @@ describe(`UI check capture (${LABEL})`, () => {
 				cy.request({
 					method: 'PUT',
 					url: emulatorDatabase(
-						`travellers/${TEST_USERS.TRAVELLER.ID}`,
+						DATABASE_PATHS.TRAVELLER(TEST_USERS.TRAVELLER.ID),
 					),
 					headers: OWNER,
 					body: seeded,
@@ -3885,7 +3937,7 @@ describe(`UI check capture (${LABEL})`, () => {
 			let isHolding = false
 			cy.intercept(
 				'GET',
-				`**/travellers/${TEST_USERS.OTHER_TRAVELLER.ID}.json*`,
+				`**/${DATABASE_PATHS.TRAVELLER(TEST_USERS.OTHER_TRAVELLER.ID)}.json*`,
 				(req) => {
 					if (isHolding) {
 						req.on('response', (res) => res.setDelay(4000))
@@ -3959,7 +4011,9 @@ describe(`UI check capture (${LABEL})`, () => {
 
 			cy.request({
 				method: 'PATCH',
-				url: emulatorDatabase(`travellers/${TEST_USERS.TRAVELLER.ID}`),
+				url: emulatorDatabase(
+					DATABASE_PATHS.TRAVELLER(TEST_USERS.TRAVELLER.ID),
+				),
 				headers: OWNER,
 				body: {
 					firstName: 'María Fernanda',
@@ -4132,7 +4186,9 @@ describe(`UI check capture (${LABEL})`, () => {
 			}
 			// The inbox goes in its own root update, after the trip's
 			const isInboxUpdate = (req) =>
-				JSON.stringify(req.body).includes('userConversations/')
+				JSON.stringify(req.body).includes(
+					DATABASE_PATHS.USER_CONVERSATIONS(''),
+				)
 
 			eachWidth((width) => {
 				openDeleteDialog()
@@ -4196,13 +4252,15 @@ describe(`UI check capture (${LABEL})`, () => {
 		capture('city-filter-three', () => {
 			cy.request({
 				method: 'DELETE',
-				url: emulatorDatabase('travellers'),
+				url: emulatorDatabase(DATABASE_PATHS.TRAVELLERS),
 				headers: { Authorization: EMULATOR_OWNER_AUTH },
 			})
 			;['oslo', 'lima', 'rome'].forEach((city, index) => {
 				cy.request({
 					method: 'PUT',
-					url: emulatorDatabase(`travellers/ui-check-few-${index}`),
+					url: emulatorDatabase(
+						DATABASE_PATHS.TRAVELLER(`ui-check-few-${index}`),
+					),
 					headers: { Authorization: EMULATOR_OWNER_AUTH },
 					body: {
 						firstName: `Few${index}`,

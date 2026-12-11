@@ -2,7 +2,11 @@ import { signOut } from 'firebase/auth'
 
 import { getAppCheckToken, getFirebaseAuth } from '@/services/firebase/firebase'
 
-import { API_DATABASE, COMMON_HEADERS } from '@/constants/api'
+import {
+	API_DATABASE,
+	API_ERROR_MESSAGE,
+	COMMON_HEADERS,
+} from '@/constants/api'
 import { ERROR_MESSAGES } from '@/constants/errors'
 
 const UNAUTHORISED = 401
@@ -24,6 +28,10 @@ export const databaseRequest = async (
 	path,
 	{ method = API_DATABASE.GET, token: sessionToken, params, body } = {},
 ) => {
+	if (path.startsWith('/')) {
+		throw new Error(API_ERROR_MESSAGE.DATABASE_PATH_LEADING_SLASH)
+	}
+
 	// The caller passes the session token unawaited, so a token refresh and the App Check exchange run side by side rather than one after the other
 	const [token, appCheckToken] = await Promise.all([
 		sessionToken,
@@ -38,7 +46,7 @@ export const databaseRequest = async (
 	}).toString()
 
 	const response = await fetch(
-		`${API_DATABASE.BASE_URL}${path}.json${query && `?${query}`}`,
+		`${API_DATABASE.BASE_URL}/${path}.json${query && `?${query}`}`,
 		{
 			method,
 			headers: COMMON_HEADERS.JSON,

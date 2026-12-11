@@ -3,6 +3,7 @@ import { applicationDefault, initializeApp } from 'firebase-admin/app'
 import { getDatabase } from 'firebase-admin/database'
 
 import { toPublicTrips } from '../src/utils/publicTrip/index.js'
+import { DATABASE_PATHS } from '../src/constants/api/databasePaths.js'
 import { adminKeyProblem } from './admin-key.mjs'
 
 const USAGE =
@@ -27,13 +28,13 @@ initializeApp({ credential: applicationDefault(), databaseURL })
 
 try {
 	const db = getDatabase()
-	const travellers = (await db.ref('travellers').get()).val()
+	const travellers = (await db.ref(DATABASE_PATHS.TRAVELLERS).get()).val()
 	const summaries = toPublicTrips(travellers)
 	const count = Object.keys(summaries).length
 
 	if (write) {
 		// set, not update, so a summary left by a deleted trip goes too
-		await db.ref('publicTrips').set(summaries)
+		await db.ref(DATABASE_PATHS.PUBLIC_TRIPS).set(summaries)
 		console.log(`Wrote ${count} public trip summaries.`)
 	} else {
 		console.log(

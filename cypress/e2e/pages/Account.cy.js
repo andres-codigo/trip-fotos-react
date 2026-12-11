@@ -12,7 +12,7 @@ import {
 } from '../../../src/constants/test/selectors/components'
 import { PAGE_SELECTORS } from '../../../src/constants/test/selectors/pages'
 import { ERROR_MESSAGES } from '../../../src/constants/errors'
-import { API_DATABASE } from '../../../src/constants/api'
+import { API_DATABASE, DATABASE_PATHS } from '../../../src/constants/api'
 import {
 	ACCOUNT_SETTINGS_CONFIG,
 	AUTH_ACTION_CONFIG,
@@ -227,12 +227,12 @@ describe('Logged in > Account settings > Delete account', () => {
 		const fieldsOf = (uid, fields) =>
 			Object.fromEntries(
 				Object.entries(fields).map(([key, value]) => [
-					`userConversations/${uid}/${CID()}/${key}`,
+					DATABASE_PATHS.USER_CONVERSATION_FIELD(uid, CID(), key),
 					value,
 				]),
 			)
 		return {
-			[`conversations/${CID()}/messages/${PUSH_ID}`]: {
+			[DATABASE_PATHS.CONVERSATION_MESSAGE(CID(), PUSH_ID)]: {
 				senderId: OTHER(),
 				message: REPLY,
 				createdAt: API_DATABASE.SERVER_TIMESTAMP,
@@ -265,14 +265,16 @@ describe('Logged in > Account settings > Delete account', () => {
 		cy.get(DELETE_ACCOUNT_DIALOG_SELECTORS.PASSWORD_ERROR, {
 			timeout: REQUEST_TIMEOUT,
 		}).should('contain.text', ERROR_MESSAGES.WRONG_CURRENT_PASSWORD)
-		readAsOwner(`travellers/${ME()}`).should('not.be.null')
+		readAsOwner(DATABASE_PATHS.TRAVELLER(ME())).should('not.be.null')
 		cy.checkA11y()
 	})
 
 	it('deletes the trip, photos, inbox and account, and keeps the messages for the other traveller', () => {
-		readAsOwner(`travellers/${ME()}/files`).then((files) => {
-			cy.wrap(Object.values(files)).as('photoUrls')
-		})
+		readAsOwner(DATABASE_PATHS.TRAVELLER_FIELD(ME(), 'files')).then(
+			(files) => {
+				cy.wrap(Object.values(files)).as('photoUrls')
+			},
+		)
 
 		performLogin(TEST_USERS.TRAVELLER.EMAIL, TEST_USERS.TRAVELLER.PASSWORD)
 		openDialog()
@@ -298,11 +300,13 @@ describe('Logged in > Account settings > Delete account', () => {
 		)
 		cy.get(ACCOUNT_MENU_SELECTORS.BUTTON).should('not.exist')
 
-		readAsOwner(`travellers/${ME()}`).should('be.null')
-		readAsOwner(`publicTrips/${ME()}`).should('be.null')
-		readAsOwner(`userConversations/${ME()}`).should('be.null')
-		readAsOwner(`conversations/${CID()}/messages`).should('not.be.null')
-		readAsOwner(`userConversations/${OTHER()}/${CID()}`).should(
+		readAsOwner(DATABASE_PATHS.TRAVELLER(ME())).should('be.null')
+		readAsOwner(DATABASE_PATHS.PUBLIC_TRIP(ME())).should('be.null')
+		readAsOwner(DATABASE_PATHS.USER_CONVERSATIONS(ME())).should('be.null')
+		readAsOwner(DATABASE_PATHS.CONVERSATION_MESSAGES(CID())).should(
+			'not.be.null',
+		)
+		readAsOwner(DATABASE_PATHS.USER_CONVERSATION(OTHER(), CID())).should(
 			'not.be.null',
 		)
 		cy.get('@photoUrls').each((url) =>
@@ -359,33 +363,35 @@ describe('Logged in > Account settings > Delete account', () => {
 		cy.visit(PATHS.TRAVELLERS)
 		signedInToken().then((token) => {
 			;[
-				`travellers/${ME()}`,
-				`publicTrips/${ME()}`,
-				`userConversations/${ME()}`,
-				`legacyMessages/${ME()}`,
-				`conversations/${CID()}`,
+				DATABASE_PATHS.TRAVELLER(ME()),
+				DATABASE_PATHS.PUBLIC_TRIP(ME()),
+				DATABASE_PATHS.USER_CONVERSATIONS(ME()),
+				DATABASE_PATHS.LEGACY_MESSAGES(ME()),
+				DATABASE_PATHS.CONVERSATION(CID()),
 			].forEach((path) =>
 				requestAs('DELETE', path, token)
 					.its('status')
 					.should('be.oneOf', [401, 403]),
 			)
 		})
-		readAsOwner(`travellers/${ME()}/files/0`).then((url) => {
-			const { origin, pathname } = new URL(url)
-			cy.window().then((win) =>
-				cy
-					.request({
-						method: 'DELETE',
-						url: `${origin}${pathname}`,
-						headers: {
-							Authorization: `Firebase ${sdkSessionOf(win).token}`,
-						},
-						failOnStatusCode: false,
-					})
-					.its('status')
-					.should('eq', 403),
-			)
-		})
-		readAsOwner(`travellers/${ME()}`).should('not.be.null')
+		readAsOwner(`${DATABASE_PATHS.TRAVELLER_FIELD(ME(), 'files')}/0`).then(
+			(url) => {
+				const { origin, pathname } = new URL(url)
+				cy.window().then((win) =>
+					cy
+						.request({
+							method: 'DELETE',
+							url: `${origin}${pathname}`,
+							headers: {
+								Authorization: `Firebase ${sdkSessionOf(win).token}`,
+							},
+							failOnStatusCode: false,
+						})
+						.its('status')
+						.should('eq', 403),
+				)
+			},
+		)
+		readAsOwner(DATABASE_PATHS.TRAVELLER(ME())).should('not.be.null')
 	})
 })

@@ -13,7 +13,7 @@ import {
 	TRAVELLER_PROFILE_GROUP_SELECTORS,
 	COMBOBOX_SELECTORS,
 } from '../../../src/constants/test/selectors/components'
-import { API_DATABASE } from '../../../src/constants/api'
+import { API_DATABASE, DATABASE_PATHS } from '../../../src/constants/api'
 import {
 	DISCARD_CHANGES_CONFIG,
 	EDIT_TRIP_CONFIG,
@@ -245,9 +245,15 @@ describe('Edit Trip page', () => {
 		cy.wait('@saveTrip', { timeout: REQUEST_TIMEOUT })
 			.its('request.body')
 			.then((body) => {
-				const files = body[`travellers/${TRAVELLER_ID}/files`]
+				const files =
+					body[DATABASE_PATHS.TRAVELLER_FIELD(TRAVELLER_ID, 'files')]
 				const fileThumbnails =
-					body[`travellers/${TRAVELLER_ID}/fileThumbnails`]
+					body[
+						DATABASE_PATHS.TRAVELLER_FIELD(
+							TRAVELLER_ID,
+							'fileThumbnails',
+						)
+					]
 				expect(files).to.have.length(SEEDED_PHOTO_COUNT + 1)
 				uploadedImageUrls.push(
 					files.at(-1),
@@ -283,7 +289,7 @@ describe('Edit Trip page', () => {
 
 		cy.wait('@saveTrip', { timeout: REQUEST_TIMEOUT })
 			.its('request.body')
-			.its(`travellers/${TRAVELLER_ID}/files`)
+			.its(DATABASE_PATHS.TRAVELLER_FIELD(TRAVELLER_ID, 'files'))
 			.should('have.length', SEEDED_PHOTO_COUNT - 1)
 		cy.waitForSuccess(atPath(detailPath))
 		cy.get(TRAVELLER_DETAIL_SELECTORS.IMAGES_LIST)
@@ -315,10 +321,12 @@ describe('Edit Trip page', () => {
 			.its('request.body')
 			.then(function (body) {
 				const [first, second, ...rest] = this.seededFiles
-				const files = body[`travellers/${TRAVELLER_ID}/files`]
+				const files =
+					body[DATABASE_PATHS.TRAVELLER_FIELD(TRAVELLER_ID, 'files')]
 				expect(files).to.deep.equal([second, first, ...rest])
 				expect(
-					body[`publicTrips/${TRAVELLER_ID}`].photos[0].url,
+					body[DATABASE_PATHS.PUBLIC_TRIP(TRAVELLER_ID)].photos[0]
+						.url,
 				).to.equal(second)
 			})
 		cy.waitForSuccess(atPath(detailPath))
@@ -338,7 +346,12 @@ describe('Edit Trip page', () => {
 			.its('request.body')
 			.then((body) => {
 				expect(
-					body[`travellers/${TRAVELLER_ID}/fileCities`][0],
+					body[
+						DATABASE_PATHS.TRAVELLER_FIELD(
+							TRAVELLER_ID,
+							'fileCities',
+						)
+					][0],
 				).to.equal('oslo')
 			})
 		cy.waitForSuccess(atPath(detailPath))

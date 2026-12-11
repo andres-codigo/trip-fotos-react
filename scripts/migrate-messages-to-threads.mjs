@@ -2,6 +2,7 @@
 import { pathToFileURL } from 'node:url'
 
 import { conversationId } from '../src/utils/conversationId/index.js'
+import { DATABASE_PATHS } from '../src/constants/api/databasePaths.js'
 import { adminKeyProblem } from './admin-key.mjs'
 
 const USAGE =
@@ -16,7 +17,7 @@ export const toThreads = (inboxes = {}, entries = {}) => {
 	for (const [recipientId, inbox] of Object.entries(inboxes ?? {})) {
 		for (const [id, item] of Object.entries(inbox ?? {})) {
 			if (!item.senderId) {
-				update[`legacyMessages/${recipientId}/${id}`] = {
+				update[DATABASE_PATHS.LEGACY_MESSAGE(recipientId, id)] = {
 					userEmail: item.userEmail ?? null,
 					message: item.message,
 				}
@@ -24,7 +25,7 @@ export const toThreads = (inboxes = {}, entries = {}) => {
 			}
 			const cid = conversationId(item.senderId, recipientId)
 			const createdAt = item.createdAt ?? 0
-			update[`conversations/${cid}/messages/${id}`] = {
+			update[DATABASE_PATHS.CONVERSATION_MESSAGE(cid, id)] = {
 				senderId: item.senderId,
 				message: item.message,
 				createdAt,
@@ -41,7 +42,7 @@ export const toThreads = (inboxes = {}, entries = {}) => {
 		for (const uid of cid.split('_')) {
 			if ((entries?.[uid]?.[cid]?.lastAt ?? -1) >= last.createdAt)
 				continue
-			const prefix = `userConversations/${uid}/${cid}`
+			const prefix = DATABASE_PATHS.USER_CONVERSATION(uid, cid)
 			update[`${prefix}/otherId`] = cid
 				.split('_')
 				.find((member) => member !== uid)
@@ -56,7 +57,7 @@ export const toThreads = (inboxes = {}, entries = {}) => {
 		}
 	}
 
-	update.messages = null
+	update[DATABASE_PATHS.INBOXES] = null
 	return update
 }
 
@@ -67,7 +68,7 @@ const count = (update, prefix, suffix = '') =>
 
 // An entry is five or six paths (readAt only when read), so entries are counted by their otherId
 export const summarise = (update) =>
-	`${count(update, 'conversations/')} messages into ${count(update, 'userConversations/', '/otherId')} conversation entries, ${count(update, 'legacyMessages/')} email-only messages`
+	`${count(update, DATABASE_PATHS.CONVERSATION(''))} messages into ${count(update, DATABASE_PATHS.USER_CONVERSATIONS(''), '/otherId')} conversation entries, ${count(update, DATABASE_PATHS.LEGACY_MESSAGES(''))} email-only messages`
 
 const run = async () => {
 	const write = process.argv.includes('--write')
@@ -92,8 +93,8 @@ const run = async () => {
 	try {
 		const db = getDatabase()
 		const [inboxes, entries] = await Promise.all(
-			['messages', 'userConversations'].map(async (path) =>
-				(await db.ref(path).get()).val(),
+			[DATABASE_PATHS.INBOXES, DATABASE_PATHS.ALL_USER_CONVERSATIONS].map(
+				async (path) => (await db.ref(path).get()).val(),
 			),
 		)
 		const update = toThreads(inboxes, entries)

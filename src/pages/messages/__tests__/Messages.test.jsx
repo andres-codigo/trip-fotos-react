@@ -22,7 +22,7 @@ import {
 	VERIFY_EMAIL_NOTE,
 	MOCK_LEGACY_SENDER_EMAIL,
 } from '@/constants/test'
-import { API_DATABASE } from '@/constants/api'
+import { API_DATABASE, DATABASE_PATHS } from '@/constants/api'
 import { MESSAGES_CONFIG } from '@/constants/travellers'
 import { GLOBAL, PATHS } from '@/constants/ui'
 
@@ -94,12 +94,13 @@ const stubDatabase = ({ list = LIST, legacy = LEGACY, listFails } = {}) => {
 	const fetchMock = vi.fn(async (url, { method } = {}) => {
 		const path = pathOf(url).replace(/\.json$/, '')
 		if (method && method !== 'GET') return okResponse(null)
-		if (path.endsWith(`/userConversations/${ME}`))
+		if (path.endsWith(`/${DATABASE_PATHS.USER_CONVERSATIONS(ME)}`))
 			return listFails ? failResponse() : okResponse(list)
-		if (path.endsWith(`/legacyMessages/${ME}`)) return okResponse(legacy)
-		if (path.endsWith(`/conversations/${CID}/messages`))
+		if (path.endsWith(`/${DATABASE_PATHS.LEGACY_MESSAGES(ME)}`))
+			return okResponse(legacy)
+		if (path.endsWith(`/${DATABASE_PATHS.CONVERSATION_MESSAGES(CID)}`))
 			return okResponse(THREAD)
-		if (path.endsWith(`/travellers/${OTHER}`))
+		if (path.endsWith(`/${DATABASE_PATHS.TRAVELLER(OTHER)}`))
 			return okResponse({
 				firstName: 'Tomás',
 				lastName: 'Silva',
@@ -164,7 +165,7 @@ afterEach(() => {
 const serveOnlyOtherTraveller = () =>
 	fetch.mockImplementation(async (url) => {
 		const path = pathOf(url)
-		if (path.endsWith(`/travellers/${OTHER}.json`))
+		if (path.endsWith(`/${DATABASE_PATHS.TRAVELLER(OTHER)}.json`))
 			return okResponse({ firstName: 'Tomás', lastName: 'Silva' })
 		return okResponse(null)
 	})
@@ -349,7 +350,9 @@ describe('Messages page', () => {
 			const fetchMock = stubDatabase()
 			const answer = fetchMock.getMockImplementation()
 			fetchMock.mockImplementation(async (url, options) =>
-				url.includes(`/conversations/${CID}/messages.json`)
+				url.includes(
+					`/${DATABASE_PATHS.CONVERSATION_MESSAGES(CID)}.json`,
+				)
 					? failResponse()
 					: answer(url, options),
 			)

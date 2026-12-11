@@ -120,6 +120,21 @@ export default [
 			],
 		},
 	},
+	// A database path comes from DATABASE_PATHS, so it never carries the leading slash databaseRequest adds itself
+	{
+		files: ['src/**/*.{js,jsx}'],
+		rules: {
+			'no-restricted-syntax': [
+				'error',
+				{
+					selector:
+						"CallExpression[callee.name='databaseRequest'] > :matches(Literal, TemplateLiteral).arguments:first-child",
+					message:
+						"Take the path from DATABASE_PATHS ('@/constants/api'), not a typed string.",
+				},
+			],
+		},
+	},
 	// The two places that may call configureStore: the app's store and the test helper built on its options
 	{
 		files: ['src/store/store.js', 'src/testUtils/configureTestStore.js'],

@@ -1,4 +1,4 @@
-import { API_DATABASE } from '../../../src/constants/api'
+import { API_DATABASE, DATABASE_PATHS } from '../../../src/constants/api'
 import {
 	CONVERSATION_ROW_SELECTORS,
 	MESSAGE_BUBBLE_SELECTORS,
@@ -27,10 +27,10 @@ import {
 import { EMULATOR_OWNER_AUTH } from '../../../src/constants/test/mock-data/mock-api'
 
 const REQUEST_TIMEOUT = 10000
-const LIST_URL = '**/userConversations/*.json*'
-const ENTRY_URL = '**/userConversations/*/*.json*'
+const LIST_URL = `**/${DATABASE_PATHS.USER_CONVERSATIONS('*')}.json*`
+const ENTRY_URL = `**/${DATABASE_PATHS.USER_CONVERSATION('*', '*')}.json*`
 const ROOT_URL = '**/.json*'
-const THREAD_URL = '**/conversations/*/messages.json*'
+const THREAD_URL = `**/${DATABASE_PATHS.CONVERSATION_MESSAGES('*')}.json*`
 
 const ME = () => TEST_USERS.TRAVELLER.ID
 const OTHER = () => TEST_USERS.OTHER_TRAVELLER.ID
@@ -307,19 +307,20 @@ describe('Conversation database rules', () => {
 		const fieldsOf = (uid, fields) =>
 			Object.fromEntries(
 				Object.entries(fields).map(([key, value]) => [
-					`userConversations/${uid}/${cid}/${key}`,
+					DATABASE_PATHS.USER_CONVERSATION_FIELD(uid, cid, key),
 					value,
 				]),
 			)
 		return {
-			[`conversations/${cid}/messages/${id}`]: {
+			[DATABASE_PATHS.CONVERSATION_MESSAGE(cid, id)]: {
 				senderId,
 				message,
 				createdAt: API_DATABASE.SERVER_TIMESTAMP,
 			},
 			...fieldsOf(senderId, { otherId, ...summary }),
 			...fieldsOf(otherId, { otherId: senderId, ...summary }),
-			[`messageSentAt/${senderId}`]: API_DATABASE.SERVER_TIMESTAMP,
+			[DATABASE_PATHS.MESSAGE_SENT_AT(senderId)]:
+				API_DATABASE.SERVER_TIMESTAMP,
 		}
 	}
 	const PUSH_ID = '-ORulesTest000000001'
@@ -328,7 +329,7 @@ describe('Conversation database rules', () => {
 	const lastSentAgo = (uid, ms) =>
 		cy.request({
 			method: API_DATABASE.PUT,
-			url: url(`messageSentAt/${uid}`),
+			url: url(DATABASE_PATHS.MESSAGE_SENT_AT(uid)),
 			qs: { ns: Cypress.expose('VITE_DATABASE_NAMESPACE') },
 			headers: { Authorization: EMULATOR_OWNER_AUTH },
 			// Cypress sends only an object or a string body: a bare number crashes the runner
@@ -371,7 +372,7 @@ describe('Conversation database rules', () => {
 				)
 					.its('status')
 					.should('eq', 200)
-				read(`conversations/${CID()}/messages/${PUSH_ID}`, token)
+				read(DATABASE_PATHS.CONVERSATION_MESSAGE(CID(), PUSH_ID), token)
 					.its('body.senderId')
 					.should('eq', ME())
 			})
@@ -393,7 +394,7 @@ describe('Conversation database rules', () => {
 		it('refuses a message sent without stamping when it was sent', () => {
 			signedInToken().then((token) => {
 				const body = sendBody(ME(), OTHER(), PUSH_ID)
-				delete body[`messageSentAt/${ME()}`]
+				delete body[DATABASE_PATHS.MESSAGE_SENT_AT(ME())]
 				write(API_DATABASE.PATCH, '', token, body)
 					.its('status')
 					.should('be.oneOf', [401, 403])
@@ -458,7 +459,7 @@ describe('Conversation database rules', () => {
 		it('refuses a summary written without its message', () => {
 			signedInToken().then((token) => {
 				const body = sendBody(ME(), OTHER(), PUSH_ID)
-				delete body[`conversations/${CID()}/messages/${PUSH_ID}`]
+				delete body[DATABASE_PATHS.CONVERSATION_MESSAGE(CID(), PUSH_ID)]
 				write(API_DATABASE.PATCH, '', token, body)
 					.its('status')
 					.should('be.oneOf', [401, 403])
@@ -478,7 +479,7 @@ describe('Conversation database rules', () => {
 				// An object, so the body is valid JSON and the request reaches the rules
 				write(
 					API_DATABASE.PATCH,
-					`conversations/${CID()}/messages/${PUSH_ID}`,
+					DATABASE_PATHS.CONVERSATION_MESSAGE(CID(), PUSH_ID),
 					token,
 					{ message: 'Changed' },
 				)
@@ -490,7 +491,9 @@ describe('Conversation database rules', () => {
 		it('refuses to read a conversation they are not in', () => {
 			signedInToken().then((token) =>
 				read(
-					`conversations/${conversationId(OTHER(), 'someone-else')}/messages`,
+					DATABASE_PATHS.CONVERSATION_MESSAGES(
+						conversationId(OTHER(), 'someone-else'),
+					),
 					token,
 				)
 					.its('status')
@@ -500,7 +503,7 @@ describe('Conversation database rules', () => {
 
 		it('refuses a new message in the old inbox', () => {
 			signedInToken().then((token) =>
-				write(API_DATABASE.POST, `messages/${OTHER()}`, token, {
+				write(API_DATABASE.POST, DATABASE_PATHS.INBOX(OTHER()), token, {
 					senderId: ME(),
 					message: MOCK_MESSAGE_TEXT,
 					createdAt: API_DATABASE.SERVER_TIMESTAMP,

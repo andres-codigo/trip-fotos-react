@@ -7,6 +7,7 @@ import { ERROR_MESSAGES } from '@/constants/errors'
 import {
 	API_DATABASE,
 	API_ERROR_MESSAGE,
+	DATABASE_PATHS,
 	REQUEST_STATUS,
 } from '@/constants/api'
 import { MESSAGES_CONFIG, SENDER_STATUS } from '@/constants/travellers'
@@ -109,7 +110,7 @@ const DB = Object.freeze({
 // Strips the base rather than parsing the URL: CI sets no VITE_BACKEND_BASE_URL, so the URL starts with "undefined"
 const pathOf = (url) =>
 	url
-		.slice(String(API_DATABASE.BASE_URL).length)
+		.slice(`${API_DATABASE.BASE_URL}/`.length)
 		.split('?')[0]
 		.replace(/\.json$/, '')
 
@@ -125,14 +126,20 @@ const mockDatabase = ({ failingPath, clearedAt } = {}) =>
 			: DB.userConversations
 		if (failingPath && path.includes(failingPath)) return failing()
 		if (options.method && options.method !== 'GET') return okJson(null)
-		if (path === `/userConversations/${ME}`) return okJson(entries)
-		const entry = path.match(/^\/userConversations\/[^/]+\/(.+)$/)
-		if (entry) return okJson(entries[entry[1]] ?? null)
-		if (path === `/legacyMessages/${ME}`) return okJson(DB.legacyMessages)
-		if (path === `/conversations/${CID}/messages`)
+		if (path === DATABASE_PATHS.USER_CONVERSATIONS(ME))
+			return okJson(entries)
+		const entryPrefix = DATABASE_PATHS.USER_CONVERSATION(ME, '')
+		if (path.startsWith(entryPrefix))
+			return okJson(entries[path.slice(entryPrefix.length)] ?? null)
+		if (path === DATABASE_PATHS.LEGACY_MESSAGES(ME))
+			return okJson(DB.legacyMessages)
+		if (path === DATABASE_PATHS.CONVERSATION_MESSAGES(CID))
 			return okJson(DB.messages)
-		const traveller = path.match(/^\/travellers\/(.+)$/)
-		if (traveller) return okJson(DB.travellers[traveller[1]] ?? null)
+		const travellerPrefix = DATABASE_PATHS.TRAVELLER('')
+		if (path.startsWith(travellerPrefix))
+			return okJson(
+				DB.travellers[path.slice(travellerPrefix.length)] ?? null,
+			)
 		throw new Error(`Unexpected request: ${url}`)
 	})
 
@@ -140,7 +147,7 @@ const writes = () =>
 	fetch.mock.calls
 		.filter(([, options]) => options?.method && options.method !== 'GET')
 		.map(([url, options]) => ({
-			path: `${pathOf(url)}.json`,
+			path: `/${pathOf(url)}.json`,
 			method: options.method,
 			body: options.body && JSON.parse(options.body),
 		}))
@@ -226,7 +233,9 @@ describe('messagesSlice', () => {
 
 		describe('failure scenarios', () => {
 			it('rejects with the error when the list cannot be read', async () => {
-				mockDatabase({ failingPath: '/userConversations/' })
+				mockDatabase({
+					failingPath: DATABASE_PATHS.USER_CONVERSATIONS(ME),
+				})
 
 				const result = await store.dispatch(loadConversations())
 
@@ -293,7 +302,9 @@ describe('messagesSlice', () => {
 
 		describe('failure scenarios', () => {
 			it('sets the thread error when the messages cannot be read', async () => {
-				mockDatabase({ failingPath: '/conversations/' })
+				mockDatabase({
+					failingPath: DATABASE_PATHS.CONVERSATION_MESSAGES(CID),
+				})
 
 				await store.dispatch(loadThread(CID))
 

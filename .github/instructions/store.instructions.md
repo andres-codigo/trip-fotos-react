@@ -16,7 +16,7 @@ applyTo: 'src/store/**/*.{jsx,js}'
 
 Thunks (`createAsyncThunk`) are the single standard for server data. There is no RTK Query in this app; do not add `createApi` alongside them.
 
-- **Realtime Database** calls go through `databaseRequest` (`src/store/databaseRequest.js`) from inside a thunk.
+- **Realtime Database** calls go through `databaseRequest` (`src/store/databaseRequest.js`) from inside a thunk. The path comes from `DATABASE_PATHS` (`@/constants/api`), never typed: its paths have no leading slash, so the same one is a root-update key. ESLint refuses a string or template literal as the path, and `databaseRequest` throws on a leading slash before any request.
 - **Auth and Storage** calls use the Firebase SDK from inside a thunk (`updateProfile` for the display name, not the Identity Toolkit REST API).
 - Components, hooks and pages never call the Realtime Database, Auth or Storage; they dispatch a thunk. The one exception is a third-party read-only lookup that is not app data, such as `useCitySearch` calling the Photon geocoder: it keeps its results in the hook, not Redux.
 - Each slice owns `status` and `error` for its thunks, set from `pending`/`fulfilled`/`rejected` extra reducers.
@@ -24,7 +24,7 @@ Thunks (`createAsyncThunk`) are the single standard for server data. There is no
 
 ### Shared Request Helper
 
-`databaseRequest(path, { method, token, params, body })` awaits the session `token` (a promise or a value) and the App Check token together, builds the URL (`BASE_URL` + path + `.json` + `?auth=`, `ac=` and any `params`), sets `COMMON_HEADERS.JSON`, JSON-encodes `body`, and throws `REQUEST_ERROR` when `!response.ok`. It returns the response so the thunk parses it (`await response.json()`), or ignores it for a DELETE. Never write a raw `fetch` to the database in a thunk.
+`databaseRequest(path, { method, token, params, body })` awaits the session `token` (a promise or a value) and the App Check token together, builds the URL (`BASE_URL` + `/` + path + `.json` + `?auth=`, `ac=` and any `params`), sets `COMMON_HEADERS.JSON`, JSON-encodes `body`, and throws `REQUEST_ERROR` when `!response.ok`. It returns the response so the thunk parses it (`await response.json()`), or ignores it for a DELETE. Never write a raw `fetch` to the database in a thunk.
 
 ### Error Handling Pattern
 
@@ -39,7 +39,7 @@ export const loadConversations = createAsyncThunk(
 			const token = getSessionToken()
 
 			const response = await databaseRequest(
-				`/userConversations/${userId}`,
+				DATABASE_PATHS.USER_CONVERSATIONS(userId),
 				{
 					token,
 				},
@@ -61,7 +61,8 @@ Reference implementations: `loadConversations` in `src/store/slices/messagesSlic
 
 ## Constants & Error Messages
 
-- **Strictly** use centralised constants from `src/constants` (e.g., `PATHS`, `API_DATABASE`, `REQUEST_ERROR`). The Realtime Database base URL is `API_DATABASE.BASE_URL`.
+- **Strictly** use centralised constants from `src/constants` (e.g., `PATHS`, `API_DATABASE`, `DATABASE_PATHS`, `REQUEST_ERROR`). The Realtime Database base URL is `API_DATABASE.BASE_URL`.
+- Every database path, in a `databaseRequest` call and as a root-update key (`[DATABASE_PATHS.PUBLIC_TRIP(userId)]: null`), comes from `DATABASE_PATHS`. A new collection or path is added to `src/constants/api/databasePaths.js` first, as a value for a fixed path or a function for one with ids, never with a leading slash.
 - Do not hardcode strings for error messages, API URLs, or paths.
 - When a thunk, reducer or state field is removed or renamed, remove what only it used in the same change: its action types and `extraReducers` cases, selectors, constants and error messages, persist whitelist or blacklist entries, `ignoredActionPaths` entries and a `migrate` step for a persisted key that is gone.
 - **Error Constants separation**:
