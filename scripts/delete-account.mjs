@@ -5,6 +5,7 @@ import { getAuth } from 'firebase-admin/auth'
 import { getDatabase } from 'firebase-admin/database'
 import { getStorage } from 'firebase-admin/storage'
 
+import { DATABASE_PATHS } from '../src/constants/api/databasePaths.js'
 import { adminKeyProblem } from './admin-key.mjs'
 
 const USAGE =
@@ -12,11 +13,11 @@ const USAGE =
 
 // The same data Delete account removes in the app; messages the account sent stay with the other traveller
 export const accountDataPaths = (uid) => [
-	`travellers/${uid}`,
-	`publicTrips/${uid}`,
-	`userConversations/${uid}`,
-	`legacyMessages/${uid}`,
-	`messageSentAt/${uid}`,
+	DATABASE_PATHS.TRAVELLER(uid),
+	DATABASE_PATHS.PUBLIC_TRIP(uid),
+	DATABASE_PATHS.USER_CONVERSATIONS(uid),
+	DATABASE_PATHS.LEGACY_MESSAGES(uid),
+	DATABASE_PATHS.MESSAGE_SENT_AT(uid),
 ]
 
 export const photoFolder = (uid) => `images/${uid}/`

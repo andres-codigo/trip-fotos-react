@@ -1,4 +1,4 @@
-import { API_DATABASE } from '../../../src/constants/api'
+import { API_DATABASE, DATABASE_PATHS } from '../../../src/constants/api'
 import {
 	REPLY_BOX_SELECTORS,
 	TRAVELLER_REGISTRATION_FORM_SELECTORS,
@@ -81,12 +81,12 @@ describe('Verified email rules', () => {
 	const cid = () => conversationId(ME(), OTHER())
 	// The message with the send stamp the rules require beside it, as the app sends them
 	const message = (userId) => ({
-		[`conversations/${cid()}/messages/${PUSH_ID}`]: {
+		[DATABASE_PATHS.CONVERSATION_MESSAGE(cid(), PUSH_ID)]: {
 			senderId: userId,
 			message: 'Hello from rules.',
 			createdAt: API_DATABASE.SERVER_TIMESTAMP,
 		},
-		[`messageSentAt/${userId}`]: API_DATABASE.SERVER_TIMESTAMP,
+		[DATABASE_PATHS.MESSAGE_SENT_AT(userId)]: API_DATABASE.SERVER_TIMESTAMP,
 	})
 
 	describe('unverified', () => {
@@ -94,14 +94,24 @@ describe('Verified email rules', () => {
 
 		it('refuses a trip and its public summary', () => {
 			signedIn(({ userId, token }) => {
-				database(API_DATABASE.PUT, `travellers/${userId}`, token, trip)
+				database(
+					API_DATABASE.PUT,
+					DATABASE_PATHS.TRAVELLER(userId),
+					token,
+					trip,
+				)
 					.its('status')
 					.should('be.oneOf', [401, 403])
-				database(API_DATABASE.PUT, `publicTrips/${userId}`, token, {
-					firstName: 'Rules',
-					title: 'Rules test',
-					cities: { tokyo: true },
-				})
+				database(
+					API_DATABASE.PUT,
+					DATABASE_PATHS.PUBLIC_TRIP(userId),
+					token,
+					{
+						firstName: 'Rules',
+						title: 'Rules test',
+						cities: { tokyo: true },
+					},
+				)
 					.its('status')
 					.should('be.oneOf', [401, 403])
 			})
@@ -123,10 +133,18 @@ describe('Verified email rules', () => {
 
 		it('still lets them delete their trip', () => {
 			signedIn(({ userId, token }) => {
-				database(API_DATABASE.DELETE, `travellers/${userId}`, token)
+				database(
+					API_DATABASE.DELETE,
+					DATABASE_PATHS.TRAVELLER(userId),
+					token,
+				)
 					.its('status')
 					.should('eq', 200)
-				database(API_DATABASE.DELETE, `publicTrips/${userId}`, token)
+				database(
+					API_DATABASE.DELETE,
+					DATABASE_PATHS.PUBLIC_TRIP(userId),
+					token,
+				)
 					.its('status')
 					.should('eq', 200)
 			})

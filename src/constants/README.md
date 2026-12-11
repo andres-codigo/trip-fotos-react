@@ -27,6 +27,7 @@ Keep domain constants (`auth`, `travellers`, `validation`) separate from UI cons
 src/constants/
 ├── api/
 │   ├── index.js
+│   ├── databasePaths.js       # DATABASE_PATHS (Realtime Database paths, also read by scripts/)
 │   ├── endpoints.js           # API_DATABASE, SDK_METHOD_TYPE_URLS, CITY_SEARCH (Photon)
 │   ├── headers.js
 │   ├── messages.js

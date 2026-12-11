@@ -1,4 +1,4 @@
-import { API_DATABASE } from '../../../src/constants/api'
+import { API_DATABASE, DATABASE_PATHS } from '../../../src/constants/api'
 import { AUTH_FORM_CONFIG } from '../../../src/constants/auth'
 import {
 	AUTHENTICATION_FORM_SELECTORS,
@@ -289,7 +289,9 @@ describe('Travellers page > logged out', () => {
 
 	it('refreshes the list on a touch pull from the top of a phone screen, without reloading the page', () => {
 		cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
-		cy.intercept('GET', '**/publicTrips.json*').as('publicTrips')
+		cy.intercept('GET', `**/${DATABASE_PATHS.PUBLIC_TRIPS}.json*`).as(
+			'publicTrips',
+		)
 		// A full page reload would drop this marker
 		cy.window().then((win) => {
 			win.notReloaded = true
@@ -400,14 +402,16 @@ describe('Public trips database rules', () => {
 	})
 
 	it('keeps full traveller records from logged-out visitors', () => {
-		database('travellers').its('status').should('be.oneOf', [401, 403])
-		database(`travellers/${TEST_USERS.TRAVELLER.ID}`)
+		database(DATABASE_PATHS.TRAVELLERS)
+			.its('status')
+			.should('be.oneOf', [401, 403])
+		database(DATABASE_PATHS.TRAVELLER(TEST_USERS.TRAVELLER.ID))
 			.its('status')
 			.should('be.oneOf', [401, 403])
 	})
 
 	it('lets anyone read the public summaries, which hold only the public fields', () => {
-		database('publicTrips').then(({ status, body }) => {
+		database(DATABASE_PATHS.PUBLIC_TRIPS).then(({ status, body }) => {
 			expect(status).to.eq(200)
 			expect(body).to.have.property(TEST_USERS.TRAVELLER.ID)
 			Object.values(body).forEach((trip) => {
@@ -425,14 +429,14 @@ describe('Public trips database rules', () => {
 	it('lets a signed-in user read the full records', () => {
 		cy.visit(loginUrl)
 		performLogin()
-		signedIn('travellers').its('status').should('eq', 200)
+		signedIn(DATABASE_PATHS.TRAVELLERS).its('status').should('eq', 200)
 	})
 
 	it('accepts a summary with only the public fields from its own traveller', () => {
 		cy.visit(loginUrl)
 		performLogin()
 		cy.window().then((win) =>
-			signedIn(`publicTrips/${sdkSessionOf(win).userId}`, {
+			signedIn(DATABASE_PATHS.PUBLIC_TRIP(sdkSessionOf(win).userId), {
 				method: API_DATABASE.PUT,
 				body: summary({
 					tripExcerpt: 'Eight slow days in Prague.',
@@ -453,7 +457,7 @@ describe('Public trips database rules', () => {
 		cy.visit(loginUrl)
 		performLogin()
 		cy.window().then((win) => {
-			const path = `publicTrips/${sdkSessionOf(win).userId}`
+			const path = DATABASE_PATHS.PUBLIC_TRIP(sdkSessionOf(win).userId)
 			signedIn(path, {
 				method: API_DATABASE.PUT,
 				body: summary({ tripDescription: 'Private words.' }),
@@ -505,7 +509,7 @@ describe('Public trips database rules', () => {
 	it("refuses a summary written for someone else's trip", () => {
 		cy.visit(loginUrl)
 		performLogin()
-		signedIn(`publicTrips/${TEST_USERS.TRAVELLER.ID}`, {
+		signedIn(DATABASE_PATHS.PUBLIC_TRIP(TEST_USERS.TRAVELLER.ID), {
 			method: API_DATABASE.PUT,
 			body: summary(),
 		})
@@ -514,7 +518,7 @@ describe('Public trips database rules', () => {
 	})
 
 	it('refuses any write from a logged-out visitor', () => {
-		database(`publicTrips/${TEST_USERS.TRAVELLER.ID}`, {
+		database(DATABASE_PATHS.PUBLIC_TRIP(TEST_USERS.TRAVELLER.ID), {
 			method: API_DATABASE.PUT,
 			body: summary(),
 		})

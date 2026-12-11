@@ -2,6 +2,9 @@ export const API_ERROR_MESSAGE = Object.freeze({
 	// Browser/Network technical strings (Logic checks)
 	FAILED_TO_FETCH: 'Failed to fetch',
 	NETWORK_ERROR: 'Network Error',
+	// A developer error, never shown: paths come from DATABASE_PATHS, which have no leading slash
+	DATABASE_PATH_LEADING_SLASH:
+		'A database path starts with a slash; take it from DATABASE_PATHS',
 
 	// Technical log prefixes
 	REGISTER_TRAVELLER_CATCH: 'An error occurred while registering traveller ',

@@ -19,7 +19,7 @@
     - Hooks/Utils: camelCase (e.g., `useViewport.js`).
     - Constants: UPPER_SNAKE_CASE.
 - **Type Safety**: Use `prop-types` for all component props.
-- **Constants**: Strictly use centralised constants from `src/constants`. Do not hardcode strings for paths, API URLs, or error messages.
+- **Constants**: Strictly use centralised constants from `src/constants`. Do not hardcode strings for paths, API URLs, or error messages. Realtime Database paths come from `DATABASE_PATHS` (`src/constants/api/databasePaths.js`, no leading slash) everywhere: thunks, root-update keys, tests, Cypress specs, the capture script and `scripts/`; a new path is added there first. Details per area are in the store, testing, ui-check and CI instruction files.
 - **Validation**: Use `src/utils/validation` for common checks (email, password).
 - **Error Handling**: Use `src/utils/errorHandler` for API error extraction.
 - **Data**: Server data goes through store thunks only (no RTK Query; database calls go through `databaseRequest`, never from components or hooks); session data is read through the authentication selectors, never `localStorage`.

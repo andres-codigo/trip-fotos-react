@@ -1,3 +1,4 @@
+import { DATABASE_PATHS } from '../../../src/constants/api/databasePaths'
 import { BASE_URL_CYPRESS, PATHS } from '../../../src/constants/ui/paths'
 import {
 	ACCOUNT_MENU_SELECTORS,
@@ -66,7 +67,9 @@ describe('Staying signed in', () => {
 
 	it('keeps the traveller signed in past the ID token lifetime, renewing it for each request', () => {
 		performLogin()
-		cy.intercept('GET', '**/travellers.json*').as('travellers')
+		cy.intercept('GET', `**/${DATABASE_PATHS.TRAVELLERS}.json*`).as(
+			'travellers',
+		)
 
 		cy.visit(BASE_URL_CYPRESS + PATHS.TRAVELLERS, {
 			onBeforeLoad: expireSavedToken,

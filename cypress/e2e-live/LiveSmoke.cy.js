@@ -1,3 +1,4 @@
+import { DATABASE_PATHS } from '../../src/constants/api/databasePaths'
 import { PAGE_SELECTORS } from '../../src/constants/test/selectors/pages'
 import { TRAVELLERS_LIST_SELECTORS } from '../../src/constants/test/selectors/components'
 import { PATHS } from '../../src/constants/ui/paths'
@@ -9,7 +10,9 @@ const REQUEST_TIMEOUT = 10000
 // Read-only: catches drift the emulators cannot (keys, console settings, deployed rules, real token signing)
 describe('Live smoke', () => {
 	it('signs in and reads the travellers list', () => {
-		cy.intercept('GET', '**/travellers.json*').as('getTravellers')
+		cy.intercept('GET', `**/${DATABASE_PATHS.TRAVELLERS}.json*`).as(
+			'getTravellers',
+		)
 
 		performLogin()
 		cy.visit(PATHS.TRAVELLERS)

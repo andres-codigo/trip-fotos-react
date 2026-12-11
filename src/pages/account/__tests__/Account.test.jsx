@@ -15,6 +15,7 @@ import {
 	VERIFY_EMAIL_PROMPT_CONFIG,
 } from '@/constants/auth'
 import { ERROR_MESSAGES } from '@/constants/errors'
+import { DATABASE_PATHS } from '@/constants/api'
 import { ACCESSIBILITY, GLOBAL, PATHS } from '@/constants/ui'
 
 import authenticationReducer from '@/store/slices/authenticationSlice'
@@ -451,7 +452,11 @@ describe('Account', () => {
 		// Only the trip read carries photos: an inbox read answered with them would list a conversation with no other member
 		const answerTripWith = (files) =>
 			vi.fn(async (url) =>
-				okJson(String(url).includes('/travellers/') ? { files } : null),
+				okJson(
+					String(url).includes(`/${DATABASE_PATHS.TRAVELLER('')}`)
+						? { files }
+						: null,
+				),
 			)
 
 		const renderWithRoutes = ({ isTraveller = false } = {}) => {
@@ -549,13 +554,17 @@ describe('Account', () => {
 			globalThis.fetch = vi.fn(async (url) => ({
 				ok: true,
 				json: async () =>
-					String(url).includes('/userConversations/')
+					String(url).includes(
+						`/${DATABASE_PATHS.USER_CONVERSATIONS('')}`,
+					)
 						? {
 								c1: { otherId: 'x' },
 								c2: { otherId: 'x' },
 								c3: { otherId: 'x' },
 							}
-						: String(url).includes('/legacyMessages/')
+						: String(url).includes(
+									`/${DATABASE_PATHS.LEGACY_MESSAGES('')}`,
+							  )
 							? null
 							: { files: ['a'] },
 			}))

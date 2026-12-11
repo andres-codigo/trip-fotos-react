@@ -16,7 +16,7 @@ Use this agent when you need to create a new Redux slice with reducers, async lo
 
 2. **Async Pattern**
     - Thunks (`createAsyncThunk`) are the only pattern; there is no RTK Query in this app
-    - Realtime Database calls use `fetch` inside the thunk, Auth and Storage calls use the Firebase SDK
+    - Realtime Database calls use `databaseRequest` inside the thunk, Auth and Storage calls use the Firebase SDK
     - Follow `.github/instructions/store.instructions.md` → Data Fetching Strategy
 
 3. **Slice File Creation** (`src/store/slices/{sliceName}Slice.js`)
@@ -28,6 +28,7 @@ Use this agent when you need to create a new Redux slice with reducers, async lo
 4. **Async Logic Implementation**
     - Create thunks using `createAsyncThunk`, reading `token`/`userId` via the authentication selectors
     - Call the Realtime Database through `databaseRequest` (`src/store/databaseRequest.js`), never a raw `fetch`; copy the `loadConversations` shape in `messagesSlice.js`
+    - Take every path, and every root-update key, from `DATABASE_PATHS` (`@/constants/api`), adding a new one to `src/constants/api/databasePaths.js` first with no leading slash; ESLint refuses a typed path and `databaseRequest` throws on a leading slash
     - `databaseRequest` throws `ERROR_MESSAGES.REQUEST_ERROR` on `!response.ok`; reject with `rejectWithValue(handleApiError(error, ...))`
     - Do NOT perform granular status code checks (e.g., 404, 500) unless specific UI behaviour depends on them
     - Add extra reducers for pending, fulfilled, and rejected states
@@ -36,6 +37,7 @@ Use this agent when you need to create a new Redux slice with reducers, async lo
 5. **Constants**
     - Use centralised constants from `src/constants` for:
         - API endpoints (`API_DATABASE`)
+        - Database paths (`DATABASE_PATHS`)
         - Paths (`PATHS`)
         - Error messages (`API_ERROR_MESSAGE` technical, `ERROR_MESSAGES` user-facing)
     - Do not hardcode strings

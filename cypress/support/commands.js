@@ -18,6 +18,7 @@ import { MOCK_PHOTON_TOKYO_RESPONSE } from '../../src/constants/test/mock-data/m
 import { TEST_USERS } from '../../src/constants/config/users'
 import { VIEWPORTS } from '../../src/constants/config/viewports'
 import { GLOBAL } from '../../src/constants/ui/global'
+import { DATABASE_PATHS } from '../../src/constants/api/databasePaths'
 import { EMULATOR_OWNER_AUTH } from '../../src/constants/test/mock-data/mock-api'
 import { REQUEST_STATUS } from '../../src/constants/api/status'
 
@@ -80,7 +81,7 @@ Cypress.Commands.add('stubTravellerCheck', (isTraveller = false) => {
 	cy.intercept(
 		{
 			method: 'GET',
-			pathname: '/travellers/*.json',
+			pathname: `/${DATABASE_PATHS.TRAVELLER('*')}.json`,
 			query: { shallow: 'true' },
 		},
 		isTraveller ? { body: { registered: true } } : 'null',

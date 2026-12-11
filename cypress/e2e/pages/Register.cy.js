@@ -14,7 +14,7 @@ import {
 	TRIP_TAG_OPTIONS,
 } from '../../../src/constants/travellers'
 import { VIEWPORTS } from '../../../src/constants/config/viewports'
-import { API_DATABASE } from '../../../src/constants/api'
+import { API_DATABASE, DATABASE_PATHS } from '../../../src/constants/api'
 import {
 	MOCK_CITIES,
 	MOCK_TRAVELLERS,
@@ -143,21 +143,21 @@ describe('Register Page', () => {
 			.then((update) => {
 				// Only an excerpt of the description is public
 				expect(
-					update[`publicTrips/${TEST_USERS.STANDARD.ID}`],
+					update[DATABASE_PATHS.PUBLIC_TRIP(TEST_USERS.STANDARD.ID)],
 				).to.include({
 					firstName,
 					title,
 					tripExcerpt: tripDescription,
 				})
 				expect(
-					update[`publicTrips/${TEST_USERS.STANDARD.ID}`],
+					update[DATABASE_PATHS.PUBLIC_TRIP(TEST_USERS.STANDARD.ID)],
 				).not.to.have.property('tripDescription')
 				expect(
-					update[`publicTrips/${TEST_USERS.STANDARD.ID}`].photos.map(
-						({ alt }) => alt,
-					),
+					update[
+						DATABASE_PATHS.PUBLIC_TRIP(TEST_USERS.STANDARD.ID)
+					].photos.map(({ alt }) => alt),
 				).to.deep.equal([COVER_ALT, PHOTO_ALT])
-				return update[`travellers/${TEST_USERS.STANDARD.ID}`]
+				return update[DATABASE_PATHS.TRAVELLER(TEST_USERS.STANDARD.ID)]
 			})
 			.then((body) => {
 				expect(body.fileAlts).to.deep.equal([COVER_ALT, PHOTO_ALT])
