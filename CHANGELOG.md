@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.34.17](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.16...v0.34.17) (2026-12-11)
+
+
+### Enhancements
+
+* profile line on Travellers cards, smaller chips, details toggle, You tag and back link ([#964](https://github.com/andres-codigo/trip-fotos-react/issues/964)) ([282e634](https://github.com/andres-codigo/trip-fotos-react/commit/282e634b9022e55406ee84143d33b7888adf234b))
+
 ## [0.34.16](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.15...v0.34.16) (2026-12-10)
 
 
