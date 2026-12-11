@@ -38,7 +38,7 @@ export const databaseRequest = async (
 	}).toString()
 
 	const response = await fetch(
-		`${API_DATABASE.BASE_URL}/${path}.json${query && `?${query}`}`,
+		`${API_DATABASE.BASE_URL}${path}.json${query && `?${query}`}`,
 		{
 			method,
 			headers: COMMON_HEADERS.JSON,

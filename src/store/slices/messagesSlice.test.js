@@ -7,7 +7,6 @@ import { ERROR_MESSAGES } from '@/constants/errors'
 import {
 	API_DATABASE,
 	API_ERROR_MESSAGE,
-	DATABASE_PATHS,
 	REQUEST_STATUS,
 } from '@/constants/api'
 import { MESSAGES_CONFIG, SENDER_STATUS } from '@/constants/travellers'
@@ -110,7 +109,7 @@ const DB = Object.freeze({
 // Strips the base rather than parsing the URL: CI sets no VITE_BACKEND_BASE_URL, so the URL starts with "undefined"
 const pathOf = (url) =>
 	url
-		.slice(`${API_DATABASE.BASE_URL}/`.length)
+		.slice(String(API_DATABASE.BASE_URL).length)
 		.split('?')[0]
 		.replace(/\.json$/, '')
 
@@ -126,20 +125,14 @@ const mockDatabase = ({ failingPath, clearedAt } = {}) =>
 			: DB.userConversations
 		if (failingPath && path.includes(failingPath)) return failing()
 		if (options.method && options.method !== 'GET') return okJson(null)
-		if (path === DATABASE_PATHS.USER_CONVERSATIONS(ME))
-			return okJson(entries)
-		const entryPrefix = DATABASE_PATHS.USER_CONVERSATION(ME, '')
-		if (path.startsWith(entryPrefix))
-			return okJson(entries[path.slice(entryPrefix.length)] ?? null)
-		if (path === DATABASE_PATHS.LEGACY_MESSAGES(ME))
-			return okJson(DB.legacyMessages)
-		if (path === DATABASE_PATHS.CONVERSATION_MESSAGES(CID))
+		if (path === `/userConversations/${ME}`) return okJson(entries)
+		const entry = path.match(/^\/userConversations\/[^/]+\/(.+)$/)
+		if (entry) return okJson(entries[entry[1]] ?? null)
+		if (path === `/legacyMessages/${ME}`) return okJson(DB.legacyMessages)
+		if (path === `/conversations/${CID}/messages`)
 			return okJson(DB.messages)
-		const travellerPrefix = DATABASE_PATHS.TRAVELLER('')
-		if (path.startsWith(travellerPrefix))
-			return okJson(
-				DB.travellers[path.slice(travellerPrefix.length)] ?? null,
-			)
+		const traveller = path.match(/^\/travellers\/(.+)$/)
+		if (traveller) return okJson(DB.travellers[traveller[1]] ?? null)
 		throw new Error(`Unexpected request: ${url}`)
 	})
 
@@ -147,7 +140,7 @@ const writes = () =>
 	fetch.mock.calls
 		.filter(([, options]) => options?.method && options.method !== 'GET')
 		.map(([url, options]) => ({
-			path: pathOf(url),
+			path: `${pathOf(url)}.json`,
 			method: options.method,
 			body: options.body && JSON.parse(options.body),
 		}))
@@ -233,9 +226,7 @@ describe('messagesSlice', () => {
 
 		describe('failure scenarios', () => {
 			it('rejects with the error when the list cannot be read', async () => {
-				mockDatabase({
-					failingPath: DATABASE_PATHS.USER_CONVERSATIONS(ME),
-				})
+				mockDatabase({ failingPath: '/userConversations/' })
 
 				const result = await store.dispatch(loadConversations())
 
@@ -263,7 +254,7 @@ describe('messagesSlice', () => {
 				)
 				expect(
 					fetch.mock.calls.some(([url]) =>
-						url.includes(DATABASE_PATHS.TRAVELLER('')),
+						url.includes('/travellers/'),
 					),
 				).toBe(false)
 			})
@@ -302,9 +293,7 @@ describe('messagesSlice', () => {
 
 		describe('failure scenarios', () => {
 			it('sets the thread error when the messages cannot be read', async () => {
-				mockDatabase({
-					failingPath: DATABASE_PATHS.CONVERSATION_MESSAGES(CID),
-				})
+				mockDatabase({ failingPath: '/conversations/' })
 
 				await store.dispatch(loadThread(CID))
 
@@ -328,7 +317,7 @@ describe('messagesSlice', () => {
 				const id = result.payload.id
 				expect(id).toMatch(/^[-0-9A-Za-z_]{20}$/)
 				const [write] = writes()
-				expect(write.path).toBe(DATABASE_PATHS.ROOT)
+				expect(write.path).toBe('/.json')
 				expect(write.method).toBe('PATCH')
 				const summary = {
 					lastId: id,
@@ -337,7 +326,7 @@ describe('messagesSlice', () => {
 					lastAt: API_DATABASE.SERVER_TIMESTAMP,
 				}
 				expect(write.body).toEqual({
-					[DATABASE_PATHS.CONVERSATION_MESSAGE(CID, id)]: {
+					[`conversations/${CID}/messages/${id}`]: {
 						senderId: ME,
 						message: payload.message,
 						createdAt: API_DATABASE.SERVER_TIMESTAMP,
@@ -345,11 +334,7 @@ describe('messagesSlice', () => {
 					...Object.fromEntries(
 						Object.entries({ otherId: OTHER_ID, ...summary }).map(
 							([key, value]) => [
-								DATABASE_PATHS.USER_CONVERSATION_FIELD(
-									ME,
-									CID,
-									key,
-								),
+								`userConversations/${ME}/${CID}/${key}`,
 								value,
 							],
 						),
@@ -357,17 +342,12 @@ describe('messagesSlice', () => {
 					...Object.fromEntries(
 						Object.entries({ otherId: ME, ...summary }).map(
 							([key, value]) => [
-								DATABASE_PATHS.USER_CONVERSATION_FIELD(
-									OTHER_ID,
-									CID,
-									key,
-								),
+								`userConversations/${OTHER_ID}/${CID}/${key}`,
 								value,
 							],
 						),
 					),
-					[DATABASE_PATHS.MESSAGE_SENT_AT(ME)]:
-						API_DATABASE.SERVER_TIMESTAMP,
+					[`messageSentAt/${ME}`]: API_DATABASE.SERVER_TIMESTAMP,
 				})
 			})
 
@@ -511,7 +491,7 @@ describe('messagesSlice', () => {
 
 				expect(writes()).toEqual([
 					{
-						path: DATABASE_PATHS.USER_CONVERSATION(ME, CID),
+						path: `/userConversations/${ME}/${CID}.json`,
 						method: 'PATCH',
 						body: { readAt: API_DATABASE.SERVER_TIMESTAMP },
 					},
@@ -555,7 +535,7 @@ describe('messagesSlice', () => {
 
 				expect(writes()).toEqual([
 					{
-						path: DATABASE_PATHS.USER_CONVERSATION(ME, CID),
+						path: `/userConversations/${ME}/${CID}.json`,
 						method: 'PATCH',
 						body: {
 							readAt: API_DATABASE.SERVER_TIMESTAMP,
@@ -592,7 +572,7 @@ describe('messagesSlice', () => {
 
 			expect(writes()).toEqual([
 				{
-					path: DATABASE_PATHS.LEGACY_MESSAGE(ME, LEGACY.id),
+					path: `/legacyMessages/${ME}/${LEGACY.id}.json`,
 					method: 'DELETE',
 					body: undefined,
 				},
@@ -649,13 +629,12 @@ describe('messagesSlice', () => {
 				)
 				expect(writes()).toEqual([
 					{
-						path: DATABASE_PATHS.ROOT,
+						path: '/.json',
 						method: API_DATABASE.PATCH,
 						body: {
-							[DATABASE_PATHS.USER_CONVERSATIONS(travellerId)]:
-								null,
-							[DATABASE_PATHS.LEGACY_MESSAGES(travellerId)]: null,
-							[DATABASE_PATHS.MESSAGE_SENT_AT(travellerId)]: null,
+							[`userConversations/${travellerId}`]: null,
+							[`legacyMessages/${travellerId}`]: null,
+							[`messageSentAt/${travellerId}`]: null,
 						},
 					},
 				])

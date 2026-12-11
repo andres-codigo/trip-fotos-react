@@ -8,7 +8,6 @@ import {
 import { MESSAGES_ACTION_TYPES } from '@/constants/redux'
 import {
 	API_DATABASE,
-	DATABASE_PATHS,
 	API_ERROR_MESSAGE,
 	REQUEST_STATUS,
 } from '@/constants/api'
@@ -48,12 +47,9 @@ const firstCity = (cities) =>
 // The name is looked up, not stored, so it follows a renamed card and cannot be faked by the sender
 const loadSender = async (senderId, token) => {
 	try {
-		const response = await databaseRequest(
-			DATABASE_PATHS.TRAVELLER(senderId),
-			{
-				token,
-			},
-		)
+		const response = await databaseRequest(`/travellers/${senderId}`, {
+			token,
+		})
 		const traveller = await response.json()
 
 		return traveller
@@ -75,13 +71,13 @@ export const deleteTravellerMessages = createAsyncThunk(
 		try {
 			const token = getSessionToken()
 
-			await databaseRequest(DATABASE_PATHS.ROOT, {
+			await databaseRequest('/', {
 				method: API_DATABASE.PATCH,
 				token,
 				body: {
-					[DATABASE_PATHS.USER_CONVERSATIONS(travellerId)]: null,
-					[DATABASE_PATHS.LEGACY_MESSAGES(travellerId)]: null,
-					[DATABASE_PATHS.MESSAGE_SENT_AT(travellerId)]: null,
+					[`userConversations/${travellerId}`]: null,
+					[`legacyMessages/${travellerId}`]: null,
+					[`messageSentAt/${travellerId}`]: null,
 				},
 			})
 
@@ -124,8 +120,8 @@ export const loadConversations = createAsyncThunk(
 
 			const [entries, legacy] = await Promise.all(
 				[
-					DATABASE_PATHS.USER_CONVERSATIONS(userId),
-					DATABASE_PATHS.LEGACY_MESSAGES(userId),
+					`/userConversations/${userId}`,
+					`/legacyMessages/${userId}`,
 				].map(
 					async (path) =>
 						(await (
@@ -188,7 +184,7 @@ export const loadThread = createAsyncThunk(
 			const known = findConversation(getState(), cid)
 
 			const [stored, other, entry] = await Promise.all([
-				databaseRequest(DATABASE_PATHS.CONVERSATION_MESSAGES(cid), {
+				databaseRequest(`/conversations/${cid}/messages`, {
 					token,
 				}).then((response) => response.json()),
 				// A thread opened from a traveller's card may not be in the list yet
@@ -201,12 +197,9 @@ export const loadThread = createAsyncThunk(
 					: loadSender(otherId, token),
 				// The list drops a deleted conversation, so its clearedAt is read from your own entry
 				known ??
-					databaseRequest(
-						DATABASE_PATHS.USER_CONVERSATION(userId, cid),
-						{
-							token,
-						},
-					).then((response) => response.json()),
+					databaseRequest(`/userConversations/${userId}/${cid}`, {
+						token,
+					}).then((response) => response.json()),
 			])
 			const clearedAt = entry?.clearedAt ?? null
 
@@ -242,7 +235,7 @@ export const loadThread = createAsyncThunk(
 const summaryFor = (uid, cid, fields) =>
 	Object.fromEntries(
 		Object.entries(fields).map(([key, value]) => [
-			DATABASE_PATHS.USER_CONVERSATION_FIELD(uid, cid, key),
+			`userConversations/${uid}/${cid}/${key}`,
 			value,
 		]),
 	)
@@ -275,11 +268,11 @@ export const sendMessage = createAsyncThunk(
 			}
 
 			// One update, so the rules can check the summaries against the new message
-			await databaseRequest(DATABASE_PATHS.ROOT, {
+			await databaseRequest('/', {
 				method: API_DATABASE.PATCH,
 				token,
 				body: {
-					[DATABASE_PATHS.CONVERSATION_MESSAGE(cid, requestId)]: {
+					[`conversations/${cid}/messages/${requestId}`]: {
 						senderId: userId,
 						message,
 						createdAt: API_DATABASE.SERVER_TIMESTAMP,
@@ -290,8 +283,7 @@ export const sendMessage = createAsyncThunk(
 						...summary,
 					}),
 					// The rules refuse a message whose sender has not stamped this, and a stamp within 10 seconds of the last
-					[DATABASE_PATHS.MESSAGE_SENT_AT(userId)]:
-						API_DATABASE.SERVER_TIMESTAMP,
+					[`messageSentAt/${userId}`]: API_DATABASE.SERVER_TIMESTAMP,
 				},
 			})
 
@@ -315,7 +307,7 @@ export const sendMessage = createAsyncThunk(
 )
 
 const stampConversation = (cid, fields, token, userId) =>
-	databaseRequest(DATABASE_PATHS.USER_CONVERSATION(userId, cid), {
+	databaseRequest(`/userConversations/${userId}/${cid}`, {
 		method: API_DATABASE.PATCH,
 		token,
 		body: fields,
@@ -378,7 +370,7 @@ export const deleteLegacyMessage = createAsyncThunk(
 			const userId = selectUserId(getState())
 			const token = getSessionToken()
 
-			await databaseRequest(DATABASE_PATHS.LEGACY_MESSAGE(userId, id), {
+			await databaseRequest(`/legacyMessages/${userId}/${id}`, {
 				method: API_DATABASE.DELETE,
 				token,
 			})

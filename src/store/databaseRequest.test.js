@@ -1,10 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 
-import {
-	API_DATABASE,
-	API_ERROR_MESSAGE,
-	DATABASE_PATHS,
-} from '@/constants/api'
+import { API_DATABASE, API_ERROR_MESSAGE } from '@/constants/api'
 import { ERROR_MESSAGES } from '@/constants/errors'
 
 import { signOut } from 'firebase/auth'
@@ -32,7 +28,7 @@ describe('databaseRequest', () => {
 	})
 
 	it('GETs the path with a .json suffix and the JSON headers by default', async () => {
-		await databaseRequest(DATABASE_PATHS.TRAVELLERS)
+		await databaseRequest('/travellers')
 
 		expect(fetch).toHaveBeenCalledWith(`${BASE}/travellers.json`, {
 			method: API_DATABASE.GET,
@@ -43,9 +39,7 @@ describe('databaseRequest', () => {
 	it('adds the App Check token as the ac parameter when there is one', async () => {
 		appCheck.token = 'app-check-token'
 		try {
-			await databaseRequest(DATABASE_PATHS.TRAVELLERS, {
-				token: 'id-token',
-			})
+			await databaseRequest('/travellers', { token: 'id-token' })
 		} finally {
 			appCheck.token = null
 		}
@@ -59,7 +53,7 @@ describe('databaseRequest', () => {
 	it('attaches both tokens when the session token comes as a promise', async () => {
 		appCheck.token = 'app-check-token'
 		try {
-			await databaseRequest(DATABASE_PATHS.TRAVELLERS, {
+			await databaseRequest('/travellers', {
 				token: Promise.resolve('id-token'),
 			})
 		} finally {
@@ -77,9 +71,7 @@ describe('databaseRequest', () => {
 			settleSession = resolve
 		})
 
-		const request = databaseRequest(DATABASE_PATHS.TRAVELLERS, {
-			token: sessionToken,
-		})
+		const request = databaseRequest('/travellers', { token: sessionToken })
 
 		expect(getAppCheckToken).toHaveBeenCalled()
 		expect(fetch).not.toHaveBeenCalled()
@@ -93,9 +85,7 @@ describe('databaseRequest', () => {
 	})
 
 	it('adds neither token when both are null', async () => {
-		await databaseRequest(DATABASE_PATHS.TRAVELLERS, {
-			token: Promise.resolve(null),
-		})
+		await databaseRequest('/travellers', { token: Promise.resolve(null) })
 
 		expect(fetch.mock.calls[0][0]).toBe(`${BASE}/travellers.json`)
 	})
@@ -104,23 +94,19 @@ describe('databaseRequest', () => {
 		const failure = new Error(ERROR_MESSAGES.REQUEST_ERROR)
 
 		await expect(
-			databaseRequest(DATABASE_PATHS.TRAVELLERS, {
-				token: Promise.reject(failure),
-			}),
+			databaseRequest('/travellers', { token: Promise.reject(failure) }),
 		).rejects.toBe(failure)
 		expect(fetch).not.toHaveBeenCalled()
 	})
 
 	it('adds the auth token as a query parameter', async () => {
-		await databaseRequest(DATABASE_PATHS.TRAVELLER('u1'), { token: 'abc' })
+		await databaseRequest('/messages/u1', { token: 'abc' })
 
-		expect(fetch.mock.calls[0][0]).toBe(
-			`${BASE}/travellers/u1.json?auth=abc`,
-		)
+		expect(fetch.mock.calls[0][0]).toBe(`${BASE}/messages/u1.json?auth=abc`)
 	})
 
 	it('combines extra query parameters with the token', async () => {
-		await databaseRequest(DATABASE_PATHS.TRAVELLER('u1'), {
+		await databaseRequest('/travellers/u1', {
 			token: 'abc',
 			params: { shallow: true },
 		})
@@ -131,7 +117,7 @@ describe('databaseRequest', () => {
 	})
 
 	it('sends the method and a JSON-encoded body', async () => {
-		await databaseRequest(DATABASE_PATHS.TRAVELLER('u1'), {
+		await databaseRequest('/messages/u1', {
 			method: API_DATABASE.POST,
 			body: { message: 'hi' },
 		})
@@ -142,9 +128,7 @@ describe('databaseRequest', () => {
 	})
 
 	it('sends no body when none is given', async () => {
-		await databaseRequest(DATABASE_PATHS.TRAVELLER('u1'), {
-			method: API_DATABASE.DELETE,
-		})
+		await databaseRequest('/messages/u1', { method: API_DATABASE.DELETE })
 
 		expect(fetch.mock.calls[0][1]).not.toHaveProperty('body')
 	})
@@ -153,17 +137,15 @@ describe('databaseRequest', () => {
 		const response = { ok: true, json: vi.fn() }
 		fetch.mockResolvedValueOnce(response)
 
-		await expect(databaseRequest(DATABASE_PATHS.TRAVELLERS)).resolves.toBe(
-			response,
-		)
+		await expect(databaseRequest('/travellers')).resolves.toBe(response)
 	})
 
 	it('throws REQUEST_ERROR when the response is not ok', async () => {
 		fetch.mockResolvedValueOnce({ ok: false, status: 500 })
 
-		await expect(
-			databaseRequest(DATABASE_PATHS.TRAVELLERS),
-		).rejects.toThrow(ERROR_MESSAGES.REQUEST_ERROR)
+		await expect(databaseRequest('/travellers')).rejects.toThrow(
+			ERROR_MESSAGES.REQUEST_ERROR,
+		)
 	})
 
 	describe('database namespace', () => {
@@ -173,7 +155,7 @@ describe('databaseRequest', () => {
 		})
 
 		it('adds no ns parameter when no namespace is configured', async () => {
-			await databaseRequest(DATABASE_PATHS.TRAVELLERS, { token: 'abc' })
+			await databaseRequest('/travellers', { token: 'abc' })
 
 			expect(fetch.mock.calls[0][0]).not.toContain('ns=')
 		})
@@ -184,7 +166,7 @@ describe('databaseRequest', () => {
 			const { databaseRequest: request } =
 				await import('./databaseRequest')
 
-			await request(DATABASE_PATHS.TRAVELLERS, { token: 'abc' })
+			await request('/travellers', { token: 'abc' })
 
 			expect(fetch.mock.calls[0][0]).toContain(
 				'?ns=demo-default-rtdb&auth=abc',
@@ -196,9 +178,7 @@ describe('databaseRequest', () => {
 		const failure = new TypeError(API_ERROR_MESSAGE.FAILED_TO_FETCH)
 		fetch.mockRejectedValueOnce(failure)
 
-		await expect(databaseRequest(DATABASE_PATHS.TRAVELLERS)).rejects.toBe(
-			failure,
-		)
+		await expect(databaseRequest('/travellers')).rejects.toBe(failure)
 	})
 
 	describe('a refused token', () => {
@@ -212,7 +192,7 @@ describe('databaseRequest', () => {
 			fetch.mockResolvedValueOnce(refused('Auth token is expired'))
 
 			await expect(
-				databaseRequest(DATABASE_PATHS.TRAVELLERS, { token: 'abc' }),
+				databaseRequest('/travellers', { token: 'abc' }),
 			).rejects.toThrow(ERROR_MESSAGES.REQUEST_ERROR)
 			expect(signOut).toHaveBeenCalledWith('mock-auth')
 		})
@@ -221,7 +201,7 @@ describe('databaseRequest', () => {
 			fetch.mockResolvedValueOnce(refused(API_DATABASE.PERMISSION_DENIED))
 
 			await expect(
-				databaseRequest(DATABASE_PATHS.TRAVELLERS, { token: 'abc' }),
+				databaseRequest('/travellers', { token: 'abc' }),
 			).rejects.toThrow(ERROR_MESSAGES.REQUEST_ERROR)
 			expect(signOut).not.toHaveBeenCalled()
 		})
@@ -229,9 +209,9 @@ describe('databaseRequest', () => {
 		it('keeps the session when no token was sent', async () => {
 			fetch.mockResolvedValueOnce(refused('Unauthorized request.'))
 
-			await expect(
-				databaseRequest(DATABASE_PATHS.TRAVELLERS),
-			).rejects.toThrow(ERROR_MESSAGES.REQUEST_ERROR)
+			await expect(databaseRequest('/travellers')).rejects.toThrow(
+				ERROR_MESSAGES.REQUEST_ERROR,
+			)
 			expect(signOut).not.toHaveBeenCalled()
 		})
 
@@ -240,7 +220,7 @@ describe('databaseRequest', () => {
 			signOut.mockRejectedValueOnce(new Error('offline'))
 
 			await expect(
-				databaseRequest(DATABASE_PATHS.TRAVELLERS, { token: 'abc' }),
+				databaseRequest('/travellers', { token: 'abc' }),
 			).rejects.toThrow(ERROR_MESSAGES.REQUEST_ERROR)
 		})
 	})

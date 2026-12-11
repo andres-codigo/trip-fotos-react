@@ -24,11 +24,7 @@ import {
 } from '@/constants/test'
 
 import { ERROR_MESSAGES } from '@/constants/errors'
-import {
-	API_ERROR_MESSAGE,
-	DATABASE_PATHS,
-	REQUEST_STATUS,
-} from '@/constants/api'
+import { API_ERROR_MESSAGE, REQUEST_STATUS } from '@/constants/api'
 
 import {
 	authActions,
@@ -162,7 +158,7 @@ setupMocks()
 // Register writes the trip and its public summary in one root update
 const savedUpdate = (call = -1) => JSON.parse(fetch.mock.calls.at(call)[1].body)
 const savedRecord = (call = -1) =>
-	savedUpdate(call)[DATABASE_PATHS.TRAVELLER(MOCK_USER.USER_ID)]
+	savedUpdate(call)[`travellers/${MOCK_USER.USER_ID}`]
 
 describe('travellersSlice', () => {
 	describe('initial state', () => {
@@ -461,7 +457,7 @@ describe('travellersSlice', () => {
 				expect(savedBody).not.toHaveProperty('daysInCity')
 				// The public summary goes in the same update, with only an excerpt of the description
 				const summary =
-					savedUpdate()[DATABASE_PATHS.PUBLIC_TRIP(MOCK_USER.USER_ID)]
+					savedUpdate()[`publicTrips/${MOCK_USER.USER_ID}`]
 				expect(summary).toMatchObject({
 					firstName: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.firstName,
 					title: MOCK_TRAVELLERS.SAMPLE_TRAVELLER_ONE.title,
@@ -513,9 +509,7 @@ describe('travellersSlice', () => {
 
 					expect(savedRecord()).toMatchObject(picked)
 					const summary =
-						savedUpdate()[
-							DATABASE_PATHS.PUBLIC_TRIP(MOCK_USER.USER_ID)
-						]
+						savedUpdate()[`publicTrips/${MOCK_USER.USER_ID}`]
 					Object.keys(picked).forEach((field) =>
 						expect(summary).not.toHaveProperty(field),
 					)
@@ -1093,9 +1087,7 @@ describe('travellersSlice', () => {
 		const savedBody = () =>
 			Object.fromEntries(
 				Object.entries(savedUpdate())
-					.filter(([path]) =>
-						path.startsWith(DATABASE_PATHS.TRAVELLER('')),
-					)
+					.filter(([path]) => path.startsWith('travellers/'))
 					.map(([path, value]) => [path.split('/').at(-1), value]),
 			)
 
@@ -1149,9 +1141,7 @@ describe('travellersSlice', () => {
 				// registered is not part of an edit, so the stored date stays as it was
 				expect(savedBody()).not.toHaveProperty('registered')
 				expect(
-					savedUpdate()[
-						DATABASE_PATHS.PUBLIC_TRIP(MOCK_USER.USER_ID)
-					],
+					savedUpdate()[`publicTrips/${MOCK_USER.USER_ID}`],
 				).toEqual({
 					firstName: MOCK_PEOPLE.AMARA.FIRST_NAME,
 					lastInitial: 'O',
@@ -1553,7 +1543,7 @@ describe('travellersSlice', () => {
 
 		const isMessagesUpdate = (options) =>
 			Object.keys(JSON.parse(options?.body ?? '{}')).some((path) =>
-				path.startsWith(DATABASE_PATHS.USER_CONVERSATIONS('')),
+				path.startsWith('userConversations/'),
 			)
 
 		const messagesUpdates = () =>
@@ -1595,8 +1585,8 @@ describe('travellersSlice', () => {
 					expect.objectContaining({ method: 'PATCH' }),
 				)
 				expect(savedUpdate(0)).toEqual({
-					[DATABASE_PATHS.TRAVELLER(travellerId)]: null,
-					[DATABASE_PATHS.PUBLIC_TRIP(travellerId)]: null,
+					[`travellers/${travellerId}`]: null,
+					[`publicTrips/${travellerId}`]: null,
 				})
 				expect(getFirebaseStorage).toHaveBeenCalled()
 				files.forEach((file) =>
@@ -1604,9 +1594,9 @@ describe('travellersSlice', () => {
 				)
 				expect(deleteObject).toHaveBeenCalledTimes(files.length)
 				expect(savedUpdate(1)).toEqual({
-					[DATABASE_PATHS.USER_CONVERSATIONS(travellerId)]: null,
-					[DATABASE_PATHS.LEGACY_MESSAGES(travellerId)]: null,
-					[DATABASE_PATHS.MESSAGE_SENT_AT(travellerId)]: null,
+					[`userConversations/${travellerId}`]: null,
+					[`legacyMessages/${travellerId}`]: null,
+					[`messageSentAt/${travellerId}`]: null,
 				})
 				// The cache is still fresh, so a GET proves the refresh was forced
 				expect(fetch).toHaveBeenCalledWith(
@@ -1770,8 +1760,8 @@ describe('travellersSlice', () => {
 
 			expect(result.meta.requestStatus).toBe('fulfilled')
 			expect(savedUpdate(0)).toEqual({
-				[DATABASE_PATHS.TRAVELLER(MOCK_USER.USER_ID)]: null,
-				[DATABASE_PATHS.PUBLIC_TRIP(MOCK_USER.USER_ID)]: null,
+				[`travellers/${MOCK_USER.USER_ID}`]: null,
+				[`publicTrips/${MOCK_USER.USER_ID}`]: null,
 			})
 			expect(ref).toHaveBeenCalledWith(
 				undefined,
