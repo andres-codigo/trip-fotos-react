@@ -14,7 +14,7 @@ const rootReducer = combineReducers({
 	messages: messagesReducer,
 })
 
-// A persisted list can outlive the database, so a reload must not trust it until it has been fetched again; an upload cannot survive a reload either
+// A persisted list can outlive the database, so a reload always revalidates it rather than waiting out the 60-second reuse window; an upload cannot survive a reload either
 const resetLastFetch = createTransform(
 	(inboundState) => inboundState,
 	(outboundState) => ({

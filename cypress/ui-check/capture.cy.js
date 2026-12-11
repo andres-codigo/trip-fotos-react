@@ -2503,7 +2503,9 @@ describe(`UI check capture (${LABEL})`, () => {
 
 		capture('travellers-load-error', () => {
 			eachWidth((width) => {
-				// The page the session left open loads the list too, after cy.visit resolves, so it must finish before the failure is stubbed
+				// The list loads once first, so the failed load always shows over saved cards, alone or in a full run
+				visit(PATHS.TRAVELLERS)
+				cy.get(TRAVELLERS_LIST_SELECTORS.TRAVELLER_ITEM).should('exist')
 				assertSettled()
 				// Every load fails, not just the first: a second load after sign-in settles would replace the error with the list
 				cy.intercept('GET', '**/travellers.json*', {
@@ -2514,6 +2516,8 @@ describe(`UI check capture (${LABEL})`, () => {
 				cy.get(TRAVELLERS_LIST_SELECTORS.LOAD_ERROR).should(
 					'be.visible',
 				)
+				// The saved cards paint before the failed load, so their photos can still be loading when the error shows
+				assertImagesLoaded()
 				freezeAnimation()
 				shot(`travellers-load-error-${width}`)
 			})

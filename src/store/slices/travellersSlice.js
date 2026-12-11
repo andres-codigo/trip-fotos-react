@@ -950,11 +950,6 @@ const NO_PUBLIC_TRIPS = []
 export const selectPublicTrips = (state) =>
 	state.travellers.publicTrips ?? NO_PUBLIC_TRIPS
 
-export const selectLastFetch = createSelector(
-	[selectTravellersState],
-	(travellersState) => travellersState.lastFetch,
-)
-
 export const selectIsTraveller = createSelector(
 	[selectTravellersState],
 	(travellersState) => travellersState.isTraveller,

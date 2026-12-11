@@ -20,7 +20,6 @@ import {
 	selectTravellers,
 	selectIsTraveller,
 	selectIsTravellerKnown,
-	selectLastFetch,
 } from '@/store/slices/travellersSlice'
 
 import BaseButton from '@/components/ui/button/BaseButton'
@@ -58,13 +57,11 @@ const TravellersList = ({ initialError = false, isLoading = false }) => {
 	const travellers = useSelector(
 		isLoggedIn ? selectTravellers : selectPublicTrips,
 	)
-	const lastFetch = useSelector(selectLastFetch)
 	const [error, setError] = useState(initialError)
 	const [shouldLoadOnMount] = useState(
 		() =>
 			!travellers ||
-			(Array.isArray(travellers) && travellers.length === 0) ||
-			(isLoggedIn && !lastFetch),
+			(Array.isArray(travellers) && travellers.length === 0),
 	)
 	// Start in the loading state when a mount load is due, so the first paint never shows an enabled Register link that the load then disables
 	const [loading, setLoading] = useState(isLoading || shouldLoadOnMount)
@@ -136,7 +133,7 @@ const TravellersList = ({ initialError = false, isLoading = false }) => {
 		[dispatch, isLoggedIn],
 	)
 
-	// lastFetch is cleared on rehydrate, so a list not yet fetched this page load is loaded behind the spinner; a fetched one is revalidated quietly
+	// A saved list paints at once and is revalidated quietly, so a returning visit does not wait on App Check and the request; only an empty one loads behind the skeleton
 	useEffect(() => {
 		if (!hasInitialisedRef.current) {
 			hasInitialisedRef.current = true
