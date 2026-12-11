@@ -14,6 +14,10 @@ const svg = (width, height) =>
 const landscape = svg(2400, 1200)
 const portrait = svg(1200, 2400)
 const landscapeAgain = svg(2400, 1201)
+const HELD_URL = '/held.jpg'
+const FIRST_PHOTO_ENTRY = '/?photo=1'
+const CITY = 'Prague, Czechia'
+const SHORT_DESCRIPTION = 'Short'
 
 // The phone layout runs to 768px inclusive and covers a phone held sideways (480px tall or less); wider, taller screens put the arrows beside the photo
 const viewports = [
@@ -59,16 +63,16 @@ describe('<ImageGallery />', () => {
 		({ WIDTH: width, HEIGHT: height }) => {
 			it(`lands every photo in place when stepping with Next at ${width}px`, () => {
 				cy.viewport(width, height)
-				cy.intercept('GET', '/held.jpg', { delay: 60000, body: '' })
+				cy.intercept('GET', HELD_URL, { delay: 60000, body: '' })
 				const urls = [
 					svg(1600, 1200),
 					svg(900, 1600),
 					svg(640, 480),
-					'/held.jpg',
+					HELD_URL,
 					svg(1920, 480),
 					'/missing.jpg',
 				]
-				mountGallery(urls, '/?photo=1')
+				mountGallery(urls, FIRST_PHOTO_ENTRY)
 				urls.forEach((_, position) => {
 					if (position > 0)
 						cy.get(COMMON_SELECTORS.IMAGE_GALLERY_NEXT).click()
@@ -95,8 +99,8 @@ describe('<ImageGallery />', () => {
 
 	it("centres the city's name in the viewer, the pin hanging to its left", () => {
 		cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
-		mountGallery(undefined, '/?photo=1', {
-			cities: { 0: 'Prague, Czechia' },
+		mountGallery(undefined, FIRST_PHOTO_ENTRY, {
+			cities: { 0: CITY },
 		})
 		waitForOpen()
 
@@ -113,9 +117,9 @@ describe('<ImageGallery />', () => {
 		const longDescription =
 			'A very long description of this photo, written to run well past two lines of the caption on a phone, so the clamp has something to cut off at the end of its second line.'
 		cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
-		mountGallery(undefined, '/?photo=1', {
-			alts: { 1: longDescription, 2: 'Short' },
-			cities: { 1: 'Prague, Czechia' },
+		mountGallery(undefined, FIRST_PHOTO_ENTRY, {
+			alts: { 1: longDescription, 2: SHORT_DESCRIPTION },
+			cities: { 1: CITY },
 		})
 		waitForOpen()
 
@@ -136,10 +140,7 @@ describe('<ImageGallery />', () => {
 			'A very long description',
 		)
 		read()
-		cy.get(COMMON_SELECTORS.IMAGE_GALLERY_CITY).should(
-			'have.text',
-			'Prague, Czechia',
-		)
+		cy.get(COMMON_SELECTORS.IMAGE_GALLERY_CITY).should('have.text', CITY)
 		cy.get(COMMON_SELECTORS.IMAGE_GALLERY_CAPTION).then(($caption) => {
 			const lineHeight = parseFloat(
 				getComputedStyle($caption[0]).lineHeight,
@@ -149,7 +150,7 @@ describe('<ImageGallery />', () => {
 		cy.get(COMMON_SELECTORS.IMAGE_GALLERY_NEXT).click()
 		cy.get(COMMON_SELECTORS.IMAGE_GALLERY_CAPTION).should(
 			'have.text',
-			'Short',
+			SHORT_DESCRIPTION,
 		)
 		read().then(() => {
 			positions.forEach(([height, counterTop]) => {

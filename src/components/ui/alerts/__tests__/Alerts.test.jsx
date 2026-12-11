@@ -5,9 +5,11 @@ import { GLOBAL } from '@/constants/ui'
 
 import Alerts from '@/components/ui/alerts/Alerts'
 
+const MESSAGE = 'Test Alert Message'
+
 describe('Alerts Component', () => {
 	const defaultProps = {
-		message: 'Test Alert Message',
+		message: MESSAGE,
 		onClose: vi.fn(),
 	}
 
@@ -24,9 +26,7 @@ describe('Alerts Component', () => {
 	it('renders the message in an alert', () => {
 		render(<Alerts {...defaultProps} />)
 
-		expect(screen.getByRole('alert')).toHaveTextContent(
-			'Test Alert Message',
-		)
+		expect(screen.getByRole('alert')).toHaveTextContent(MESSAGE)
 	})
 
 	it('takes focus when it shows', () => {

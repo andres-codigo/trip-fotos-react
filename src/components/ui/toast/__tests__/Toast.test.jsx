@@ -7,6 +7,7 @@ import { render, screen, fireEvent, act } from '@testing-library/react'
 import Toast from '@/components/ui/toast/Toast'
 
 const MESSAGE = 'Message deleted.'
+const ACTION_LABEL = 'Undo'
 
 const renderToast = (props = {}) => {
 	const onClose = vi.fn()
@@ -14,7 +15,7 @@ const renderToast = (props = {}) => {
 	const utils = render(
 		<Toast
 			message={MESSAGE}
-			actionLabel="Undo"
+			actionLabel={ACTION_LABEL}
 			onAction={onAction}
 			onClose={onClose}
 			duration={8000}
@@ -48,7 +49,7 @@ describe('<Toast />', () => {
 		it('renders the action and the Dismiss button', () => {
 			renderToast()
 			expect(
-				screen.getByRole('button', { name: 'Undo' }),
+				screen.getByRole('button', { name: ACTION_LABEL }),
 			).toBeInTheDocument()
 			expect(
 				screen.getByRole('button', { name: GLOBAL.DISMISS_LABEL }),
@@ -103,7 +104,7 @@ describe('<Toast />', () => {
 		it('pauses while focus is inside and resumes when it leaves', () => {
 			const { onClose } = renderToast()
 			advance(2000)
-			const undo = screen.getByRole('button', { name: 'Undo' })
+			const undo = screen.getByRole('button', { name: ACTION_LABEL })
 			const dismiss = screen.getByRole('button', {
 				name: GLOBAL.DISMISS_LABEL,
 			})
@@ -172,7 +173,7 @@ describe('<Toast />', () => {
 
 		it('calls onAction and not onClose when the action is pressed', () => {
 			const { onClose, onAction } = renderToast()
-			fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+			fireEvent.click(screen.getByRole('button', { name: ACTION_LABEL }))
 			advance(20000)
 			expect(onAction).toHaveBeenCalledTimes(1)
 			expect(onClose).not.toHaveBeenCalled()

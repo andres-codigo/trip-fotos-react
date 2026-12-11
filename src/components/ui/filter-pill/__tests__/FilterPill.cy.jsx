@@ -93,7 +93,7 @@ describe('<FilterPill />', () => {
 	})
 
 	it('styles the pill with picks', () => {
-		cy.mount(<StatefulPill initial={['Solo']} />)
+		cy.mount(<StatefulPill initial={[CHOICES[0]]} />)
 
 		cy.get(FILTER_PILL_SELECTORS.BUTTON)
 			.should('have.css', 'background-color', 'rgb(44, 53, 35)')
@@ -101,7 +101,7 @@ describe('<FilterPill />', () => {
 	})
 
 	it('passes axe closed and open', () => {
-		cy.mount(<StatefulPill initial={['Solo']} />)
+		cy.mount(<StatefulPill initial={[CHOICES[0]]} />)
 		cy.checkA11y()
 
 		cy.get(FILTER_PILL_SELECTORS.BUTTON).click()

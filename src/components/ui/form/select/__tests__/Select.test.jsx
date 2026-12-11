@@ -9,6 +9,7 @@ import Select from '@/components/ui/form/select/Select'
 const OPTIONS = MOCK_CITY_OPTIONS
 const [FIRST, SECOND] = OPTIONS
 const { LABEL, PLACEHOLDER } = GLOBAL.PHOTO_CITY
+const ERROR = 'Choose a city.'
 
 const renderSelect = (props = {}) =>
 	render(
@@ -61,7 +62,7 @@ describe('<Select />', () => {
 		renderSelect({
 			helpText: 'The city this photo was taken in.',
 			isValid: false,
-			message: 'Choose a city.',
+			message: ERROR,
 			required: true,
 		})
 
@@ -74,7 +75,7 @@ describe('<Select />', () => {
 			'aria-describedby',
 			`${SELECT.ID}-help ${SELECT.ID}-error`,
 		)
-		expect(screen.getByRole('alert')).toHaveTextContent('Choose a city.')
+		expect(screen.getByRole('alert')).toHaveTextContent(ERROR)
 		expect(screen.getByText('*')).toHaveAttribute('aria-hidden', 'true')
 	})
 

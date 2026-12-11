@@ -12,6 +12,11 @@ import {
 } from '@testing-library/react'
 import BaseSheet from '@/components/ui/sheet/BaseSheet'
 
+const FOOTER_LABEL = 'Show all'
+const CLOSE_LABEL = 'Close city filter'
+const DESCRIPTION = 'Choose the cities to show'
+const OPENER_LABEL = 'Open'
+
 const defaultProps = {
 	show: true,
 	onClose: vi.fn(),
@@ -55,9 +60,11 @@ describe('<BaseSheet />', () => {
 		})
 
 		it('renders the footer when given', () => {
-			renderSheet({ footer: <button type="button">Show all</button> })
+			renderSheet({
+				footer: <button type="button">{FOOTER_LABEL}</button>,
+			})
 			expect(screen.getByTestId(SHEET.FOOTER)).toContainElement(
-				screen.getByRole('button', { name: 'Show all' }),
+				screen.getByRole('button', { name: FOOTER_LABEL }),
 			)
 		})
 
@@ -204,9 +211,9 @@ describe('<BaseSheet />', () => {
 		})
 
 		it('gives the close button a custom accessible name', () => {
-			renderSheet({ closeLabel: 'Close city filter' })
+			renderSheet({ closeLabel: CLOSE_LABEL })
 			expect(
-				screen.getByRole('button', { name: 'Close city filter' }),
+				screen.getByRole('button', { name: CLOSE_LABEL }),
 			).toBeInTheDocument()
 		})
 
@@ -228,9 +235,9 @@ describe('<BaseSheet />', () => {
 		})
 
 		it('links a given description', () => {
-			renderSheet({ description: 'Choose the cities to show' })
+			renderSheet({ description: DESCRIPTION })
 			expect(screen.getByRole('dialog')).toHaveAccessibleDescription(
-				'Choose the cities to show',
+				DESCRIPTION,
 			)
 		})
 	})
@@ -239,7 +246,7 @@ describe('<BaseSheet />', () => {
 		it('returns focus to whatever opened it when it closes', async () => {
 			const Opener = ({ show }) => (
 				<>
-					<button type="button">Open</button>
+					<button type="button">{OPENER_LABEL}</button>
 					<BaseSheet
 						{...defaultProps}
 						show={show}
@@ -247,7 +254,7 @@ describe('<BaseSheet />', () => {
 				</>
 			)
 			const { rerender } = render(<Opener show={false} />)
-			const opener = screen.getByRole('button', { name: 'Open' })
+			const opener = screen.getByRole('button', { name: OPENER_LABEL })
 			opener.focus()
 
 			rerender(<Opener show />)

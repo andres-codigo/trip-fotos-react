@@ -5,12 +5,14 @@ import { PROGRESS } from '@/constants/test'
 
 import BaseProgress from '@/components/ui/progress/BaseProgress'
 
+const LABEL = 'Uploading photos'
+
 describe('BaseProgress', () => {
 	it('renders a progress bar at the given value out of 100', () => {
 		render(
 			<BaseProgress
 				value={40}
-				label="Uploading"
+				label={LABEL}
 			/>,
 		)
 
@@ -23,15 +25,13 @@ describe('BaseProgress', () => {
 		render(
 			<BaseProgress
 				value={0}
-				label="Uploading photos"
+				label={LABEL}
 			/>,
 		)
 
-		expect(screen.getByTestId(PROGRESS.LABEL)).toHaveTextContent(
-			'Uploading photos',
-		)
+		expect(screen.getByTestId(PROGRESS.LABEL)).toHaveTextContent(LABEL)
 		expect(
-			screen.getByRole('progressbar', { name: 'Uploading photos' }),
+			screen.getByRole('progressbar', { name: LABEL }),
 		).toBeInTheDocument()
 	})
 
@@ -39,7 +39,7 @@ describe('BaseProgress', () => {
 		render(
 			<BaseProgress
 				value={75}
-				label="Uploading"
+				label={LABEL}
 			/>,
 		)
 
