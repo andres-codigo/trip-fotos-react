@@ -98,6 +98,8 @@ const TravellerDetail = () => {
 		: TRAVELLER_DETAIL_CONFIG.FALLBACK_TITLE
 	const isOwnRecord = id === userId
 	const canContact = !isOwnRecord && isTraveller
+	// My trip from the nav is a top-level page; from a card or a deep link it still leads back
+	const showBackLink = !(isOwnRecord && locationState?.fromNav)
 	const cities = traveller?.cities ?? []
 	const files = traveller?.files ?? []
 	const photoCities = toPhotoCityNames(files, traveller?.fileCities, cities)
@@ -150,7 +152,7 @@ const TravellerDetail = () => {
 						/>
 					</div>
 				)}
-				{!isLoading && (
+				{!isLoading && showBackLink && (
 					<div className="mb-2">
 						<BaseButton
 							isLink

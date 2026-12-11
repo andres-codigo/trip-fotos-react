@@ -3557,6 +3557,20 @@ describe(`UI check capture (${LABEL})`, () => {
 				freezeAnimation()
 				shot(`own-trip-${width}`)
 
+				// From My trip in the nav the trip is a top-level page, with no back link
+				cy.get(
+					width <= GLOBAL.BREAKPOINT.MOBILE
+						? TAB_BAR_SELECTORS.MY_TRIP
+						: TOP_NAVIGATION_SELECTORS.NAV_MENU_ITEM_MY_TRIP,
+				).click()
+				cy.get(TRAVELLER_DETAIL_SELECTORS.EDIT).should('be.visible')
+				cy.get(TRAVELLER_DETAIL_SELECTORS.BACK_TO_TRAVELLERS).should(
+					'not.exist',
+				)
+				assertSettled()
+				freezeAnimation()
+				shot(`own-trip-nav-${width}`)
+
 				visit(editTripPath)
 				cy.get(TRIP_PHOTOS_SELECTORS.TILE).should('have.length', 4)
 				assertSettled()

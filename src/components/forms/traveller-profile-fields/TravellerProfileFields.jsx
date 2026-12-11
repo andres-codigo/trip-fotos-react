@@ -143,7 +143,7 @@ const TravellerProfileFields = ({
 				/>
 				{languages.length > 0 && (
 					<ul
-						className={cn(pillListClasses, 'mt-2')}
+						className={cn(pillListClasses, 'mt-3')}
 						aria-label={
 							TRAVELLER_PROFILE_CONFIG.SELECTED_LANGUAGES_LABEL
 						}>

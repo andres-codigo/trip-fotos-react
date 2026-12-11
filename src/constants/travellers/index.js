@@ -103,8 +103,8 @@ export const TRIP_TAG_OPTIONS = Object.freeze({
 export const TRIP_TAGS_CONFIG = Object.freeze({
 	GROUP_LEGEND: 'More about you and your trip',
 	GROUP_HELP: 'Help fellow travellers find trips like yours.',
-	MORE_DETAILS: '+ Add more details',
-	FEWER_DETAILS: '− Fewer details',
+	MORE_DETAILS: 'More details',
+	FEWER_DETAILS: 'Fewer details',
 	LEGENDS: Object.freeze({
 		[TRIP_TAG_FIELDS.WHO_WITH]: 'Who with',
 		[TRIP_TAG_FIELDS.TRIP_KINDS]: 'Trip kind',

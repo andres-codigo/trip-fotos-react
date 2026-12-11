@@ -56,13 +56,21 @@ function TabBar({ isTraveller, className }) {
 				)}>
 				<ul className="m-0 grid auto-cols-fr grid-flow-col p-0">
 					{items.map(
-						({ key, label, to, isActive, unreadMessages }) => {
+						({
+							key,
+							label,
+							to,
+							state,
+							isActive,
+							unreadMessages,
+						}) => {
 							const hasUnread =
 								key === 'messages' && unreadMessages > 0
 							return (
 								<li key={key}>
 									<Link
 										to={to}
+										state={state}
 										data-cy={DATA_CY_BY_KEY[key]}
 										aria-current={
 											isActive ? 'page' : undefined

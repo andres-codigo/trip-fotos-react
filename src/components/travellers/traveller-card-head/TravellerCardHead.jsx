@@ -79,7 +79,7 @@ TravellerCardHead.propTypes = {
 	tripStart: PropTypes.string,
 	tripEnd: PropTypes.string,
 	daysInCity: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
-	// Home country and languages, on the detail page only
+	// Home country and languages, on the signed-in cards and the detail page
 	profileLine: PropTypes.string,
 	nameDataCy: PropTypes.string,
 	titleDataCy: PropTypes.string,

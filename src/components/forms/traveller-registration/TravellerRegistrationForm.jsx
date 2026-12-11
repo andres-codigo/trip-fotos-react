@@ -517,7 +517,7 @@ const TravellerRegistrationForm = ({
 						/>
 						{formData[CITIES].value.length > 0 && (
 							<ul
-								className="mt-2 mb-0 flex list-none flex-wrap gap-2 p-0"
+								className="mt-3 mb-0 flex list-none flex-wrap gap-2 p-0"
 								aria-label={CITY_SEARCH_TEXT.SELECTED_LABEL}>
 								{formData[CITIES].value.map((city) => {
 									const name = formatCity(city)

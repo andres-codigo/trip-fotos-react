@@ -54,4 +54,22 @@ describe('<TravellerProfileFields />', () => {
 		cy.get(COMBOBOX_SELECTORS.LISTBOX).should('be.visible')
 		cy.checkA11y()
 	})
+
+	// The focus ring reaches 5px outside the field, so 12px keeps it clear of the chips
+	it('starts the language chips 12px under the search field', () => {
+		cy.mount(<StatefulFields initial={MOCK_TRAVELLER_PROFILE} />)
+
+		cy.get(COMBOBOX_SELECTORS.INPUT)
+			.last()
+			.then(([input]) => {
+				cy.get(TRAVELLER_PROFILE_GROUP_SELECTORS.LANGUAGE_PILL)
+					.first()
+					.then(([pill]) => {
+						expect(
+							pill.getBoundingClientRect().top -
+								input.getBoundingClientRect().bottom,
+						).to.be.at.least(12)
+					})
+			})
+	})
 })

@@ -87,6 +87,7 @@ function MainNav({
 								className="flex">
 								<NavMenuButtonLink
 									to={item.to}
+									state={item.state}
 									isActive={item.isActive}
 									data-cy={TEST_IDS.TOP_NAVIGATION.NAV_MENU_ITEM(
 										item.key,
