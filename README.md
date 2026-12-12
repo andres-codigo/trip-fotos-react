@@ -26,7 +26,7 @@
 
 Trip Fotos is a place to share and find popular travel destinations: travellers register a trip with a title, its dates, cities and photos, browse each other's trips and message one another. It began as a UI and functional conversion of the "Find a coach" project from the Udemy course _Vue - The Complete Guide (incl. Router & Composition API)_, and has since been rebuilt and extended well beyond it.
 
-**Live:** [trip-fotos-project-react.vercel.app](https://trip-fotos-project-react.vercel.app)
+**Live:** [trip-fotos.vercel.app](https://trip-fotos.vercel.app)
 
 <p>
   <img src="docs/screenshots/travellers-desktop.png" alt="The Travellers page on desktop: a row of filter pills for city, who with, trip kind and budget above two trip cards, each with the traveller and trip dates as a byline above the trip title, then a description, city and trip tags and a grid of photos" width="560">
