@@ -63,12 +63,12 @@ Feature parity with the original Vue app is complete (epic [#274](https://github
 
 **Recently shipped**
 
+- More private names: other travellers show as first name and surname initial ("Amara O.") when you are signed in too, and only you can read your own surname
 - Steadier photo viewer: when you swipe between photos, the counter, caption and city change with the photo instead of a moment after it
 - Consistent sign-out: Log out always lands on a plain login page and logging back in goes to Travellers, while a session that ends on its own keeps a public page open, signed out
 - Lighter trip cards and forms: Travellers cards show where each traveller is from and the languages they speak, the "You" tag is plain text, picked cities and languages are smaller chips, the extra trip details open from a "More details" link, and your own trip opened from My trip drops its back link
 - Smoother after updates: a page left open across a release reloads onto the new version instead of showing an error, content no longer lands under the header on phones, and Delete my trip says what it deletes
 - Filter counts and swipe to close: each filter option counts the travellers it would show with your other picks and greys out at none, bottom sheets close with a swipe down, and the header has a visible edge
-- Faster first load: the travellers list no longer waits on the App Check check, a returning signed-in visit shows the saved list at once while it refreshes, and photo upload code loads only when you upload or delete, so the first screen appears sooner
 - Developer tooling: issue-to-PR automation, faster scoped CI and local checks, an unused-code check, a leaner repo and test suite with one set of test screen sizes, a dev container that works outside VS Code, keeps the service-account key across rebuilds and starts the dev server without a browser error, steadier visual checks, Firebase rules deployed before the merge that needs them, and AI guidance with drift checks for the code and the design system; the code is now MIT-licensed
 
 **Blocked**
