@@ -211,6 +211,18 @@ const ImageGallery = ({
 	useLayoutEffect(() => {
 		indexRef.current = index
 	}, [index])
+	// The photo on screen: a swipe moves it as the track passes halfway, before `index` follows once the scroll settles. A reading counts only against the index it was taken under, so a step or Back shows its photo at once
+	const [reading, setReading] = useState(null)
+	const visibleIndex =
+		isOpen && reading?.index === index ? reading.position : index
+	const readPosition = (position) =>
+		setReading((prev) =>
+			prev?.index === indexRef.current && prev.position === position
+				? prev
+				: { index: indexRef.current, position },
+		)
+	// Where a scroll the gallery started is heading; until the track gets there, its position is not the photo on screen
+	const scrollTargetRef = useRef(null)
 
 	const goTo = useCallback(
 		(next, { replace = true } = {}) => {
@@ -231,8 +243,8 @@ const ImageGallery = ({
 		[setSearchParams, urlParam],
 	)
 
-	const hasPrevious = isOpen && index > 0
-	const hasNext = isOpen && index < urls.length - 1
+	const hasPrevious = isOpen && visibleIndex > 0
+	const hasNext = isOpen && visibleIndex < urls.length - 1
 	const close = useCallback(() => goTo(null), [goTo])
 	// How far below its place the photo sits while it is swiped down, and whether the finger is still on it
 	const {
@@ -247,10 +259,11 @@ const ImageGallery = ({
 
 	const scrollToIndex = (track, position, behavior) => {
 		const left = position * track.clientWidth
-		if (Math.abs(track.scrollLeft - left) < 1) return
+		if (Math.abs(track.scrollLeft - left) < 1) return false
 		if (typeof track.scrollTo === 'function')
 			track.scrollTo({ left, behavior })
 		else track.scrollLeft = left
+		return true
 	}
 
 	// The dialog attaches the track a render after it opens, so the track is state: a new track jumps straight to the photo, and stepping scrolls to it
@@ -268,13 +281,24 @@ const ImageGallery = ({
 		wasPlacedRef.current = true
 		// A swipe check still pending from the last scroll would read the track before this scroll moves it, and step back
 		clearTimeout(settleTimerRef.current)
-		scrollToIndex(track, index, behavior)
+		scrollTargetRef.current = scrollToIndex(track, index, behavior)
+			? index
+			: null
 	}, [track, index])
 
 	useEffect(() => () => clearTimeout(settleTimerRef.current), [])
 
 	// A swipe settles on a photo through scroll-snap; once it stops, that photo becomes the open one
 	const handleScroll = () => {
+		if (track?.clientWidth) {
+			const position = Math.min(
+				Math.max(Math.round(track.scrollLeft / track.clientWidth), 0),
+				urls.length - 1,
+			)
+			if (position === scrollTargetRef.current)
+				scrollTargetRef.current = null
+			if (scrollTargetRef.current === null) readPosition(position)
+		}
 		clearTimeout(settleTimerRef.current)
 		settleTimerRef.current = setTimeout(() => {
 			if (!track?.clientWidth) return
@@ -282,13 +306,11 @@ const ImageGallery = ({
 			// A smooth scroll that pauses between photos is not a swipe: only a position on a photo counts
 			const isSnapped =
 				Math.abs(track.scrollLeft - position * track.clientWidth) < 1
-			if (
-				isSnapped &&
-				position !== indexRef.current &&
-				position >= 0 &&
-				position < urls.length
-			)
-				goTo(position)
+			if (!isSnapped || position < 0 || position >= urls.length) return
+			// A swipe that interrupted the gallery's own scroll ends wherever it snaps
+			scrollTargetRef.current = null
+			readPosition(position)
+			if (position !== indexRef.current) goTo(position)
 		}, SCROLL_SETTLE_MS)
 	}
 
@@ -296,13 +318,13 @@ const ImageGallery = ({
 		if (!isOpen) return
 
 		const handleKeyDown = (event) => {
-			if (event.key === 'ArrowLeft' && hasPrevious) goTo(index - 1)
-			if (event.key === 'ArrowRight' && hasNext) goTo(index + 1)
+			if (event.key === 'ArrowLeft' && hasPrevious) goTo(visibleIndex - 1)
+			if (event.key === 'ArrowRight' && hasNext) goTo(visibleIndex + 1)
 		}
 
 		window.addEventListener('keydown', handleKeyDown)
 		return () => window.removeEventListener('keydown', handleKeyDown)
-	}, [isOpen, index, hasPrevious, hasNext, goTo])
+	}, [isOpen, visibleIndex, hasPrevious, hasNext, goTo])
 
 	const fadeOpacity =
 		1 - (1 - FADED_OPACITY) * Math.min(drag.y / drag.threshold, 1)
@@ -317,7 +339,7 @@ const ImageGallery = ({
 		!drag.isActive &&
 		'transition-[transform,opacity,background-color] duration-300 ease-out'
 
-	const currentUrl = isOpen ? urls[index] : null
+	const currentUrl = isOpen ? urls[visibleIndex] : null
 	const isCurrentSettled =
 		currentUrl !== null &&
 		(loaded.has(currentUrl) || failed.has(currentUrl))
@@ -330,7 +352,7 @@ const ImageGallery = ({
 
 	const altFor = (position) =>
 		alts?.[position] || GLOBAL.IMAGE_ALT_NUMBERED(name, position + 1)
-	const description = isOpen ? (alts?.[index] ?? '') : ''
+	const description = isOpen ? (alts?.[visibleIndex] ?? '') : ''
 	const addTo = (setter, url) =>
 		setter((prev) => (prev.has(url) ? prev : new Set(prev).add(url)))
 
@@ -430,10 +452,12 @@ const ImageGallery = ({
 												key={url}
 												url={url}
 												alt={altFor(position)}
-												isCurrent={position === index}
+												isCurrent={
+													position === visibleIndex
+												}
 												isNear={
 													Math.abs(
-														position - index,
+														position - visibleIndex,
 													) <= 1
 												}
 												hasFailed={failed.has(url)}
@@ -482,7 +506,7 @@ const ImageGallery = ({
 										)}
 									</div>
 									<p className="m-0 min-h-[1lh] text-sm text-text-muted">
-										{cities?.[index] && (
+										{cities?.[visibleIndex] && (
 											<span className="relative">
 												<span className="absolute top-1/2 right-full mr-1 flex -translate-y-1/2">
 													<Icon
@@ -494,7 +518,7 @@ const ImageGallery = ({
 													data-cy={
 														IMAGE.LIGHTBOX_CITY
 													}>
-													{cities[index]}
+													{cities[visibleIndex]}
 												</span>
 											</span>
 										)}
@@ -515,14 +539,17 @@ const ImageGallery = ({
 														.PREVIOUS_PHOTO
 												}
 												disabled={!hasPrevious}
-												onClick={() => goTo(index - 1)}
+												onClick={() =>
+													goTo(visibleIndex - 1)
+												}
 												data-cy={IMAGE.PREVIOUS}>
 												<Icon path={PREVIOUS_PATH} />
 											</button>
 											<span
 												className="text-sm text-text-muted tabular-nums"
 												data-cy={IMAGE.COUNTER}>
-												{index + 1} of {urls.length}
+												{visibleIndex + 1} of{' '}
+												{urls.length}
 											</span>
 											<button
 												type="button"
@@ -536,7 +563,9 @@ const ImageGallery = ({
 														.NEXT_PHOTO
 												}
 												disabled={!hasNext}
-												onClick={() => goTo(index + 1)}
+												onClick={() =>
+													goTo(visibleIndex + 1)
+												}
 												data-cy={IMAGE.NEXT}>
 												<Icon path={NEXT_PATH} />
 											</button>

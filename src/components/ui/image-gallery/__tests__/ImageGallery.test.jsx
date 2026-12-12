@@ -445,6 +445,90 @@ describe('<ImageGallery />', () => {
 			}
 		})
 
+		it('shows the counter, caption and city of the photo a swipe passes halfway to, before the URL follows', () => {
+			vi.useFakeTimers()
+			try {
+				renderGallery({
+					urlParam: URL_PARAM,
+					alts: { 1: ALT },
+					cities: { 1: CITY },
+				})
+				openAt(0)
+				const track = screen.getByTestId(IMAGE.TRACK)
+				Object.defineProperty(track, 'clientWidth', { value: 390 })
+				track.scrollLeft = 200
+				fireEvent.scroll(track)
+				expect(screen.getByTestId(IMAGE.COUNTER)).toHaveTextContent(
+					'2 of 3',
+				)
+				expect(screen.getByTestId(IMAGE.CAPTION)).toHaveTextContent(ALT)
+				expect(
+					screen.getByTestId(IMAGE.LIGHTBOX_CITY),
+				).toHaveTextContent(CITY)
+				expect(screen.getByTestId(SEARCH_ID)).toHaveTextContent(
+					'?photo=1',
+				)
+				track.scrollLeft = 390
+				fireEvent.scroll(track)
+				act(() => vi.advanceTimersByTime(120))
+				expect(screen.getByTestId(SEARCH_ID)).toHaveTextContent(
+					'?photo=2',
+				)
+			} finally {
+				vi.useRealTimers()
+			}
+		})
+
+		it('keeps the stepped-to number while the track scrolls past the last photo', () => {
+			vi.useFakeTimers()
+			try {
+				renderGallery({ urlParam: URL_PARAM })
+				openAt(0)
+				const track = screen.getByTestId(IMAGE.TRACK)
+				Object.defineProperty(track, 'clientWidth', { value: 390 })
+				track.scrollTo = vi.fn()
+				fireEvent.click(screen.getByTestId(IMAGE.NEXT))
+				// The smooth scroll's first frames are still nearer the last photo
+				track.scrollLeft = 100
+				fireEvent.scroll(track)
+				expect(screen.getByTestId(IMAGE.COUNTER)).toHaveTextContent(
+					'2 of 3',
+				)
+				track.scrollLeft = 390
+				fireEvent.scroll(track)
+				act(() => vi.advanceTimersByTime(120))
+				expect(screen.getByTestId(IMAGE.COUNTER)).toHaveTextContent(
+					'2 of 3',
+				)
+				expect(screen.getByTestId(SEARCH_ID)).toHaveTextContent(
+					'?photo=2',
+				)
+			} finally {
+				vi.useRealTimers()
+			}
+		})
+
+		it('steps on from the photo on screen when Next is pressed before a swipe settles', () => {
+			vi.useFakeTimers()
+			try {
+				renderGallery({ urlParam: URL_PARAM })
+				openAt(0)
+				const track = screen.getByTestId(IMAGE.TRACK)
+				Object.defineProperty(track, 'clientWidth', { value: 390 })
+				track.scrollLeft = 390
+				fireEvent.scroll(track)
+				fireEvent.click(screen.getByTestId(IMAGE.NEXT))
+				expect(screen.getByTestId(SEARCH_ID)).toHaveTextContent(
+					'?photo=3',
+				)
+				expect(screen.getByTestId(IMAGE.COUNTER)).toHaveTextContent(
+					'3 of 3',
+				)
+			} finally {
+				vi.useRealTimers()
+			}
+		})
+
 		it('writes the 1-based photo number to the URL as it opens and steps', () => {
 			renderGallery({ urlParam: URL_PARAM })
 			expect(screen.getByTestId(SEARCH_ID)).toHaveTextContent('')

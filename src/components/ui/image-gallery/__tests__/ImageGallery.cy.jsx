@@ -97,6 +97,31 @@ describe('<ImageGallery />', () => {
 		},
 	)
 
+	it('lands on the last of several Next presses made while the track is still scrolling', () => {
+		cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
+		const urls = [
+			svg(1600, 1200),
+			svg(900, 1600),
+			svg(640, 480),
+			svg(1920, 480),
+			svg(1200, 1600),
+		]
+		mountGallery(urls, '/?photo=2')
+		waitForOpen()
+		Cypress._.times(3, () =>
+			cy.get(COMMON_SELECTORS.IMAGE_GALLERY_NEXT).click(),
+		)
+		cy.get(COMMON_SELECTORS.IMAGE_GALLERY_COUNTER).should(
+			'have.text',
+			'5 of 5',
+		)
+		cy.get(COMMON_SELECTORS.IMAGE_GALLERY_TRACK).should(($track) =>
+			expect(
+				Math.abs($track[0].scrollLeft - 4 * $track[0].clientWidth),
+			).to.be.lessThan(1),
+		)
+	})
+
 	it("centres the city's name in the viewer, the pin hanging to its left", () => {
 		cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 		mountGallery(undefined, FIRST_PHOTO_ENTRY, {
@@ -193,10 +218,12 @@ describe('<ImageGallery />', () => {
 		)
 	})
 
-	it('opens the photo a swipe settles on', () => {
+	it('shows the photo a swipe reaches before the scroll settles', () => {
 		cy.viewport(VIEWPORTS.PHONE.WIDTH, VIEWPORTS.PHONE.HEIGHT)
 		mountGallery()
 		openAt(0)
+		// With time frozen the settle timer never fires, so only the live scroll reading can move the counter
+		cy.clock()
 		cy.get(COMMON_SELECTORS.IMAGE_GALLERY_TRACK).then(($track) =>
 			cy.wrap($track).scrollTo($track[0].clientWidth * 2, 0),
 		)
