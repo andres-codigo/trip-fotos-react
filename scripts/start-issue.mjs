@@ -1,6 +1,5 @@
 import { execFileSync } from 'node:child_process'
 
-const REPO = 'andres-codigo/trip-fotos-react'
 const OWNER = 'andres-codigo'
 const PROJECT = 2
 const PROJECT_ID = 'PVT_kwHOAybMeM4BCojE'
@@ -185,7 +184,7 @@ const main = async () => {
 
 	const open = json(
 		'api',
-		`repos/${REPO}/issues/${number}/dependencies/blocked_by`,
+		`repos/{owner}/{repo}/issues/${number}/dependencies/blocked_by`,
 	)
 		.filter((b) => b.state === 'open')
 		.map((b) => b.number)

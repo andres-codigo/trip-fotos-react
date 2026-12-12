@@ -27,7 +27,7 @@ mv localhost.key certs/
 Your project structure should now include:
 
 ```
-trip-fotos-react/
+./
   certs/
     localhost.crt
     localhost.key

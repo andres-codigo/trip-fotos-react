@@ -15,7 +15,7 @@ Rotate the token when any of the following happens:
 
 1. Open <https://github.com/settings/tokens>.
 2. Create a new classic token.
-3. Give it a clear name, for example `trip-fotos-react project automation`.
+3. Give it a clear name, for example `Trip Fotos project automation`.
 4. Set an expiry date according to your policy.
 5. Grant required scopes:
 
