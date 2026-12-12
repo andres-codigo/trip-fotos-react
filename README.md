@@ -1,4 +1,4 @@
-# trip-fotos-react
+# Trip Fotos
 
 [![Cypress - Run Component Tests](https://github.com/andres-codigo/trip-fotos-react/actions/workflows/cypress-component.yml/badge.svg)](https://github.com/andres-codigo/trip-fotos-react/actions/workflows/cypress-component.yml)
 [![Cypress - Run E2E Page Tests](https://github.com/andres-codigo/trip-fotos-react/actions/workflows/cypress-e2e.yml/badge.svg)](https://github.com/andres-codigo/trip-fotos-react/actions/workflows/cypress-e2e.yml)
@@ -437,7 +437,7 @@ The app deploys to [Vercel](https://vercel.com/) from the GitHub repository, wit
 ## 📁 Folder Structure
 
 ```
-trip-fotos-react/
+./
 ├── .devcontainer/               # VS Code Dev Container configuration
 ├── .claude/
 │   ├── agents/                 # Claude Code subagent wrappers (delegate to .github/agents)

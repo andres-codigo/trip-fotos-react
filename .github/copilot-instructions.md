@@ -1,4 +1,4 @@
-# GitHub Copilot Instructions for trip-fotos-react
+# GitHub Copilot Instructions for Trip Fotos
 
 ## Language & Tone
 

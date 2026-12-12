@@ -158,7 +158,7 @@ The script stops (exit 1) when the issue is Done, In review or In progress, has 
 The steps, for doing it by hand:
 
 1. **Triage → Backlog:** set **Kind** and **Workstream** on the board item, then add an area label (any label triggers the move). Fields first, label second, because field edits fire no event.
-2. **Backlog → Ready:** with no open blockers (`gh api repos/andres-codigo/trip-fotos-react/issues/N/dependencies/blocked_by --jq '[.[]|select(.state=="open")|.number]'`) and none named on the `Do after` line, add `ready`. Never add `ready` while the item is in Triage, and keep one Ready issue per workstream.
+2. **Backlog → Ready:** with no open blockers (`gh api repos/{owner}/{repo}/issues/N/dependencies/blocked_by --jq '[.[]|select(.state=="open")|.number]'`) and none named on the `Do after` line, add `ready`. Never add `ready` while the item is in Triage, and keep one Ready issue per workstream.
 3. **Ready → In progress:** add `in-progress`, branch off `main` with the type prefix, make the first commit (`--allow-empty` if needed), push and open a draft PR with `Closes #N`.
 4. **Confirm:** re-read the Status (`gh issue view N --json projectItems -q '.projectItems[].status.name'`).
 

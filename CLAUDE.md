@@ -1,4 +1,4 @@
-# CLAUDE.md — trip-fotos-react
+# CLAUDE.md — Trip Fotos
 
 Trip Fotos: a React/Firebase app for finding popular travel destinations tied to registered travellers, deployed on Vercel. Stack and layout: README [Stack](README.md#stack) and [Folder Structure](README.md#folder-structure).
 
