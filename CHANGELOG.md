@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.34.20](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.19...v0.34.20) (2026-12-12)
+
+
+### Bug Fixes
+
+* lightbox text follows the photo during a swipe ([#977](https://github.com/andres-codigo/trip-fotos-react/issues/977)) ([5f6f9a1](https://github.com/andres-codigo/trip-fotos-react/commit/5f6f9a1e573c6df2fb309d6bc3c58eabf9f39870))
+
 ## [0.34.19](https://github.com/andres-codigo/trip-fotos-react/compare/v0.34.18...v0.34.19) (2026-12-11)
 
 
